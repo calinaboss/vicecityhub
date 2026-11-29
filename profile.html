@@ -72,13 +72,13 @@
         <img src="assets/brand/favicon-512x512.png" alt="ViceCityHub" class="mobile-brand-logo">
       </a>
 
-      <nav class="header-nav-left" aria-label="Main Navigation">
+            <nav class="header-nav-left" aria-label="Main Navigation">
         <a href="index.html" class="nav-link">Feed</a>
-        <a href="discords.html" class="nav-link">GTA VI Discords</a>
-        <a href="https://map.vicecityhub.eu" class="nav-link">Map</a>
-        <a href="cheats.html" class="nav-link">Cheats</a>
-        <a href="tutorials.html" class="nav-link">Tutorials &amp; Secrets</a>
+        <a href="database.html" class="nav-link">Database</a>
         <a href="port-status.html" class="nav-link">PC Port</a>
+        <a href="cheats.html" class="nav-link">Cheats</a>
+        <a href="discords.html" class="nav-link">Discords</a>
+        <a href="https://map.vicecityhub.eu" class="nav-link">Map</a>
       </nav>
 
       <div class="header-nav-right">
@@ -259,6 +259,57 @@
       <div id="profile-posts-list" class="profile-posts-list"></div>
     </section>
 
+    <section class="site-tools-strip" aria-label="Other Tools and Features">
+      <div class="tools-strip-header">
+        <span class="tools-strip-label">Other Tools &amp; Features</span>
+        <span class="tools-strip-subtitle">- Explore more GTA VI community tools</span>
+      </div>
+      <div class="tools-strip-grid">
+        <a href="database.html" class="tool-strip-card">
+          <div class="tool-strip-icon"><i class="fa-solid fa-database" style="color: var(--accent-pink);"></i></div>
+          <div class="tool-strip-info">
+            <span class="tool-strip-title">Database Hub</span>
+            <span class="tool-strip-desc">Vehicles, weapons, radio</span>
+          </div>
+        </a>
+        <a href="port-status.html" class="tool-strip-card">
+          <div class="tool-strip-icon"><i class="fa-solid fa-laptop-code" style="color: var(--accent-cyan);"></i></div>
+          <div class="tool-strip-info">
+            <span class="tool-strip-title">PC Port Tracker</span>
+            <span class="tool-strip-desc">Release forecast and repos</span>
+          </div>
+        </a>
+        <a href="cheats.html" class="tool-strip-card">
+          <div class="tool-strip-icon"><i class="fa-solid fa-gamepad" style="color: #ffb703;"></i></div>
+          <div class="tool-strip-info">
+            <span class="tool-strip-title">GTA VI Cheats</span>
+            <span class="tool-strip-desc">61 verified console cheats</span>
+          </div>
+        </a>
+        <a href="discords.html" class="tool-strip-card">
+          <div class="tool-strip-icon"><i class="fa-brands fa-discord" style="color: var(--color-discord);"></i></div>
+          <div class="tool-strip-info">
+            <span class="tool-strip-title">Discord Servers</span>
+            <span class="tool-strip-desc">Roleplay and Heist crews</span>
+          </div>
+        </a>
+        <a href="https://map.vicecityhub.eu" class="tool-strip-card">
+          <div class="tool-strip-icon"><i class="fa-solid fa-map-location-dot" style="color: #34d399;"></i></div>
+          <div class="tool-strip-info">
+            <span class="tool-strip-title">Interactive Map</span>
+            <span class="tool-strip-desc">Leonida landmarks and POIs</span>
+          </div>
+        </a>
+        <a href="tutorials.html" class="tool-strip-card">
+          <div class="tool-strip-icon"><i class="fa-solid fa-play" style="color: var(--accent-pink);"></i></div>
+          <div class="tool-strip-info">
+            <span class="tool-strip-title">Tutorials &amp; Secrets</span>
+            <span class="tool-strip-desc">Video guides and easter eggs</span>
+          </div>
+        </a>
+      </div>
+    </section>
+
   </main>
 
   <footer class="footer">
@@ -271,14 +322,38 @@
     </div>
   </footer>
 
+    <div class="mobile-drawer" id="mobile-drawer">
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <img src="assets/brand/logo.png" alt="ViceCityHub" class="drawer-logo-img">
+        <button class="modal-close-btn" id="close-drawer" aria-label="Close Navigation">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <ul class="drawer-links">
+        <li><a href="index.html" class="drawer-link"><i class="fa-solid fa-house"></i> Feed</a></li>
+        <li><a href="database.html" class="drawer-link"><i class="fa-solid fa-database"></i> Database Hub</a></li>
+        <li><a href="vehicles.html" class="drawer-link" style="padding-left: 28px; font-size: 0.85rem;"><i class="fa-solid fa-car-side"></i> - Vehicles</a></li>
+        <li><a href="weapons.html" class="drawer-link" style="padding-left: 28px; font-size: 0.85rem;"><i class="fa-solid fa-gun"></i> - Weapons</a></li>
+        <li><a href="radio.html" class="drawer-link" style="padding-left: 28px; font-size: 0.85rem;"><i class="fa-solid fa-radio"></i> - Radio &amp; Soundtrack</a></li>
+        <li><a href="port-status.html" class="drawer-link"><i class="fa-solid fa-laptop-code"></i> PC Port</a></li>
+        <li><a href="cheats.html" class="drawer-link"><i class="fa-solid fa-gamepad"></i> Cheats</a></li>
+        <li><a href="discords.html" class="drawer-link"><i class="fa-brands fa-discord"></i> GTA VI Discords</a></li>
+        <li><a href="tutorials.html" class="drawer-link"><i class="fa-solid fa-play"></i> Tutorials &amp; Secrets</a></li>
+        <li><a href="https://map.vicecityhub.eu" class="drawer-link"><i class="fa-solid fa-map-location-dot"></i> Map</a></li>
+        <li><a href="login.html" class="drawer-link"><i class="fa-solid fa-user"></i> Log in / Sign in</a></li>
+      </ul>
+    </div>
+  </div>
+
   <nav class="mobile-bottom-bar" aria-label="Mobile Navigation">
     <a href="index.html" class="mobile-nav-item">
       <i class="fa-solid fa-layer-group"></i>
       <span>Feed</span>
     </a>
-    <a href="discords.html" class="mobile-nav-item">
-      <i class="fa-brands fa-discord"></i>
-      <span>Discords</span>
+    <a href="database.html" class="mobile-nav-item">
+      <i class="fa-solid fa-database"></i>
+      <span>Database</span>
     </a>
     <a href="post.html" class="mobile-nav-item highlight" aria-label="Create Post">
       <i class="fa-solid fa-plus"></i>
@@ -287,9 +362,9 @@
       <i class="fa-solid fa-map"></i>
       <span>Map</span>
     </a>
-    <a href="tutorials.html" class="mobile-nav-item">
-      <i class="fa-solid fa-graduation-cap"></i>
-      <span>Tutorials &amp; Secrets</span>
+    <a href="discords.html" class="mobile-nav-item">
+      <i class="fa-brands fa-discord"></i>
+      <span>Discords</span>
     </a>
   </nav>
 
