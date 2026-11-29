@@ -173,7 +173,7 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (e) {}
   }
 
-  function renderPostCard(post) {
+  function renderPostCard(post, postIndex) {
     const isPinnedClass = post.pinned ? 'pinned' : '';
     const pinBadge = post.pinned ? `<span class="badge-pill mod" style="margin-right: 6px;"><i class="fa-solid fa-thumbtack"></i> Pinned</span>` : '';
     const badgeHtml = post.badge ? `<span class="badge-pill ${post.badgeClass}">${post.badge}</span>` : '';
@@ -218,13 +218,15 @@ document.addEventListener('DOMContentLoaded', () => {
       if (isVideo) {
         mediaHtml = `
           <div class="post-media-container post-video-wrap">
-            <video src="${escapeHtml(mUrl)}" class="post-video-player" controls playsinline preload="metadata"></video>
+            <video src="${escapeHtml(mUrl)}" class="post-video-player" controls playsinline preload="metadata" width="676" height="380"></video>
           </div>
         `;
       } else {
+        const isFirst = (postIndex === 0);
+        const loadingAttr = isFirst ? 'fetchpriority="high"' : 'loading="lazy"';
         mediaHtml = `
           <div class="post-media-container" data-full-img="${escapeHtml(mUrl)}" title="Click to view full screen (drag to pan, scroll to zoom)">
-            <img src="${escapeHtml(mUrl)}" alt="${escapeHtml(post.title || 'Feed image')}" loading="lazy">
+            <img src="${escapeHtml(mUrl)}" alt="${escapeHtml(post.title || 'Feed image')}" ${loadingAttr} width="676" height="380">
           </div>
         `;
       }
@@ -236,7 +238,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <article class="post-card ${isPinnedClass}" data-id="${post.id}">
           <div class="post-header">
             <a href="profile.html?u=${encodeURIComponent(post.username || 'vicecityhub')}" class="post-author-box">
-              <img class="post-avatar" src="${escapeHtml(post.avatar || 'assets/brand/favicon-512x512.png')}" alt="${escapeHtml(post.author || 'ViceCityHub')}">
+              <img class="post-avatar" src="${escapeHtml(post.avatar || 'assets/brand/favicon-64x64.webp')}" alt="${escapeHtml(post.author || 'ViceCityHub')}" width="40" height="40">
               <div class="post-author-info">
                 <div class="author-name-row">
                   <span class="author-username">${escapeHtml(post.author || 'ViceCityHub')}</span>
@@ -252,13 +254,13 @@ document.addEventListener('DOMContentLoaded', () => {
           <p class="post-text" style="margin-top: 14px; font-size: 0.95rem; line-height: 1.5;">${escapeHtml(post.text)}</p>
 
           <div class="post-footer" style="display: flex; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--border-light);">
-            <button class="action-btn btn-like ${post.isLiked ? 'active-like' : ''}" data-id="${post.id}" title="Like this post">
+            <button class="action-btn btn-like ${post.isLiked ? 'active-like' : ''}" data-id="${post.id}" title="Like this post" aria-label="Like post">
               <i class="${post.isLiked ? 'fa-solid' : 'fa-regular'} fa-thumbs-up"></i>
               <span>${post.likes || 0}</span>
             </button>
             <div style="display: flex; align-items: center; gap: 8px;">
               ${isCurrentUserAdmin() ? `
-                <button class="action-btn btn-admin-delete" data-id="${post.id}" title="Delete Post">
+                <button class="action-btn btn-admin-delete" data-id="${post.id}" title="Delete Post" aria-label="Delete post">
                   <i class="fa-solid fa-trash-can" style="color: #fca5a5;"></i>
                 </button>
               ` : ''}
@@ -273,7 +275,7 @@ document.addEventListener('DOMContentLoaded', () => {
       <article class="post-card ${isPinnedClass}" data-id="${post.id}">
         <div class="post-header">
           <a href="profile.html?u=${encodeURIComponent(post.username || post.author)}" class="post-author-box" title="View @${escapeHtml(post.username)} profile">
-            <img class="post-avatar" src="${escapeHtml(post.avatar || 'assets/brand/favicon-192x192.png')}" alt="${escapeHtml(post.author)}">
+            <img class="post-avatar" src="${escapeHtml(post.avatar || 'assets/brand/favicon-64x64.webp')}" alt="${escapeHtml(post.author)}" width="40" height="40">
             <div class="post-author-info">
               <div class="author-name-row">
                 ${pinBadge}
@@ -292,35 +294,35 @@ document.addEventListener('DOMContentLoaded', () => {
 
         <div class="post-footer">
           <div class="post-actions-group">
-            <button class="action-btn btn-like ${post.isLiked ? 'active-like' : ''}" data-id="${post.id}">
+            <button class="action-btn btn-like ${post.isLiked ? 'active-like' : ''}" data-id="${post.id}" aria-label="Like post">
               <i class="${post.isLiked ? 'fa-solid' : 'fa-regular'} fa-thumbs-up"></i>
               <span>${post.likes}</span>
             </button>
-            <button class="action-btn btn-comments-toggle" data-id="${post.id}">
+            <button class="action-btn btn-comments-toggle" data-id="${post.id}" aria-label="Toggle comments">
               <i class="fa-regular fa-comment"></i>
               <span>${post.comments.length}</span>
             </button>
             <a href="/d/${encodeURIComponent(post.id)}" class="action-btn" title="Open full discussion thread">
               <i class="fa-solid fa-arrow-up-right-from-square"></i> Thread
             </a>
-            <button class="action-btn btn-share" data-id="${post.id}" data-title="${escapeHtml(post.title)}">
+            <button class="action-btn btn-share" data-id="${post.id}" data-title="${escapeHtml(post.title)}" aria-label="Share post">
               <i class="fa-solid fa-share-nodes"></i> Share
             </button>
             ${!isOwnPost ? `
-              <button class="action-btn btn-report-post" data-id="${post.id}" data-title="${escapeHtml(post.title)}" title="Report Post">
+              <button class="action-btn btn-report-post" data-id="${post.id}" data-title="${escapeHtml(post.title)}" title="Report Post" aria-label="Report post">
                 <i class="fa-regular fa-flag"></i> Report
               </button>
             ` : ''}
             ${isCurrentUserAdmin() ? `
-              <button class="action-btn btn-admin-pin" data-id="${post.id}" title="${post.pinned ? 'Unpin Post' : 'Pin Post'}">
+              <button class="action-btn btn-admin-pin" data-id="${post.id}" title="${post.pinned ? 'Unpin Post' : 'Pin Post'}" aria-label="${post.pinned ? 'Unpin post' : 'Pin post'}">
                 <i class="fa-solid fa-thumbtack" style="color: ${post.pinned ? 'var(--accent-pink)' : 'inherit'};"></i>
               </button>
-              <button class="action-btn btn-admin-delete" data-id="${post.id}" title="Delete Post">
+              <button class="action-btn btn-admin-delete" data-id="${post.id}" title="Delete Post" aria-label="Delete post">
                 <i class="fa-solid fa-trash-can" style="color: #fca5a5;"></i>
               </button>
             ` : ''}
           </div>
-          <button class="action-btn btn-bookmark ${post.isBookmarked ? 'active-bookmark' : ''}" data-id="${post.id}">
+          <button class="action-btn btn-bookmark ${post.isBookmarked ? 'active-bookmark' : ''}" data-id="${post.id}" title="Bookmark post" aria-label="Bookmark post">
             <i class="${post.isBookmarked ? 'fa-solid' : 'fa-regular'} fa-bookmark"></i>
           </button>
         </div>
@@ -493,7 +495,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    feedContainer.innerHTML = filtered.map(renderPostCard).join('');
+    feedContainer.innerHTML = filtered.map((post, idx) => renderPostCard(post, idx)).join('');
   }
 
   if (filterChips.length > 0) {

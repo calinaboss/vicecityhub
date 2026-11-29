@@ -37,9 +37,12 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://googleads.g.doubleclick.net" crossorigin>
+  <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Teko:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <link rel="stylesheet" href="assets/css/style.css?v=5.3">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"></noscript>
+  <link rel="stylesheet" href="assets/css/style.css?v=5.4">
   <link rel="canonical" href="https://vicecityhub.eu/">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
@@ -50,7 +53,7 @@
   <link rel="search" type="application/opensearchdescription+xml" title="ViceCityHub" href="/opensearch.xml">
   <link rel="alternate" type="application/rss+xml" title="ViceCityHub GTA VI Feed" href="https://vicecityhub.eu/api/feed">
   <script type="application/ld+json" id="page-seo-schema">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://vicecityhub.eu/#website","url":"https://vicecityhub.eu/","name":"ViceCityHub.eu","alternateName":["ViceCityHub","Vice City Hub","GTA VI Community Hub"],"description":"The #1 Grand Theft Auto VI (GTA 6) community portal, interactive Leonida map atlas, verified Discord servers directory, and PS5/Xbox cheat codes guide.","inLanguage":["en","it","es","de","fr"],"potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://vicecityhub.eu/?q={search_term_string}"},"query-input":"required name=search_term_string"}},{"@type":"Organization","@id":"https://vicecityhub.eu/#organization","name":"ViceCityHub","url":"https://vicecityhub.eu/","logo":"https://vicecityhub.eu/assets/brand/favicon-512x512.png","email":"info@vicecityhub.eu","sameAs":["https://map.vicecityhub.eu/"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When does GTA 6 release and which platforms are supported?","acceptedAnswer":{"@type":"Answer","text":"Grand Theft Auto VI is scheduled for release by Rockstar Games on PlayStation 5 and Xbox Series X/S, taking place in the fictional state of Leonida including Vice City."}},{"@type":"Question","name":"How do you enter cheats in GTA 6 on PS5 and Xbox?","acceptedAnswer":{"@type":"Answer","text":"Open your in-game cell phone with Up on the D-Pad, hold L1 + R1 on PS5 (or LB + RB on Xbox Series X/S), and input the directional D-Pad button combination."}},{"@type":"Question","name":"Where can I find verified GTA 6 Roleplay and Heist Discord servers?","acceptedAnswer":{"@type":"Answer","text":"ViceCityHub features a directory of verified GTA 6 Discord servers filterable by over 60 countries and categories such as Roleplay (RP), Heists & LFG, and Modding."}},{"@type":"Question","name":"What locations are included in the GTA 6 Leonida map?","acceptedAnswer":{"@type":"Answer","text":"The state of Leonida features Vice City, Vice Beach, Starfish Island, Ocean Beach, Port Gellhorn, Kelly County, Grassrivers wetlands, and the Leonida Keys."}}]}]}</script>
-  <script src="/assets/js/analytics.js?v=4.4"></script>
+  <script src="/assets/js/analytics.js?v=4.4" defer></script>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-576B86L9"></script>
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3729233023466811" crossorigin="anonymous"></script>
 </head>
@@ -59,7 +62,7 @@
   <header class="site-header">
     <div class="header-container">
       <a href="index.html" class="mobile-brand-link" aria-label="ViceCityHub Homepage">
-        <img src="assets/brand/favicon-512x512.png" alt="ViceCityHub" class="mobile-brand-logo">
+        <img src="assets/brand/favicon-128x128.webp" alt="ViceCityHub" class="mobile-brand-logo" width="44" height="44">
       </a>
 
             <nav class="header-nav-left" aria-label="Main Navigation">
@@ -87,7 +90,10 @@
   </header>
 
   <section class="hero-center-section" aria-label="Hero Search">
-    <img src="assets/brand/logo.png" alt="ViceCityHub" class="hero-center-logo">
+    <picture>
+      <source srcset="assets/brand/logo.webp" type="image/webp">
+      <img src="assets/brand/logo.png" alt="ViceCityHub" class="hero-center-logo" width="175" height="80" fetchpriority="high">
+    </picture>
     <div class="hero-subtitle">gta VI's community</div>
 
     <div class="hero-search-wrapper">
@@ -222,7 +228,7 @@
           </div>
         </div>
 
-        <div class="adsense-slot adsense-sidebar" aria-label="Sponsored Space">
+        <div class="adsense-slot adsense-sidebar" role="region" aria-label="Sponsored Space">
           <ins class="adsbygoogle"
                style="display:block"
                data-ad-client="ca-pub-3729233023466811"
@@ -377,7 +383,7 @@
     <div class="mobile-drawer" id="mobile-drawer">
     <div class="drawer-panel">
       <div class="drawer-header">
-        <img src="assets/brand/logo.png" alt="ViceCityHub" class="drawer-logo-img">
+        <img src="assets/brand/logo.webp" alt="ViceCityHub" class="drawer-logo-img" width="140" height="64" loading="lazy">
         <button class="modal-close-btn" id="close-drawer" aria-label="Close Navigation">
           <i class="fa-solid fa-xmark"></i>
         </button>
