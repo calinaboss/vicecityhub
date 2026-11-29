@@ -1,0 +1,1377 @@
+[
+  {
+    "id": "afrobank-fm",
+    "name": "AfroBank FM",
+    "genre": "Amapiano, African classics and 3-step",
+    "host": "Burna, Palmsy",
+    "summary": "An in-game radio station playing amapiano, African classics and 3-step, hosted by Burna and Palmsy.",
+    "song_count": 8,
+    "songs": [
+      {
+        "artist": "Tony Allen & The Afro Messengers",
+        "title": "No Discrimination"
+      },
+      {
+        "artist": "Alafia",
+        "title": "Assanssan"
+      },
+      {
+        "artist": "Uncle Waffles",
+        "title": "Wadibusa"
+      },
+      {
+        "artist": "Asake",
+        "title": "Joha"
+      },
+      {
+        "artist": "Ebo Taylor",
+        "title": "Gye Wani"
+      },
+      {
+        "artist": "Kamo Mphela",
+        "title": "Shay'sana"
+      },
+      {
+        "artist": "Hugh Masekela",
+        "title": "Run No More"
+      },
+      {
+        "artist": "Manu Dibango",
+        "title": "Goro City."
+      }
+    ],
+    "description": "GameSpot, CULTR and The Big Lead report that Burna is Burna Boy and Palmsy is the DJ and producer Palms Trax.",
+    "image": "assets/images/music/afrobank-fm.jpg"
+  },
+  {
+    "id": "back-country-radio",
+    "name": "Back Country Radio",
+    "genre": "Country",
+    "host": "MW, Delta Dawne",
+    "summary": "An in-game radio station playing renegade country, hosted by MW and Delta Dawne.",
+    "song_count": 8,
+    "songs": [
+      {
+        "artist": "David Allan Coe",
+        "title": "Need a Little Time Off for Bad Behavior"
+      },
+      {
+        "artist": "Glen Campbell",
+        "title": "Rhinestone Cowboy"
+      },
+      {
+        "artist": "Mel McDaniel",
+        "title": "Louisiana Saturday Night"
+      },
+      {
+        "artist": "George Strait",
+        "title": "The Fireman"
+      },
+      {
+        "artist": "Loretta Lynn - Don't Come Home A",
+        "title": "Drinkin' (With Lovin' On Your Mind)"
+      },
+      {
+        "artist": "Waylon Jennings",
+        "title": "The Conversation"
+      },
+      {
+        "artist": "Tony Joe White",
+        "title": "Polk Salad Annie"
+      },
+      {
+        "artist": "The Kentucky Headhunters",
+        "title": "Walk Softly On This Heart of Mine."
+      }
+    ],
+    "description": "Rockstar also names Mud Dog Mike, the station's roving reporter and swamp meteorologist, who checks in from his Grassrivers airboat.",
+    "image": "assets/images/music/back-country-radio.jpg"
+  },
+  {
+    "id": "circoloco-records-radio",
+    "name": "CircoLoco Records Radio",
+    "genre": "House and techno club music",
+    "host": "",
+    "summary": "A club music station in the released game, named after the label Rockstar co-founded with the Ibiza party CircoLoco in 2021.",
+    "song_count": 3,
+    "songs": [
+      {
+        "artist": "Skream",
+        "title": "Floral"
+      },
+      {
+        "artist": "Michael Bibi",
+        "title": "Rhythm of the Night"
+      },
+      {
+        "artist": "Mind Against",
+        "title": "Let It Go."
+      }
+    ],
+    "description": "Songs GameSpot reports hearing on it: Skream - Floral; Michael Bibi - Rhythm of the Night; Mind Against - Let It Go.",
+    "image": ""
+  },
+  {
+    "id": "cocoteo-fm",
+    "name": "Cocoteo FM",
+    "genre": "Modern Latin",
+    "host": "El Martillo, La Gata",
+    "summary": "An in-game radio station playing modern Latin music, hosted by El Martillo and La Gata.",
+    "song_count": 14,
+    "songs": [
+      {
+        "artist": "Bad Bunny",
+        "title": "EoO"
+      },
+      {
+        "artist": "El Chaval de la Bachata",
+        "title": "Canalla"
+      },
+      {
+        "artist": "Farruko and El Alfa",
+        "title": "Si Es Trucho Es Trucho (Remix)"
+      },
+      {
+        "artist": "Myke Towers",
+        "title": "Girl"
+      },
+      {
+        "artist": "Young Miko",
+        "title": "Ni Le Cabe"
+      },
+      {
+        "artist": "Bad Bunny",
+        "title": "Otra Noche en Miami"
+      },
+      {
+        "artist": "Chimbala & Omega",
+        "title": "Se Me Nota (Agarrame)"
+      },
+      {
+        "artist": "Don Omar",
+        "title": "Intocable"
+      },
+      {
+        "artist": "Fuerza Regida",
+        "title": "Suzuki"
+      },
+      {
+        "artist": "Rauw Alejandro",
+        "title": "Macacoa 2000"
+      },
+      {
+        "artist": "Tainy & Bad Bunny",
+        "title": "Mojabi Ghost"
+      },
+      {
+        "artist": "Calle 13",
+        "title": "Suave Mix (Blass Remix)."
+      },
+      {
+        "artist": "Anuel AA & Haze",
+        "title": "Amanece"
+      },
+      {
+        "artist": "Rainao & El Laberinto del Coco",
+        "title": "Mariposas en el Est"
+      }
+    ],
+    "description": "VGC's radio guide and Output Lag both say El Martillo is voiced by Bad Bunny and La Gata by RaiNao. The official cast list separately credits Bad Bunny as \"Mitico Mario\"; Output Lag says these are two roles, and no guide yet says who Mitico Mario is in the game.",
+    "image": "assets/images/music/cocoteo-fm.jpg"
+  },
+  {
+    "id": "dirty-south-classics",
+    "name": "Dirty South Classics",
+    "genre": "Regional rap and hip-hop classics",
+    "host": "Trick, Trina",
+    "summary": "An in-game radio station playing regional rap and hip-hop classics, hosted by Trick and Trina.",
+    "song_count": 16,
+    "songs": [
+      {
+        "artist": "Lil' Flip",
+        "title": "Like a Pimp"
+      },
+      {
+        "artist": "Trick Daddy, Rick Ross and Pitbull",
+        "title": "Born N Raised"
+      },
+      {
+        "artist": "Soulja Slim",
+        "title": "Slow Motion"
+      },
+      {
+        "artist": "Petey Pablo - Freek-A",
+        "title": "Leek"
+      },
+      {
+        "artist": "Trick Daddy",
+        "title": "I'm a Thug"
+      },
+      {
+        "artist": "Young Buck",
+        "title": "Shorty Wanna Ride"
+      },
+      {
+        "artist": "Lil Wayne",
+        "title": "A Milli"
+      },
+      {
+        "artist": "Ludacris & Snoop Dogg",
+        "title": "Holidae Inn"
+      },
+      {
+        "artist": "Dem Franchize Boyz",
+        "title": "White Boy"
+      },
+      {
+        "artist": "Lil Wayne",
+        "title": "Pop Bottles"
+      },
+      {
+        "artist": "Outkast",
+        "title": "Players Ball"
+      },
+      {
+        "artist": "Trick Daddy",
+        "title": "Still Ballin'"
+      },
+      {
+        "artist": "Shawty Lo",
+        "title": "Dew Know."
+      },
+      {
+        "artist": "Three 6 Mafia",
+        "title": "Hard Out Here for a Pimp"
+      },
+      {
+        "artist": "Trina",
+        "title": "Da Baddest Bitch"
+      },
+      {
+        "artist": "Brisco",
+        "title": "Bitch I'm Me."
+      }
+    ],
+    "description": "GameSpot, CULTR and The Big Lead report that the hosts are the Miami rappers Trick Daddy and Trina.",
+    "image": "assets/images/music/dirty-south-classics.jpg"
+  },
+  {
+    "id": "emotion-98-3",
+    "name": "Emotion 98.3",
+    "genre": "Soft rock",
+    "host": "",
+    "summary": "A soft rock station that returns from Grand Theft Auto: Vice City, found in the released game by GameSpot, CULTR and The Big Lead.",
+    "song_count": 12,
+    "songs": [
+      {
+        "artist": "The Cars",
+        "title": "Drive"
+      },
+      {
+        "artist": "Cliff Richard",
+        "title": "Devil Woman"
+      },
+      {
+        "artist": "Phil Collins",
+        "title": "In the Air Tonight"
+      },
+      {
+        "artist": "Roxette",
+        "title": "Listen to Your Heart"
+      },
+      {
+        "artist": "Captain & Tennille",
+        "title": "But I Think It's a Dream"
+      },
+      {
+        "artist": "Scritti Politti",
+        "title": "Overnite"
+      },
+      {
+        "artist": "Carly Simon",
+        "title": "Coming Around Again"
+      },
+      {
+        "artist": "Elton John",
+        "title": "I Guess That's Why They Call It the Blues"
+      },
+      {
+        "artist": "Phil Collins",
+        "title": "Against All Odds"
+      },
+      {
+        "artist": "Tom Petty",
+        "title": "Stop Draggin' My Heart Around"
+      },
+      {
+        "artist": "Hook",
+        "title": "When You're In Love With A Beautiful Woman"
+      },
+      {
+        "artist": "Chris Rea",
+        "title": "Fool (If You Think It's Over)."
+      }
+    ],
+    "description": "Rockstar did not announce this station before launch; it is reported by outlets playing the released game.",
+    "image": ""
+  },
+  {
+    "id": "flash-fm",
+    "name": "Flash FM",
+    "genre": "Pop",
+    "host": "Robyn, Alex",
+    "summary": "An in-game radio station playing pop, hosted by Robyn and Alex. Rockstar bills it as a Vice City institution.",
+    "song_count": 32,
+    "songs": [
+      {
+        "artist": "Charli XCX",
+        "title": "Good Ones"
+      },
+      {
+        "artist": "MGMT",
+        "title": "Electric Feel"
+      },
+      {
+        "artist": "Zara Larsson and PinkPantheress",
+        "title": "Midnight Sun"
+      },
+      {
+        "artist": "Ciara and Justin Timberlake",
+        "title": "Love Sex Magic"
+      },
+      {
+        "artist": "Kylie Minogue",
+        "title": "Spinning Around"
+      },
+      {
+        "artist": "Drake",
+        "title": "Hold On, We're Going Home"
+      },
+      {
+        "artist": "X",
+        "title": "Press 2 ft"
+      },
+      {
+        "artist": "David Byrne",
+        "title": "Lazy"
+      },
+      {
+        "artist": "Addison Rae",
+        "title": "Fame Is a Gun"
+      },
+      {
+        "artist": "Katseye",
+        "title": "Gabriela"
+      },
+      {
+        "artist": "Ariana Grande",
+        "title": "Break Free"
+      },
+      {
+        "artist": "Chappell Roan",
+        "title": "Hot To Go"
+      },
+      {
+        "artist": "Dua Lipa",
+        "title": "Houdini"
+      },
+      {
+        "artist": "Billie Eilish",
+        "title": "Lunch"
+      },
+      {
+        "artist": "Gorillaz",
+        "title": "Dare"
+      },
+      {
+        "artist": "Daft Punk",
+        "title": "Around the World."
+      },
+      {
+        "artist": "PinkPantheress",
+        "title": "Illegal"
+      },
+      {
+        "artist": "JISOO",
+        "title": "Earthquake"
+      },
+      {
+        "artist": "The Weeknd",
+        "title": "Wanderlust"
+      },
+      {
+        "artist": "Justin Bieber & Sexyy Red",
+        "title": "Sweet Spot"
+      },
+      {
+        "artist": "Jennifer Paige",
+        "title": "Crush"
+      },
+      {
+        "artist": "Moloko",
+        "title": "Forever More"
+      },
+      {
+        "artist": "JENNIE",
+        "title": "Mantra"
+      },
+      {
+        "artist": "LISA",
+        "title": "Sawadika"
+      },
+      {
+        "artist": "A.",
+        "title": "Give Me All Your Luvin'"
+      },
+      {
+        "artist": "Kodak Black",
+        "title": "Skrilla"
+      },
+      {
+        "artist": "Frank Ocean",
+        "title": "Lost"
+      },
+      {
+        "artist": "Tate McRae",
+        "title": "Sports Car"
+      },
+      {
+        "artist": "Lil Wayne",
+        "title": "Motivation"
+      },
+      {
+        "artist": "Mariah Carey",
+        "title": "Someday"
+      },
+      {
+        "artist": "Kenya Grace",
+        "title": "Mr"
+      },
+      {
+        "artist": "Doechii & SZA",
+        "title": "Persuasive."
+      }
+    ],
+    "description": "GameSpot, CULTR and The Big Lead report that the hosts are the singer Robyn and the model Alex Consani.",
+    "image": "assets/images/music/flash-fm.jpg"
+  },
+  {
+    "id": "gloriana-blues-radio",
+    "name": "Gloriana Blues Radio",
+    "genre": "Blues",
+    "host": "",
+    "summary": "A blues station in the released game, listed by GameSpot, CULTR and The Big Lead.",
+    "song_count": 8,
+    "songs": [
+      {
+        "artist": "Ella Fitzgerald",
+        "title": "Trouble in Mind"
+      },
+      {
+        "artist": "Memphis Minnie",
+        "title": "Me and My Chauffeur"
+      },
+      {
+        "artist": "Jimmy Rogers",
+        "title": "That's All Right"
+      },
+      {
+        "artist": "John Lee Hooker",
+        "title": "Boogie Chillen"
+      },
+      {
+        "artist": "Sister Rosetta Tharpe",
+        "title": "Didn't It Rain"
+      },
+      {
+        "artist": "Koko Taylor",
+        "title": "I Got What It Takes"
+      },
+      {
+        "artist": "Earl Hooker",
+        "title": "Blue Guitar"
+      },
+      {
+        "artist": "Freddie King",
+        "title": "Yonder Wall."
+      }
+    ],
+    "description": "Songs GameSpot reports hearing on it: Ella Fitzgerald - Trouble in Mind; Memphis Minnie - Me and My Chauffeur; Jimmy Rogers - That's All Right; John Lee Hooker - Boogie Chillen; Sister Rosetta Tharpe - Didn't It Rain; Koko Taylor - I Got What It Takes; Earl Hooker - Blue Guitar; Freddie King - Yonder Wall.",
+    "image": ""
+  },
+  {
+    "id": "the-album-track-list",
+    "name": "Grand Theft Auto VI: The Album track list",
+    "genre": "Various",
+    "host": "",
+    "summary": "Apple Music's listing for the official soundtrack album names all 34 tracks, opening with Justice and Michael McDonald and closing with Stanley Clarke.",
+    "song_count": 32,
+    "songs": [
+      {
+        "artist": "Justice",
+        "title": "Starting From Zero (feat"
+      },
+      {
+        "artist": "Yung Lean",
+        "title": "That's It (feat"
+      },
+      {
+        "artist": "Playboi Carti",
+        "title": "AHH YEA"
+      },
+      {
+        "artist": "Travis Scott",
+        "title": "RHYNO"
+      },
+      {
+        "artist": "cy",
+        "title": "Sexy Magic"
+      },
+      {
+        "artist": "Dua Lipa",
+        "title": "Go Easy"
+      },
+      {
+        "artist": "Morgan Wallen",
+        "title": "Last Thing You Need"
+      },
+      {
+        "artist": "JHAYCO",
+        "title": "X"
+      },
+      {
+        "artist": "Fuerza Regida",
+        "title": "Suzuki"
+      },
+      {
+        "artist": "Rauw Alejandro",
+        "title": "Macacoa 2000"
+      },
+      {
+        "artist": "A Boogie wit da Hoodie",
+        "title": "Dance With Me (feat. elkan)"
+      },
+      {
+        "artist": "Burna Boy",
+        "title": "Bigger"
+      },
+      {
+        "artist": "Gunna",
+        "title": "COUNT UP"
+      },
+      {
+        "artist": "Kodak Black, Don Toliver",
+        "title": "Let's Rock"
+      },
+      {
+        "artist": "Young Thug",
+        "title": "WAKIN UP FLEX"
+      },
+      {
+        "artist": "Tee Grizzley",
+        "title": "IKYFL"
+      },
+      {
+        "artist": "Don Toliver",
+        "title": "TF"
+      },
+      {
+        "artist": "Cardi B",
+        "title": "Don't Chart"
+      },
+      {
+        "artist": "JT",
+        "title": "GMA"
+      },
+      {
+        "artist": "JENNIE",
+        "title": "Power Trip"
+      },
+      {
+        "artist": "Tove Lo",
+        "title": "Blood In Your Eyes"
+      },
+      {
+        "artist": "Zara Larsson",
+        "title": "Fast Emotion"
+      },
+      {
+        "artist": "Camila Cabello",
+        "title": "Sweet Like Candy"
+      },
+      {
+        "artist": "Fcukers",
+        "title": "Only One"
+      },
+      {
+        "artist": "Arca",
+        "title": "Sandunguea"
+      },
+      {
+        "artist": "Rina Sawayama",
+        "title": "TRDWFE"
+      },
+      {
+        "artist": "Rose Gray",
+        "title": "All Again"
+      },
+      {
+        "artist": "Lana Del Rey",
+        "title": "Crazy For You"
+      },
+      {
+        "artist": "Kali Uchis, Helado Negro",
+        "title": "Largate"
+      },
+      {
+        "artist": "Omar Apollo",
+        "title": "NO ME BUSQUES"
+      },
+      {
+        "artist": "Keith Richards",
+        "title": "Bright Lights, Big City"
+      },
+      {
+        "artist": "M FunK",
+        "title": "Stone Kold Krazy Luuv"
+      }
+    ],
+    "description": "The 34 tracks in order, as Apple Music lists them: 1. Justice - Starting From Zero (feat. Michael McDonald); 2. Yung Lean - That's It (feat. Future & Metro Boomin); 3. Playboi Carti - AHH YEA; 4. Travis Scott - RHYNO; 5. CA7RIEL & Paco Amoroso, PinkPantheress, Fred again.., Etienne de Crécy - Sexy Magic; 6. Justice, SZA, King Gizzard & The Lizard Wizard, Tame Impala - Flower In A Hurricane; 7. Dua Lipa - Go Easy; 8. Morgan Wallen - Last Thing You Need; 9. JHAYCO - X; 10. Fuerza Regida - Suzuki; 11. Rauw Alejandro - Macacoa 2000; 12. A Boogie wit da Hoodie - Dance With Me (feat. elkan); 13. Burna Boy - Bigger; 14. Gunna - COUNT UP; 15. Kodak Black, Don Toliver - Let's Rock; 16. Young Thug - WAKIN UP FLEX; 17. Tee Grizzley - IKYFL; 18. Don Toliver - TF?; 19. Cardi B - Don't Chart; 20. JT - GMA; 21. JENNIE - Power Trip; 22. Tove Lo - Blood In Your Eyes; 23. Zara Larsson - Fast Emotion; 24. Camila Cabello - Sweet Like Candy; 25. Fcukers - Only One; 26. Arca - Sandunguea; 27. Rina Sawayama - TRDWFE; 28. Rose Gray - All Again; 29. Lana Del Rey - Crazy For You; 30. Kali Uchis, Helado Negro - Largate; 31. Omar Apollo - NO ME BUSQUES; 32. Keith Richards - Bright Lights, Big City; 33. Jesse Johnson, DāM FunK - Stone Kold Krazy Luuv; 34. Stanley Clarke, Robert Glasper, Yussef Dayes - Overtown Lights.",
+    "image": "assets/images/music/the-album-track-list.jpg"
+  },
+  {
+    "id": "honey-fm",
+    "name": "Honey FM",
+    "genre": "R&B and soul",
+    "host": "",
+    "summary": "An R&B and soul station in the released game, listed by GameSpot, CULTR and The Big Lead.",
+    "song_count": 11,
+    "songs": [
+      {
+        "artist": "D'Angelo",
+        "title": "Lady"
+      },
+      {
+        "artist": "Sounds of Blackness",
+        "title": "Optimistic"
+      },
+      {
+        "artist": "Montell Jordan",
+        "title": "Get It On Tonite"
+      },
+      {
+        "artist": "T-Pain",
+        "title": "Buy U a Drank"
+      },
+      {
+        "artist": "Color Me Badd",
+        "title": "I Adore Mi Amor"
+      },
+      {
+        "artist": "Jagged Edge",
+        "title": "Where the Party At"
+      },
+      {
+        "artist": "Styles P",
+        "title": "Locked Up"
+      },
+      {
+        "artist": "Usher",
+        "title": "Bad Girl"
+      },
+      {
+        "artist": "Next",
+        "title": "Too Close"
+      },
+      {
+        "artist": "112",
+        "title": "Dance With Me"
+      },
+      {
+        "artist": "Groove Theory",
+        "title": "Tell Me."
+      }
+    ],
+    "description": "GameSpot and CULTR describe it as 1990s R&B and soul.",
+    "image": "assets/images/music/honey-fm.jpg"
+  },
+  {
+    "id": "kaleidoscope-fm",
+    "name": "Kaleidoscope FM",
+    "genre": "Global pop and foreign-language covers",
+    "host": "Jeremy Irons",
+    "summary": "A station of foreign-language covers and global pop oddities in the released game, hosted by the actor Jeremy Irons.",
+    "song_count": 6,
+    "songs": [
+      {
+        "artist": "Rolf Bergstrom",
+        "title": "Rokkibaby"
+      },
+      {
+        "artist": "Simpson & Hi Lo Singers",
+        "title": "Stupid Girl"
+      },
+      {
+        "artist": "Phuong Thanh",
+        "title": "Chia Tay Trong Mua"
+      },
+      {
+        "artist": "Marianne Rosenberg",
+        "title": "Herz Aus Glas"
+      },
+      {
+        "artist": "Ron",
+        "title": "Hai Capito O No"
+      },
+      {
+        "artist": "Alim Qasimov & Farghana Qasimova",
+        "title": "Say It Right."
+      }
+    ],
+    "description": "Rockstar's vice president of music, Ivan Pavlovich, told GameSpot the idea came from studio co-founder Sam Houser's love of foreign-language covers of his favourite songs, and that tracing rights holders was hard in some countries.",
+    "image": ""
+  },
+  {
+    "id": "leonida-jazz-radio",
+    "name": "Leonida Jazz Radio",
+    "genre": "Jazz fusion",
+    "host": "",
+    "summary": "A jazz fusion station in the released game, listed by GameSpot, CULTR and The Big Lead.",
+    "song_count": 4,
+    "songs": [
+      {
+        "artist": "Return to Forever",
+        "title": "Sorceress"
+      },
+      {
+        "artist": "Casiopea",
+        "title": "Time Limit"
+      },
+      {
+        "artist": "Bob James",
+        "title": "Night Crawlers"
+      },
+      {
+        "artist": "Stanley Clarke",
+        "title": "School Days"
+      }
+    ],
+    "description": "Songs GameSpot reports hearing on it: Return to Forever - Sorceress; Casiopea - Time Limit; Bob James - Night Crawlers; Stanley Clarke - School Days; Stanley Clarke, Yussef Dayes and Robert Glasper - Overtown Lights.",
+    "image": ""
+  },
+  {
+    "id": "on-demand-audio",
+    "name": "On Demand audio and podcasts",
+    "genre": "Various",
+    "host": "",
+    "summary": "Besides live radio, the game has an On Demand menu for podcasts and unlocked playlists, usable in vehicles and through headphones.",
+    "song_count": 0,
+    "songs": [],
+    "description": "Rockstar's music page says the game's audio runs from classic rock to talk radio and includes podcasts, but it names no podcast.",
+    "image": ""
+  },
+  {
+    "id": "radio-la-ola",
+    "name": "Radio La Ola",
+    "genre": "Classic Latin",
+    "host": "",
+    "summary": "A classic Latin station in the released game, described by GameSpot as the golden-age counterpart to Cocoteo FM.",
+    "song_count": 11,
+    "songs": [
+      {
+        "artist": "Cachao",
+        "title": "Descarga Cubana"
+      },
+      {
+        "artist": "El Gran Combo de Puerto Rico",
+        "title": "No Hay Cama Pa' Tanta Gente"
+      },
+      {
+        "artist": "Johnny Pacheco",
+        "title": "Besito de Coco"
+      },
+      {
+        "artist": "Gloria Estefan",
+        "title": "Mi Tierra"
+      },
+      {
+        "artist": "Banda Blanca",
+        "title": "Sopa de Caracol"
+      },
+      {
+        "artist": "Orquesta Harlow",
+        "title": "La Cartera"
+      },
+      {
+        "artist": "Willy Chirino",
+        "title": "Soy Guajiro"
+      },
+      {
+        "artist": "Charlie Palmieri",
+        "title": "La Hija de Lola"
+      },
+      {
+        "artist": "Willie Colon & Ruben Blades",
+        "title": "Ligia Elena"
+      },
+      {
+        "artist": "Roberto Torres",
+        "title": "Caballo Viejo"
+      },
+      {
+        "artist": "Willie Colon & Ruben Blades",
+        "title": "Pedro Navaja."
+      }
+    ],
+    "description": "Songs GameSpot reports hearing on it: Cachao - Descarga Cubana; El Gran Combo de Puerto Rico - No Hay Cama Pa' Tanta Gente; Celia Cruz ft. Johnny Pacheco - Besito de Coco; Gloria Estefan - Mi Tierra; Banda Blanca - Sopa de Caracol; Orquesta Harlow - La Cartera; Willy Chirino - Soy Guajiro; Charlie Palmieri - La Hija de Lola; Willie Colon & Ruben Blades - Ligia Elena; Roberto Torres - Caballo Viejo; Willie Colon & Ruben Blades - Pedro Navaja.",
+    "image": ""
+  },
+  {
+    "id": "radio-on-u",
+    "name": "Radio On-U",
+    "genre": "Reggae, dub and lovers rock",
+    "host": "",
+    "summary": "A reggae and dub station in the released game, which GameSpot says is named after Adrian Sherwood's On-U Sound label.",
+    "song_count": 6,
+    "songs": [
+      {
+        "artist": "Adrian Sherwood",
+        "title": "Dub Inspector"
+      },
+      {
+        "artist": "Louisa Mark",
+        "title": "Caught You in a Lie"
+      },
+      {
+        "artist": "Horace Andy",
+        "title": "Skylarking"
+      },
+      {
+        "artist": "Carroll Thompson",
+        "title": "I'm So Sorry"
+      },
+      {
+        "artist": "Freddie McGregor",
+        "title": "Big Ship"
+      },
+      {
+        "artist": "Ken Boothe",
+        "title": "Everything I Own."
+      }
+    ],
+    "description": "The outlets describe it differently: The Big Lead calls it reggae, CULTR reggae, dub and lovers rock, while GameSpot says it mostly plays fairly relaxed rock with some exceptions.",
+    "image": ""
+  },
+  {
+    "id": "stockyard-fm",
+    "name": "Stockyard FM",
+    "genre": "Indie and dance",
+    "host": "",
+    "summary": "An indie and dance station in the released game, listed by GameSpot, CULTR and The Big Lead.",
+    "song_count": 8,
+    "songs": [
+      {
+        "artist": "Justice & Tame Impala",
+        "title": "One Night"
+      },
+      {
+        "artist": "Neil Frances",
+        "title": "You Move Me"
+      },
+      {
+        "artist": "Fischerspooner",
+        "title": "Emerge"
+      },
+      {
+        "artist": "Roisin Murphy",
+        "title": "Overpowered"
+      },
+      {
+        "artist": "Tommy Richman",
+        "title": "Million Dollar Baby"
+      },
+      {
+        "artist": "CTRL",
+        "title": "No Stress"
+      },
+      {
+        "artist": "ANOTR",
+        "title": "Paradise"
+      },
+      {
+        "artist": "Rampa & WhoMadeWho",
+        "title": "Abu Simbel."
+      }
+    ],
+    "description": "Songs GameSpot reports hearing on it: Justice & Tame Impala - One Night / All Night; Neil Frances - You Move Me; Fischerspooner - Emerge; Roisin Murphy - Overpowered; Tommy Richman - Million Dollar Baby; CMD/CTRL - No Stress; ANOTR - Paradise; Rampa & WhoMadeWho - Abu Simbel.",
+    "image": ""
+  },
+  {
+    "id": "symphony-fm",
+    "name": "Symphony FM",
+    "genre": "Classical",
+    "host": "",
+    "summary": "The classical station in the released game, listed by GameSpot, CULTR and The Big Lead.",
+    "song_count": 7,
+    "songs": [
+      {
+        "artist": "Handel",
+        "title": "Messiah"
+      },
+      {
+        "artist": "Liszt",
+        "title": "Les Pr"
+      },
+      {
+        "artist": "awski",
+        "title": "Concerto for Orchestra"
+      },
+      {
+        "artist": "Prokofiev",
+        "title": "Piano Concerto No"
+      },
+      {
+        "artist": "Sibelius",
+        "title": "Symphony No"
+      },
+      {
+        "artist": "Mahler",
+        "title": "Symphony No"
+      },
+      {
+        "artist": "Debussy",
+        "title": "Nocturnes (F"
+      }
+    ],
+    "description": "Works GameSpot reports hearing on it: Handel - Messiah; Liszt - Les Préludes; Lutosławski - Concerto for Orchestra; Prokofiev - Piano Concerto No. 2; Sibelius - Symphony No. 5 (third movement); Mahler - Symphony No. 6 (Allegro energico); Debussy - Nocturnes (Fêtes).",
+    "image": ""
+  },
+  {
+    "id": "the-chamber",
+    "name": "The Chamber",
+    "genre": "Metal",
+    "host": "DJ Kerry, DJ Tom",
+    "summary": "An in-game radio station playing metal, hosted by DJ Kerry and DJ Tom.",
+    "song_count": 13,
+    "songs": [
+      {
+        "artist": "Slayer",
+        "title": "Raining Blood"
+      },
+      {
+        "artist": "Black Sabbath",
+        "title": "I"
+      },
+      {
+        "artist": "Pantera",
+        "title": "I'm Broken"
+      },
+      {
+        "artist": "Megadeth",
+        "title": "Symphony of Destruction"
+      },
+      {
+        "artist": "Metallica",
+        "title": "Master of Puppets"
+      },
+      {
+        "artist": "Mastodon",
+        "title": "Blood and Thunder"
+      },
+      {
+        "artist": "Anthrax",
+        "title": "I Am The Law"
+      },
+      {
+        "artist": "Metallica",
+        "title": "Battery"
+      },
+      {
+        "artist": "Metallica",
+        "title": "Seek & Destroy"
+      },
+      {
+        "artist": "Sepultura",
+        "title": "Territory"
+      },
+      {
+        "artist": "System of a Down",
+        "title": "Sugar"
+      },
+      {
+        "artist": "TOOL",
+        "title": "Sober"
+      },
+      {
+        "artist": "Overkill",
+        "title": "Rotten to the Core."
+      }
+    ],
+    "description": "Rockstar's music page labels it The Chamber. The preview clip on the same page is named The Chamber 106.6.",
+    "image": "assets/images/music/the-chamber.jpg"
+  },
+  {
+    "id": "the-sniper-of-la-perle",
+    "name": "The Sniper of La Perle",
+    "genre": "Various",
+    "host": "",
+    "summary": "An unlockable on-demand playlist earned by scanning four posters around La Perle and Crosstown in Vice City.",
+    "song_count": 0,
+    "songs": [],
+    "description": "PowerPyx places the four posters at Aunt Zola's Soul Food, TWA Ponya Tattoo and the Drip Drops clothing store in La Perle, and in a recording booth at the Jack of Hearts club in Crosstown.",
+    "image": ""
+  },
+  {
+    "id": "the-vault-radio",
+    "name": "The Vault Radio",
+    "genre": "Electronic, rave",
+    "host": "",
+    "summary": "An unlockable station tied to The Vault nightclub in Vice City, added to the radio list by scanning a poster inside the club.",
+    "song_count": 0,
+    "songs": [],
+    "description": "PowerPyx says a single red poster just past the entrance of The Vault nightclub in Downtown Vice City unlocks it, after which it appears under Radio as The Vault.",
+    "image": ""
+  },
+  {
+    "id": "the-wipe",
+    "name": "The Wipe",
+    "genre": "Talk",
+    "host": "",
+    "summary": "A talk station in the released game about the absurd side of life in Leonida.",
+    "song_count": 0,
+    "songs": [],
+    "description": "GameSpot says it offers trivia about Leonida, including odd goings-on a player may not have come across yet. CULTR calls it podcast-style talk.",
+    "image": ""
+  },
+  {
+    "id": "v-rock",
+    "name": "V-Rock",
+    "genre": "Classic rock",
+    "host": "",
+    "summary": "The rock station from Grand Theft Auto: Vice City returns in the released game, now leaning to classic rock rather than heavy metal.",
+    "song_count": 15,
+    "songs": [
+      {
+        "artist": "Bon Jovi",
+        "title": "Runaway"
+      },
+      {
+        "artist": "The Rolling Stones",
+        "title": "Emotional Rescue"
+      },
+      {
+        "artist": "Huey Lewis & The News",
+        "title": "I Want A New Drug"
+      },
+      {
+        "artist": "Lindsey Buckingham",
+        "title": "Go Insane"
+      },
+      {
+        "artist": "Van Halen",
+        "title": "Panama"
+      },
+      {
+        "artist": "Poison",
+        "title": "Nothin' But A Good Time"
+      },
+      {
+        "artist": "Eric Clapton",
+        "title": "Cocaine"
+      },
+      {
+        "artist": "Harry Nilsson",
+        "title": "Jump Into the Fire"
+      },
+      {
+        "artist": "The Who",
+        "title": "Bargain"
+      },
+      {
+        "artist": "Eddie Money",
+        "title": "Take Me Home Tonight"
+      },
+      {
+        "artist": "John Mellencamp",
+        "title": "Jack and Diane"
+      },
+      {
+        "artist": "Motley Crue",
+        "title": "Dr"
+      },
+      {
+        "artist": "Pete Townshend",
+        "title": "Let My Love Open the Door"
+      },
+      {
+        "artist": "Loverboy",
+        "title": "Lovin' Every Minute of It"
+      },
+      {
+        "artist": "KISS",
+        "title": "Sure Know Something."
+      }
+    ],
+    "description": "GameSpot says it keeps its vulture logo. Metal has moved to The Chamber 106.6.",
+    "image": "assets/images/music/v-rock.jpg"
+  },
+  {
+    "id": "vcrr",
+    "name": "VCRR",
+    "genre": "Modern rap",
+    "host": "",
+    "summary": "The modern rap station in the released game, listed by GameSpot, CULTR and The Big Lead.",
+    "song_count": 33,
+    "songs": [
+      {
+        "artist": "BunnaB",
+        "title": "Go Go Go"
+      },
+      {
+        "artist": "Drake",
+        "title": "Nokia"
+      },
+      {
+        "artist": "Gunna",
+        "title": "Count Up"
+      },
+      {
+        "artist": "Pooh Shiesty",
+        "title": "Got Dat"
+      },
+      {
+        "artist": "Offset",
+        "title": "I Just Came To Pop It"
+      },
+      {
+        "artist": "Denzel Curry",
+        "title": "Fla Flow"
+      },
+      {
+        "artist": "Lil Uzi Vert",
+        "title": "Bad and Boujee"
+      },
+      {
+        "artist": "Young Nudy",
+        "title": "Don Da Da"
+      },
+      {
+        "artist": "French Montana & Swae Lee",
+        "title": "Unforgettable"
+      },
+      {
+        "artist": "Cardi B",
+        "title": "Don't Chart"
+      },
+      {
+        "artist": "Playboi Carti",
+        "title": "Ahh Yea"
+      },
+      {
+        "artist": "Kodak Black & Don Toliver",
+        "title": "Let's Rock"
+      },
+      {
+        "artist": "Travis Scott",
+        "title": "RHYNO"
+      },
+      {
+        "artist": "Future & Metro Boomin",
+        "title": "That's It"
+      },
+      {
+        "artist": "Tee Grizzley",
+        "title": "IKYFL."
+      },
+      {
+        "artist": "Real Boston Richey",
+        "title": "Help Me"
+      },
+      {
+        "artist": "Drake",
+        "title": "Nonstop"
+      },
+      {
+        "artist": "Quavo & Rob49",
+        "title": "One of Them Ones"
+      },
+      {
+        "artist": "Future",
+        "title": "Xanny Family"
+      },
+      {
+        "artist": "Pop Smoke",
+        "title": "Dior"
+      },
+      {
+        "artist": "BossMan Dlow",
+        "title": "Mr"
+      },
+      {
+        "artist": "Travis Scott",
+        "title": "Gass"
+      },
+      {
+        "artist": "XXXTentacion",
+        "title": "Roll in Peace"
+      },
+      {
+        "artist": "Latto & City Girls",
+        "title": "Bills Paid"
+      },
+      {
+        "artist": "Sexyy Red",
+        "title": "Whatchu Kno About Me"
+      },
+      {
+        "artist": "Young Thug",
+        "title": "Digits"
+      },
+      {
+        "artist": "Zoey Dollaz",
+        "title": "Blow a Check"
+      },
+      {
+        "artist": "Central Cee",
+        "title": "Rock N Roll"
+      },
+      {
+        "artist": "Famous Sally & YB",
+        "title": "Wassup Gway"
+      },
+      {
+        "artist": "Flo Milli",
+        "title": "Go Shorty"
+      },
+      {
+        "artist": "SoFaygo",
+        "title": "Cashout"
+      },
+      {
+        "artist": "310babii, Blueface & Tyga",
+        "title": "Soak City"
+      },
+      {
+        "artist": "21 Savage",
+        "title": "Cookin."
+      }
+    ],
+    "description": "Songs GameSpot reports hearing on it: BunnaB - Go Go Go; Drake - Nokia; Gunna - Count Up; Pooh Shiesty - Got Dat; Offset - I Just Came To Pop It; Denzel Curry - Fla Flow; Migos ft. Lil Uzi Vert - Bad and Boujee; Young Nudy - Don Da Da; French Montana & Swae Lee - Unforgettable; Cardi B - Don't Chart; Playboi Carti - Ahh Yea; Kodak Black & Don Toliver - Let's Rock; Travis Scott - RHYNO; Yung Lean ft. Future & Metro Boomin - That's It; Tee Grizzley - IKYFL.",
+    "image": ""
+  },
+  {
+    "id": "vice-city-fm",
+    "name": "Vice City FM",
+    "genre": "1980s pop and new wave",
+    "host": "",
+    "summary": "A station of 1980s pop and new wave, confirmed in the released game by GameSpot, CULTR and The Big Lead.",
+    "song_count": 10,
+    "songs": [
+      {
+        "artist": "Stevie Nicks",
+        "title": "Wild Heart"
+      },
+      {
+        "artist": "Echo & The Bunnymen",
+        "title": "Lips Like Sugar"
+      },
+      {
+        "artist": "Curiosity Killed the Cat",
+        "title": "Name and Number"
+      },
+      {
+        "artist": "Feargal Sharkey",
+        "title": "A Good Heart"
+      },
+      {
+        "artist": "New Order",
+        "title": "Thieves Like Us"
+      },
+      {
+        "artist": "Bryan Ferry",
+        "title": "Kiss and Tell"
+      },
+      {
+        "artist": "Billy Ocean",
+        "title": "Loverboy"
+      },
+      {
+        "artist": "Johnny Hates Jazz",
+        "title": "Shattered Dreams"
+      },
+      {
+        "artist": "Jermaine Stewart",
+        "title": "We Don't Have To Take Our Clothes Off"
+      },
+      {
+        "artist": "Culture Club",
+        "title": "Miss Me Blind."
+      }
+    ],
+    "description": "GameSpot notes the station had been seen on a real-world advert before launch. Rockstar's own pre-launch pages did not list it.",
+    "image": ""
+  },
+  {
+    "id": "wktt",
+    "name": "WKTT",
+    "genre": "Conservative talk",
+    "host": "",
+    "summary": "A conservative talk station, short for We Know The Truth, that returns from Grand Theft Auto IV in the released game.",
+    "song_count": 0,
+    "songs": [],
+    "description": "GameSpot says its logo has a bald eagle and a flag and that it carries the series' call-in satire.",
+    "image": ""
+  },
+  {
+    "id": "worldwide-fm",
+    "name": "Worldwide FM",
+    "genre": "World music, jazz and global club",
+    "host": "",
+    "summary": "Worldwide FM returns from Grand Theft Auto V and GTA Online in the released game, according to GameSpot.",
+    "song_count": 10,
+    "songs": [
+      {
+        "artist": "Warrior Queen and Killa P",
+        "title": "Slope VIP"
+      },
+      {
+        "artist": "Dongurizu",
+        "title": "Yoppa Ratta"
+      },
+      {
+        "artist": "Samtheman",
+        "title": "Brasil de Capoeira"
+      },
+      {
+        "artist": "Cloud One",
+        "title": "Atmosphere Strut"
+      },
+      {
+        "artist": "Jamiroquai",
+        "title": "Smile"
+      },
+      {
+        "artist": "Garfield Fleming",
+        "title": "Don't Send Me Away"
+      },
+      {
+        "artist": "Roberta Flack",
+        "title": "The First Time Ever I Saw Your Face"
+      },
+      {
+        "artist": "Atmos Blaq",
+        "title": "Skhaftin Saka Fonque"
+      },
+      {
+        "artist": "4hero",
+        "title": "Star Chasers."
+      },
+      {
+        "artist": "Moses Ideka & Phil",
+        "title": "Do It for You."
+      }
+    ],
+    "description": "GameSpot describes it as world music and jazz; CULTR and The Big Lead describe it as global club music.",
+    "image": ""
+  }
+]
