@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Teko:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <link rel="stylesheet" href="assets/css/style.css?v=5.1">
+  <link rel="stylesheet" href="assets/css/style.css?v=5.3">
   <link rel="canonical" href="https://vicecityhub.eu/vehicles.html">
   <meta name="keywords" content="GTA 6 vehicles, GTA VI cars, GTA 6 car list, GTA 6 real cars, GTA 6 supercars, GTA 6 Grotti Cheetah, Bravado Banshee GTA 6, Pfister Comet GTA 6, GTA 6 vehicle stats, ViceCityHub">
   <meta name="author" content="ViceCityHub.eu">
@@ -62,7 +62,7 @@
     <div class="page-header-strip">
       <div>
         <h1 class="page-title">
-          <i class="fa-solid fa-car-side" style="color: var(--accent-pink);"></i> GTA VI Vehicles Database
+          <img src="assets/images/icons/icon-vehicles.png" alt="Vehicles" style="width: 28px; height: 28px; object-fit: contain; vertical-align: -5px; margin-right: 8px;"> GTA VI Vehicles Database
         </h1>
         <p class="page-desc">
           Catalog of over 600 confirmed vehicles in Grand Theft Auto VI. Compare real-life counterparts, in-game performance stats, prices, manufacturers, and spawn locations across Leonida.
@@ -80,26 +80,22 @@
           <select id="vehicle-sort-select" class="catalog-sort-select" aria-label="Sort vehicles">
             <option value="name-asc">Sort: Name (A - Z)</option>
             <option value="name-desc">Sort: Name (Z - A)</option>
-            <option value="speed-desc">Sort: Top Speed</option>
-            <option value="accel-desc">Sort: Acceleration</option>
-            <option value="handling-desc">Sort: Handling</option>
+            <option value="speed-desc">Sort: Fastest First</option>
+            <option value="accel-desc">Sort: Best Acceleration</option>
+            <option value="handling-desc">Sort: Best Handling</option>
+            <option value="price-asc">Sort: Price (Low to High)</option>
+            <option value="price-desc">Sort: Price (High to Low)</option>
           </select>
         </div>
 
-        <div class="catalog-chips-bar" role="tablist" aria-label="Filter vehicles by class">
+        <div class="catalog-chips-bar" role="tablist" aria-label="Filter vehicles">
           <button class="filter-chip active" data-category="all" role="tab">All</button>
-          <button class="filter-chip" data-category="Super" role="tab">Super</button>
+          <button class="filter-chip" data-category="fastest" role="tab">Fastest</button>
+          <button class="filter-chip" data-category="Super" role="tab">Supercars</button>
           <button class="filter-chip" data-category="Sports" role="tab">Sports</button>
           <button class="filter-chip" data-category="Muscle" role="tab">Muscle</button>
-          <button class="filter-chip" data-category="Sedans" role="tab">Sedans</button>
-          <button class="filter-chip" data-category="SUVs" role="tab">SUVs</button>
-          <button class="filter-chip" data-category="Off-Road" role="tab">Off-Road</button>
           <button class="filter-chip" data-category="Motorcycles" role="tab">Motorcycles</button>
-          <button class="filter-chip" data-category="Boats" role="tab">Boats</button>
-          <button class="filter-chip" data-category="Helicopters" role="tab">Helicopters</button>
-          <button class="filter-chip" data-category="Planes" role="tab">Planes</button>
-          <button class="filter-chip" data-category="Emergency" role="tab">Emergency</button>
-          <button class="filter-chip" data-category="Commercial" role="tab">Commercial</button>
+          <button class="filter-chip" data-category="boats-aircraft" role="tab">Boats &amp; Aircraft</button>
         </div>
       </div>
 
@@ -149,6 +145,6 @@
   </footer>
 
   <script src="assets/js/app.js?v=4.5"></script>
-  <script src="assets/js/vehicles.js?v=1.0"></script>
+  <script src="assets/js/vehicles.js?v=1.1"></script>
 </body>
 </html>

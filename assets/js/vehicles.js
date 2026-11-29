@@ -85,9 +85,22 @@ document.addEventListener('DOMContentLoaded', () => {
     `;
   }
 
+  function parsePrice(p) {
+    if (!p) return 0;
+    return parseInt(String(p).replace(/[^0-9]/g, ''), 10) || 0;
+  }
+
   function getFilteredAndSorted() {
     let list = allVehicles.filter(item => {
-      const matchCat = currentCategory === 'all' || item.category === currentCategory;
+      let matchCat = true;
+      if (currentCategory === 'fastest') {
+        matchCat = (item.speed || 0) >= 7.0;
+      } else if (currentCategory === 'boats-aircraft') {
+        matchCat = item.category === 'Boats' || item.category === 'Helicopters' || item.category === 'Planes';
+      } else if (currentCategory !== 'all') {
+        matchCat = item.category === currentCategory;
+      }
+
       if (!matchCat) return false;
       if (!searchQuery) return true;
       const q = searchQuery;
@@ -106,6 +119,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (currentSort === 'speed-desc') return (b.speed || 0) - (a.speed || 0);
       if (currentSort === 'accel-desc') return (b.acceleration || 0) - (a.acceleration || 0);
       if (currentSort === 'handling-desc') return (b.handling || 0) - (a.handling || 0);
+      if (currentSort === 'price-asc') return (parsePrice(a.price) || 999999999) - (parsePrice(b.price) || 999999999);
+      if (currentSort === 'price-desc') return parsePrice(b.price) - parsePrice(a.price);
       return 0;
     });
 
@@ -145,6 +160,10 @@ document.addEventListener('DOMContentLoaded', () => {
       chips.forEach(c => c.classList.remove('active'));
       chip.classList.add('active');
       currentCategory = chip.dataset.category || 'all';
+      if (currentCategory === 'fastest') {
+        currentSort = 'speed-desc';
+        if (sortSelect) sortSelect.value = 'speed-desc';
+      }
       displayedCount = PAGE_SIZE;
       updateView();
     });

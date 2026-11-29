@@ -32,6 +32,8 @@
 
   
   --transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+  --surface-card: #161b22;
+  --transition-fast: 0.15s ease;
 }
 
 
@@ -178,7 +180,6 @@ img {
 
 .mobile-brand-link:hover .mobile-brand-logo,
 .mobile-brand-link:active .mobile-brand-logo {
-  transform: scale(1.08);
   opacity: 0.95;
 }
 
@@ -3306,7 +3307,6 @@ body.page-map-view {
 }
 
 .hex-swatch:hover {
-  transform: scale(1.12);
   border-color: #ffffff;
 }
 
@@ -3793,7 +3793,6 @@ body.page-map-view {
 .btn-google-auth:hover {
   background: #f9fafb;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-  transform: translateY(-1px);
   color: #111827;
 }
 
@@ -4437,8 +4436,8 @@ body.page-map-view {
 }
 
 .seo-card:hover {
-  border-color: rgba(255, 42, 133, 0.4);
-  transform: translateY(-2px);
+  border-color: var(--accent-pink);
+  box-shadow: 0 0 14px rgba(255, 42, 133, 0.35);
 }
 
 .seo-card h4 {
@@ -4545,18 +4544,19 @@ body.page-map-view {
 }
 
 .catalog-card {
-  background: var(--surface-card);
+  background: #161b22;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  transition: transform 0.15s ease, border-color 0.15s ease;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .catalog-card:hover {
   border-color: var(--accent-pink);
-  transform: translateY(-2px);
+  box-shadow: 0 0 16px rgba(255, 42, 133, 0.35);
 }
 
 .catalog-card-media {
@@ -4574,11 +4574,10 @@ body.page-map-view {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.25s ease;
 }
 
 .catalog-card:hover .catalog-card-img {
-  transform: scale(1.03);
+  transform: none;
 }
 
 .catalog-card-badge {
@@ -4663,7 +4662,7 @@ body.page-map-view {
 
 .catalog-stat-fill {
   height: 100%;
-  background: linear-gradient(90deg, var(--accent-cyan), var(--accent-pink));
+  background: var(--accent-pink);
   border-radius: 3px;
 }
 
@@ -4806,20 +4805,21 @@ body.page-map-view {
 }
 
 .database-hub-card {
-  background: var(--surface-card);
+  background: #161b22;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
   padding: 28px 24px;
   display: flex;
   flex-direction: column;
   text-decoration: none;
-  transition: transform 0.15s ease, border-color 0.15s ease;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
   position: relative;
 }
 
 .database-hub-card:hover {
   border-color: var(--accent-pink);
-  transform: translateY(-2px);
+  box-shadow: 0 0 16px rgba(255, 42, 133, 0.35);
 }
 
 .database-hub-icon-row {
@@ -4830,15 +4830,22 @@ body.page-map-view {
 }
 
 .database-hub-icon-circle {
-  width: 48px;
-  height: 48px;
-  border-radius: var(--radius-sm);
-  background: rgba(255, 255, 255, 0.04);
+  width: 52px;
+  height: 52px;
+  border-radius: 8px;
+  background: #21262d;
   border: 1px solid var(--border-light);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 1.25rem;
+}
+
+.database-hub-icon-img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  display: block;
 }
 
 .database-hub-badge {
@@ -4848,9 +4855,9 @@ body.page-map-view {
   letter-spacing: 0.04em;
   padding: 4px 10px;
   border-radius: 4px;
-  border: 1px solid var(--border-light);
-  background: rgba(255, 255, 255, 0.03);
-  color: var(--accent-cyan);
+  border: 1px solid rgba(255, 42, 133, 0.3);
+  background: rgba(255, 42, 133, 0.08);
+  color: var(--accent-pink);
 }
 
 .database-hub-title {

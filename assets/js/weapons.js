@@ -85,6 +85,11 @@ document.addEventListener('DOMContentLoaded', () => {
     `;
   }
 
+  function parsePrice(p) {
+    if (!p) return 0;
+    return parseInt(String(p).replace(/[^0-9]/g, ''), 10) || 0;
+  }
+
   function getFilteredAndSorted() {
     let list = allWeapons.filter(item => {
       const matchCat = currentCategory === 'all' || item.category === currentCategory;
@@ -106,6 +111,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (currentSort === 'damage-desc') return (b.damage || 0) - (a.damage || 0);
       if (currentSort === 'accuracy-desc') return (b.accuracy || 0) - (a.accuracy || 0);
       if (currentSort === 'range-desc') return (b.range || 0) - (a.range || 0);
+      if (currentSort === 'price-asc') return (parsePrice(a.price) || 999999999) - (parsePrice(b.price) || 999999999);
+      if (currentSort === 'price-desc') return parsePrice(b.price) - parsePrice(a.price);
       return 0;
     });
 
