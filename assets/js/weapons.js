@@ -40,8 +40,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function renderCard(w) {
     const hasStats = (w.damage !== null || w.accuracy !== null || w.range !== null || w.handling !== null);
-    const imgSrc = w.image || 'assets/brand/favicon-512x512.png';
-    const fallbackSrc = 'assets/brand/favicon-512x512.png';
+    const imgSrc = w.image || 'assets/brand/favicon-128x128.webp';
+    const fallbackSrc = 'assets/brand/favicon-128x128.webp';
 
     let statsHtml = '';
     if (hasStats) {
@@ -92,7 +92,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function getFilteredAndSorted() {
     let list = allWeapons.filter(item => {
-      const matchCat = currentCategory === 'all' || item.category === currentCategory;
+      let matchCat = true;
+      if (currentCategory === 'Throwable') {
+        matchCat = item.category === 'Throwable' || (/knife|blade|grenade|molotov|bomb|throw/i.test(item.name + ' ' + (item.raw_class || '') + ' ' + (item.summary || '')) && item.category !== 'Heavy');
+      } else if (currentCategory === 'Equipment') {
+        matchCat = item.category === 'Equipment' || item.category === 'Other';
+      } else if (currentCategory !== 'all') {
+        matchCat = item.category === currentCategory;
+      }
       if (!matchCat) return false;
       if (!searchQuery) return true;
       const q = searchQuery;
@@ -184,7 +191,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  fetch('assets/data/weapons.json?v=1.1')
+  fetch('assets/data/weapons.json?v=1.2')
     .then(r => r.ok ? r.json() : [])
     .then(data => {
       allWeapons = Array.isArray(data) ? data : [];
