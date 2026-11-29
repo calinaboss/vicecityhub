@@ -184,7 +184,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  fetch('assets/data/weapons.json')
+  fetch('assets/data/weapons.json?v=1.1')
     .then(r => r.ok ? r.json() : [])
     .then(data => {
       allWeapons = Array.isArray(data) ? data : [];

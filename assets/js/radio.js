@@ -31,8 +31,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function renderCard(r) {
-    const imgSrc = r.image || 'assets/brand/favicon-512x512.png';
-    const fallbackSrc = 'assets/brand/favicon-512x512.png';
+    const imgSrc = r.image || 'assets/brand/favicon-128x128.webp';
+    const fallbackSrc = 'assets/brand/favicon-128x128.webp';
     const genreCat = getGenreCategory(r.genre);
     const hasSongs = Array.isArray(r.songs) && r.songs.length > 0;
 
@@ -174,7 +174,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  fetch('assets/data/radios.json')
+  fetch('assets/data/radios.json?v=1.1')
     .then(r => r.ok ? r.json() : [])
     .then(data => {
       allRadios = Array.isArray(data) ? data : [];

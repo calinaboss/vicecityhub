@@ -4446,7 +4446,6 @@ body.page-map-view {
 
 .seo-card:hover {
   border-color: var(--accent-pink);
-  box-shadow: 0 0 14px rgba(255, 42, 133, 0.35);
 }
 
 .seo-card h4 {
@@ -4565,7 +4564,6 @@ body.page-map-view {
 
 .catalog-card:hover {
   border-color: var(--accent-pink);
-  box-shadow: 0 0 16px rgba(255, 42, 133, 0.35);
 }
 
 .catalog-card-media {
@@ -4828,7 +4826,6 @@ body.page-map-view {
 
 .database-hub-card:hover {
   border-color: var(--accent-pink);
-  box-shadow: 0 0 16px rgba(255, 42, 133, 0.35);
 }
 
 .database-hub-icon-row {
@@ -4855,6 +4852,12 @@ body.page-map-view {
   height: 32px;
   object-fit: contain;
   display: block;
+}
+
+.database-hub-count {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-muted);
 }
 
 .database-hub-badge {
@@ -4968,7 +4971,6 @@ body.page-map-view {
 
 .tool-strip-card:hover {
   border-color: var(--accent-pink);
-  box-shadow: 0 0 12px rgba(255, 42, 133, 0.3);
 }
 
 .tool-strip-icon {
@@ -5013,4 +5015,15 @@ body.page-map-view {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+@media (max-width: 640px) {
+  .site-tools-strip {
+    margin: 24px 12px 16px;
+    padding: 16px 12px;
+    width: calc(100% - 24px);
+  }
+  .tools-strip-grid {
+    grid-template-columns: 1fr;
+  }
 }

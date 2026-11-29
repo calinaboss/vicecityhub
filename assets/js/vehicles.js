@@ -196,7 +196,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  fetch('assets/data/vehicles.json')
+  fetch('assets/data/vehicles.json?v=1.1')
     .then(r => r.ok ? r.json() : [])
     .then(data => {
       allVehicles = Array.isArray(data) ? data : [];
