@@ -218,15 +218,13 @@ document.addEventListener('DOMContentLoaded', () => {
       if (isVideo) {
         mediaHtml = `
           <div class="post-media-container post-video-wrap">
-            <video src="${escapeHtml(mUrl)}" class="post-video-player" controls playsinline preload="metadata" width="676" height="380"></video>
+            <video src="${escapeHtml(mUrl)}" class="post-video-player" controls playsinline preload="metadata"></video>
           </div>
         `;
       } else {
-        const isFirst = (postIndex === 0);
-        const loadingAttr = isFirst ? 'fetchpriority="high"' : 'loading="lazy"';
         mediaHtml = `
           <div class="post-media-container" data-full-img="${escapeHtml(mUrl)}" title="Click to view full screen (drag to pan, scroll to zoom)">
-            <img src="${escapeHtml(mUrl)}" alt="${escapeHtml(post.title || 'Feed image')}" ${loadingAttr} width="676" height="380">
+            <img src="${escapeHtml(mUrl)}" alt="${escapeHtml(post.title || 'Feed image')}" loading="lazy">
           </div>
         `;
       }
@@ -238,7 +236,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <article class="post-card ${isPinnedClass}" data-id="${post.id}">
           <div class="post-header">
             <a href="profile.html?u=${encodeURIComponent(post.username || 'vicecityhub')}" class="post-author-box">
-              <img class="post-avatar" src="${escapeHtml(post.avatar || 'assets/brand/favicon-64x64.webp')}" alt="${escapeHtml(post.author || 'ViceCityHub')}" width="40" height="40">
+              <img class="post-avatar" src="${escapeHtml(post.avatar || 'assets/brand/favicon-512x512.png')}" alt="${escapeHtml(post.author || 'ViceCityHub')}">
               <div class="post-author-info">
                 <div class="author-name-row">
                   <span class="author-username">${escapeHtml(post.author || 'ViceCityHub')}</span>
@@ -275,7 +273,7 @@ document.addEventListener('DOMContentLoaded', () => {
       <article class="post-card ${isPinnedClass}" data-id="${post.id}">
         <div class="post-header">
           <a href="profile.html?u=${encodeURIComponent(post.username || post.author)}" class="post-author-box" title="View @${escapeHtml(post.username)} profile">
-            <img class="post-avatar" src="${escapeHtml(post.avatar || 'assets/brand/favicon-64x64.webp')}" alt="${escapeHtml(post.author)}" width="40" height="40">
+            <img class="post-avatar" src="${escapeHtml(post.avatar || 'assets/brand/favicon-192x192.png')}" alt="${escapeHtml(post.author)}">
             <div class="post-author-info">
               <div class="author-name-row">
                 ${pinBadge}
