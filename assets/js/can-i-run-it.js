@@ -74,13 +74,23 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  function matchHardware(item, query) {
+    if (!query) return true;
+    const rawQ = query.toLowerCase().trim();
+    const tokens = rawQ.replace(/[-_]/g, ' ').split(/\s+/).filter(Boolean);
+    if (!tokens.length) return true;
+    const rawSearchable = (item.name + ' ' + item.id + ' ' + (item.vendor || '')).toLowerCase();
+    const spaceSearchable = rawSearchable.replace(/[-_]/g, ' ');
+    const combined = rawSearchable + ' ' + spaceSearchable;
+    return tokens.every(token => combined.includes(token));
+  }
+
   function renderSuggestions(container, defaultList, query, allItems, selectEl, searchInput, placeholder) {
     if (!container) return;
     container.innerHTML = '';
     let chips = [];
     if (query && query.trim().length > 0) {
-      const q = query.toLowerCase().trim();
-      const matches = allItems.filter(i => i.name.toLowerCase().includes(q) || i.id.toLowerCase().includes(q));
+      const matches = allItems.filter(i => matchHardware(i, query));
       chips = matches.slice(0, 5).map(m => {
         let shortName = m.name
           .replace(/^(NVIDIA GeForce|AMD Radeon|Intel Core|AMD Ryzen)\s+/i, '')
@@ -126,7 +136,7 @@ document.addEventListener('DOMContentLoaded', () => {
       populateSelect(selectEl, items, placeholder);
       return;
     }
-    const filtered = items.filter(i => i.name.toLowerCase().includes(q) || (i.vendor && i.vendor.toLowerCase().includes(q)));
+    const filtered = items.filter(i => matchHardware(i, q));
     populateSelect(selectEl, filtered, placeholder);
     if (filtered.length > 0) {
       selectEl.value = filtered[0].id;
