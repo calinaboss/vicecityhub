@@ -358,7 +358,7 @@ export async function onRequest(context) {
   <script type="application/ld+json">${safeJsonLd(discussionSchema)}</script>
   <script type="application/ld+json">${safeJsonLd(breadcrumbsSchema)}</script>
 
-  <script src="/assets/js/analytics.js?v=4.4"></script>
+  <script src="/assets/js/analytics.js?v=4.5"></script>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-576B86L9"></script>
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3729233023466811" crossorigin="anonymous"></script>
 </head>

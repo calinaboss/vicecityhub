@@ -1,7 +1,61 @@
 (function () {
+  var isExcluded = false;
+
+  try {
+    var params = new URLSearchParams(window.location.search);
+    if (params.has('vch_no_track') || params.has('notrack')) {
+      localStorage.setItem('vch_exclude_analytics', '1');
+      if (window.history && window.history.replaceState) {
+        var cleanUrl = window.location.pathname + (window.location.hash || '');
+        window.history.replaceState({}, document.title, cleanUrl);
+      }
+    } else if (params.has('vch_track')) {
+      localStorage.removeItem('vch_exclude_analytics');
+      if (window.history && window.history.replaceState) {
+        var cleanUrl = window.location.pathname + (window.location.hash || '');
+        window.history.replaceState({}, document.title, cleanUrl);
+      }
+    }
+  } catch (e) {}
+
+  try {
+    if (localStorage.getItem('vch_exclude_analytics') === '1') {
+      isExcluded = true;
+    }
+    var userRaw = localStorage.getItem('vicecityhub_user');
+    if (userRaw) {
+      var u = JSON.parse(userRaw);
+      if (u && (u.role === 'admin' || u.is_admin || u.isAdmin)) {
+        isExcluded = true;
+      }
+    }
+  } catch (e) {}
+
+  var host = window.location.hostname;
+  if (host === 'localhost' || host === '127.0.0.1' || host === '0.0.0.0' || host.endsWith('.local')) {
+    isExcluded = true;
+  }
+
   window.dataLayer = window.dataLayer || [];
   function gtag() { window.dataLayer.push(arguments); }
   window.gtag = gtag;
+
+  if (isExcluded) {
+    window['ga-disable-GTM-576B86L9'] = true;
+    window['ga-disable-analytics'] = true;
+    window['vch_analytics_excluded'] = true;
+
+    gtag('consent', 'default', {
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+      analytics_storage: 'denied'
+    });
+
+    window.vchInitAds = function () {};
+    window.vchOpenConsentSettings = function () {};
+    return;
+  }
 
   gtag('consent', 'default', {
     ad_storage: 'granted',
@@ -28,6 +82,7 @@
       });
     } catch (e) {}
   }
+
   window.vchInitAds = initAdSenseUnits;
   window.vchOpenConsentSettings = function () {};
 
