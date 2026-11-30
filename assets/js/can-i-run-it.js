@@ -27,8 +27,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const bottleneckBar = document.getElementById('bottleneck-bar');
   const bottleneckDesc = document.getElementById('bottleneck-desc');
 
-  const presetButtons = document.querySelectorAll('.benchmark-preset-btn');
-
   const defaultPopularCPUs = [
     { label: '7800X3D', match: '7800x3d' },
     { label: '13600K', match: '13600k' },
@@ -142,50 +140,6 @@ document.addEventListener('DOMContentLoaded', () => {
       selectEl.value = filtered[0].id;
       calculatePerformance();
     }
-  }
-
-  function applyPresetConfig(presetKey) {
-    if (!hardwareData.gpus.length || !hardwareData.cpus.length) return;
-
-    if (presetKey === 'console') {
-      if (gpuSelect) gpuSelect.value = 'rx-6700';
-      if (cpuSelect) cpuSelect.value = 'ryzen-7-3700x';
-      if (ramSelect) ramSelect.value = '16';
-      if (storageSelect) storageSelect.value = 'nvme';
-      if (resSelect) resSelect.value = '1440p';
-      if (presetSelect) presetSelect.value = 'high';
-      if (upscalerSelect) upscalerSelect.value = 'quality';
-    } else if (presetKey === 'budget') {
-      if (gpuSelect) gpuSelect.value = 'gtx-1660-super';
-      if (cpuSelect) cpuSelect.value = 'ryzen-5-3600';
-      if (ramSelect) ramSelect.value = '16';
-      if (storageSelect) storageSelect.value = 'sata';
-      if (resSelect) resSelect.value = '1080p';
-      if (presetSelect) presetSelect.value = 'medium';
-      if (upscalerSelect) upscalerSelect.value = 'quality';
-    } else if (presetKey === 'sweetspot') {
-      if (gpuSelect) gpuSelect.value = 'rtx-4070';
-      if (cpuSelect) cpuSelect.value = 'ryzen-5-7600x';
-      if (ramSelect) ramSelect.value = '32';
-      if (storageSelect) storageSelect.value = 'nvme';
-      if (resSelect) resSelect.value = '1440p';
-      if (presetSelect) presetSelect.value = 'high';
-      if (upscalerSelect) upscalerSelect.value = 'quality';
-    } else if (presetKey === 'enthusiast') {
-      if (gpuSelect) gpuSelect.value = 'rtx-4080-super';
-      if (cpuSelect) cpuSelect.value = 'ryzen-7-7800x3d';
-      if (ramSelect) ramSelect.value = '32';
-      if (storageSelect) storageSelect.value = 'nvme';
-      if (resSelect) resSelect.value = '4k';
-      if (presetSelect) presetSelect.value = 'ultra-rt';
-      if (upscalerSelect) upscalerSelect.value = 'quality';
-    }
-
-    presetButtons.forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.preset === presetKey);
-    });
-
-    calculatePerformance();
   }
 
   function calculatePerformance() {
@@ -423,11 +377,5 @@ document.addEventListener('DOMContentLoaded', () => {
   const triggers = [gpuSelect, cpuSelect, ramSelect, storageSelect, resSelect, presetSelect, upscalerSelect];
   triggers.forEach(el => {
     if (el) el.addEventListener('change', calculatePerformance);
-  });
-
-  presetButtons.forEach(btn => {
-    btn.addEventListener('click', () => {
-      applyPresetConfig(btn.dataset.preset);
-    });
   });
 });
