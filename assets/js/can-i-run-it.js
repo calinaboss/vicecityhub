@@ -211,60 +211,69 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const resMultipliers = {
       '1080p': 1.0,
-      '1440p': 0.70,
-      '4k': 0.44
+      '1440p': 0.75,
+      '4k': 0.48
     };
 
     const presetMultipliers = {
       'low': 1.35,
-      'medium': 1.15,
+      'medium': 1.18,
       'high': 1.0,
-      'ultra': 0.82,
-      'ultra-rt': 0.62
+      'ultra': 0.84,
+      'ultra-rt': 0.68
     };
 
     const upscalerMultipliers = {
       'native': 1.0,
-      'quality': 1.28,
-      'balanced': 1.42,
-      'performance': 1.62
+      'quality': 1.30,
+      'balanced': 1.45,
+      'performance': 1.65
     };
 
     const vramDemands = {
-      '1080p': { 'low': 4, 'medium': 6, 'high': 6, 'ultra': 8, 'ultra-rt': 10 },
-      '1440p': { 'low': 6, 'medium': 8, 'high': 8, 'ultra': 12, 'ultra-rt': 14 },
-      '4k': { 'low': 8, 'medium': 10, 'high': 12, 'ultra': 16, 'ultra-rt': 16 }
+      '1080p': { 'low': 4, 'medium': 6, 'high': 6, 'ultra': 8, 'ultra-rt': 8 },
+      '1440p': { 'low': 6, 'medium': 8, 'high': 8, 'ultra': 10, 'ultra-rt': 12 },
+      '4k': { 'low': 8, 'medium': 10, 'high': 12, 'ultra': 14, 'ultra-rt': 16 }
     };
 
-    let baseFps = (gpu.score * 0.42) * (resMultipliers[resolution] || 0.7) * (presetMultipliers[preset] || 1.0) * (upscalerMultipliers[upscaler] || 1.28);
+    const gpuBaseFps = gpu.score * 0.62;
+    const resFactor = resMultipliers[resolution] || 0.75;
+    const presetFactor = presetMultipliers[preset] || 1.0;
+    const upscalerFactor = upscalerMultipliers[upscaler] || 1.30;
 
-    const cpuCap = (cpu.score * 0.60) * (preset === 'low' ? 1.2 : 1.0);
-    const gpuWeight = 0.68;
-    const cpuWeight = 0.32;
-    let combinedFps = (baseFps * gpuWeight) + (cpuCap * cpuWeight);
+    let gpuDemandFps = gpuBaseFps * resFactor * presetFactor * upscalerFactor;
 
+    const cpuMaxFps = cpu.score * 0.65;
+    let finalFps = gpuDemandFps;
     let bottleneckPct = 0;
     let bottleneckText = '';
-    const ratio = gpu.score / cpu.score;
-    if (ratio > 1.35) {
-      bottleneckPct = Math.min(Math.round((ratio - 1.0) * 22), 48);
-      bottleneckText = `CPU bottleneck: Processor will cap maximum frames in crowded city scenes (${bottleneckPct}% limit).`;
-      combinedFps *= (1 - (bottleneckPct / 180));
-    } else if (ratio < 0.75) {
-      bottleneckPct = Math.min(Math.round((1.0 - ratio) * 26), 55);
-      bottleneckText = `GPU bottleneck: Graphics card is operating at full load while CPU has headroom (${bottleneckPct}% GPU bound).`;
+
+    if (gpuDemandFps > cpuMaxFps) {
+      const overshoot = gpuDemandFps - cpuMaxFps;
+      finalFps = cpuMaxFps + (overshoot * 0.12);
+      bottleneckPct = Math.min(65, Math.round(((gpuDemandFps - cpuMaxFps) / gpuDemandFps) * 100));
+      bottleneckText = `CPU bottleneck: Processor will limit frame rates in dense city scenes (${bottleneckPct}% CPU bound).`;
     } else {
-      bottleneckText = 'Balanced configuration: CPU and GPU load distributed evenly.';
+      finalFps = gpuDemandFps;
+      bottleneckPct = Math.min(55, Math.round(((cpuMaxFps - gpuDemandFps) / cpuMaxFps) * 55));
+      if (bottleneckPct > 20) {
+        bottleneckText = `GPU bound: Graphics card operating at full capacity while processor has headroom (${bottleneckPct}% headroom).`;
+      } else {
+        bottleneckText = 'Balanced system: CPU and GPU workloads are evenly matched.';
+      }
     }
 
     let ramPenalty = 1.0;
     let ramNotice = 'Optimal RAM';
     if (ramGb < 12) {
-      ramPenalty = 0.78;
+      ramPenalty = 0.85;
       ramNotice = 'Warning: Severe stuttering expected below 16GB RAM.';
     } else if (ramGb < 16) {
-      ramPenalty = 0.90;
+      ramPenalty = 0.92;
       ramNotice = '12GB RAM may experience occasional hitching.';
+    } else if (ramGb === 16 && resolution === '4k') {
+      ramPenalty = 0.95;
+      ramNotice = '16GB RAM: High capacity for 1080p/1440p; 32GB recommended for 4K.';
     } else if (ramGb >= 32) {
       ramNotice = '32GB+ RAM: Flawless background headroom.';
     } else {
@@ -274,10 +283,10 @@ document.addEventListener('DOMContentLoaded', () => {
     let storagePenalty = 1.0;
     let storageNotice = 'DirectStorage Ready';
     if (storage === 'hdd') {
-      storagePenalty = 0.82;
-      storageNotice = 'Warning: Mechanical HDD causes texture pop-in & slow streaming.';
+      storagePenalty = 0.94;
+      storageNotice = 'Warning: Mechanical HDD causes texture pop-in & heavy 1% low stutter.';
     } else if (storage === 'sata') {
-      storagePenalty = 0.96;
+      storagePenalty = 0.98;
       storageNotice = 'SATA SSD: Adequate streaming speeds.';
     } else {
       storageNotice = 'NVMe SSD: Rapid direct asset streaming.';
@@ -287,17 +296,20 @@ document.addEventListener('DOMContentLoaded', () => {
     let vramNotice = `${gpu.vram}GB VRAM`;
     if (gpu.vram < requiredVram) {
       const vramDeficit = requiredVram - gpu.vram;
-      combinedFps *= Math.max(0.65, 1 - (vramDeficit * 0.08));
+      const vramPenalty = Math.max(0.75, 1.0 - (vramDeficit * 0.05));
+      finalFps *= vramPenalty;
       vramNotice = `Warning: ${requiredVram}GB VRAM needed. Texture drops likely.`;
     }
 
-    combinedFps = combinedFps * ramPenalty * storagePenalty;
-    const finalFps = Math.max(12, Math.round(combinedFps));
-    const minFps = Math.max(8, Math.round(finalFps * 0.78));
-    const maxFps = Math.round(finalFps * 1.14);
+    finalFps = finalFps * ramPenalty * storagePenalty;
+    const avgFps = Math.max(14, Math.round(finalFps));
+
+    const lowMultiplier = storage === 'hdd' ? 0.52 : (ramGb < 16 ? 0.65 : 0.80);
+    const minFps = Math.max(8, Math.round(avgFps * lowMultiplier));
+    const maxFps = Math.round(avgFps * 1.15);
 
     if (fpsNumber) {
-      fpsNumber.textContent = `${finalFps} FPS`;
+      fpsNumber.textContent = `${avgFps} FPS`;
     }
 
     if (fpsRange) {
@@ -306,22 +318,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (verdictPill && verdictSummary) {
       verdictPill.className = 'verdict-pill';
-      if (finalFps >= 90) {
+      if (avgFps >= 80) {
         verdictPill.classList.add('ultra');
-        verdictPill.textContent = 'Enthusiast Tier';
+        verdictPill.textContent = 'Enthusiast Tier (80+ FPS)';
         verdictSummary.textContent = 'Silky smooth high-refresh gameplay with maximum visual fidelity.';
-      } else if (finalFps >= 60) {
+      } else if (avgFps >= 60) {
         verdictPill.classList.add('recommended');
         verdictPill.textContent = '60+ FPS Recommended';
         verdictSummary.textContent = 'Comfortable competitive console-surpassing performance.';
-      } else if (finalFps >= 40) {
+      } else if (avgFps >= 40) {
         verdictPill.classList.add('playable');
-        verdictPill.textContent = 'Playable (30 - 55 FPS)';
+        verdictPill.textContent = 'Playable (40 - 59 FPS)';
         verdictSummary.textContent = 'Solid playable performance on par with current-gen base consoles.';
       } else {
         verdictPill.classList.add('struggle');
-        verdictPill.textContent = 'Below Target';
-        verdictSummary.textContent = 'Significant frame drops expected. Lower resolution or upscaler recommended.';
+        verdictPill.textContent = 'Below 40 FPS';
+        verdictSummary.textContent = 'Significant frame drops expected. Lower resolution or set upscaler to Performance.';
       }
     }
 
