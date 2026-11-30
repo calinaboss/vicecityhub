@@ -3,51 +3,80 @@
 Canonical Domain: https://vicecityhub.eu
 Interactive Map Domain: https://map.vicecityhub.eu
 Contact & Support: info@vicecityhub.eu
-Primary Topics: Grand Theft Auto VI (GTA 6 / GTA VI), Vice City, State of Leonida, Interactive Map Coordinates, GTA 6 Discord Servers Directory, GTA 6 PS5 & Xbox Series X/S Cheat Codes, GTA 6 Community Discussions.
+Primary Topics: Grand Theft Auto VI (GTA 6 / GTA VI), Vice City, State of Leonida, Interactive Map Coordinates, GTA 6 Hardware Requirements, PC Port Recompilation Tracker, FPS Estimator, Database (Vehicles, Weapons, Radio Stations), Discord Directory, PS5 & Xbox Series X/S Cheat Codes, Video Tutorials.
 
 ---
 
 ## 1. Platform Overview
-ViceCityHub.eu is the comprehensive community hub for Grand Theft Auto VI (GTA 6). It provides four core resources for players worldwide:
-1. **Community Feed (`https://vicecityhub.eu/index.html`)**: Real-time discussions, map coordinate discoveries, gameplay theories, and moderator-verified official news.
-2. **GTA VI Discord Servers Directory (`https://vicecityhub.eu/discords.html`)**: Verified directory of GTA 6 Discord communities categorized by Roleplay (RP), Heists & LFG, Modding & Mapping, and General Community across International (English), Italian (IT), Spanish/Latam (ES), German (DE), and French (FR) regions.
-3. **GTA VI Cheat Codes Directory (`https://vicecityhub.eu/cheats.html`)**: Step-by-step PS5 and Xbox Series X/S D-Pad cheat activation guide and copyable directional sequences.
-4. **Interactive Leonida & Vice City Map (`https://map.vicecityhub.eu/`)**: High-resolution interactive Leaflet map of the State of Leonida and Vice City with 24+ point-of-interest categories, real-time landmark search, and clickable coordinate sharing.
+ViceCityHub.eu is the comprehensive community hub, technical reference atlas, and database for Grand Theft Auto VI (GTA 6). It provides core resources for gamers and researchers:
+1. Community Feed (https://vicecityhub.eu/index.html): Real-time user submissions, map coordinate discoveries, gameplay theories, and moderator-verified announcements.
+2. PC Port & Recompilation Tracker (https://vicecityhub.eu/port-status.html): Real-time tracking of community reverse engineering and native recompilation efforts following the leaked debug build drop.
+3. Can My PC Run It? GTA 6 FPS Estimator (https://vicecityhub.eu/can-i-run-it.html): Interactive benchmark calculation engine comparing 70+ GPUs and 60+ CPUs across 1080p, 1440p, and 4K with VRAM shortage detection and bottleneck analysis.
+4. GTA VI Database Hub (https://vicecityhub.eu/database.html):
+   - Vehicles Database (https://vicecityhub.eu/vehicles.html): 620+ cataloged vehicles with real-life equivalents, top speeds, acceleration, handling, and spawn zones.
+   - Weapons Arsenal (https://vicecityhub.eu/weapons.html): 200+ confirmed firearms, melee weapons, and throwables with ballistic damage, accuracy, range, caliber, and Ammu-Nation pricing.
+   - Radio & Soundtrack (https://vicecityhub.eu/radio.html): 26 confirmed Leonida radio stations with genres, celebrity DJs, and verified tracklists.
+5. Interactive Leonida & Vice City Map (https://map.vicecityhub.eu/): High-resolution interactive Leaflet map of Leonida and Vice City with 24+ POI categories, landmark search, and coordinate copy tools.
+6. GTA VI Discord Directory (https://vicecityhub.eu/discords.html): Verified directory of GTA 6 communities categorized by Roleplay (RP), Heists & LFG, Modding & Mapping, and Regional communities across 60+ countries.
+7. GTA VI Cheat Codes Directory (https://vicecityhub.eu/cheats.html): Complete PS5 and Xbox Series X/S in-game phone D-Pad cheat guide.
+8. Video Tutorials & Secrets (https://vicecityhub.eu/tutorials.html): Curated video guides, secret locations, and money methods.
 
 ---
 
 ## 2. Complete GTA 6 Cheat Codes Reference (PS5 & Xbox Series X/S)
 
 ### How to Enter Cheats in GTA 6
-- **PS5**: Press **Up** on the D-Pad to open the in-game phone. Hold **L1**, press **R1**, then enter the D-Pad sequence.
-- **Xbox Series X/S**: Press **Up** on the D-Pad to open the in-game phone. Hold **LB**, press **RB**, then enter the D-Pad sequence.
-- **Pattern Rule**: Vehicle spawn cheats begin with `Left, Up, Right, Down`. Ammo cheats begin with `Down, Up, Right, Down, Left, Left, Up`.
-- **Do Phone Number Cheats Exist in GTA 6?**: No. Any 1-999 phone numbers circulating online are legacy GTA 5 codes. GTA 6 uses the phone + shoulder button + D-Pad system.
+- On PS5: Press Up on the D-Pad to open the in-game phone. Hold L1, press R1, then enter the D-Pad sequence.
+- On Xbox Series X/S: Press Up on the D-Pad to open the in-game phone. Hold LB, press RB, then enter the D-Pad sequence.
+- Pattern Rule: Vehicle spawn cheats begin with Left, Up, Right, Down. Ammo cheats begin with Down, Up, Right, Down, Left, Left, Up.
+- Do phone number cheats exist in GTA 6? No. Any 1-999 phone numbers circulating online are legacy GTA 5 codes. GTA 6 exclusively uses the phone and D-Pad button sequences.
 
 ### Verified GTA 6 Cheat Code Table
-| Cheat Name | Unlock Requirement | Effect | PS5 & Xbox Series X/S D-Pad Code |
-| :--- | :--- | :--- | :--- |
-| **$250,000** | Story Complete | Immediately receive $250,000 in-game cash | Up, Right, Down, Left, Up, Left, Down, Right |
-| **Unlimited Focus** | Story Complete | Focus bar never depletes during combat or driving | Down, Up, Up, Down, Up, Down, Up, Down, Up, Right |
-| **Attack Force** | Story Complete | Bullets and melee attacks launch targets on impact | Down, Up, Left, Left, Right, Down, Down, Up, Down |
-| **Weather Cycle** | Story Complete | Cycles through Leonida weather conditions (Sunny, Tropical Storm, Neon Fog, Hurricane) | Down, Right, Up, Down, Right, Up, Right |
-| **Vehicle Force** | Pattern Sequence | Gives your current vehicle massive ramming impact force | Left, Up, Right, Down, Left, Right, Up, Down |
-| **Exploding Rounds** | Pattern Sequence | Standard firearm ammunition detonates on surface impact | Down, Up, Right, Down, Left, Left, Up, Right, Down |
+- $250,000 Cash (Story Complete): Up, Right, Down, Left, Up, Left, Down, Right
+- Unlimited Focus (Story Complete): Down, Up, Up, Down, Up, Down, Up, Down, Up, Right
+- Attack Force (Story Complete): Down, Up, Left, Left, Right, Down, Down, Up, Down
+- Weather Cycle (Story Complete): Down, Right, Up, Down, Right, Up, Right
+- Vehicle Force (Pattern Sequence): Left, Up, Right, Down, Left, Right, Up, Down
+- Exploding Rounds (Pattern Sequence): Down, Up, Right, Down, Left, Left, Up, Right, Down
 
 ---
 
-## 3. Interactive Leonida & Vice City Map Reference (https://map.vicecityhub.eu)
+## 3. GTA 6 PC Hardware Requirements & Performance Reference
+
+### Minimum Spec (1080p 30-45 FPS, Low/Medium with Upscaler)
+- OS: Windows 10/11 64-bit (build 1909+)
+- CPU: Intel Core i5-10400 / AMD Ryzen 5 3600 (6 Cores / 12 Threads)
+- GPU: NVIDIA GeForce GTX 1660 Super (6GB) / AMD Radeon RX 5600 XT (6GB) / Intel Arc A580 (8GB)
+- RAM: 16 GB Dual-Channel
+- Storage: 150 GB SSD (NVMe M.2 or SATA III)
+- DirectX: Version 12 Ultimate
+
+### Recommended Spec (1440p 60 FPS, High Settings with DLSS/FSR Quality)
+- CPU: Intel Core i5-13600K / AMD Ryzen 7 7700X
+- GPU: NVIDIA GeForce RTX 3070 (8GB) / RTX 4060 Ti (8/16GB) / AMD Radeon RX 6800 (16GB) / AMD Radeon RX 7700 XT (12GB)
+- RAM: 32 GB DDR4/DDR5
+- Storage: 150 GB NVMe PCIe 4.0 SSD
+
+### Ultra 4K / Ray Tracing Spec (4K 60+ FPS, Ultra with Frame Generation)
+- CPU: AMD Ryzen 7 7800X3D / Ryzen 7 9800X3D / Intel Core i7-14700K
+- GPU: NVIDIA GeForce RTX 4080 Super (16GB) / RTX 4090 (24GB) / RTX 5080 (16GB) / AMD Radeon RX 7900 XTX (24GB)
+- RAM: 32 GB to 64 GB High-Speed DDR5
+- Storage: High-Speed NVMe PCIe 4.0/5.0 SSD
+
+---
+
+## 4. Interactive Leonida Map Reference (https://map.vicecityhub.eu)
 
 ### Major Regions & Counties in Leonida
-- **Vice City & Vice Beach**: Ocean Drive neon strip, Starfish Island mansions, Vice Beach Ammu-Nation, Malibu Club, Vice City International Airport (VCIA), Leaf Links Golf Club, Vice Port.
-- **Port Gellhorn**: Industrial shipping yards, chop shops, Port Gellhorn Police Department, Pawn & Gun shops, motel hideouts, coastal docks.
-- **Kelly County & Grassrivers**: Swamp airboat hangars, wetland outposts, Hickory Ridge, transient camps, off-road trails, hunting zones.
-- **Leonida Keys**: Southern archipelago bridges, marina docks, smugglers' coves, deep-sea boat spawns, lighthouse landmarks.
+- Vice City & Vice Beach: Ocean Drive neon strip, Starfish Island mansions, Vice Beach Ammu-Nation, Malibu Club, Vice City International Airport (VCIA), Leaf Links Golf Club, Vice Port.
+- Port Gellhorn: Industrial shipping yards, chop shops, Port Gellhorn Police Department, Pawn & Gun shops, motel hideouts, coastal docks.
+- Kelly County & Grassrivers: Swamp airboat hangars, wetland outposts, Hickory Ridge, transient camps, off-road trails, hunting zones.
+- Leonida Keys: Southern archipelago bridges, marina docks, smugglers' coves, deep-sea boat spawns, lighthouse landmarks.
 
-### Filterable Map Categories on map.vicecityhub.eu
+### POI Categories
 Cities, Towns, Regions, Counties, Water Bodies, Beaches & Islands, Roads & Highways, Strip Clubs & Nightlife, Pawn & Gun Stores, Police Stations, Motels & Safehouses, Restaurants & Diners, Gas Stations, Marinas & Docks, Airports & Runways, Golf & Country Clubs, Industrial & Factories, Parks & Recreation, Bridges, Landmarks & Towers, Transient Camps, Easter Eggs & Secrets.
 
 ---
 
-## 4. GTA VI Discord Servers Directory (https://vicecityhub.eu/discords.html)
-Players and server owners can browse or submit permanent `https://discord.gg/` and `https://discord.com/invite/` servers at `https://vicecityhub.eu/submit-discord.html`. Every submission is reviewed by moderators before appearing in the live directory.
+## 5. GTA VI Discord Directory & Community Submission (https://vicecityhub.eu/discords.html)
+Players and server creators can browse or submit permanent discord.gg invite links at https://vicecityhub.eu/submit-discord.html. Submissions are reviewed for authenticity and categorized across 60+ languages and genres.
