@@ -323,7 +323,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (fpsRange) {
-      fpsRange.textContent = `Expected 1% Lows ~${minFps} FPS &bull; Peak ~${maxFps} FPS`;
+      fpsRange.textContent = `Expected 1% Lows ~${minFps} FPS • Peak ~${maxFps} FPS`;
     }
 
     if (verdictPill && verdictSummary) {
@@ -356,19 +356,19 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (gpuStatusText) {
-      gpuStatusText.textContent = `${gpu.name} &bull; ${vramNotice}`;
+      gpuStatusText.textContent = `${gpu.name} • ${vramNotice}`;
     }
 
     if (cpuStatusText) {
-      cpuStatusText.textContent = `${cpu.name} &bull; Tier Score ${cpu.score}`;
+      cpuStatusText.textContent = `${cpu.name} • Tier Score ${cpu.score}`;
     }
 
     if (ramStatusText) {
-      ramStatusText.textContent = `${ramGb}GB System Memory &bull; ${ramNotice}`;
+      ramStatusText.textContent = `${ramGb}GB System Memory • ${ramNotice}`;
     }
 
     if (storageStatusText) {
-      storageStatusText.textContent = `${storage.toUpperCase()} Drive &bull; ${storageNotice}`;
+      storageStatusText.textContent = `${storage.toUpperCase()} Drive • ${storageNotice}`;
     }
 
     if (resultContainer) {
