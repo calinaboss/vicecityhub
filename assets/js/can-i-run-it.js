@@ -19,6 +19,28 @@ document.addEventListener('DOMContentLoaded', () => {
   const verdictPill = document.getElementById('verdict-pill');
   const verdictSummary = document.getElementById('verdict-summary');
 
+  const btnCalculate = document.getElementById('btn-calculate');
+  const calcModal = document.getElementById('calc-modal-backdrop');
+  const closeCalcModal = document.getElementById('close-calc-modal');
+  const modalFpsNum = document.getElementById('modal-fps-num');
+  const modalVerdictSummary = document.getElementById('modal-verdict-summary');
+  const modalSpecsSummary = document.getElementById('modal-specs-summary');
+  const shareWaBtn = document.getElementById('share-wa-btn');
+  const shareXBtn = document.getElementById('share-x-btn');
+  const shareCopyBtn = document.getElementById('share-copy-btn');
+  const toastNotification = document.getElementById('toast-notification');
+  const toastText = document.getElementById('toast-text');
+
+  let lastBenchmarkData = {
+    avgFps: 85,
+    gpuName: 'NVIDIA GeForce RTX 4070',
+    cpuName: 'AMD Ryzen 5 7600X',
+    ram: 32,
+    res: '1440P',
+    preset: 'High',
+    summary: 'Silky smooth high-refresh gameplay with maximum visual fidelity.'
+  };
+
   const gpuStatusText = document.getElementById('gpu-status-text');
   const cpuStatusText = document.getElementById('cpu-status-text');
   const ramStatusText = document.getElementById('ram-status-text');
@@ -276,30 +298,27 @@ document.addEventListener('DOMContentLoaded', () => {
       fpsNumber.textContent = `${avgFps} FPS`;
     }
 
-    if (fpsRange) {
-      fpsRange.textContent = `Expected 1% Lows ~${minFps} FPS • Peak ~${maxFps} FPS`;
-    }
-
-    if (verdictPill && verdictSummary) {
-      verdictPill.className = 'verdict-pill';
+    if (verdictSummary) {
       if (avgFps >= 80) {
-        verdictPill.classList.add('ultra');
-        verdictPill.textContent = 'Enthusiast Tier (80+ FPS)';
         verdictSummary.textContent = 'Silky smooth high-refresh gameplay with maximum visual fidelity.';
       } else if (avgFps >= 60) {
-        verdictPill.classList.add('recommended');
-        verdictPill.textContent = '60+ FPS Recommended';
-        verdictSummary.textContent = 'Comfortable competitive console-surpassing performance.';
+        verdictSummary.textContent = 'Comfortable competitive console-surpassing 60+ FPS performance.';
       } else if (avgFps >= 40) {
-        verdictPill.classList.add('playable');
-        verdictPill.textContent = 'Playable (40 - 59 FPS)';
         verdictSummary.textContent = 'Solid playable performance on par with current-gen base consoles.';
       } else {
-        verdictPill.classList.add('struggle');
-        verdictPill.textContent = 'Below 40 FPS';
         verdictSummary.textContent = 'Significant frame drops expected. Lower resolution or set upscaler to Performance.';
       }
     }
+
+    lastBenchmarkData = {
+      avgFps: avgFps,
+      gpuName: gpu.name,
+      cpuName: cpu.name,
+      ram: ramGb,
+      res: resolution.toUpperCase(),
+      preset: presetSelect ? presetSelect.options[presetSelect.selectedIndex].text : 'High',
+      summary: verdictSummary ? verdictSummary.textContent : 'Estimated benchmark performance for Grand Theft Auto VI.'
+    };
 
     if (bottleneckBar) {
       bottleneckBar.style.width = `${Math.min(100, Math.max(8, bottleneckPct))}%`;
@@ -340,13 +359,56 @@ document.addEventListener('DOMContentLoaded', () => {
       renderSuggestions(gpuChipsContainer, defaultPopularGPUs, '', hardwareData.gpus, gpuSelect, gpuSearch, 'Select Graphics Card (GPU)');
       renderSuggestions(cpuChipsContainer, defaultPopularCPUs, '', hardwareData.cpus, cpuSelect, cpuSearch, 'Select Processor (CPU)');
 
-      if (gpuSelect) gpuSelect.value = 'rtx-4070';
-      if (cpuSelect) cpuSelect.value = 'ryzen-5-7600x';
-      if (ramSelect) ramSelect.value = '32';
-      if (storageSelect) storageSelect.value = 'nvme';
-      if (resSelect) resSelect.value = '1440p';
-      if (presetSelect) presetSelect.value = 'high';
-      if (upscalerSelect) upscalerSelect.value = 'quality';
+      const urlParams = new URLSearchParams(window.location.search);
+      const qGpu = urlParams.get('gpu');
+      const qCpu = urlParams.get('cpu');
+      const qRam = urlParams.get('ram');
+      const qStorage = urlParams.get('storage');
+      const qRes = urlParams.get('res');
+      const qPreset = urlParams.get('preset');
+      const qUpscaler = urlParams.get('upscaler');
+
+      if (qGpu && hardwareData.gpus.some(g => g.id === qGpu)) {
+        if (gpuSelect) gpuSelect.value = qGpu;
+      } else if (gpuSelect) {
+        gpuSelect.value = 'rtx-4070';
+      }
+
+      if (qCpu && hardwareData.cpus.some(c => c.id === qCpu)) {
+        if (cpuSelect) cpuSelect.value = qCpu;
+      } else if (cpuSelect) {
+        cpuSelect.value = 'ryzen-5-7600x';
+      }
+
+      if (qRam && ['8','12','16','24','32','64'].includes(qRam)) {
+        if (ramSelect) ramSelect.value = qRam;
+      } else if (ramSelect) {
+        ramSelect.value = '32';
+      }
+
+      if (qStorage && ['nvme','sata','hdd'].includes(qStorage)) {
+        if (storageSelect) storageSelect.value = qStorage;
+      } else if (storageSelect) {
+        storageSelect.value = 'nvme';
+      }
+
+      if (qRes && ['1080p','1440p','4k'].includes(qRes)) {
+        if (resSelect) resSelect.value = qRes;
+      } else if (resSelect) {
+        resSelect.value = '1440p';
+      }
+
+      if (qPreset && ['low','medium','high','ultra','ultra-rt'].includes(qPreset)) {
+        if (presetSelect) presetSelect.value = qPreset;
+      } else if (presetSelect) {
+        presetSelect.value = 'high';
+      }
+
+      if (qUpscaler && ['native','quality','balanced','performance'].includes(qUpscaler)) {
+        if (upscalerSelect) upscalerSelect.value = qUpscaler;
+      } else if (upscalerSelect) {
+        upscalerSelect.value = 'quality';
+      }
 
       calculatePerformance();
     })
@@ -378,4 +440,99 @@ document.addEventListener('DOMContentLoaded', () => {
   triggers.forEach(el => {
     if (el) el.addEventListener('change', calculatePerformance);
   });
+
+  function showToast(message) {
+    if (!toastNotification || !toastText) return;
+    toastText.textContent = message;
+    toastNotification.classList.add('show');
+    setTimeout(() => {
+      toastNotification.classList.remove('show');
+    }, 2800);
+  }
+
+  function openResultsModal() {
+    if (!calcModal) return;
+    if (modalFpsNum) modalFpsNum.textContent = `${lastBenchmarkData.avgFps}`;
+    if (modalVerdictSummary) modalVerdictSummary.textContent = lastBenchmarkData.summary;
+    if (modalSpecsSummary) {
+      modalSpecsSummary.textContent = `${lastBenchmarkData.gpuName} • ${lastBenchmarkData.cpuName} • ${lastBenchmarkData.ram}GB RAM • ${lastBenchmarkData.res} (${lastBenchmarkData.preset})`;
+    }
+    calcModal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeResultsModal() {
+    if (!calcModal) return;
+    calcModal.classList.remove('active');
+    document.body.style.overflow = '';
+  }
+
+  if (closeCalcModal) {
+    closeCalcModal.addEventListener('click', closeResultsModal);
+  }
+
+  if (calcModal) {
+    calcModal.addEventListener('click', (e) => {
+      if (e.target === calcModal) closeResultsModal();
+    });
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && calcModal && calcModal.classList.contains('active')) {
+      closeResultsModal();
+    }
+  });
+
+  function getBenchmarkShareUrl() {
+    const base = window.location.origin + window.location.pathname;
+    const g = gpuSelect ? gpuSelect.value : 'rtx-4070';
+    const c = cpuSelect ? cpuSelect.value : 'ryzen-5-7600x';
+    const r = resSelect ? resSelect.value : '1440p';
+    const p = presetSelect ? presetSelect.value : 'high';
+    return `${base}?gpu=${encodeURIComponent(g)}&cpu=${encodeURIComponent(c)}&res=${encodeURIComponent(r)}&preset=${encodeURIComponent(p)}`;
+  }
+
+  if (shareWaBtn) {
+    shareWaBtn.addEventListener('click', () => {
+      const shareUrl = getBenchmarkShareUrl();
+      const text = `My PC will run GTA 6 at ~${lastBenchmarkData.avgFps} AVG FPS on ViceCityHub! (${lastBenchmarkData.gpuName} / ${lastBenchmarkData.cpuName}). Test your PC performance: ${shareUrl}`;
+      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
+    });
+  }
+
+  if (shareXBtn) {
+    shareXBtn.addEventListener('click', () => {
+      const shareUrl = getBenchmarkShareUrl();
+      const text = `My PC will run GTA 6 at ~${lastBenchmarkData.avgFps} AVG FPS! Test your PC specs on @ViceCityHub:`;
+      window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(shareUrl)}`, '_blank');
+    });
+  }
+
+  if (shareCopyBtn) {
+    shareCopyBtn.addEventListener('click', () => {
+      const shareUrl = getBenchmarkShareUrl();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareUrl).then(() => {
+          showToast('Benchmark link copied to clipboard!');
+        }).catch(() => {
+          prompt('Copy this link:', shareUrl);
+        });
+      } else {
+        prompt('Copy this link:', shareUrl);
+      }
+    });
+  }
+
+  if (btnCalculate) {
+    btnCalculate.addEventListener('click', () => {
+      btnCalculate.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Calculating...';
+      btnCalculate.disabled = true;
+      setTimeout(() => {
+        calculatePerformance();
+        btnCalculate.innerHTML = '<i class="fa-solid fa-calculator"></i> Calculate Performance';
+        btnCalculate.disabled = false;
+        openResultsModal();
+      }, 420);
+    });
+  }
 });

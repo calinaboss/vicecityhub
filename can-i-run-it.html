@@ -277,21 +277,21 @@
               <option value="performance">Performance Mode (+60% FPS)</option>
             </select>
           </div>
+
+          <div class="estimator-submit-wrap">
+            <button type="button" class="btn-calculate" id="btn-calculate">
+              <i class="fa-solid fa-calculator"></i> Calculate Performance
+            </button>
+          </div>
         </div>
       </div>
 
       <div class="estimator-output-card" id="estimator-result">
-        <div class="output-header-row">
-          <span class="output-header-label">Estimated Performance</span>
-          <span class="verdict-pill verdict-pass" id="verdict-pill">Calculating...</span>
-        </div>
-
         <div class="fps-meter-box">
           <div class="fps-main-display">
             <span class="fps-number" id="fps-number">--</span>
             <span class="fps-unit">AVG FPS</span>
           </div>
-          <div class="fps-range" id="fps-range">Estimated Range: -- - -- FPS</div>
         </div>
 
         <p class="verdict-summary" id="verdict-summary">
@@ -553,6 +553,42 @@
     </section>
   </main>
 
+  <div class="toast-notification" id="toast-notification" role="status" aria-live="polite">
+    <i class="fa-solid fa-circle-check" style="color: var(--accent-pink);"></i>
+    <span id="toast-text">Action completed</span>
+  </div>
+
+  <div class="calc-modal-backdrop" id="calc-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="calc-modal-badge">
+    <div class="calc-modal-card">
+      <button type="button" class="calc-modal-close" id="close-calc-modal" aria-label="Close Benchmark Results">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="calc-modal-badge" id="calc-modal-badge">
+        <i class="fa-solid fa-circle-check"></i> Benchmark Calculated
+      </div>
+      <div class="calc-modal-fps-wrap">
+        <span class="calc-modal-fps-num" id="modal-fps-num">--</span>
+        <span class="calc-modal-fps-unit">AVG FPS</span>
+      </div>
+      <p class="calc-modal-summary" id="modal-verdict-summary">Analyzing...</p>
+      <div class="calc-modal-specs" id="modal-specs-summary">--</div>
+      <div class="calc-modal-share-block">
+        <span class="calc-share-label">Share Your Benchmark:</span>
+        <div class="calc-share-btns">
+          <button type="button" class="btn-share-social btn-share-wa" id="share-wa-btn">
+            <i class="fa-brands fa-whatsapp"></i> WhatsApp
+          </button>
+          <button type="button" class="btn-share-social btn-share-x" id="share-x-btn">
+            <i class="fa-brands fa-x-twitter"></i> X (Twitter)
+          </button>
+          <button type="button" class="btn-share-social btn-share-copy" id="share-copy-btn">
+            <i class="fa-solid fa-link"></i> Copy Link
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="mobile-drawer" id="mobile-drawer">
     <div class="drawer-panel">
       <div class="drawer-header">
@@ -640,6 +676,6 @@
   </footer>
 
   <script src="assets/js/app.js?v=4.6"></script>
-  <script src="assets/js/can-i-run-it.js?v=1.1"></script>
+  <script src="assets/js/can-i-run-it.js?v=1.2"></script>
 </body>
 </html>
