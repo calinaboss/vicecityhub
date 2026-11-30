@@ -45,8 +45,8 @@
   <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Teko:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <link rel="stylesheet" href="assets/css/style.css?v=5.6">
-  <link rel="stylesheet" href="assets/css/can-i-run-it.css?v=1.1">
+  <link rel="stylesheet" href="assets/css/style.css?v=5.7">
+  <link rel="stylesheet" href="assets/css/can-i-run-it.css?v=1.2">
 
   <script type="application/ld+json">
   {
@@ -178,7 +178,7 @@
     </nav>
 
     <div class="page-header-strip">
-      <div>
+      <div class="page-header-inner">
         <h1 class="page-title">
           <i class="fa-solid fa-microchip" style="color: var(--accent-pink);"></i> Can My PC Run GTA 6?
         </h1>
@@ -345,75 +345,126 @@
     </section>
 
     <section class="requirements-table-section" aria-label="GTA 6 Official PC System Requirements">
-      <h2 class="section-block-title">
-        <i class="fa-solid fa-table-list" style="color: var(--accent-pink);"></i> GTA 6 PC System Requirements Reference
-      </h2>
-      <p class="section-block-desc">
-        Based on PlayStation 5 and Xbox Series X internal hardware targets, native PC debug executable analysis, and modern open-world rendering demands.
-      </p>
+      <div class="section-header-center">
+        <h2 class="section-block-title">
+          <i class="fa-solid fa-table-list" style="color: var(--accent-pink);"></i> GTA 6 PC System Requirements Reference
+        </h2>
+        <p class="section-block-desc">
+          Based on PlayStation 5 and Xbox Series X internal hardware targets, native PC debug executable analysis, and modern open-world rendering demands.
+        </p>
+      </div>
 
-      <div class="requirements-table-wrap">
-        <table class="specs-table">
-          <thead>
-            <tr>
-              <th>Target Tier</th>
-              <th>Minimum (1080p 30 FPS)</th>
-              <th>Recommended (1080p/1440p 60 FPS)</th>
-              <th>Ultra 4K Enthusiast (60+ FPS)</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Target Performance</td>
-              <td>1080p Low-Med &bull; 30-45 FPS</td>
-              <td>1440p High &bull; 60 FPS (DLSS/FSR)</td>
-              <td>4K Ultra &bull; 60-90 FPS + Ray Tracing</td>
-            </tr>
-            <tr>
-              <td>Graphics Card</td>
-              <td>GTX 1660 Super (6GB) / RX 5600 XT</td>
-              <td>RTX 3070 (8GB) / RX 6800 (16GB) / RTX 4060 Ti</td>
-              <td>RTX 4080 Super / RTX 4090 / RX 7900 XTX</td>
-            </tr>
-            <tr>
-              <td>Processor</td>
-              <td>Intel Core i5-10400 / AMD Ryzen 5 3600</td>
-              <td>Intel Core i5-13600K / AMD Ryzen 7 5700X</td>
-              <td>AMD Ryzen 7 7800X3D / Intel Core i7-14700K</td>
-            </tr>
-            <tr>
-              <td>Memory (RAM)</td>
-              <td>16 GB Dual-Channel</td>
-              <td>32 GB DDR4 / DDR5</td>
-              <td>32 GB - 64 GB High-Speed DDR5</td>
-            </tr>
-            <tr>
-              <td>VRAM Requirement</td>
-              <td>6 GB VRAM Minimum</td>
-              <td>8 GB - 12 GB VRAM</td>
-              <td>16 GB - 24 GB VRAM</td>
-            </tr>
-            <tr>
-              <td>Storage Space</td>
-              <td>150 GB SSD (SATA or NVMe)</td>
-              <td>150 GB NVMe M.2 SSD (DirectStorage)</td>
-              <td>150 GB PCIe Gen 4 NVMe M.2 SSD</td>
-            </tr>
-            <tr>
-              <td>Operating System</td>
-              <td>Windows 10 64-bit (22H2)</td>
-              <td>Windows 11 64-bit</td>
-              <td>Windows 11 64-bit</td>
-            </tr>
-          </tbody>
-        </table>
+      <div class="requirements-tiers-grid">
+        <div class="req-tier-card">
+          <div class="req-tier-header">
+            <span class="req-tier-badge badge-min">Minimum Spec</span>
+            <h3 class="req-tier-title">1080p &bull; 30 FPS</h3>
+            <p class="req-tier-sub">Low - Medium Settings &bull; 30 - 45 FPS</p>
+          </div>
+          <ul class="req-tier-specs">
+            <li>
+              <span class="spec-label"><i class="fa-solid fa-vr-cardboard"></i> GPU</span>
+              <span class="spec-value">GTX 1660 Super (6GB) / RX 5600 XT</span>
+            </li>
+            <li>
+              <span class="spec-label"><i class="fa-solid fa-microchip"></i> CPU</span>
+              <span class="spec-value">Intel Core i5-10400 / AMD Ryzen 5 3600</span>
+            </li>
+            <li>
+              <span class="spec-label"><i class="fa-solid fa-memory"></i> RAM</span>
+              <span class="spec-value">16 GB Dual-Channel</span>
+            </li>
+            <li>
+              <span class="spec-label"><i class="fa-solid fa-layer-group"></i> VRAM</span>
+              <span class="spec-value">6 GB VRAM Minimum</span>
+            </li>
+            <li>
+              <span class="spec-label"><i class="fa-solid fa-hard-drive"></i> Storage</span>
+              <span class="spec-value">150 GB SSD (SATA or NVMe)</span>
+            </li>
+            <li>
+              <span class="spec-label"><i class="fa-brands fa-windows"></i> OS</span>
+              <span class="spec-value">Windows 10 64-bit (22H2)</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="req-tier-card tier-recommended">
+          <div class="req-tier-header">
+            <span class="req-tier-badge badge-rec">Recommended</span>
+            <h3 class="req-tier-title">1440p &bull; 60 FPS</h3>
+            <p class="req-tier-sub">High Settings &bull; 60 FPS (DLSS/FSR)</p>
+          </div>
+          <ul class="req-tier-specs">
+            <li>
+              <span class="spec-label"><i class="fa-solid fa-vr-cardboard"></i> GPU</span>
+              <span class="spec-value">RTX 3070 (8GB) / RX 6800 / RTX 4060 Ti</span>
+            </li>
+            <li>
+              <span class="spec-label"><i class="fa-solid fa-microchip"></i> CPU</span>
+              <span class="spec-value">Intel Core i5-13600K / AMD Ryzen 7 5700X</span>
+            </li>
+            <li>
+              <span class="spec-label"><i class="fa-solid fa-memory"></i> RAM</span>
+              <span class="spec-value">32 GB DDR4 / DDR5</span>
+            </li>
+            <li>
+              <span class="spec-label"><i class="fa-solid fa-layer-group"></i> VRAM</span>
+              <span class="spec-value">8 GB - 12 GB VRAM</span>
+            </li>
+            <li>
+              <span class="spec-label"><i class="fa-solid fa-hard-drive"></i> Storage</span>
+              <span class="spec-value">150 GB NVMe M.2 SSD (DirectStorage)</span>
+            </li>
+            <li>
+              <span class="spec-label"><i class="fa-brands fa-windows"></i> OS</span>
+              <span class="spec-value">Windows 11 64-bit</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="req-tier-card tier-ultra">
+          <div class="req-tier-header">
+            <span class="req-tier-badge badge-ultra">Ultra 4K Enthusiast</span>
+            <h3 class="req-tier-title">4K &bull; 60+ FPS</h3>
+            <p class="req-tier-sub">Ultra Settings &bull; 60 - 90 FPS + Ray Tracing</p>
+          </div>
+          <ul class="req-tier-specs">
+            <li>
+              <span class="spec-label"><i class="fa-solid fa-vr-cardboard"></i> GPU</span>
+              <span class="spec-value">RTX 4080 Super / RTX 4090 / RX 7900 XTX</span>
+            </li>
+            <li>
+              <span class="spec-label"><i class="fa-solid fa-microchip"></i> CPU</span>
+              <span class="spec-value">AMD Ryzen 7 7800X3D / Intel Core i7-14700K</span>
+            </li>
+            <li>
+              <span class="spec-label"><i class="fa-solid fa-memory"></i> RAM</span>
+              <span class="spec-value">32 GB - 64 GB High-Speed DDR5</span>
+            </li>
+            <li>
+              <span class="spec-label"><i class="fa-solid fa-layer-group"></i> VRAM</span>
+              <span class="spec-value">16 GB - 24 GB VRAM</span>
+            </li>
+            <li>
+              <span class="spec-label"><i class="fa-solid fa-hard-drive"></i> Storage</span>
+              <span class="spec-value">150 GB PCIe Gen 4 NVMe M.2 SSD</span>
+            </li>
+            <li>
+              <span class="spec-label"><i class="fa-brands fa-windows"></i> OS</span>
+              <span class="spec-value">Windows 11 64-bit</span>
+            </li>
+          </ul>
+        </div>
       </div>
     </section>
 
     <section class="seo-faq-section" aria-label="System Requirements Frequently Asked Questions">
-      <h2 class="section-block-title">
-        <i class="fa-solid fa-circle-question" style="color: var(--accent-pink);"></i> Frequently Asked Questions
-      </h2>
+      <div class="section-header-center">
+        <h2 class="section-block-title">
+          <i class="fa-solid fa-circle-question" style="color: var(--accent-pink);"></i> Frequently Asked Questions
+        </h2>
+      </div>
 
       <div class="faq-cards-grid">
         <article class="seo-faq-card">
