@@ -399,7 +399,21 @@ img {
   color: var(--text-dim);
   text-transform: uppercase;
   letter-spacing: 0.12em;
-  margin-bottom: 14px;
+  margin: 0 0 14px 0;
+  line-height: 1.4;
+  font-family: inherit;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
 }
 
 .hero-search-wrapper {
@@ -4441,6 +4455,7 @@ body.page-map-view {
   border-color: var(--accent-pink);
 }
 
+.seo-card h3,
 .seo-card h4 {
   font-size: 0.92rem;
   font-weight: 700;
