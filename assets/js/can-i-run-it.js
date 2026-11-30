@@ -5,6 +5,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const cpuSelect = document.getElementById('cpu-select');
   const gpuSearch = document.getElementById('gpu-search');
   const cpuSearch = document.getElementById('cpu-search');
+  const gpuChipsContainer = document.getElementById('gpu-suggestions-chips');
+  const cpuChipsContainer = document.getElementById('cpu-suggestions-chips');
   const ramSelect = document.getElementById('ram-select');
   const storageSelect = document.getElementById('storage-select');
   const resSelect = document.getElementById('resolution-select');
@@ -26,6 +28,22 @@ document.addEventListener('DOMContentLoaded', () => {
   const bottleneckDesc = document.getElementById('bottleneck-desc');
 
   const presetButtons = document.querySelectorAll('.benchmark-preset-btn');
+
+  const defaultPopularCPUs = [
+    { label: '7800X3D', match: '7800x3d' },
+    { label: '13600K', match: '13600k' },
+    { label: '5600X', match: '5600x' },
+    { label: '14700K', match: '14700k' },
+    { label: '3600', match: '3600' }
+  ];
+
+  const defaultPopularGPUs = [
+    { label: 'RTX 4070', match: '4070' },
+    { label: 'RTX 3060', match: '3060' },
+    { label: 'RX 6700 XT', match: '6700' },
+    { label: 'RTX 4060', match: '4060' },
+    { label: 'GTX 1660S', match: '1660' }
+  ];
 
   function populateSelect(selectEl, items, placeholder) {
     if (!selectEl) return;
@@ -56,9 +74,54 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function filterOptions(selectEl, searchInput, items, placeholder) {
+  function renderSuggestions(container, defaultList, query, allItems, selectEl, searchInput, placeholder) {
+    if (!container) return;
+    container.innerHTML = '';
+    let chips = [];
+    if (query && query.trim().length > 0) {
+      const q = query.toLowerCase().trim();
+      const matches = allItems.filter(i => i.name.toLowerCase().includes(q) || i.id.toLowerCase().includes(q));
+      chips = matches.slice(0, 5).map(m => {
+        let shortName = m.name
+          .replace(/^(NVIDIA GeForce|AMD Radeon|Intel Core|AMD Ryzen)\s+/i, '')
+          .replace(/\s+(Desktop Processor|Processor)/i, '');
+        return { label: shortName, id: m.id };
+      });
+    }
+    if (chips.length === 0) {
+      chips = defaultList.map(def => {
+        const found = allItems.find(i => i.id.toLowerCase().includes(def.match) || i.name.toLowerCase().includes(def.match));
+        return { label: def.label, id: found ? found.id : null };
+      }).filter(c => c.id !== null);
+    }
+
+    chips.forEach(c => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'suggestion-chip';
+      btn.setAttribute('data-id', c.id);
+      if (selectEl && selectEl.value === c.id) {
+        btn.classList.add('active');
+      }
+      btn.textContent = c.label;
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (searchInput) searchInput.value = '';
+        populateSelect(selectEl, allItems, placeholder);
+        selectEl.value = c.id;
+        calculatePerformance();
+        renderSuggestions(container, defaultList, '', allItems, selectEl, searchInput, placeholder);
+      });
+      container.appendChild(btn);
+    });
+  }
+
+  function filterOptions(selectEl, searchInput, items, placeholder, chipsContainer, defaultList) {
     if (!selectEl || !searchInput) return;
     const q = searchInput.value.toLowerCase().trim();
+    if (chipsContainer && defaultList) {
+      renderSuggestions(chipsContainer, defaultList, q, items, selectEl, searchInput, placeholder);
+    }
     if (!q) {
       populateSelect(selectEl, items, placeholder);
       return;
@@ -99,7 +162,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (presetSelect) presetSelect.value = 'high';
       if (upscalerSelect) upscalerSelect.value = 'quality';
     } else if (presetKey === 'enthusiast') {
-      if (gpuSelect) gpuSelect.value = 'rtx-4090';
+      if (gpuSelect) gpuSelect.value = 'rtx-4080-super';
       if (cpuSelect) cpuSelect.value = 'ryzen-7-7800x3d';
       if (ramSelect) ramSelect.value = '32';
       if (storageSelect) storageSelect.value = 'nvme';
@@ -118,11 +181,17 @@ document.addEventListener('DOMContentLoaded', () => {
   function calculatePerformance() {
     const gpuId = gpuSelect ? gpuSelect.value : '';
     const cpuId = cpuSelect ? cpuSelect.value : '';
-    const ramGb = parseInt(ramSelect ? ramSelect.value : '16', 10);
-    const storage = storageSelect ? storageSelect.value : 'nvme';
-    const resolution = resSelect ? resSelect.value : '1080p';
-    const preset = presetSelect ? presetSelect.value : 'high';
-    const upscaler = upscalerSelect ? upscalerSelect.value : 'quality';
+
+    if (gpuChipsContainer) {
+      gpuChipsContainer.querySelectorAll('.suggestion-chip').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-id') === gpuId);
+      });
+    }
+    if (cpuChipsContainer) {
+      cpuChipsContainer.querySelectorAll('.suggestion-chip').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-id') === cpuId);
+      });
+    }
 
     if (!gpuId || !cpuId) {
       if (resultContainer) resultContainer.style.display = 'none';
@@ -134,137 +203,142 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (!gpu || !cpu) return;
 
-    let resMult = 1.0;
-    let vramRequirement = 6;
-    if (resolution === '1440p') {
-      resMult = 0.68;
-      vramRequirement = 8;
-    } else if (resolution === '4k') {
-      resMult = 0.38;
-      vramRequirement = 12;
-    }
+    const ramGb = ramSelect ? parseInt(ramSelect.value, 10) : 16;
+    const storage = storageSelect ? storageSelect.value : 'nvme';
+    const resolution = resSelect ? resSelect.value : '1440p';
+    const preset = presetSelect ? presetSelect.value : 'high';
+    const upscaler = upscalerSelect ? upscalerSelect.value : 'quality';
 
-    let presetMult = 1.0;
-    if (preset === 'low') presetMult = 1.35;
-    else if (preset === 'medium') presetMult = 1.15;
-    else if (preset === 'high') presetMult = 1.0;
-    else if (preset === 'ultra') {
-      presetMult = 0.82;
-      vramRequirement += 2;
-    } else if (preset === 'ultra-rt') {
-      presetMult = 0.58;
-      vramRequirement += 4;
-    }
+    const resMultipliers = {
+      '1080p': 1.0,
+      '1440p': 0.70,
+      '4k': 0.44
+    };
 
-    let upscalerMult = 1.0;
-    if (upscaler === 'quality') upscalerMult = 1.25;
-    else if (upscaler === 'balanced') upscalerMult = 1.40;
-    else if (upscaler === 'performance') upscalerMult = 1.62;
+    const presetMultipliers = {
+      'low': 1.35,
+      'medium': 1.15,
+      'high': 1.0,
+      'ultra': 0.82,
+      'ultra-rt': 0.62
+    };
 
-    const baseGpuFps = (gpu.score / 175) * 62 * resMult * presetMult * upscalerMult;
-    const maxCpuFps = (cpu.score / 160) * 82;
+    const upscalerMultipliers = {
+      'native': 1.0,
+      'quality': 1.28,
+      'balanced': 1.42,
+      'performance': 1.62
+    };
 
-    let calculatedFps = baseGpuFps;
-    let cpuBottleneckFactor = 0;
+    const vramDemands = {
+      '1080p': { 'low': 4, 'medium': 6, 'high': 6, 'ultra': 8, 'ultra-rt': 10 },
+      '1440p': { 'low': 6, 'medium': 8, 'high': 8, 'ultra': 12, 'ultra-rt': 14 },
+      '4k': { 'low': 8, 'medium': 10, 'high': 12, 'ultra': 16, 'ultra-rt': 16 }
+    };
 
-    if (baseGpuFps > maxCpuFps) {
-      const diff = baseGpuFps - maxCpuFps;
-      cpuBottleneckFactor = Math.min(Math.round((diff / baseGpuFps) * 100), 65);
-      calculatedFps = maxCpuFps + (diff * 0.25);
+    let baseFps = (gpu.score * 0.42) * (resMultipliers[resolution] || 0.7) * (presetMultipliers[preset] || 1.0) * (upscalerMultipliers[upscaler] || 1.28);
+
+    const cpuCap = (cpu.score * 0.60) * (preset === 'low' ? 1.2 : 1.0);
+    const gpuWeight = 0.68;
+    const cpuWeight = 0.32;
+    let combinedFps = (baseFps * gpuWeight) + (cpuCap * cpuWeight);
+
+    let bottleneckPct = 0;
+    let bottleneckText = '';
+    const ratio = gpu.score / cpu.score;
+    if (ratio > 1.35) {
+      bottleneckPct = Math.min(Math.round((ratio - 1.0) * 22), 48);
+      bottleneckText = `CPU bottleneck: Processor will cap maximum frames in crowded city scenes (${bottleneckPct}% limit).`;
+      combinedFps *= (1 - (bottleneckPct / 180));
+    } else if (ratio < 0.75) {
+      bottleneckPct = Math.min(Math.round((1.0 - ratio) * 26), 55);
+      bottleneckText = `GPU bottleneck: Graphics card is operating at full load while CPU has headroom (${bottleneckPct}% GPU bound).`;
+    } else {
+      bottleneckText = 'Balanced configuration: CPU and GPU load distributed evenly.';
     }
 
     let ramPenalty = 1.0;
-    let ramNotice = 'Optimal for smooth multi-tasking and background apps.';
+    let ramNotice = 'Optimal RAM';
     if (ramGb < 12) {
-      ramPenalty = 0.75;
-      ramNotice = 'Severe RAM bottleneck. 8GB will experience micro-stuttering and asset load pauses in Leonida.';
+      ramPenalty = 0.78;
+      ramNotice = 'Warning: Severe stuttering expected below 16GB RAM.';
     } else if (ramGb < 16) {
       ramPenalty = 0.90;
-      ramNotice = 'Minimum playable RAM capacity. Occasional paging under dense urban traffic.';
-    } else if (ramGb === 16) {
-      ramNotice = 'Meets recommended specifications. Solid baseline performance.';
+      ramNotice = '12GB RAM may experience occasional hitching.';
+    } else if (ramGb >= 32) {
+      ramNotice = '32GB+ RAM: Flawless background headroom.';
+    } else {
+      ramNotice = '16GB RAM: Standard baseline for GTA 6.';
     }
 
     let storagePenalty = 1.0;
-    let storageNotice = 'Blazing NVMe DirectStorage streaming. Zero hitching when speeding through Vice Beach.';
+    let storageNotice = 'DirectStorage Ready';
     if (storage === 'hdd') {
       storagePenalty = 0.82;
-      storageNotice = 'Mechanical HDD detected. High risk of pop-in textures, delayed vehicle spawns, and stuttering.';
+      storageNotice = 'Warning: Mechanical HDD causes texture pop-in & slow streaming.';
     } else if (storage === 'sata') {
-      storageNotice = 'SATA SSD meets general requirements. Fast loading with minimal texture delay.';
-    }
-
-    calculatedFps = calculatedFps * ramPenalty * storagePenalty;
-
-    let vramShortage = false;
-    if (gpu.vram && gpu.vram < vramRequirement) {
-      vramShortage = true;
-      calculatedFps = calculatedFps * 0.84;
-    }
-
-    const avgFps = Math.max(Math.round(calculatedFps), 12);
-    const lowFps = Math.max(Math.round(avgFps * 0.88), 10);
-    const highFps = Math.round(avgFps * 1.12);
-
-    if (fpsNumber) fpsNumber.textContent = `${avgFps}`;
-    if (fpsRange) fpsRange.textContent = `Estimated Range: ${lowFps} - ${highFps} FPS`;
-
-    let verdictClass = 'verdict-pass';
-    let verdictTitle = 'Pass: Smooth 60+ FPS';
-    let summaryText = 'Your rig is well-equipped to experience Grand Theft Auto VI with excellent fluidity and responsiveness.';
-
-    if (avgFps >= 100) {
-      verdictClass = 'verdict-enthusiast';
-      verdictTitle = 'Enthusiast Tier - High Refresh Rate';
-      summaryText = 'Outstanding gaming performance. High frame rates guarantee ultra-fluid gunplay and high-speed driving.';
-    } else if (avgFps >= 60) {
-      verdictClass = 'verdict-pass';
-      verdictTitle = 'Recommended Spec - Solid 60 FPS';
-      summaryText = 'Meets the golden PC gaming standard of stable 60 frames per second at chosen settings.';
-    } else if (avgFps >= 45) {
-      verdictClass = 'verdict-playable';
-      verdictTitle = 'Playable Experience (45 - 55 FPS)';
-      summaryText = 'Very playable frame rates. Consider enabling DLSS/FSR Balanced or dropping shadows to hit locked 60 FPS.';
-    } else if (avgFps >= 30) {
-      verdictClass = 'verdict-console';
-      verdictTitle = 'Console Equivalent (30 - 40 FPS)';
-      summaryText = 'Meets base playability standards equivalent to current-gen console performance mode.';
+      storagePenalty = 0.96;
+      storageNotice = 'SATA SSD: Adequate streaming speeds.';
     } else {
-      verdictClass = 'verdict-fail';
-      verdictTitle = 'Below Recommended Minimum';
-      summaryText = 'This hardware configuration will struggle to maintain playable frame rates at the selected preset. Lowering resolution or upgrading the GPU is strongly advised.';
+      storageNotice = 'NVMe SSD: Rapid direct asset streaming.';
     }
 
-    if (verdictPill) {
-      verdictPill.className = `verdict-pill ${verdictClass}`;
-      verdictPill.textContent = verdictTitle;
+    const requiredVram = vramDemands[resolution][preset] || 8;
+    let vramNotice = `${gpu.vram}GB VRAM`;
+    if (gpu.vram < requiredVram) {
+      const vramDeficit = requiredVram - gpu.vram;
+      combinedFps *= Math.max(0.65, 1 - (vramDeficit * 0.08));
+      vramNotice = `Warning: ${requiredVram}GB VRAM needed. Texture drops likely.`;
     }
 
-    if (verdictSummary) {
-      verdictSummary.textContent = summaryText;
+    combinedFps = combinedFps * ramPenalty * storagePenalty;
+    const finalFps = Math.max(12, Math.round(combinedFps));
+    const minFps = Math.max(8, Math.round(finalFps * 0.78));
+    const maxFps = Math.round(finalFps * 1.14);
+
+    if (fpsNumber) {
+      fpsNumber.textContent = `${finalFps} FPS`;
     }
 
-    if (bottleneckBar && bottleneckDesc) {
-      if (cpuBottleneckFactor > 15) {
-        bottleneckBar.style.width = `${cpuBottleneckFactor}%`;
-        bottleneckBar.style.background = '#f59e0b';
-        bottleneckDesc.textContent = `CPU Bottleneck: approximately ${cpuBottleneckFactor}%. The GPU has more headroom than the processor can feed.`;
+    if (fpsRange) {
+      fpsRange.textContent = `Expected 1% Lows ~${minFps} FPS &bull; Peak ~${maxFps} FPS`;
+    }
+
+    if (verdictPill && verdictSummary) {
+      verdictPill.className = 'verdict-pill';
+      if (finalFps >= 90) {
+        verdictPill.classList.add('ultra');
+        verdictPill.textContent = 'Enthusiast Tier';
+        verdictSummary.textContent = 'Silky smooth high-refresh gameplay with maximum visual fidelity.';
+      } else if (finalFps >= 60) {
+        verdictPill.classList.add('recommended');
+        verdictPill.textContent = '60+ FPS Recommended';
+        verdictSummary.textContent = 'Comfortable competitive console-surpassing performance.';
+      } else if (finalFps >= 40) {
+        verdictPill.classList.add('playable');
+        verdictPill.textContent = 'Playable (30 - 55 FPS)';
+        verdictSummary.textContent = 'Solid playable performance on par with current-gen base consoles.';
       } else {
-        bottleneckBar.style.width = '10%';
-        bottleneckBar.style.background = 'var(--accent-pink)';
-        bottleneckDesc.textContent = 'Balanced configuration: CPU and GPU are well matched with under 10% bottleneck.';
+        verdictPill.classList.add('struggle');
+        verdictPill.textContent = 'Below Target';
+        verdictSummary.textContent = 'Significant frame drops expected. Lower resolution or upscaler recommended.';
       }
     }
 
+    if (bottleneckBar) {
+      bottleneckBar.style.width = `${Math.min(100, Math.max(8, bottleneckPct))}%`;
+    }
+
+    if (bottleneckDesc) {
+      bottleneckDesc.textContent = bottleneckText;
+    }
+
     if (gpuStatusText) {
-      const vramStr = gpu.vram ? `${gpu.vram}GB VRAM` : 'Integrated / Shared';
-      const warningStr = vramShortage ? ` [VRAM Warning: ${vramRequirement}GB recommended for ${resolution} ${preset}]` : '';
-      gpuStatusText.textContent = `${gpu.name} &bull; ${vramStr} &bull; Tier: ${gpu.tier}${warningStr}`;
+      gpuStatusText.textContent = `${gpu.name} &bull; ${vramNotice}`;
     }
 
     if (cpuStatusText) {
-      const coreStr = `${cpu.cores} Cores / ${cpu.threads} Threads`;
-      cpuStatusText.textContent = `${cpu.name} &bull; ${coreStr} &bull; Rating: ${cpu.score}/300`;
+      cpuStatusText.textContent = `${cpu.name} &bull; Tier Score ${cpu.score}`;
     }
 
     if (ramStatusText) {
@@ -287,6 +361,9 @@ document.addEventListener('DOMContentLoaded', () => {
       populateSelect(gpuSelect, hardwareData.gpus, 'Select Graphics Card (GPU)');
       populateSelect(cpuSelect, hardwareData.cpus, 'Select Processor (CPU)');
 
+      renderSuggestions(gpuChipsContainer, defaultPopularGPUs, '', hardwareData.gpus, gpuSelect, gpuSearch, 'Select Graphics Card (GPU)');
+      renderSuggestions(cpuChipsContainer, defaultPopularCPUs, '', hardwareData.cpus, cpuSelect, cpuSearch, 'Select Processor (CPU)');
+
       if (gpuSelect) gpuSelect.value = 'rtx-4070';
       if (cpuSelect) cpuSelect.value = 'ryzen-5-7600x';
       if (ramSelect) ramSelect.value = '32';
@@ -301,13 +378,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (gpuSearch) {
     gpuSearch.addEventListener('input', () => {
-      filterOptions(gpuSelect, gpuSearch, hardwareData.gpus, 'Select Graphics Card (GPU)');
+      filterOptions(gpuSelect, gpuSearch, hardwareData.gpus, 'Select Graphics Card (GPU)', gpuChipsContainer, defaultPopularGPUs);
+    });
+    gpuSearch.addEventListener('focus', () => {
+      if (!gpuSearch.value.trim()) {
+        renderSuggestions(gpuChipsContainer, defaultPopularGPUs, '', hardwareData.gpus, gpuSelect, gpuSearch, 'Select Graphics Card (GPU)');
+      }
     });
   }
 
   if (cpuSearch) {
     cpuSearch.addEventListener('input', () => {
-      filterOptions(cpuSelect, cpuSearch, hardwareData.cpus, 'Select Processor (CPU)');
+      filterOptions(cpuSelect, cpuSearch, hardwareData.cpus, 'Select Processor (CPU)', cpuChipsContainer, defaultPopularCPUs);
+    });
+    cpuSearch.addEventListener('focus', () => {
+      if (!cpuSearch.value.trim()) {
+        renderSuggestions(cpuChipsContainer, defaultPopularCPUs, '', hardwareData.cpus, cpuSelect, cpuSearch, 'Select Processor (CPU)');
+      }
     });
   }
 
