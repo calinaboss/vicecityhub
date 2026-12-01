@@ -10,6 +10,15 @@ function escapeXml(str) {
     .replace(/'/g, '&apos;');
 }
 
+function toAbsoluteUrl(url, fallback = 'https://vicecityhub.eu/assets/brand/og-banner.jpg') {
+  if (!url) return fallback;
+  const trimmed = String(url).trim();
+  if (!trimmed) return fallback;
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  if (trimmed.startsWith('/')) return `https://vicecityhub.eu${trimmed}`;
+  return fallback;
+}
+
 export async function onRequest(context) {
   const { env } = context;
   const today = new Date().toISOString().slice(0, 10);
@@ -17,14 +26,16 @@ export async function onRequest(context) {
   const urls = [
     { loc: 'https://vicecityhub.eu/', lastmod: today, changefreq: 'hourly', priority: '1.0' },
     { loc: 'https://vicecityhub.eu/port-status.html', lastmod: today, changefreq: 'hourly', priority: '0.98' },
+    { loc: 'https://vicecityhub.eu/can-i-run-it.html', lastmod: today, changefreq: 'weekly', priority: '0.95' },
+    { loc: 'https://vicecityhub.eu/database.html', lastmod: today, changefreq: 'daily', priority: '0.97' },
+    { loc: 'https://vicecityhub.eu/vehicles.html', lastmod: today, changefreq: 'daily', priority: '0.96' },
+    { loc: 'https://vicecityhub.eu/weapons.html', lastmod: today, changefreq: 'daily', priority: '0.96' },
+    { loc: 'https://vicecityhub.eu/radio.html', lastmod: today, changefreq: 'daily', priority: '0.96' },
     { loc: 'https://map.vicecityhub.eu/', lastmod: today, changefreq: 'daily', priority: '0.98' },
     { loc: 'https://vicecityhub.eu/discords.html', lastmod: today, changefreq: 'hourly', priority: '0.95' },
-    { loc: 'https://vicecityhub.eu/submit-discord.html', lastmod: today, changefreq: 'daily', priority: '0.90' },
     { loc: 'https://vicecityhub.eu/cheats.html', lastmod: today, changefreq: 'daily', priority: '0.95' },
     { loc: 'https://vicecityhub.eu/tutorials.html', lastmod: today, changefreq: 'daily', priority: '0.95' },
-    { loc: 'https://vicecityhub.eu/submit-tutorial.html', lastmod: today, changefreq: 'daily', priority: '0.90' },
     { loc: 'https://vicecityhub.eu/faq.html', lastmod: today, changefreq: 'weekly', priority: '0.85' },
-    { loc: 'https://vicecityhub.eu/post.html', lastmod: today, changefreq: 'weekly', priority: '0.80' },
     { loc: 'https://vicecityhub.eu/about.html', lastmod: today, changefreq: 'monthly', priority: '0.70' },
     { loc: 'https://vicecityhub.eu/privacy.html', lastmod: today, changefreq: 'monthly', priority: '0.50' },
     { loc: 'https://vicecityhub.eu/terms.html', lastmod: today, changefreq: 'monthly', priority: '0.50' },
@@ -57,11 +68,11 @@ export async function onRequest(context) {
             changefreq: 'daily',
             priority: '0.92',
             video: {
-              thumbnail: t.thumbnail_url || 'https://vicecityhub.eu/assets/brand/og-banner.png',
+              thumbnail: toAbsoluteUrl(t.thumbnail_url, 'https://vicecityhub.eu/assets/brand/og-banner.jpg'),
               title: t.title,
               description: t.description || t.title,
-              contentLoc: t.video_url,
-              playerLoc: t.embed_url || t.video_url,
+              contentLoc: toAbsoluteUrl(t.video_url, tutUrl),
+              playerLoc: toAbsoluteUrl(t.embed_url || t.video_url, tutUrl),
               pubDate: rawDate,
               category: t.category_label || 'GTA VI Guides'
             }
@@ -84,18 +95,6 @@ export async function onRequest(context) {
             changefreq: 'daily',
             priority: '0.85'
           });
-        }
-        if (p.username) {
-          const profUrl = `https://vicecityhub.eu/profile.html?u=${encodeURIComponent(p.username)}`;
-          if (!seenUrls.has(profUrl)) {
-            seenUrls.add(profUrl);
-            urls.push({
-              loc: profUrl,
-              lastmod: mod,
-              changefreq: 'weekly',
-              priority: '0.70'
-            });
-          }
         }
       }
     } catch (e) {}
