@@ -55,7 +55,9 @@
       flex-direction: column;
       width: 100%;
       height: 100vh;
+      height: 100dvh;
       max-height: 100vh;
+      max-height: 100dvh;
       position: relative;
       background: var(--bg-dark);
       overflow: hidden;
@@ -233,8 +235,6 @@
       display: flex;
       flex: 1 1 0;
       width: 100%;
-      height: calc(100vh - 52px);
-      max-height: calc(100vh - 52px);
       min-height: 0;
       position: relative;
       overflow: hidden;
@@ -243,15 +243,14 @@
     .map-sidebar {
       width: 320px;
       height: 100%;
-      max-height: 100%;
       min-height: 0;
       background: var(--bg-surface);
       border-right: 1px solid var(--border-color);
       display: flex;
       flex-direction: column;
       flex-shrink: 0;
-      z-index: 500;
-      transition: margin-left 0.2s ease;
+      z-index: 600;
+      transition: margin-left 0.2s ease, transform 0.2s ease;
       overflow: hidden;
       position: relative;
     }
@@ -343,16 +342,16 @@
 
     .sidebar-list {
       flex: 1 1 0;
-      height: calc(100% - 90px);
-      max-height: calc(100% - 90px);
       min-height: 0;
-      overflow-y: auto !important;
+      overflow-y: auto;
       overflow-x: hidden;
-      padding: 8px 10px;
+      padding: 8px 10px 24px;
       display: flex;
       flex-direction: column;
       gap: 8px;
       -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
     }
 
     .sidebar-list::-webkit-scrollbar {
@@ -365,6 +364,7 @@
     }
 
     .group-section {
+      flex-shrink: 0;
       display: flex;
       flex-direction: column;
       gap: 2px;
@@ -918,14 +918,47 @@
     }
 
     @media (max-width: 768px) {
+      .map-header {
+        padding: 0 8px;
+        gap: 6px;
+      }
+      .header-logo-img {
+        height: 26px;
+      }
+      .search-wrapper {
+        max-width: none;
+        min-width: 0;
+      }
+      .header-actions {
+        gap: 5px;
+      }
+      .map-btn,
+      .btn-back-hub {
+        padding: 0 8px;
+        height: 30px;
+        font-size: 11px;
+      }
+      #style-btn-text,
+      #btn-toggle-fullscreen,
+      .btn-back-hub span {
+        display: none;
+      }
       .map-sidebar {
         position: absolute;
         top: 0;
         bottom: 0;
         left: 0;
-        width: 270px;
+        width: 280px;
+        max-width: 82vw;
+        margin-left: 0;
+        transform: translateX(0);
+        box-shadow: 8px 0 24px rgba(0, 0, 0, 0.65);
       }
-      .search-wrapper { max-width: 140px; }
+      .map-sidebar.collapsed {
+        margin-left: 0;
+        transform: translateX(-105%);
+        pointer-events: none;
+      }
       .map-hud-bar { bottom: 8px; right: 8px; font-size: 10px; }
       .vch-cookie-banner { bottom: 12px; right: 12px; left: 12px; width: auto; }
       .vch-promo-toast { bottom: 80px; left: 12px; right: 12px; width: auto; }
@@ -1046,8 +1079,8 @@
         maxZoom: 6,
         zoomSnap: 0.25,
         zoomDelta: 0.5,
-        maxBounds: BOUNDS.pad(0.1),
-        maxBoundsViscosity: 0.8,
+        maxBounds: BOUNDS.pad(0.35),
+        maxBoundsViscosity: 0.6,
         attributionControl: false
       });
 
@@ -1519,6 +1552,14 @@
 
       const sidebarEl = document.getElementById('map-sidebar');
       const toggleSidebarBtn = document.getElementById('btn-toggle-sidebar');
+      if (sidebarEl) {
+        L.DomEvent.disableScrollPropagation(sidebarEl);
+        L.DomEvent.disableClickPropagation(sidebarEl);
+        if (window.innerWidth <= 768) {
+          sidebarEl.classList.add('collapsed');
+          if (toggleSidebarBtn) toggleSidebarBtn.classList.remove('active');
+        }
+      }
       if (toggleSidebarBtn && sidebarEl) {
         toggleSidebarBtn.addEventListener('click', function() {
           const isCollapsed = sidebarEl.classList.toggle('collapsed');
