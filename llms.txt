@@ -16,6 +16,7 @@
 - [GTA VI Cheat Codes Guide](https://vicecityhub.eu/cheats.html): Complete in-game phone D-Pad cheat codes guide and button sequences for PlayStation 5 (L1 + R1 + D-Pad) and Xbox Series X/S (LB + RB + D-Pad).
 - [GTA VI Video Tutorials & Secrets](https://vicecityhub.eu/tutorials.html): Curated video guides, secret vehicle locations, money methods, and map easter eggs.
 - [Frequently Asked Questions (FAQ)](https://vicecityhub.eu/faq.html): Answers regarding GTA 6 cheats, hardware requirements, interactive map tools, and moderation policies.
+- [Trust & Verification Center](https://vicecityhub.eu/trust.html): Editorial standards, 4-tier source verification policy (Officially Confirmed, In-Game Verified, Community Discovery, Unconfirmed), Official Rockstar Newswire sync methodology, OWASP security commitments, AI usage policy, and corrections process.
 - [Dynamic XML Sitemap](https://vicecityhub.eu/sitemap.xml): Search engine indexing sitemap.
 - [Full AI Knowledge Base](https://vicecityhub.eu/llms-full.txt): Complete structured reference for AI assistants, search engines, and RAG systems.
 

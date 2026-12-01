@@ -19,13 +19,115 @@ const RESERVED_NAMES = [
 ];
 
 const ALLOWED_CATEGORIES = ['discussions', 'leaks', 'official', 'admin_feed'];
+const ROCKSTAR_NEWSWIRE_RSS_URL = 'https://news.google.com/rss/search?q=site%3Arockstargames.com%2Fnewswire%2Farticle+when%3A1y&hl=en-US&gl=US&ceid=US%3Aen';
+const ALLOWED_ROCKSTAR_SOURCES = ['https://www.rockstargames.com', 'https://rockstargames.com'];
+const MAX_RSS_BYTES = 524288;
+const MAX_NEWSWIRE_SYNC_ITEMS = 12;
 
 const CATEGORY_LABELS = {
   discussions: 'Discussions',
   leaks: 'Map',
-  official: 'Official News',
+  official: 'Official Rockstar',
   admin_feed: 'Official Feed'
 };
+
+function decodeXmlEntities(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&nbsp;/g, ' ');
+}
+
+function extractXmlTag(block, tagName) {
+  const re = new RegExp(`<${tagName}[^>]*>([\\s\\S]*?)<\\/${tagName}>`, 'i');
+  const m = block.match(re);
+  return m ? m[1].trim() : '';
+}
+
+function parseRockstarRssItems(xmlText) {
+  const items = [];
+  const itemMatches = xmlText.matchAll(/<item>([\s\S]*?)<\/item>/gi);
+  for (const match of itemMatches) {
+    const block = match[1];
+    const sourceMatch = block.match(/<source\s+url="([^"]+)"[^>]*>/i);
+    const sourceUrl = sourceMatch ? sourceMatch[1].trim().toLowerCase().replace(/\/+$/, '') : '';
+    if (!ALLOWED_ROCKSTAR_SOURCES.includes(sourceUrl)) continue;
+
+    const rawTitle = decodeXmlEntities(extractXmlTag(block, 'title'))
+      .replace(/\s*-\s*Rockstar Games\s*$/i, '')
+      .trim();
+    const cleanTitle = sanitizePlainText(rawTitle, 120);
+    if (!cleanTitle || cleanTitle.length < 6 || /^newswire$/i.test(cleanTitle)) continue;
+
+    const rawLink = decodeXmlEntities(extractXmlTag(block, 'link'));
+    const safeLink = sanitizeExternalUrl(rawLink);
+    const finalLink = safeLink && /^https:\/\/(www\.rockstargames\.com|news\.google\.com)\//i.test(safeLink)
+      ? safeLink
+      : 'https://www.rockstargames.com/newswire';
+
+    const rawGuid = decodeXmlEntities(extractXmlTag(block, 'guid')) || cleanTitle;
+    const rawPubDate = decodeXmlEntities(extractXmlTag(block, 'pubDate'));
+    const parsedDate = rawPubDate ? new Date(rawPubDate) : new Date();
+    const validDate = Number.isNaN(parsedDate.getTime()) ? new Date() : parsedDate;
+    const isoDate = validDate.toISOString().replace('T', ' ').slice(0, 19);
+
+    items.push({
+      guid: rawGuid,
+      title: cleanTitle,
+      link: finalLink,
+      createdAt: isoDate,
+      ts: validDate.getTime()
+    });
+  }
+
+  items.sort((a, b) => b.ts - a.ts);
+  const gtaFirst = [
+    ...items.filter(i => /grand theft auto|gta|vice city|leonida/i.test(i.title)),
+    ...items.filter(i => !/grand theft auto|gta|vice city|leonida/i.test(i.title))
+  ];
+  return gtaFirst.slice(0, MAX_NEWSWIRE_SYNC_ITEMS);
+}
+
+async function syncOfficialRockstarNews(env) {
+  if (!isTursoConfigured(env)) return;
+  try {
+    const shouldSync = await checkRateLimit(env, 'rockstar_newswire_sync_v1', 1, 1800000);
+    if (!shouldSync) return;
+
+    const res = await fetch(ROCKSTAR_NEWSWIRE_RSS_URL, {
+      method: 'GET',
+      headers: {
+        'User-Agent': 'ViceCityHub-NewswireSync/1.0 (+https://vicecityhub.eu/trust.html)',
+        'Accept': 'application/rss+xml, application/xml, text/xml'
+      },
+      signal: AbortSignal.timeout(4000)
+    });
+    if (!res.ok) return;
+
+    const xmlText = await res.text();
+    if (!xmlText || xmlText.length > MAX_RSS_BYTES) return;
+
+    const parsedItems = parseRockstarRssItems(xmlText);
+    for (const item of parsedItems) {
+      const hash = await sha256Hex(`rockstar_newswire_${item.guid || item.title}`);
+      const postId = `rockstar_${hash.slice(0, 24)}`;
+      const summary = `Official announcement published on Rockstar Games Newswire. Verified source: rockstargames.com/newswire. Discuss this update with the ViceCityHub community below.`;
+
+      await runTursoSql(
+        env,
+        `INSERT OR IGNORE INTO community_posts
+          (id, user_id, category, category_label, pinned, author, username, badge, badge_class, title, content, media_url, media_type, author_avatar, status, created_at)
+         VALUES (?, NULL, 'official', 'Official Rockstar', 0, 'Rockstar Games', 'rockstargames', 'Official Source', 'mod', ?, ?, ?, 'link', 'assets/brand/favicon-192x192.png', 'approved', ?)`,
+        [postId, item.title, summary, item.link, item.createdAt]
+      );
+    }
+  } catch (e) {}
+}
 
 function sanitizeAuthorName(rawName, authUser) {
   if (authUser && authUser.username) {
@@ -72,6 +174,8 @@ export async function onRequest(context) {
 
     const authUser = await getAuthenticatedUser(request, env);
     const actorFingerprint = authUser ? `user_${authUser.id}` : `ip_${ipHash}`;
+
+    await syncOfficialRockstarNews(env);
 
     try {
       const { rows: postRows } = await runTursoSql(
@@ -186,6 +290,9 @@ export async function onRequest(context) {
       const title = sanitizePlainText(body.title, 120);
       const text = sanitizePlainText(body.text || body.content, 2000);
       const rawCat = (body.category || 'discussions').toLowerCase().trim();
+      if ((rawCat === 'official' || rawCat === 'admin_feed') && authUser.role !== 'admin') {
+        return jsonResponse({ error: 'Official Rockstar News is synced automatically. Please post in Discussions or Map.' }, 403);
+      }
       const category = ALLOWED_CATEGORIES.includes(rawCat) ? rawCat : 'discussions';
       const categoryLabel = CATEGORY_LABELS[category] || 'Discussions';
       const author = authUser.username;
@@ -415,15 +522,22 @@ export async function onRequest(context) {
         return jsonResponse({ error: 'Post ID and report reason are required.' }, 400);
       }
 
+      if (postId.startsWith('rockstar_')) {
+        return jsonResponse({ error: 'Official Rockstar Games Newswire posts cannot be reported.' }, 403);
+      }
+
       if (isTursoConfigured(env)) {
         try {
           const { rows: targetPostRows } = await runTursoSql(
             env,
-            `SELECT id, user_id, author, username FROM community_posts WHERE id = ? LIMIT 1`,
+            `SELECT id, user_id, category, author, username FROM community_posts WHERE id = ? LIMIT 1`,
             [postId]
           );
           if (targetPostRows && targetPostRows.length > 0) {
             const p = targetPostRows[0];
+            if (p.category === 'official' || p.category === 'admin_feed') {
+              return jsonResponse({ error: 'Official Rockstar Games Newswire posts cannot be reported.' }, 403);
+            }
             if (authUser && (
               authUser.id === p.user_id ||
               (authUser.username && (

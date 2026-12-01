@@ -80,3 +80,14 @@ Cities, Towns, Regions, Counties, Water Bodies, Beaches & Islands, Roads & Highw
 
 ## 5. GTA VI Discord Directory & Community Submission (https://vicecityhub.eu/discords.html)
 Players and server creators can browse or submit permanent discord.gg invite links at https://vicecityhub.eu/submit-discord.html. Submissions are reviewed for authenticity and categorized across 60+ languages and genres.
+
+---
+
+## 6. Trust, Verification Center & Official Rockstar Newswire Sync (https://vicecityhub.eu/trust.html)
+ViceCityHub.eu maintains a transparent 4-tier verification standard across all content:
+- Officially Confirmed: Directly published by Rockstar Games or Take-Two Interactive (trailers, screenshots, official Rockstar Newswire).
+- In-Game Verified: Confirmed via reproducible gameplay evidence.
+- Community Discovery: Player-submitted findings pending independent confirmation.
+- Unconfirmed / Analysis: Hardware projections or community theories, explicitly labeled as non-official.
+
+The Official Rockstar feed section automatically syncs verified announcements from rockstargames.com/newswire in read-only mode (users can like and comment, never forge or alter official entries). All operations follow OWASP security practices with strict CSP, HSTS, rate limiting, and zero personal data exposure. Corrections can be submitted at https://vicecityhub.eu/report.html or info@vicecityhub.eu.

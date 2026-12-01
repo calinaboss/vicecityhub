@@ -213,15 +213,28 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let mediaHtml = '';
     const mUrl = post.mediaUrl || post.media_url || '';
+    const isOfficialRockstar = post.category === 'official' || String(post.id || '').startsWith('rockstar_');
     if (mUrl) {
-      const isVideo = post.mediaType === 'video' || post.media_type === 'video' || /\.(mp4|webm)(\?.*)?$/i.test(mUrl);
-      if (isVideo) {
+      const mType = post.mediaType || post.media_type || '';
+      const isVideo = mType === 'video' || /\.(mp4|webm)(\?.*)?$/i.test(mUrl);
+      const isExternalLink = mType === 'link';
+      if (isExternalLink && /^https:\/\//i.test(mUrl)) {
+        mediaHtml = `
+          <div style="margin: 10px 0 4px;">
+            <a href="${escapeHtml(mUrl)}" target="_blank" rel="noopener noreferrer nofollow" style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 6px; background: rgba(255, 171, 0, 0.1); border: 1px solid rgba(255, 171, 0, 0.35); color: #fbbf24; font-size: 0.82rem; font-weight: 700; text-decoration: none;">
+              <i class="fa-solid fa-shield-check"></i>
+              <span>Read Official Rockstar Newswire Source</span>
+              <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.72rem;"></i>
+            </a>
+          </div>
+        `;
+      } else if (isVideo) {
         mediaHtml = `
           <div class="post-media-container post-video-wrap">
             <video src="${escapeHtml(mUrl)}" class="post-video-player" controls playsinline preload="metadata"></video>
           </div>
         `;
-      } else {
+      } else if (!isExternalLink) {
         mediaHtml = `
           <div class="post-media-container" data-full-img="${escapeHtml(mUrl)}" title="Click to view full screen (drag to pan, scroll to zoom)">
             <img src="${escapeHtml(mUrl)}" alt="${escapeHtml(post.title || 'Feed image')}" loading="lazy">
@@ -269,10 +282,14 @@ document.addEventListener('DOMContentLoaded', () => {
       `;
     }
 
+    const authorLinkHtml = String(post.id || '').startsWith('rockstar_')
+      ? `<a href="https://www.rockstargames.com/newswire" target="_blank" rel="noopener noreferrer nofollow" class="post-author-box" title="Official Rockstar Games Newswire">`
+      : `<a href="profile.html?u=${encodeURIComponent(post.username || post.author)}" class="post-author-box" title="View @${escapeHtml(post.username)} profile">`;
+
     return `
       <article class="post-card ${isPinnedClass}" data-id="${post.id}">
         <div class="post-header">
-          <a href="profile.html?u=${encodeURIComponent(post.username || post.author)}" class="post-author-box" title="View @${escapeHtml(post.username)} profile">
+          ${authorLinkHtml}
             <img class="post-avatar" src="${escapeHtml(post.avatar || 'assets/brand/favicon-192x192.png')}" alt="${escapeHtml(post.author)}">
             <div class="post-author-info">
               <div class="author-name-row">
@@ -306,7 +323,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <button class="action-btn btn-share" data-id="${post.id}" data-title="${escapeHtml(post.title)}" aria-label="Share post">
               <i class="fa-solid fa-share-nodes"></i> Share
             </button>
-            ${!isOwnPost ? `
+            ${(!isOwnPost && !isOfficialRockstar) ? `
               <button class="action-btn btn-report-post" data-id="${post.id}" data-title="${escapeHtml(post.title)}" title="Report Post" aria-label="Report post">
                 <i class="fa-regular fa-flag"></i> Report
               </button>
