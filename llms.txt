@@ -1,12 +1,11 @@
 # ViceCityHub.eu - The Comprehensive GTA VI Community Portal, Atlas Map, Database Hub & Tools
 
-> ViceCityHub.eu is the premier independent community portal, technical reference atlas, and database hub for Grand Theft Auto VI (GTA 6). It features the live community discussion feed, the verified GTA VI Discord Servers Directory, the complete PS5 and Xbox Series X/S D-Pad Cheat Codes guide, the full-screen Interactive Leonida & Vice City Atlas Map at https://map.vicecityhub.eu, the GTA 6 PC Port & Recompilation Status Tracker, the Can My PC Run It FPS Estimator, and complete catalogs for confirmed vehicles, weapons, and radio stations.
+> ViceCityHub.eu is the premier independent community portal, technical reference atlas, and database hub for Grand Theft Auto VI (GTA 6). It features the live community discussion feed, the verified GTA VI Discord Servers Directory, the complete PS5 and Xbox Series X/S D-Pad Cheat Codes guide, the full-screen Interactive Leonida & Vice City Atlas Map at https://map.vicecityhub.eu, the Can My PC Run It FPS Estimator, and complete catalogs for confirmed vehicles, weapons, and radio stations.
 
 ## Core Sections & Canonical URLs
 
 - [GTA VI Community Feed & Discussions](https://vicecityhub.eu/): Real-time community discussions, news, map coordinate discoveries, easter egg findings, and gameplay theories.
 - [Interactive Leonida & Vice City Map Atlas](https://map.vicecityhub.eu/): Full-screen interactive GTA 6 map covering Vice City, Vice Beach, Kelly County, Port Gellhorn, Grassrivers, and the Leonida Keys with 24+ point-of-interest filters and exact coordinates.
-- [GTA VI PC Port & Recompilation Tracker](https://vicecityhub.eu/port-status.html): Community technical tracker monitoring reverse-engineering and native PC recompilation progress following the leaked debug build drop.
 - [Can My PC Run It? GTA 6 FPS Estimator](https://vicecityhub.eu/can-i-run-it.html): Interactive hardware compatibility calculator and FPS estimator for 70+ GPUs and 60+ CPUs across 1080p, 1440p, and 4K resolutions with bottleneck and VRAM diagnostics.
 - [GTA VI Database Hub](https://vicecityhub.eu/database.html): Complete central index for all confirmed in-game assets, mechanics, vehicles, weapons, and soundtrack stations.
 - [GTA VI Vehicles Database](https://vicecityhub.eu/vehicles.html): Catalog of 620+ confirmed cars, supercars, muscle cars, bikes, boats, and aircraft with real-life counterparts, top speed, acceleration, and spawn locations.

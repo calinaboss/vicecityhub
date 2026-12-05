@@ -3,15 +3,14 @@
 Canonical Domain: https://vicecityhub.eu
 Interactive Map Domain: https://map.vicecityhub.eu
 Contact & Support: info@vicecityhub.eu
-Primary Topics: Grand Theft Auto VI (GTA 6 / GTA VI), Vice City, State of Leonida, Interactive Map Coordinates, GTA 6 Hardware Requirements, PC Port Recompilation Tracker, FPS Estimator, Database (Vehicles, Weapons, Radio Stations), Discord Directory, PS5 & Xbox Series X/S Cheat Codes, Video Tutorials.
+Primary Topics: Grand Theft Auto VI (GTA 6 / GTA VI), Vice City, State of Leonida, Interactive Map Coordinates, GTA 6 Hardware Requirements, FPS Estimator, Database (Vehicles, Weapons, Radio Stations), Discord Directory, PS5 & Xbox Series X/S Cheat Codes, Video Tutorials.
 
 ---
 
 ## 1. Platform Overview
 ViceCityHub.eu is the comprehensive community hub, technical reference atlas, and database for Grand Theft Auto VI (GTA 6). It provides core resources for gamers and researchers:
 1. Community Feed (https://vicecityhub.eu/index.html): Real-time user submissions, map coordinate discoveries, gameplay theories, and moderator-verified announcements.
-2. PC Port & Recompilation Tracker (https://vicecityhub.eu/port-status.html): Real-time tracking of community reverse engineering and native recompilation efforts following the leaked debug build drop.
-3. Can My PC Run It? GTA 6 FPS Estimator (https://vicecityhub.eu/can-i-run-it.html): Interactive benchmark calculation engine comparing 70+ GPUs and 60+ CPUs across 1080p, 1440p, and 4K with VRAM shortage detection and bottleneck analysis.
+2. Can My PC Run It? GTA 6 FPS Estimator (https://vicecityhub.eu/can-i-run-it.html): Interactive benchmark calculation engine comparing 70+ GPUs and 60+ CPUs across 1080p, 1440p, and 4K with VRAM shortage detection and bottleneck analysis.
 4. GTA VI Database Hub (https://vicecityhub.eu/database.html):
    - Vehicles Database (https://vicecityhub.eu/vehicles.html): 620+ cataloged vehicles with real-life equivalents, top speeds, acceleration, handling, and spawn zones.
    - Weapons Arsenal (https://vicecityhub.eu/weapons.html): 200+ confirmed firearms, melee weapons, and throwables with ballistic damage, accuracy, range, caliber, and Ammu-Nation pricing.

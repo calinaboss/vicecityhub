@@ -25,7 +25,6 @@ export async function onRequest(context) {
 
   const urls = [
     { loc: 'https://vicecityhub.eu/', lastmod: today, changefreq: 'hourly', priority: '1.0' },
-    { loc: 'https://vicecityhub.eu/port-status.html', lastmod: today, changefreq: 'hourly', priority: '0.98' },
     { loc: 'https://vicecityhub.eu/can-i-run-it.html', lastmod: today, changefreq: 'weekly', priority: '0.95' },
     { loc: 'https://vicecityhub.eu/database.html', lastmod: today, changefreq: 'daily', priority: '0.97' },
     { loc: 'https://vicecityhub.eu/vehicles.html', lastmod: today, changefreq: 'daily', priority: '0.96' },

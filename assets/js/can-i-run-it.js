@@ -36,8 +36,10 @@ document.addEventListener('DOMContentLoaded', () => {
     gpuName: 'NVIDIA GeForce RTX 4070',
     cpuName: 'AMD Ryzen 5 7600X',
     ram: 32,
+    storage: 'NVMe SSD',
     res: '1440P',
     preset: 'High',
+    upscaler: 'Quality Upscaling',
     summary: 'Silky smooth high-refresh gameplay with maximum visual fidelity.'
   };
 
@@ -310,13 +312,34 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
+    const presetLabels = {
+      'low': 'Low',
+      'medium': 'Medium',
+      'high': 'High',
+      'ultra': 'Ultra',
+      'ultra-rt': 'Ultra + Ray Tracing'
+    };
+    const upscalerLabels = {
+      'native': 'Native',
+      'quality': 'DLSS/FSR Quality',
+      'balanced': 'DLSS/FSR Balanced',
+      'performance': 'DLSS/FSR Performance'
+    };
+    const storageLabels = {
+      'nvme': 'NVMe SSD',
+      'sata': 'SATA SSD',
+      'hdd': 'HDD'
+    };
+
     lastBenchmarkData = {
       avgFps: avgFps,
       gpuName: gpu.name,
       cpuName: cpu.name,
       ram: ramGb,
+      storage: storageLabels[storage] || 'NVMe SSD',
       res: resolution.toUpperCase(),
-      preset: presetSelect ? presetSelect.options[presetSelect.selectedIndex].text : 'High',
+      preset: presetLabels[preset] || 'High',
+      upscaler: upscalerLabels[upscaler] || 'Native',
       summary: verdictSummary ? verdictSummary.textContent : 'Estimated benchmark performance for Grand Theft Auto VI.'
     };
 
@@ -455,7 +478,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (modalFpsNum) modalFpsNum.textContent = `${lastBenchmarkData.avgFps}`;
     if (modalVerdictSummary) modalVerdictSummary.textContent = lastBenchmarkData.summary;
     if (modalSpecsSummary) {
-      modalSpecsSummary.textContent = `${lastBenchmarkData.gpuName} • ${lastBenchmarkData.cpuName} • ${lastBenchmarkData.ram}GB RAM • ${lastBenchmarkData.res} (${lastBenchmarkData.preset})`;
+      modalSpecsSummary.textContent = `${lastBenchmarkData.gpuName} | ${lastBenchmarkData.cpuName} | ${lastBenchmarkData.ram}GB RAM | ${lastBenchmarkData.storage} | ${lastBenchmarkData.res} ${lastBenchmarkData.preset} (${lastBenchmarkData.upscaler})`;
     }
     calcModal.classList.add('active');
     document.body.style.overflow = 'hidden';
@@ -487,15 +510,24 @@ document.addEventListener('DOMContentLoaded', () => {
     const base = window.location.origin + window.location.pathname;
     const g = gpuSelect ? gpuSelect.value : 'rtx-4070';
     const c = cpuSelect ? cpuSelect.value : 'ryzen-5-7600x';
+    const ram = ramSelect ? ramSelect.value : '32';
+    const st = storageSelect ? storageSelect.value : 'nvme';
     const r = resSelect ? resSelect.value : '1440p';
     const p = presetSelect ? presetSelect.value : 'high';
-    return `${base}?gpu=${encodeURIComponent(g)}&cpu=${encodeURIComponent(c)}&res=${encodeURIComponent(r)}&preset=${encodeURIComponent(p)}`;
+    const u = upscalerSelect ? upscalerSelect.value : 'quality';
+    return `${base}?gpu=${encodeURIComponent(g)}&cpu=${encodeURIComponent(c)}&ram=${encodeURIComponent(ram)}&storage=${encodeURIComponent(st)}&res=${encodeURIComponent(r)}&preset=${encodeURIComponent(p)}&upscaler=${encodeURIComponent(u)}`;
+  }
+
+  function getBenchmarkShareText(includeUrl) {
+    const d = lastBenchmarkData;
+    const shareUrl = getBenchmarkShareUrl();
+    const baseText = `My PC runs GTA 6 at ~${d.avgFps} AVG FPS (${d.res} - ${d.preset} - ${d.upscaler}) | Specs: ${d.gpuName}, ${d.cpuName}, ${d.ram}GB RAM, ${d.storage}. Test your PC on ViceCityHub:`;
+    return includeUrl ? `${baseText} ${shareUrl}` : baseText;
   }
 
   if (shareWaBtn) {
     shareWaBtn.addEventListener('click', () => {
-      const shareUrl = getBenchmarkShareUrl();
-      const text = `My PC will run GTA 6 at ~${lastBenchmarkData.avgFps} AVG FPS on ViceCityHub! (${lastBenchmarkData.gpuName} / ${lastBenchmarkData.cpuName}). Test your PC performance: ${shareUrl}`;
+      const text = getBenchmarkShareText(true);
       window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
     });
   }
@@ -503,22 +535,22 @@ document.addEventListener('DOMContentLoaded', () => {
   if (shareXBtn) {
     shareXBtn.addEventListener('click', () => {
       const shareUrl = getBenchmarkShareUrl();
-      const text = `My PC will run GTA 6 at ~${lastBenchmarkData.avgFps} AVG FPS! Test your PC specs on @ViceCityHub:`;
+      const text = getBenchmarkShareText(false);
       window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(shareUrl)}`, '_blank');
     });
   }
 
   if (shareCopyBtn) {
     shareCopyBtn.addEventListener('click', () => {
-      const shareUrl = getBenchmarkShareUrl();
+      const text = getBenchmarkShareText(true);
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(shareUrl).then(() => {
-          showToast('Benchmark link copied to clipboard!');
+        navigator.clipboard.writeText(text).then(() => {
+          showToast('Benchmark specs & link copied!');
         }).catch(() => {
-          prompt('Copy this link:', shareUrl);
+          prompt('Copy your benchmark:', text);
         });
       } else {
-        prompt('Copy this link:', shareUrl);
+        prompt('Copy your benchmark:', text);
       }
     });
   }
