@@ -194,7 +194,7 @@ export async function onRequest(context) {
     }
   }
   const isVideoMedia = Boolean(fullMediaUrl && (post.mediaType === 'video' || /\.(mp4|webm|mov)(\?.*)?$/i.test(fullMediaUrl)));
-  const ogImage = (!isVideoMedia && fullMediaUrl) ? fullMediaUrl : 'https://vicecityhub.eu/assets/brand/og-banner.png';
+  const ogImage = (!isVideoMedia && fullMediaUrl) ? fullMediaUrl : 'https://vicecityhub.eu/assets/brand/og-banner.jpg';
   const likesCount = Number(post.likes) || 0;
 
   const discussionSchema = {
@@ -237,7 +237,7 @@ export async function onRequest(context) {
     }))
   };
 
-  discussionSchema.image = fullMediaUrl || 'https://vicecityhub.eu/assets/brand/og-banner.png';
+  discussionSchema.image = fullMediaUrl || 'https://vicecityhub.eu/assets/brand/og-banner.jpg';
 
   const videoOgMeta = isVideoMedia ? `
   <meta property="og:video" content="${escapeHtml(fullMediaUrl)}">
