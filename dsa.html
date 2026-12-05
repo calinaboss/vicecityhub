@@ -17,14 +17,37 @@
   <link rel="shortcut icon" href="/favicon.ico?v=3">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" data-async-css>
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <link rel="stylesheet" href="assets/css/style.css?v=6.0">
-  <script src="/assets/js/analytics.js?v=4.5" defer></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" data-async-css>
+  <noscript>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  </noscript>
+  <link rel="stylesheet" href="assets/css/style.css?v=6.5">
+  <script src="/assets/js/analytics.js?v=4.7" defer></script>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-576B86L9"></script>
 </head>
-<body>
+<body class="has-x-rail">
+
+  <aside class="desktop-left-rail" aria-label="Quick Hub Navigation">
+    <a href="index.html" class="left-rail-brand" aria-label="ViceCityHub Home">
+      <img src="assets/brand/logo.webp" alt="ViceCityHub" width="115" height="30" loading="lazy">
+    </a>
+    <nav class="left-rail-nav">
+      <a href="index.html" class="left-rail-link"><i class="fa-solid fa-house"></i><span>Home</span></a>
+      <a href="database.html" class="left-rail-link"><i class="fa-solid fa-database"></i><span>Database</span></a>
+      <a href="tutorials.html" class="left-rail-link"><i class="fa-solid fa-play"></i><span>Tutorials</span></a>
+      <a href="can-i-run-it.html" class="left-rail-link"><i class="fa-solid fa-microchip"></i><span>FPS Test</span></a>
+      <a href="cheats.html" class="left-rail-link"><i class="fa-solid fa-gamepad"></i><span>Cheats</span></a>
+      <a href="discords.html" class="left-rail-link"><i class="fa-brands fa-discord"></i><span>Discords</span></a>
+      <a href="https://map.vicecityhub.eu" class="left-rail-link"><i class="fa-solid fa-map-location-dot"></i><span>Interactive Map</span></a>
+    </nav>
+    <a href="post.html" class="left-rail-post-btn"><i class="fa-solid fa-plus"></i><span>Post</span></a>
+    <div class="left-rail-footer">
+      <a href="login.html" class="left-rail-auth-link"><i class="fa-regular fa-user"></i><span>Account / Log in</span></a>
+    </div>
+  </aside>
   <header class="site-header">
     <div class="header-container">
       <a href="index.html" class="mobile-brand-link" aria-label="ViceCityHub Homepage">
@@ -99,7 +122,7 @@
       <a href="/" style="color: var(--accent-pink); font-size: 0.82rem;">Return to Homepage</a>
     </div>
   </footer>
-  <script src="assets/js/app.js?v=5.0" defer></script>
+  <script src="assets/js/app.js?v=5.5" defer></script>
   <div class="mobile-drawer" id="mobile-drawer">
     <div class="drawer-panel">
       <div class="drawer-header">

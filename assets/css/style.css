@@ -658,6 +658,16 @@ body.has-x-rail {
   color: #ffffff;
 }
 
+@media (min-width: 1101px) {
+  body.has-x-rail .header-nav-left,
+  body.has-x-rail .nav-divider {
+    display: none;
+  }
+  body.has-x-rail .header-container {
+    justify-content: flex-end;
+  }
+}
+
 @media (max-width: 1100px) {
   body.has-x-rail {
     padding-left: 0;

@@ -29,9 +29,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const cheatSearchInput = document.getElementById('cheat-search-input');
   const platformPills = document.querySelectorAll('[data-platform]');
 
-  const leafletMapContainer = document.getElementById('leonida-leaflet-map');
-  const poiPills = document.querySelectorAll('[data-poi]');
-
   function escapeHtml(str) {
     if (!str) return '';
     return String(str)
@@ -2349,147 +2346,13 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  if (leafletMapContainer && typeof L !== 'undefined') {
-
-    const mapWidth = 3000;
-    const mapHeight = 2200;
-
-    const map = L.map('leonida-leaflet-map', {
-      crs: L.CRS.Simple,
-      minZoom: -1,
-      maxZoom: 2,
-      zoomSnap: 0.5,
-      attributionControl: false
-    });
-
-    const bounds = [[0, 0], [mapHeight, mapWidth]];
-
-    const mapImage = L.imageOverlay('https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=1600&auto=format&fit=crop&q=80', bounds).addTo(map);
-
-    map.fitBounds(bounds);
-
-    const pois = [
-      {
-        id: 'poi-1',
-        title: 'Starfish Island Gated Mansion',
-        category: 'easter',
-        catLabel: 'Easter Egg',
-        markerClass: 'marker-easter',
-        icon: 'fa-skull',
-        coords: [1420, 1850],
-        desc: 'Reconstructed luxury mansion referencing the classic Tommy Vercetti estate, complete with helicopter pad.'
-      },
-      {
-        id: 'poi-2',
-        title: 'The Malibu Club & Strip Strip',
-        category: 'nightlife',
-        catLabel: 'Strip Club & Nightlife',
-        markerClass: 'marker-nightlife',
-        icon: 'fa-champagne-glasses',
-        coords: [1260, 2180],
-        desc: 'Ocean Drive premier nightlife venue, neon lighting, dance floor and VIP rooms.'
-      },
-      {
-        id: 'poi-3',
-        title: 'Vice Beach Ammu-Nation & Shooting Range',
-        category: 'shops',
-        catLabel: 'Stores & Ammu-Nation',
-        markerClass: 'marker-shops',
-        icon: 'fa-cart-shopping',
-        coords: [1100, 2250],
-        desc: 'Fully stocked weapon store with underground indoor firing range for weapon challenges.'
-      },
-      {
-        id: 'poi-4',
-        title: 'Grassrivers Hidden Airboat Hangar',
-        category: 'secrets',
-        catLabel: 'Secrets & Garages',
-        markerClass: 'marker-secrets',
-        icon: 'fa-crosshairs',
-        coords: [800, 920],
-        desc: 'Secluded wetland outpost housing specialized swamp airboats and rare weapon pickups.'
-      },
-      {
-        id: 'poi-5',
-        title: 'Port Gellhorn Industrial Strip',
-        category: 'secrets',
-        catLabel: 'Secrets & Garages',
-        markerClass: 'marker-secrets',
-        icon: 'fa-crosshairs',
-        coords: [500, 600],
-        desc: 'Shipping container yard and chop shop garage used in smuggling operations.'
-      },
-      {
-        id: 'poi-6',
-        title: 'Escobar International Airport (Runways & Helipad)',
-        category: 'airstrips',
-        catLabel: 'Airstrips & Helipads',
-        markerClass: 'marker-airstrips',
-        icon: 'fa-plane',
-        coords: [950, 1420],
-        desc: 'Dual runway international airfield with commercial jet and executive jet spawn points.'
-      },
-      {
-        id: 'poi-7',
-        title: 'Downtown Helipad Rooftop',
-        category: 'airstrips',
-        catLabel: 'Airstrips & Helipads',
-        markerClass: 'marker-airstrips',
-        icon: 'fa-plane',
-        coords: [1680, 1620],
-        desc: 'Skyscraper roof landing zone providing immediate high-altitude parachute and helicopter access.'
-      }
-    ];
-
-    let markerLayerGroup = L.layerGroup().addTo(map);
-
-    function renderMapMarkers(filterCat = 'all') {
-      markerLayerGroup.clearLayers();
-
-      pois.forEach(poi => {
-        if (filterCat !== 'all' && poi.category !== filterCat) return;
-
-        const iconHtml = `<div class="custom-poi-marker ${poi.markerClass}"><i class="fa-solid ${poi.icon}"></i></div>`;
-        const customIcon = L.divIcon({
-          html: iconHtml,
-          className: 'custom-leaflet-poi',
-          iconSize: [32, 32],
-          iconAnchor: [16, 16],
-          popupAnchor: [0, -18]
-        });
-
-        const marker = L.marker(poi.coords, { icon: customIcon });
-
-        const popupContent = `
-          <div>
-            <div class="map-popup-category">${escapeHtml(poi.catLabel)}</div>
-            <h4 class="map-popup-title">${escapeHtml(poi.title)}</h4>
-            <p class="map-popup-desc">${escapeHtml(poi.desc)}</p>
-            <div style="margin-top: 8px; font-size: 0.72rem; color: var(--text-dim); border-top: 1px solid var(--border-color); padding-top: 4px;">
-              Report or update spot: info@vicecityhub.eu
-            </div>
-          </div>
-        `;
-
-        marker.bindPopup(popupContent);
-        markerLayerGroup.addLayer(marker);
-      });
-    }
-
-    renderMapMarkers('all');
-
-    poiPills.forEach(pill => {
-      pill.addEventListener('click', () => {
-        poiPills.forEach(p => p.classList.remove('active'));
-        pill.classList.add('active');
-        const cat = pill.dataset.poi || 'all';
-        renderMapMarkers(cat);
-      });
-    });
-  }
-
   function renderNavbarAuthUser(user) {
     if (!user || !user.username) return;
+    const leftRailAuth = document.querySelector('.left-rail-auth-link');
+    if (leftRailAuth) {
+      leftRailAuth.href = 'profile.html';
+      leftRailAuth.innerHTML = `<i class="fa-solid fa-circle-user"></i><span>@${escapeHtml(user.username)}</span>`;
+    }
     const navRight = document.querySelector('.header-nav-right');
     if (navRight) {
       navRight.querySelectorAll('.nav-auth-link').forEach(el => el.remove());
