@@ -1,4 +1,4 @@
-import { isTursoConfigured, runTursoSql } from './_turso.js';
+import { isTursoConfigured, runTursoPipeline } from './_turso.js';
 
 function escapeXml(str) {
   if (!str) return '';
@@ -51,11 +51,18 @@ export async function onRequest(context) {
 
   if (isTursoConfigured(env)) {
     try {
-      const { rows: tutorials } = await runTursoSql(
-        env,
-        "SELECT id, title, description, category_label, video_url, embed_url, thumbnail_url, created_at FROM tutorials WHERE status = 'approved' ORDER BY created_at DESC LIMIT 150"
-      );
-      for (const t of (tutorials || [])) {
+      const [tutRes, postRes] = await runTursoPipeline(env, [
+        {
+          sql: "SELECT id, title, description, category_label, video_url, embed_url, thumbnail_url, created_at FROM tutorials WHERE status = 'approved' ORDER BY created_at DESC LIMIT 150",
+          args: []
+        },
+        {
+          sql: "SELECT id, username, created_at FROM community_posts WHERE status = 'approved' ORDER BY created_at DESC LIMIT 100",
+          args: []
+        }
+      ]);
+      const tutorials = tutRes?.rows || [];
+      for (const t of tutorials) {
         const mod = (t.created_at || today).slice(0, 10);
         let rawDate = t.created_at || today;
         if (!rawDate.includes('T')) rawDate = rawDate.replace(' ', 'T');
@@ -82,11 +89,8 @@ export async function onRequest(context) {
         }
       }
 
-      const { rows: posts } = await runTursoSql(
-        env,
-        "SELECT id, username, created_at FROM community_posts WHERE status = 'approved' ORDER BY created_at DESC LIMIT 100"
-      );
-      for (const p of (posts || [])) {
+      const posts = postRes?.rows || [];
+      for (const p of posts) {
         const mod = (p.created_at || today).slice(0, 10);
         const threadUrl = `https://vicecityhub.eu/d/${encodeURIComponent(p.id)}`;
         if (!seenUrls.has(threadUrl)) {
@@ -133,7 +137,7 @@ ${xmlItems}
     status: 200,
     headers: {
       'Content-Type': 'application/xml; charset=utf-8',
-      'Cache-Control': 'no-cache, no-store, must-revalidate',
+      'Cache-Control': 'public, max-age=300, stale-while-revalidate=600',
       'X-Content-Type-Options': 'nosniff'
     }
   });

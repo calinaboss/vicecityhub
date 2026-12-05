@@ -5,6 +5,7 @@ import {
   jsonResponse,
   isTursoConfigured,
   runTursoSql,
+  runTursoPipeline,
   ensureTursoSchema,
   checkRateLimit,
   getAuthenticatedUser,
@@ -170,14 +171,14 @@ export async function onRequest(context) {
       return jsonResponse({ posts: [], mode: 'edge_local' });
     }
 
-    const [allowed, authUser] = await Promise.all([
-      checkRateLimit(env, `posts_get_${ipHash}`, 120, 60000),
-      getAuthenticatedUser(request, env)
-    ]);
+    const allowed = await checkRateLimit(env, `posts_get_${ipHash}`, 120, 60000, false);
     if (!allowed) {
       return jsonResponse({ error: 'Rate limit exceeded. Please slow down.' }, 429);
     }
 
+    const cookieHeader = request.headers.get('Cookie') || '';
+    const hasSessionCookie = cookieHeader.includes('vch_session=');
+    const authUser = hasSessionCookie ? await getAuthenticatedUser(request, env) : null;
     const actorFingerprint = authUser ? `user_${authUser.id}` : `ip_${ipHash}`;
 
     if (typeof context.waitUntil === 'function') {
@@ -185,43 +186,46 @@ export async function onRequest(context) {
     }
 
     try {
-      const userIdParam = authUser ? authUser.id : '';
-      const [postRes, commentRes, likedRes, bookmarkedRes] = await Promise.all([
-        runTursoSql(
-          env,
-          `SELECT id, user_id, category, category_label as categoryLabel, pinned, author, username,
-                  badge, badge_class as badgeClass, title, content as text, media_url as mediaUrl,
-                  media_type as mediaType, author_avatar as avatar,
-                  likes_count as likes, bookmarks_count as bookmarks, created_at
-           FROM community_posts
-           WHERE status = 'approved'
-           ORDER BY pinned DESC, created_at DESC
-           LIMIT 50`
-        ),
-        runTursoSql(
-          env,
-          `SELECT id, post_id, author, content as text, created_at
-           FROM community_comments
-           WHERE status = 'approved'
-           ORDER BY created_at DESC
-           LIMIT 250`
-        ),
-        runTursoSql(
-          env,
-          `SELECT post_id FROM post_likes WHERE actor_fingerprint = ? OR (user_id IS NOT NULL AND user_id = ?)`,
-          [actorFingerprint, userIdParam]
-        ).catch(() => ({ rows: [] })),
-        runTursoSql(
-          env,
-          `SELECT post_id FROM post_bookmarks WHERE actor_fingerprint = ? OR (user_id IS NOT NULL AND user_id = ?)`,
-          [actorFingerprint, userIdParam]
-        ).catch(() => ({ rows: [] }))
-      ]);
+      const statements = [
+        {
+          sql: `SELECT id, user_id, category, category_label as categoryLabel, pinned, author, username,
+                       badge, badge_class as badgeClass, title, content as text, media_url as mediaUrl,
+                       media_type as mediaType, author_avatar as avatar,
+                       likes_count as likes, bookmarks_count as bookmarks, created_at
+                FROM community_posts
+                WHERE status = 'approved'
+                ORDER BY pinned DESC, created_at DESC
+                LIMIT 50`,
+          args: []
+        },
+        {
+          sql: `SELECT id, post_id, author, content as text, created_at
+                FROM community_comments
+                WHERE status = 'approved'
+                ORDER BY created_at DESC
+                LIMIT 250`,
+          args: []
+        }
+      ];
 
-      const postRows = postRes.rows || [];
-      const commentRows = commentRes.rows || [];
-      const likedRows = likedRes.rows || [];
-      const bookmarkedRows = bookmarkedRes.rows || [];
+      if (authUser) {
+        statements.push(
+          {
+            sql: `SELECT post_id FROM post_likes WHERE actor_fingerprint = ? OR user_id = ?`,
+            args: [actorFingerprint, authUser.id]
+          },
+          {
+            sql: `SELECT post_id FROM post_bookmarks WHERE actor_fingerprint = ? OR user_id = ?`,
+            args: [actorFingerprint, authUser.id]
+          }
+        );
+      }
+
+      const results = await runTursoPipeline(env, statements);
+      const postRows = results[0]?.rows || [];
+      const commentRows = results[1]?.rows || [];
+      const likedRows = authUser ? (results[2]?.rows || []) : [];
+      const bookmarkedRows = authUser ? (results[3]?.rows || []) : [];
 
       const commentsByPost = {};
       for (const c of commentRows) {
@@ -255,7 +259,10 @@ export async function onRequest(context) {
         comments: commentsByPost[p.id] || []
       }));
 
-      return jsonResponse({ posts: formatted });
+      const cacheHeader = authUser
+        ? 'private, no-store'
+        : 'public, max-age=30, stale-while-revalidate=120';
+      return jsonResponse({ posts: formatted }, 200, { 'Cache-Control': cacheHeader });
     } catch (e) {
       return jsonResponse({ posts: [], error: 'Failed to load posts' }, 500);
     }

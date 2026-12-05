@@ -99,7 +99,7 @@ export async function onRequest(context) {
   }
 
   if (request.method === 'GET') {
-    const allowed = await checkRateLimit(env, `discords_get_${ipHash}`, 120, 60000);
+    const allowed = await checkRateLimit(env, `discords_get_${ipHash}`, 120, 60000, false);
     if (!allowed) {
       return jsonResponse({ error: 'Rate limit exceeded' }, 429);
     }
@@ -118,7 +118,9 @@ export async function onRequest(context) {
          ORDER BY created_at DESC
          LIMIT 60`
       );
-      return jsonResponse({ servers: rows || [] });
+      return jsonResponse({ servers: rows || [] }, 200, {
+        'Cache-Control': 'public, max-age=60, stale-while-revalidate=300'
+      });
     } catch (e) {
       return jsonResponse({ servers: [], error: 'Failed to load servers' }, 500);
     }
