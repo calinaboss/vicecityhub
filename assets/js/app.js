@@ -247,7 +247,7 @@ document.addEventListener('DOMContentLoaded', () => {
           : 'loading="lazy" decoding="async"';
         mediaHtml = `
           <div class="post-media-container" data-full-img="${escapeHtml(mUrl)}" title="Click to view full screen (drag to pan, scroll to zoom)">
-            <img src="${escapeHtml(mUrl)}" alt="${escapeHtml(post.title || 'Feed image')}" ${imgPriorityAttrs}>
+            <img src="${escapeHtml(mUrl)}" alt="${escapeHtml(post.title || 'Feed image')}" width="646" height="363" ${imgPriorityAttrs}>
           </div>
         `;
       }

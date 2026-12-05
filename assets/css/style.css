@@ -1,3 +1,12 @@
+@font-face {
+  font-family: 'Plus Jakarta Fallback';
+  src: local('Arial'), local('Segoe UI'), local('Helvetica Neue');
+  size-adjust: 103.5%;
+  ascent-override: 95%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}
+
 :root {
   
   --bg-body: #0d1117;
@@ -20,7 +29,7 @@
   --color-discord-hover: #4752c4;
 
   
-  --font-ui: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-ui: 'Plus Jakarta Sans', 'Plus Jakarta Fallback', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-display: 'Teko', sans-serif;
 
   
@@ -935,14 +944,17 @@ body.has-x-rail {
   display: flex;
   justify-content: center;
   align-items: center;
+  width: 100%;
+  aspect-ratio: 16 / 9;
   max-height: 460px;
 }
 
 .post-media-container img {
   width: 100%;
+  height: 100%;
   max-width: 100%;
   max-height: 460px;
-  object-fit: cover;
+  object-fit: contain;
   display: block;
   margin: 0 auto;
   border-radius: 12px;
@@ -1147,6 +1159,7 @@ body.has-x-rail {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  min-height: 380px;
 }
 
 .trending-item {
@@ -1174,6 +1187,10 @@ body.has-x-rail {
   font-weight: 600;
   color: var(--text-main);
   line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .trending-stats {
