@@ -250,6 +250,7 @@ export async function onRequest(context) {
 
       const formatted = postRows.map(p => ({
         ...p,
+        avatar: (!p.avatar || /favicon-(?:192x192|512x512)\.png$/i.test(p.avatar)) ? 'assets/brand/favicon-64x64.webp' : p.avatar,
         pinned: Number(p.pinned) === 1,
         likes: Number(p.likes) || 0,
         isLiked: userLikedPostIds.has(p.id),

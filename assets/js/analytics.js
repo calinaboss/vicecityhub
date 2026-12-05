@@ -1,4 +1,12 @@
 (function () {
+  function enableAsyncStyles() {
+    document.querySelectorAll('link[data-async-css]').forEach(function (link) {
+      if (link.media !== 'all') link.media = 'all';
+    });
+  }
+  enableAsyncStyles();
+  document.addEventListener('DOMContentLoaded', enableAsyncStyles);
+
   var isExcluded = false;
 
   try {

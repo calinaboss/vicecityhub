@@ -245,13 +245,22 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
         `;
       } else if (!isExternalLink) {
+        const imgPriorityAttrs = idx === 0
+          ? 'fetchpriority="high" decoding="sync"'
+          : 'loading="lazy" decoding="async"';
         mediaHtml = `
           <div class="post-media-container" data-full-img="${escapeHtml(mUrl)}" title="Click to view full screen (drag to pan, scroll to zoom)">
-            <img src="${escapeHtml(mUrl)}" alt="${escapeHtml(post.title || 'Feed image')}" loading="lazy" decoding="async">
+            <img src="${escapeHtml(mUrl)}" alt="${escapeHtml(post.title || 'Feed image')}" ${imgPriorityAttrs}>
           </div>
         `;
       }
     }
+
+    const normalizeAvatar = (av) => {
+      if (!av || /favicon-(?:192x192|512x512)\.png$/i.test(av)) return 'assets/brand/favicon-64x64.webp';
+      return av;
+    };
+    const safeAvatar = normalizeAvatar(post.avatar);
 
     const isLikeOnly = post.category === 'admin_feed' || post.badge === 'Admin Feed' || post.categoryLabel === 'Official Feed';
     if (isLikeOnly) {
@@ -259,7 +268,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <article class="post-card ${isPinnedClass}" data-id="${post.id}">
           <div class="post-header">
             <a href="profile.html?u=${encodeURIComponent(post.username || 'vicecityhub')}" class="post-author-box">
-              <img class="post-avatar" src="${escapeHtml(post.avatar || 'assets/brand/favicon-64x64.webp')}" alt="${escapeHtml(post.author || 'ViceCityHub')}">
+              <img class="post-avatar" src="${escapeHtml(safeAvatar)}" alt="${escapeHtml(post.author || 'ViceCityHub')}" width="40" height="40" loading="lazy">
               <div class="post-author-info">
                 <div class="author-name-row">
                   <span class="author-username">${escapeHtml(post.author || 'ViceCityHub')}</span>
@@ -300,7 +309,7 @@ document.addEventListener('DOMContentLoaded', () => {
       <article class="post-card ${isPinnedClass}" data-id="${post.id}">
         <div class="post-header">
           ${authorLinkHtml}
-            <img class="post-avatar" src="${escapeHtml(post.avatar || 'assets/brand/favicon-64x64.webp')}" alt="${escapeHtml(post.author)}">
+            <img class="post-avatar" src="${escapeHtml(safeAvatar)}" alt="${escapeHtml(post.author)}" width="40" height="40" loading="lazy">
             <div class="post-author-info">
               <div class="author-name-row">
                 ${pinBadge}
