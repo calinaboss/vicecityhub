@@ -220,6 +220,64 @@ export async function runTursoSql(env, sql, params = []) {
   throw lastError || new Error('Turso authentication failed (401)');
 }
 
+export async function runTursoPipeline(env, statements) {
+  const tokens = getAllTursoTokens(env);
+  if (!getTursoUrl(env) || tokens.length === 0) {
+    throw new Error('TURSO_NOT_CONFIGURED');
+  }
+  const rawUrl = getTursoUrl(env);
+  const endpoint = `${rawUrl}/v2/pipeline`;
+  const requests = statements.map(item => {
+    const sql = typeof item === 'string' ? item : item.sql;
+    const args = (typeof item === 'object' && Array.isArray(item.args)) ? item.args.map(toTursoArg) : [];
+    return { type: 'execute', stmt: { sql, args } };
+  });
+  requests.push({ type: 'close' });
+
+  let lastError = null;
+  for (const authToken of tokens) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 7000);
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${authToken}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ requests }),
+        signal: controller.signal
+      });
+      clearTimeout(timeoutId);
+      if (res.status === 401 && tokens.length > 1) {
+        const errText = await res.text().catch(() => '');
+        lastError = new Error(`Turso HTTP error (401): ${errText.slice(0, 180)}`);
+        continue;
+      }
+      if (!res.ok) {
+        const errText = await res.text().catch(() => '');
+        throw new Error(`Turso HTTP error (${res.status}): ${errText.slice(0, 180)}`);
+      }
+      const data = await res.json();
+      const results = data?.results || [];
+      return statements.map((_, idx) => {
+        const entry = results[idx];
+        if (!entry || entry.type === 'error') {
+          return { rows: [], affectedRowCount: 0, error: entry?.error?.message || 'SQL error' };
+        }
+        const execResult = entry?.response?.result;
+        return {
+          rows: parseTursoResult(execResult),
+          affectedRowCount: execResult?.affected_row_count || 0
+        };
+      });
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  }
+  throw lastError || new Error('Turso authentication failed (401)');
+}
+
 export async function runTursoBatch(env, statements) {
   if (!isTursoConfigured(env)) return;
   const rawUrl = getTursoUrl(env);
@@ -244,8 +302,10 @@ export async function runTursoBatch(env, statements) {
 }
 
 let tursoSchemaReady = false;
+let tursoSchemaPromise = null;
 export async function ensureTursoSchema(env) {
   if (tursoSchemaReady || !isTursoConfigured(env)) return;
+  if (tursoSchemaPromise) return tursoSchemaPromise;
   const statements = [
     `CREATE TABLE IF NOT EXISTS users (
       id TEXT PRIMARY KEY,
@@ -375,36 +435,39 @@ export async function ensureTursoSchema(env) {
       status TEXT NOT NULL DEFAULT 'approved',
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     )`,
-    `CREATE INDEX IF NOT EXISTS idx_tutorials_feed ON tutorials(status, category, created_at DESC)`
+    `CREATE INDEX IF NOT EXISTS idx_tutorials_feed ON tutorials(status, category, created_at DESC)`,
+    `CREATE INDEX IF NOT EXISTS idx_tutorials_status_date ON tutorials(status, created_at DESC)`,
+    `CREATE INDEX IF NOT EXISTS idx_posts_status_date ON community_posts(status, created_at DESC)`,
+    `CREATE INDEX IF NOT EXISTS idx_comments_status_date ON community_comments(status, created_at DESC)`,
+    `CREATE INDEX IF NOT EXISTS idx_post_likes_actor ON post_likes(actor_fingerprint)`,
+    `CREATE INDEX IF NOT EXISTS idx_post_likes_user ON post_likes(user_id)`,
+    `CREATE INDEX IF NOT EXISTS idx_post_bookmarks_actor ON post_bookmarks(actor_fingerprint)`,
+    `CREATE INDEX IF NOT EXISTS idx_post_bookmarks_user ON post_bookmarks(user_id)`,
+    `CREATE INDEX IF NOT EXISTS idx_security_reports_status ON security_reports(status, created_at DESC)`,
+    `CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id)`
   ];
 
-  try {
-    await runTursoBatch(env, statements);
+  tursoSchemaPromise = (async () => {
     try {
-      await runTursoSql(env, 'ALTER TABLE users ADD COLUMN google_id TEXT');
-    } catch (colErr) {}
-    try {
-      await runTursoSql(env, 'CREATE INDEX IF NOT EXISTS idx_users_google_id ON users(google_id)');
-    } catch (idxErr) {}
-    try {
-      await runTursoSql(env, 'ALTER TABLE discord_servers ADD COLUMN icon_url TEXT');
-    } catch (colErr) {}
-    try {
-      await runTursoSql(env, "DELETE FROM community_comments WHERE id IN ('61ec3131-df24-4b1e-b2be-66750b41673d', '40bbdfdb-80ad-4af1-83d9-fac0fe2dbc95', '756d9d82-ca34-498e-b8f9-fdd88e457e0b')");
-      await runTursoSql(env, "UPDATE community_posts SET comments_count = (SELECT COUNT(*) FROM community_comments WHERE community_comments.post_id = community_posts.id)");
-    } catch (cleanupErr) {}
-    try {
-      await runTursoSql(env, "DELETE FROM tutorials WHERE id LIKE 'tut-%'");
-    } catch (cleanTutErr) {}
-    try {
-      await runTursoSql(env, 'ALTER TABLE tutorials ADD COLUMN embed_url TEXT');
-    } catch (colTutErr) {}
-    tursoSchemaReady = true;
-  } catch (e) {}
+      await runTursoBatch(env, statements);
+      tursoSchemaReady = true;
+    } catch (e) {
+    } finally {
+      tursoSchemaPromise = null;
+    }
+  })();
+  return tursoSchemaPromise;
 }
 
-export async function checkRateLimit(env, key, maxRequests = 20, windowMs = 60000) {
+export async function checkRateLimit(env, key, maxRequests = 20, windowMs = 60000, persistToDb = true) {
   const nowMs = Date.now();
+
+  if (edgeRateMap.size > 500) {
+    for (const [k, v] of edgeRateMap.entries()) {
+      if (v.resetAt <= nowMs) edgeRateMap.delete(k);
+    }
+    if (edgeRateMap.size > 1000) edgeRateMap.clear();
+  }
 
   const memEntry = edgeRateMap.get(key);
   if (memEntry && memEntry.resetAt > nowMs) {
@@ -414,7 +477,7 @@ export async function checkRateLimit(env, key, maxRequests = 20, windowMs = 6000
     edgeRateMap.set(key, { count: 1, resetAt: nowMs + windowMs });
   }
 
-  if (!isTursoConfigured(env)) {
+  if (!persistToDb || !isTursoConfigured(env)) {
     return true;
   }
 

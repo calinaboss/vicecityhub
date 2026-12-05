@@ -115,14 +115,16 @@ export async function onRequest(context) {
     newHeaders.set('Content-Security-Policy', cspValue);
   }
 
-  if (origin && isAllowedOrigin) {
-    newHeaders.set('Access-Control-Allow-Origin', origin);
-    newHeaders.set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-    newHeaders.set('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-CSRF-Token');
-    newHeaders.set('Vary', 'Origin');
-  } else if (!origin) {
-    newHeaders.set('Access-Control-Allow-Origin', 'https://vicecityhub.eu');
-    newHeaders.set('Vary', 'Origin');
+  if (reqUrl.pathname.startsWith('/api/')) {
+    if (origin && isAllowedOrigin) {
+      newHeaders.set('Access-Control-Allow-Origin', origin);
+      newHeaders.set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+      newHeaders.set('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-CSRF-Token');
+      newHeaders.set('Vary', 'Origin');
+    } else if (!origin) {
+      newHeaders.set('Access-Control-Allow-Origin', 'https://vicecityhub.eu');
+      newHeaders.set('Vary', 'Origin');
+    }
   }
 
   return new Response(response.body, {

@@ -36,7 +36,7 @@ export async function onRequest(context) {
           author: 'ViceCityHub Video Guides',
           date: pubDate,
           category: t.category_label || 'Guides',
-          mediaThumbnail: t.thumbnail_url || 'https://vicecityhub.eu/assets/brand/og-banner.png',
+          mediaThumbnail: t.thumbnail_url || 'https://vicecityhub.eu/assets/brand/og-banner.jpg',
           videoUrl: t.video_url
         });
       }

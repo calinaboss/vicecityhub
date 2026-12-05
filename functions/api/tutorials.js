@@ -245,7 +245,7 @@ export async function onRequest(context) {
     await ensureTursoSchema(env);
 
     if (request.method === 'GET') {
-      const allowed = await checkRateLimit(env, `tutorials_get_${ipHash}`, 60, 60000);
+      const allowed = await checkRateLimit(env, `tutorials_get_${ipHash}`, 60, 60000, false);
       if (!allowed) {
         return jsonResponse({ error: 'Too many requests' }, 429);
       }
@@ -287,6 +287,8 @@ export async function onRequest(context) {
         tutorials: (rows || []).map(formatTutorialRow),
         category,
         total: (rows || []).length
+      }, 200, {
+        'Cache-Control': 'public, max-age=60, stale-while-revalidate=300'
       });
     }
 

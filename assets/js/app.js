@@ -133,6 +133,14 @@ document.addEventListener('DOMContentLoaded', () => {
   let visiblePostCount = POSTS_PER_PAGE;
   let isFeedLoading = true;
 
+  function debounce(fn, wait = 180) {
+    let t = null;
+    return function(...args) {
+      clearTimeout(t);
+      t = setTimeout(() => fn.apply(this, args), wait);
+    };
+  }
+
   function getCurrentUser() {
     try {
       return JSON.parse(localStorage.getItem('vicecityhub_user') || 'null');
@@ -251,7 +259,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <article class="post-card ${isPinnedClass}" data-id="${post.id}">
           <div class="post-header">
             <a href="profile.html?u=${encodeURIComponent(post.username || 'vicecityhub')}" class="post-author-box">
-              <img class="post-avatar" src="${escapeHtml(post.avatar || 'assets/brand/favicon-512x512.png')}" alt="${escapeHtml(post.author || 'ViceCityHub')}">
+              <img class="post-avatar" src="${escapeHtml(post.avatar || 'assets/brand/favicon-64x64.webp')}" alt="${escapeHtml(post.author || 'ViceCityHub')}">
               <div class="post-author-info">
                 <div class="author-name-row">
                   <span class="author-username">${escapeHtml(post.author || 'ViceCityHub')}</span>
@@ -292,7 +300,7 @@ document.addEventListener('DOMContentLoaded', () => {
       <article class="post-card ${isPinnedClass}" data-id="${post.id}">
         <div class="post-header">
           ${authorLinkHtml}
-            <img class="post-avatar" src="${escapeHtml(post.avatar || 'assets/brand/favicon-192x192.png')}" alt="${escapeHtml(post.author)}">
+            <img class="post-avatar" src="${escapeHtml(post.avatar || 'assets/brand/favicon-64x64.webp')}" alt="${escapeHtml(post.author)}">
             <div class="post-author-info">
               <div class="author-name-row">
                 ${pinBadge}
@@ -461,7 +469,7 @@ document.addEventListener('DOMContentLoaded', () => {
           articleSection: p.categoryLabel || p.category || 'GTA VI Discussions',
           datePublished: formatIsoWithTimezone(p.time || p.created_at),
           dateModified: formatIsoWithTimezone(p.time || p.created_at),
-          image: p.media_url ? (p.media_url.startsWith('http') ? p.media_url : `https://vicecityhub.eu/${p.media_url.replace(/^\.?\//, '')}`) : 'https://vicecityhub.eu/assets/brand/og-banner.png',
+          image: p.media_url ? (p.media_url.startsWith('http') ? p.media_url : `https://vicecityhub.eu/${p.media_url.replace(/^\.?\//, '')}`) : 'https://vicecityhub.eu/assets/brand/og-banner.jpg',
           author: {
             '@type': 'Person',
             name: p.author || p.username || 'ViceCityHub Member',
@@ -507,12 +515,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (filtered.length === 0) {
       if (isFeedLoading) {
-        feedContainer.innerHTML = `
-          <div class="empty-feed-state" style="padding: 36px 16px;">
-            <i class="fa-solid fa-spinner fa-spin" style="font-size: 1.4rem; color: var(--accent-pink); margin-bottom: 10px;"></i>
-            <p style="color: var(--text-muted); font-size: 0.85rem;">Loading Vice City feed...</p>
-          </div>
-        `;
         return;
       }
       feedContainer.innerHTML = `
@@ -556,8 +558,30 @@ document.addEventListener('DOMContentLoaded', () => {
     visiblePostCount = POSTS_PER_PAGE;
     renderFeed();
   };
-  if (searchInput) searchInput.addEventListener('input', handleFeedSearch);
+  if (searchInput) searchInput.addEventListener('input', debounce(handleFeedSearch, 180));
   if (searchBtn) searchBtn.addEventListener('click', handleFeedSearch);
+
+  function syncLikeButtonDom(btn, post) {
+    if (!btn || !post) return;
+    btn.classList.toggle('active-like', Boolean(post.isLiked));
+    const icon = btn.querySelector('i');
+    if (icon) {
+      icon.classList.toggle('fa-solid', Boolean(post.isLiked));
+      icon.classList.toggle('fa-regular', !post.isLiked);
+    }
+    const countSpan = btn.querySelector('span');
+    if (countSpan) countSpan.textContent = String(post.likes || 0);
+  }
+
+  function syncBookmarkButtonDom(btn, post) {
+    if (!btn || !post) return;
+    btn.classList.toggle('active-bookmark', Boolean(post.isBookmarked));
+    const icon = btn.querySelector('i');
+    if (icon) {
+      icon.classList.toggle('fa-solid', Boolean(post.isBookmarked));
+      icon.classList.toggle('fa-regular', !post.isBookmarked);
+    }
+  }
 
   if (feedContainer) {
     feedContainer.addEventListener('click', (e) => {
@@ -578,16 +602,17 @@ document.addEventListener('DOMContentLoaded', () => {
           p.isLiked = !p.isLiked;
           p.likes = Math.max(0, (p.likes || 0) + (p.isLiked ? 1 : -1));
           saveLocalLikedPost(p.id, p.isLiked);
-          renderFeed();
+          syncLikeButtonDom(likeBtn, p);
           fetch('/api/posts?action=like', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ postId: p.id })
           }).then(r => r.ok ? r.json() : null).then(data => {
-            if (data && typeof data.liked === 'boolean') {
+            if (data && typeof data.liked === 'boolean' && data.liked !== p.isLiked) {
               p.isLiked = data.liked;
+              p.likes = Math.max(0, (p.likes || 0) + (p.isLiked ? 1 : -1));
               saveLocalLikedPost(p.id, data.liked);
-              renderFeed();
+              syncLikeButtonDom(likeBtn, p);
             }
           }).catch(() => {});
         }
@@ -604,17 +629,17 @@ document.addEventListener('DOMContentLoaded', () => {
         if (p) {
           p.isBookmarked = !p.isBookmarked;
           saveLocalBookmarkedPost(p.id, p.isBookmarked);
-          renderFeed();
+          syncBookmarkButtonDom(bookmarkBtn, p);
           showToast(p.isBookmarked ? 'Saved to bookmarks' : 'Removed from bookmarks');
           fetch('/api/posts?action=bookmark', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ postId: p.id })
           }).then(r => r.ok ? r.json() : null).then(data => {
-            if (data && typeof data.bookmarked === 'boolean') {
+            if (data && typeof data.bookmarked === 'boolean' && data.bookmarked !== p.isBookmarked) {
               p.isBookmarked = data.bookmarked;
               saveLocalBookmarkedPost(p.id, data.bookmarked);
-              renderFeed();
+              syncBookmarkButtonDom(bookmarkBtn, p);
             }
           }).catch(() => {});
         }
@@ -766,7 +791,7 @@ document.addEventListener('DOMContentLoaded', () => {
         isLiked: localLiked.has(p.id),
         likes: (p.likes || 0) + (localLiked.has(p.id) ? 1 : 0),
         time: p.time || 'Recently',
-        avatar: p.avatar || 'assets/brand/favicon-512x512.png',
+        avatar: p.avatar || 'assets/brand/favicon-64x64.webp',
         comments: []
       }));
     }
@@ -799,7 +824,7 @@ document.addEventListener('DOMContentLoaded', () => {
               isLiked,
               isBookmarked,
               time: p.time || 'Recently',
-              avatar: p.avatar || 'assets/brand/favicon-192x192.png',
+              avatar: p.avatar || 'assets/brand/favicon-64x64.webp',
               comments: Array.isArray(p.comments) ? p.comments : []
             };
           });
@@ -819,7 +844,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 isLiked,
                 likes: (lp.likes || 0) + (isLiked ? 1 : 0),
                 time: lp.time || 'Recently',
-                avatar: lp.avatar || 'assets/brand/favicon-512x512.png',
+                avatar: lp.avatar || 'assets/brand/favicon-64x64.webp',
                 comments: []
               });
             }
@@ -1115,7 +1140,7 @@ document.addEventListener('DOMContentLoaded', () => {
         badge: (cachedUser && cachedUser.role === 'admin') ? 'Official' : 'Member',
         badgeClass: (cachedUser && cachedUser.role === 'admin') ? 'mod' : 'verified',
         time: 'Just now',
-        avatar: (cachedUser && cachedUser.avatar_url) || 'assets/brand/favicon-192x192.png',
+        avatar: (cachedUser && cachedUser.avatar_url) || 'assets/brand/favicon-64x64.webp',
         title: title,
         text: text,
         mediaUrl: mediaUrl,
@@ -1471,7 +1496,7 @@ document.addEventListener('DOMContentLoaded', () => {
       })
       .catch(() => {});
 
-    if (discordSearchInput) discordSearchInput.addEventListener('input', renderDiscords);
+    if (discordSearchInput) discordSearchInput.addEventListener('input', debounce(renderDiscords, 180));
     if (discordCountryFilter) discordCountryFilter.addEventListener('change', renderDiscords);
     if (discordTypeFilter) discordTypeFilter.addEventListener('change', renderDiscords);
   }
@@ -2279,7 +2304,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (cheatsGrid) {
     renderCheats();
 
-    if (cheatSearchInput) cheatSearchInput.addEventListener('input', renderCheats);
+    if (cheatSearchInput) cheatSearchInput.addEventListener('input', debounce(renderCheats, 180));
 
     document.addEventListener('click', (e) => {
       const catPill = e.target.closest('[data-cheat-cat]');
@@ -2457,7 +2482,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (navRight) {
       navRight.querySelectorAll('.nav-auth-link').forEach(el => el.remove());
       if (!navRight.querySelector('.nav-user-pill')) {
-        const avatarSrc = user.avatar_url || 'assets/brand/favicon-192x192.png';
+        const avatarSrc = user.avatar_url || 'assets/brand/favicon-64x64.webp';
         const pill = document.createElement('a');
         pill.href = 'profile.html';
         pill.className = 'nav-user-pill';
@@ -2506,24 +2531,29 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  let hasCachedAuthUser = false;
   try {
     const cachedUser = JSON.parse(localStorage.getItem('vicecityhub_user') || 'null');
     if (cachedUser && cachedUser.username) {
+      hasCachedAuthUser = true;
       renderNavbarAuthUser(cachedUser);
     }
   } catch (e) {}
 
-  fetch('/api/auth?action=me', { credentials: 'same-origin' })
-    .then(r => r.ok ? r.json() : null)
-    .then(data => {
-      if (data && data.authenticated && data.user) {
-        localStorage.setItem('vicecityhub_user', JSON.stringify(data.user));
-        renderNavbarAuthUser(data.user);
-      } else if (data && data.logout === true) {
-        localStorage.removeItem('vicecityhub_user');
-      }
-    })
-    .catch(() => {});
+  const authCheckPages = /\/(login|profile|post|admin|submit-discord)\.html$/i;
+  if (hasCachedAuthUser || authCheckPages.test(window.location.pathname)) {
+    fetch('/api/auth?action=me', { credentials: 'same-origin' })
+      .then(r => r.ok ? r.json() : null)
+      .then(data => {
+        if (data && data.authenticated && data.user) {
+          localStorage.setItem('vicecityhub_user', JSON.stringify(data.user));
+          renderNavbarAuthUser(data.user);
+        } else if (data && data.logout === true) {
+          localStorage.removeItem('vicecityhub_user');
+        }
+      })
+      .catch(() => {});
+  }
 
   document.addEventListener('click', (e) => {
     const postLink = e.target.closest('a[href*="post.html"], a[href*="submit-discord.html"], a[href*="submit-tutorial.html"]');
@@ -2601,6 +2631,8 @@ document.addEventListener('DOMContentLoaded', () => {
     function closeViewer() {
       viewer.classList.remove('open');
       img.src = '';
+      window.onmousemove = null;
+      window.onmouseup = null;
     }
 
     btnClose.onclick = closeViewer;
