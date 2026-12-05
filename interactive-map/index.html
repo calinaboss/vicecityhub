@@ -1775,6 +1775,7 @@
 
         let promoIndex = 0;
         let isDismissed = sessionStorage.getItem('vch_promo_dismissed') === 'true';
+        let promoIntervalId = null;
 
         function showPromo(idx) {
           if (isDismissed) return;
@@ -1793,6 +1794,10 @@
           promoToast.classList.remove('visible');
           sessionStorage.setItem('vch_promo_dismissed', 'true');
           isDismissed = true;
+          if (promoIntervalId) {
+            clearInterval(promoIntervalId);
+            promoIntervalId = null;
+          }
         });
 
         if (!isDismissed) {
@@ -1800,7 +1805,7 @@
             showPromo(promoIndex);
           }, 3500);
 
-          setInterval(() => {
+          promoIntervalId = setInterval(() => {
             if (isDismissed) return;
             promoToast.classList.remove('visible');
             setTimeout(() => {
