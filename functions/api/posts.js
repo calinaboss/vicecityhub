@@ -151,6 +151,8 @@ function formatIsoTime(val) {
   return str + 'Z';
 }
 
+let schemaInitialized = false;
+
 export async function onRequest(context) {
   const { request, env } = context;
   const ip = getClientIp(request);
@@ -158,46 +160,68 @@ export async function onRequest(context) {
   const url = new URL(request.url);
   const action = url.searchParams.get('action') || 'list';
 
-  if (isTursoConfigured(env)) {
+  if (isTursoConfigured(env) && !schemaInitialized) {
     await ensureTursoSchema(env);
+    schemaInitialized = true;
   }
 
   if (request.method === 'GET') {
-    const allowed = await checkRateLimit(env, `posts_get_${ipHash}`, 120, 60000);
-    if (!allowed) {
-      return jsonResponse({ error: 'Rate limit exceeded. Please slow down.' }, 429);
-    }
-
     if (!isTursoConfigured(env)) {
       return jsonResponse({ posts: [], mode: 'edge_local' });
     }
 
-    const authUser = await getAuthenticatedUser(request, env);
+    const [allowed, authUser] = await Promise.all([
+      checkRateLimit(env, `posts_get_${ipHash}`, 120, 60000),
+      getAuthenticatedUser(request, env)
+    ]);
+    if (!allowed) {
+      return jsonResponse({ error: 'Rate limit exceeded. Please slow down.' }, 429);
+    }
+
     const actorFingerprint = authUser ? `user_${authUser.id}` : `ip_${ipHash}`;
 
-    await syncOfficialRockstarNews(env);
+    if (typeof context.waitUntil === 'function') {
+      context.waitUntil(syncOfficialRockstarNews(env));
+    }
 
     try {
-      const { rows: postRows } = await runTursoSql(
-        env,
-        `SELECT id, user_id, category, category_label as categoryLabel, pinned, author, username,
-                badge, badge_class as badgeClass, title, content as text, media_url as mediaUrl,
-                media_type as mediaType, author_avatar as avatar,
-                likes_count as likes, bookmarks_count as bookmarks, created_at
-         FROM community_posts
-         WHERE status = 'approved'
-         ORDER BY pinned DESC, created_at DESC
-         LIMIT 50`
-      );
+      const userIdParam = authUser ? authUser.id : '';
+      const [postRes, commentRes, likedRes, bookmarkedRes] = await Promise.all([
+        runTursoSql(
+          env,
+          `SELECT id, user_id, category, category_label as categoryLabel, pinned, author, username,
+                  badge, badge_class as badgeClass, title, content as text, media_url as mediaUrl,
+                  media_type as mediaType, author_avatar as avatar,
+                  likes_count as likes, bookmarks_count as bookmarks, created_at
+           FROM community_posts
+           WHERE status = 'approved'
+           ORDER BY pinned DESC, created_at DESC
+           LIMIT 50`
+        ),
+        runTursoSql(
+          env,
+          `SELECT id, post_id, author, content as text, created_at
+           FROM community_comments
+           WHERE status = 'approved'
+           ORDER BY created_at DESC
+           LIMIT 250`
+        ),
+        runTursoSql(
+          env,
+          `SELECT post_id FROM post_likes WHERE actor_fingerprint = ? OR (user_id IS NOT NULL AND user_id = ?)`,
+          [actorFingerprint, userIdParam]
+        ).catch(() => ({ rows: [] })),
+        runTursoSql(
+          env,
+          `SELECT post_id FROM post_bookmarks WHERE actor_fingerprint = ? OR (user_id IS NOT NULL AND user_id = ?)`,
+          [actorFingerprint, userIdParam]
+        ).catch(() => ({ rows: [] }))
+      ]);
 
-      const { rows: commentRows } = await runTursoSql(
-        env,
-        `SELECT id, post_id, author, content as text, created_at
-         FROM community_comments
-         WHERE status = 'approved'
-         ORDER BY created_at DESC
-         LIMIT 500`
-      );
+      const postRows = postRes.rows || [];
+      const commentRows = commentRes.rows || [];
+      const likedRows = likedRes.rows || [];
+      const bookmarkedRows = bookmarkedRes.rows || [];
 
       const commentsByPost = {};
       for (const c of commentRows) {
@@ -211,33 +235,14 @@ export async function onRequest(context) {
       }
 
       const userLikedPostIds = new Set();
+      for (const lr of likedRows) {
+        if (lr.post_id) userLikedPostIds.add(lr.post_id);
+      }
+
       const userBookmarkedPostIds = new Set();
-
-      try {
-        const { rows: likedRows } = await runTursoSql(
-          env,
-          `SELECT post_id FROM post_likes WHERE actor_fingerprint = ? OR (user_id IS NOT NULL AND user_id = ?)`,
-          [actorFingerprint, authUser ? authUser.id : '']
-        );
-        if (Array.isArray(likedRows)) {
-          for (const lr of likedRows) {
-            if (lr.post_id) userLikedPostIds.add(lr.post_id);
-          }
-        }
-      } catch (e) {}
-
-      try {
-        const { rows: bookmarkedRows } = await runTursoSql(
-          env,
-          `SELECT post_id FROM post_bookmarks WHERE actor_fingerprint = ? OR (user_id IS NOT NULL AND user_id = ?)`,
-          [actorFingerprint, authUser ? authUser.id : '']
-        );
-        if (Array.isArray(bookmarkedRows)) {
-          for (const br of bookmarkedRows) {
-            if (br.post_id) userBookmarkedPostIds.add(br.post_id);
-          }
-        }
-      } catch (e) {}
+      for (const br of bookmarkedRows) {
+        if (br.post_id) userBookmarkedPostIds.add(br.post_id);
+      }
 
       const formatted = postRows.map(p => ({
         ...p,

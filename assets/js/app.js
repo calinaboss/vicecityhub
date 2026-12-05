@@ -128,8 +128,10 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   let posts = [];
-
   let currentCategory = 'all';
+  const POSTS_PER_PAGE = 8;
+  let visiblePostCount = POSTS_PER_PAGE;
+  let isFeedLoading = true;
 
   function getCurrentUser() {
     try {
@@ -231,13 +233,13 @@ document.addEventListener('DOMContentLoaded', () => {
       } else if (isVideo) {
         mediaHtml = `
           <div class="post-media-container post-video-wrap">
-            <video src="${escapeHtml(mUrl)}" class="post-video-player" controls playsinline preload="metadata"></video>
+            <video src="${escapeHtml(mUrl)}" class="post-video-player" controls playsinline preload="none"></video>
           </div>
         `;
       } else if (!isExternalLink) {
         mediaHtml = `
           <div class="post-media-container" data-full-img="${escapeHtml(mUrl)}" title="Click to view full screen (drag to pan, scroll to zoom)">
-            <img src="${escapeHtml(mUrl)}" alt="${escapeHtml(post.title || 'Feed image')}" loading="lazy">
+            <img src="${escapeHtml(mUrl)}" alt="${escapeHtml(post.title || 'Feed image')}" loading="lazy" decoding="async">
           </div>
         `;
       }
@@ -498,6 +500,15 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     if (filtered.length === 0) {
+      if (isFeedLoading) {
+        feedContainer.innerHTML = `
+          <div class="empty-feed-state" style="padding: 36px 16px;">
+            <i class="fa-solid fa-spinner fa-spin" style="font-size: 1.4rem; color: var(--accent-pink); margin-bottom: 10px;"></i>
+            <p style="color: var(--text-muted); font-size: 0.85rem;">Loading Vice City feed...</p>
+          </div>
+        `;
+        return;
+      }
       feedContainer.innerHTML = `
         <div class="empty-feed-state">
           <h3 style="font-size: 1.02rem; font-weight: 700; color: var(--text-main); margin-bottom: 6px;">No community posts yet</h3>
@@ -510,7 +521,17 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    feedContainer.innerHTML = filtered.map((post, idx) => renderPostCard(post, idx)).join('');
+    const visibleItems = filtered.slice(0, visiblePostCount);
+    const remaining = filtered.length - visibleItems.length;
+    const loadMoreHtml = remaining > 0 ? `
+      <div class="feed-load-more-wrap">
+        <button type="button" class="btn-load-more-feed" id="btn-load-more-feed">
+          <i class="fa-solid fa-angles-down"></i> Load More Posts (${remaining} remaining)
+        </button>
+      </div>
+    ` : '';
+
+    feedContainer.innerHTML = visibleItems.map((post, idx) => renderPostCard(post, idx)).join('') + loadMoreHtml;
   }
 
   if (filterChips.length > 0) {
@@ -519,16 +540,27 @@ document.addEventListener('DOMContentLoaded', () => {
         filterChips.forEach(c => c.classList.remove('active'));
         chip.classList.add('active');
         currentCategory = chip.dataset.category || 'all';
+        visiblePostCount = POSTS_PER_PAGE;
         renderFeed();
       });
     });
   }
 
-  if (searchInput) searchInput.addEventListener('input', renderFeed);
-  if (searchBtn) searchBtn.addEventListener('click', renderFeed);
+  const handleFeedSearch = () => {
+    visiblePostCount = POSTS_PER_PAGE;
+    renderFeed();
+  };
+  if (searchInput) searchInput.addEventListener('input', handleFeedSearch);
+  if (searchBtn) searchBtn.addEventListener('click', handleFeedSearch);
 
   if (feedContainer) {
     feedContainer.addEventListener('click', (e) => {
+      const loadMoreBtn = e.target.closest('.btn-load-more-feed');
+      if (loadMoreBtn) {
+        visiblePostCount += POSTS_PER_PAGE;
+        renderFeed();
+        return;
+      }
       const likeBtn = e.target.closest('.btn-like');
       if (likeBtn) {
         if (!getCurrentUser()) {
@@ -732,11 +764,22 @@ document.addEventListener('DOMContentLoaded', () => {
         comments: []
       }));
     }
+    try {
+      const cachedRaw = sessionStorage.getItem('vch_feed_cache_v1');
+      if (cachedRaw) {
+        const cached = JSON.parse(cachedRaw);
+        if (cached && Array.isArray(cached.posts) && cached.posts.length > 0 && (Date.now() - (cached.ts || 0)) < 300000) {
+          posts = cached.posts;
+          isFeedLoading = false;
+        }
+      }
+    } catch (e) {}
     renderFeed();
 
     fetch('/api/posts')
       .then(r => r.ok ? r.json() : null)
       .then(data => {
+        isFeedLoading = false;
         if (data && Array.isArray(data.posts)) {
           const localLiked = getLocalLikedPosts();
           const localBookmarked = getLocalBookmarkedPosts();
@@ -754,6 +797,9 @@ document.addEventListener('DOMContentLoaded', () => {
               comments: Array.isArray(p.comments) ? p.comments : []
             };
           });
+          try {
+            sessionStorage.setItem('vch_feed_cache_v1', JSON.stringify({ ts: Date.now(), posts: posts.slice(0, 30) }));
+          } catch (e) {}
 
           let localFeed = [];
           try {
@@ -797,7 +843,10 @@ document.addEventListener('DOMContentLoaded', () => {
           }
         }
       })
-      .catch(() => {});
+      .catch(() => {
+        isFeedLoading = false;
+        renderFeed();
+      });
   }
 
   const dedicatedPostForm = document.getElementById('dedicated-post-form');

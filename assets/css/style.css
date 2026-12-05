@@ -5032,3 +5032,32 @@ body.page-map-view {
     font-size: 0.8rem;
   }
 }
+
+.feed-load-more-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 18px 0 8px;
+}
+
+.btn-load-more-feed {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+}
+
+.btn-load-more-feed:hover {
+  border-color: var(--accent-pink);
+  background: var(--bg-elevated);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
