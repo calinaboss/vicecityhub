@@ -490,13 +490,19 @@ document.addEventListener('DOMContentLoaded', () => {
     injectDynamicPostsSchema(posts);
     if (!feedContainer) return;
     const query = (searchInput?.value || '').toLowerCase().trim();
+    let rockstarInAllCount = 0;
     const filtered = posts.filter(post => {
       const matchCat = currentCategory === 'all' || post.category === currentCategory;
       const matchSearch = !query ||
         post.title.toLowerCase().includes(query) ||
         post.text.toLowerCase().includes(query) ||
         post.author.toLowerCase().includes(query);
-      return matchCat && matchSearch;
+      if (!matchCat || !matchSearch) return false;
+      if (currentCategory === 'all' && !query && String(post.id || '').startsWith('rockstar_')) {
+        rockstarInAllCount++;
+        if (rockstarInAllCount > 3) return false;
+      }
+      return true;
     });
 
     if (filtered.length === 0) {
