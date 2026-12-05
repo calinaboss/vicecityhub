@@ -93,17 +93,26 @@ export async function onRequest(context) {
     : await context.next();
   const newHeaders = new Headers(response.headers);
 
+  const isEmbeddableWidget = reqUrl.pathname === '/can-i-run-it.html' && reqUrl.searchParams.get('embed') === '1';
+
   newHeaders.set('X-Content-Type-Options', 'nosniff');
   newHeaders.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
-  newHeaders.set('X-Frame-Options', 'SAMEORIGIN');
+  if (!isEmbeddableWidget) {
+    newHeaders.set('X-Frame-Options', 'SAMEORIGIN');
+  } else {
+    newHeaders.delete('X-Frame-Options');
+  }
   newHeaders.set('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
   newHeaders.set('Cross-Origin-Resource-Policy', 'cross-origin');
   newHeaders.set('X-Permitted-Cross-Domain-Policies', 'none');
   newHeaders.set('X-DNS-Prefetch-Control', 'on');
   newHeaders.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   newHeaders.set('Permissions-Policy', STRICT_PERMISSIONS);
-  if (!new URL(request.url).pathname.startsWith('/api/media')) {
-    newHeaders.set('Content-Security-Policy', STRICT_CSP);
+  if (!reqUrl.pathname.startsWith('/api/media')) {
+    const cspValue = isEmbeddableWidget
+      ? STRICT_CSP.replace("frame-ancestors 'self';", "frame-ancestors https:;")
+      : STRICT_CSP;
+    newHeaders.set('Content-Security-Policy', cspValue);
   }
 
   if (origin && isAllowedOrigin) {

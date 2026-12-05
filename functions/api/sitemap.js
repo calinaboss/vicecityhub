@@ -38,6 +38,7 @@ export async function onRequest(context) {
     { loc: 'https://vicecityhub.eu/faq.html', lastmod: today, changefreq: 'weekly', priority: '0.85' },
     { loc: 'https://vicecityhub.eu/about.html', lastmod: today, changefreq: 'monthly', priority: '0.70' },
     { loc: 'https://vicecityhub.eu/trust.html', lastmod: today, changefreq: 'monthly', priority: '0.80' },
+    { loc: 'https://vicecityhub.eu/embed.html', lastmod: today, changefreq: 'monthly', priority: '0.88' },
     { loc: 'https://vicecityhub.eu/privacy.html', lastmod: today, changefreq: 'monthly', priority: '0.50' },
     { loc: 'https://vicecityhub.eu/terms.html', lastmod: today, changefreq: 'monthly', priority: '0.50' },
     { loc: 'https://vicecityhub.eu/cookies.html', lastmod: today, changefreq: 'monthly', priority: '0.45' },

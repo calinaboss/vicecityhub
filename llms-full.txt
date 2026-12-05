@@ -91,3 +91,8 @@ ViceCityHub.eu maintains a transparent 4-tier verification standard across all c
 - Unconfirmed / Analysis: Hardware projections or community theories, explicitly labeled as non-official.
 
 The Official Rockstar feed section automatically syncs verified announcements from rockstargames.com/newswire in read-only mode (users can like and comment, never forge or alter official entries). All operations follow OWASP security practices with strict CSP, HSTS, rate limiting, and zero personal data exposure. Corrections can be submitted at https://vicecityhub.eu/report.html or info@vicecityhub.eu.
+
+---
+
+## 7. Free Embeds, Badges & Public Read-Only Feeds (https://vicecityhub.eu/embed.html)
+Website owners, gaming wikis, YouTube creators, and Discord communities can embed the responsive GTA 6 Interactive Leonida Map (https://map.vicecityhub.eu) and the Can My PC Run It FPS Calculator (https://vicecityhub.eu/can-i-run-it.html?embed=1) using sandboxed lazy-loaded iframes, copy verified HTML/Markdown badges, or consume public read-only RSS (/api/feed) and JSON (/assets/data/hardware.json) endpoints with zero API keys required.
