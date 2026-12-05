@@ -71,6 +71,7 @@ ViceCityHub.eu is the comprehensive community hub, technical reference atlas, an
 - Port Gellhorn: Industrial shipping yards, chop shops, Port Gellhorn Police Department, Pawn & Gun shops, motel hideouts, coastal docks.
 - Kelly County & Grassrivers: Swamp airboat hangars, wetland outposts, Hickory Ridge, transient camps, off-road trails, hunting zones.
 - Leonida Keys: Southern archipelago bridges, marina docks, smugglers' coves, deep-sea boat spawns, lighthouse landmarks.
+- Full GTA 6 Map Size Comparison Guide (https://vicecityhub.eu/gta-6-map-size-comparison.html): Leonida (~125 km2 / 48.3 sq mi) vs GTA V (75.8 km2 / 29.3 sq mi), RDR2 (75.0 km2 / 29.0 sq mi), GTA San Andreas (38.2 km2), GTA IV (16.1 km2), and GTA Vice City 2002 (9.1 km2).
 
 ### POI Categories
 Cities, Towns, Regions, Counties, Water Bodies, Beaches & Islands, Roads & Highways, Strip Clubs & Nightlife, Pawn & Gun Stores, Police Stations, Motels & Safehouses, Restaurants & Diners, Gas Stations, Marinas & Docks, Airports & Runways, Golf & Country Clubs, Industrial & Factories, Parks & Recreation, Bridges, Landmarks & Towers, Transient Camps, Easter Eggs & Secrets.
