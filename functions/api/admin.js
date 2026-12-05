@@ -312,7 +312,7 @@ export async function onRequest(context) {
     return jsonResponse({ error: 'Method not allowed' }, 405);
   } catch (err) {
     return jsonResponse({
-      error: err && err.message ? err.message : 'Server error in admin endpoint'
+      error: 'Server error in admin endpoint.'
     }, 500);
   }
 }

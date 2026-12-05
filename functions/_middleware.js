@@ -14,8 +14,17 @@ const STRICT_PERMISSIONS = 'camera=(),microphone=(),geolocation=(),payment=(),us
 function checkAllowedOrigin(origin) {
   if (!origin) return true;
   if (ALLOWED_ORIGINS.includes(origin)) return true;
-  if (origin.endsWith('vicecityhub.eu') || origin.endsWith('.pages.dev')) return true;
-  if (origin.startsWith('http://localhost:') || origin.startsWith('http://127.0.0.1:')) return true;
+  try {
+    const parsed = new URL(origin);
+    const host = parsed.hostname.toLowerCase();
+    if (parsed.protocol === 'https:') {
+      if (host === 'vicecityhub.eu' || host.endsWith('.vicecityhub.eu')) return true;
+      if (host === 'vicecityhub.pages.dev' || host.endsWith('.vicecityhub.pages.dev')) return true;
+    }
+    if (parsed.protocol === 'http:' && (host === 'localhost' || host === '127.0.0.1')) return true;
+  } catch (e) {
+    return false;
+  }
   return false;
 }
 

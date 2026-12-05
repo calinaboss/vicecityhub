@@ -181,21 +181,31 @@ async function fetchOEmbedThumbnail(platform, videoUrl, videoId) {
   try {
     if (platform === 'tiktok') {
       try {
-        const pageRes = await fetch(videoUrl, {
-          redirect: 'follow',
-          headers: {
-            'User-Agent': 'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)'
-          },
-          signal: controller.signal
-        });
-        if (pageRes.ok) {
-          const html = await pageRes.text();
-          const ogMatch = html.match(/property=["']og:image["']\s+content=["']([^"']+)["']/i) ||
-                          html.match(/content=["']([^"']+)["']\s+property=["']og:image["']/i) ||
-                          html.match(/name=["']twitter:image["']\s+content=["']([^"']+)["']/i);
-          if (ogMatch && ogMatch[1]) {
-            clearTimeout(timeoutId);
-            return ogMatch[1].replace(/&amp;/g, '&');
+        const parsedTikTok = new URL(videoUrl);
+        const tkHost = parsedTikTok.hostname.toLowerCase();
+        const isAllowedTikTok = parsedTikTok.protocol === 'https:' && (
+          tkHost === 'tiktok.com' || tkHost === 'www.tiktok.com' || tkHost === 'vm.tiktok.com' || tkHost === 'vt.tiktok.com'
+        );
+        if (isAllowedTikTok) {
+          const pageRes = await fetch(parsedTikTok.toString(), {
+            redirect: 'follow',
+            headers: {
+              'User-Agent': 'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)'
+            },
+            signal: controller.signal
+          });
+          if (pageRes.ok) {
+            const html = await pageRes.text();
+            const ogMatch = html.match(/property=["']og:image["']\s+content=["']([^"']+)["']/i) ||
+                            html.match(/content=["']([^"']+)["']\s+property=["']og:image["']/i) ||
+                            html.match(/name=["']twitter:image["']\s+content=["']([^"']+)["']/i);
+            if (ogMatch && ogMatch[1]) {
+              const cleanOg = ogMatch[1].replace(/&amp;/g, '&').trim();
+              if (/^https:\/\//i.test(cleanOg)) {
+                clearTimeout(timeoutId);
+                return cleanOg;
+              }
+            }
           }
         }
       } catch (tiktokErr) {}
@@ -429,7 +439,7 @@ export async function onRequest(context) {
     return jsonResponse({ error: 'Method not allowed' }, 405);
   } catch (err) {
     return jsonResponse({
-      error: err && err.message ? err.message : 'Server error in tutorials endpoint'
+      error: 'Server error in tutorials endpoint.'
     }, 500);
   }
 }

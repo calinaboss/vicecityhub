@@ -529,7 +529,7 @@ export async function onRequest(context) {
     return jsonResponse({ error: 'Invalid method or profile action' }, 405);
   } catch (err) {
     return jsonResponse({
-      error: err && err.message ? err.message : 'Unexpected server error in profile service.'
+      error: 'Unexpected server error in profile service.'
     }, 500);
   }
 }

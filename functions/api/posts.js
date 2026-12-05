@@ -417,7 +417,7 @@ export async function onRequest(context) {
           );
         } catch (e) {
           console.error('Comment insertion error:', e);
-          return jsonResponse({ error: 'Failed to save comment to database: ' + (e.message || 'database error') }, 500);
+          return jsonResponse({ error: 'Failed to save comment. Please try again later.' }, 500);
         }
       }
 

@@ -160,7 +160,7 @@ export async function onRequest(context) {
     });
   } catch (err) {
     return jsonResponse({
-      error: err && err.message ? err.message : 'Unexpected error during account setup.'
+      error: 'Unexpected error during account setup.'
     }, 500);
   }
 }

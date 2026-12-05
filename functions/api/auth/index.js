@@ -250,7 +250,7 @@ export async function onRequest(context) {
     return jsonResponse({ error: 'Method or action not allowed' }, 405);
   } catch (err) {
     return jsonResponse({
-      error: err && err.message ? err.message : 'Unexpected server error during authentication.'
+      error: 'Unexpected server error during authentication.'
     }, 500);
   }
 }
