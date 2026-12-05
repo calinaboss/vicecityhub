@@ -536,6 +536,89 @@ img {
   align-items: start;
 }
 
+.content-grid.has-left-sidebar {
+  grid-template-columns: 205px minmax(0, 1fr) 290px;
+  gap: 22px;
+}
+
+.desktop-left-rail {
+  position: sticky;
+  top: 76px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.left-rail-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.left-rail-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.left-rail-link i {
+  width: 18px;
+  text-align: center;
+  font-size: 0.96rem;
+}
+
+.left-rail-link:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: #ffffff;
+}
+
+.left-rail-link.active {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.left-rail-link.active i {
+  color: var(--accent-pink);
+}
+
+.left-rail-post-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--accent-pink), #d81b60);
+  color: #ffffff;
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: filter 0.15s ease, transform 0.15s ease;
+}
+
+.left-rail-post-btn:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+  color: #ffffff;
+}
+
+@media (max-width: 1060px) {
+  .content-grid.has-left-sidebar {
+    grid-template-columns: minmax(0, 1fr) 290px;
+  }
+  .desktop-left-rail {
+    display: none;
+  }
+}
+
 .content-grid > *,
 .posting-page-grid > * {
   min-width: 0;
@@ -547,11 +630,15 @@ img {
   display: flex;
   flex-direction: column;
   gap: 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  max-height: none;
-  min-height: 320px;
-  overflow: visible;
-  padding-right: 0;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  max-height: calc(100vh - 250px);
+  min-height: 420px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 4px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
 }
 
 .feed-container::-webkit-scrollbar {
