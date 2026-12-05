@@ -245,7 +245,7 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
         `;
       } else if (!isExternalLink) {
-        const imgPriorityAttrs = idx === 0
+        const imgPriorityAttrs = postIndex === 0
           ? 'fetchpriority="high" decoding="sync"'
           : 'loading="lazy" decoding="async"';
         mediaHtml = `
