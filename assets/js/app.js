@@ -336,7 +336,7 @@ document.addEventListener('DOMContentLoaded', () => {
               <i class="fa-regular fa-comment"></i>
               <span>${post.comments.length}</span>
             </button>
-            <a href="/d/${encodeURIComponent(post.id)}" class="action-btn" title="Open full discussion thread">
+            <a href="/d/${encodeURIComponent(post.id)}" class="action-btn" title="Open full discussion thread" aria-label="Open thread: ${escapeHtml(post.title)}">
               <i class="fa-solid fa-arrow-up-right-from-square"></i> Thread
             </a>
             <button class="action-btn btn-share" data-id="${post.id}" data-title="${escapeHtml(post.title)}" aria-label="Share post">
