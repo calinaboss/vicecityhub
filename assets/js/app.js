@@ -265,110 +265,113 @@ document.addEventListener('DOMContentLoaded', () => {
     const isLikeOnly = post.category === 'admin_feed' || post.badge === 'Admin Feed' || post.categoryLabel === 'Official Feed';
     if (isLikeOnly) {
       return `
-        <article class="post-card ${isPinnedClass}" data-id="${post.id}">
-          <div class="post-header">
-            <a href="profile.html?u=${encodeURIComponent(post.username || 'vicecityhub')}" class="post-author-box">
-              <img class="post-avatar" src="${escapeHtml(safeAvatar)}" alt="${escapeHtml(post.author || 'ViceCityHub')}" width="40" height="40" loading="lazy">
-              <div class="post-author-info">
-                <div class="author-name-row">
-                  <span class="author-username">${escapeHtml(post.author || 'ViceCityHub')}</span>
-                  <span class="badge-pill mod"><i class="fa-solid fa-circle-check"></i> Official</span>
-                </div>
-                <span class="post-timestamp">${escapeHtml(formatTimeAgo(post.time))}</span>
+        <article class="post-card post-timeline-row ${isPinnedClass}" data-id="${post.id}">
+          <a href="profile.html?u=${encodeURIComponent(post.username || 'vicecityhub')}" class="post-avatar-col" aria-label="View ${escapeHtml(post.author || 'ViceCityHub')} profile">
+            <img class="post-avatar" src="${escapeHtml(safeAvatar)}" alt="${escapeHtml(post.author || 'ViceCityHub')}" width="40" height="40" loading="lazy">
+          </a>
+          <div class="post-body-col">
+            <div class="post-header">
+              <div class="post-meta-inline">
+                <a href="profile.html?u=${encodeURIComponent(post.username || 'vicecityhub')}" class="author-username">${escapeHtml(post.author || 'ViceCityHub')}</a>
+                <span class="badge-pill mod"><i class="fa-solid fa-circle-check"></i> Official</span>
+                <span class="post-timestamp">&middot; ${escapeHtml(formatTimeAgo(post.time))}</span>
               </div>
-            </a>
-            <span class="post-category-tag">Official Feed</span>
-          </div>
+              <span class="post-category-tag">Official Feed</span>
+            </div>
 
-          ${mediaHtml}
-          <p class="post-text" style="margin-top: 14px; font-size: 0.95rem; line-height: 1.5;">${escapeHtml(post.text)}</p>
+            <p class="post-text">${escapeHtml(post.text)}</p>
+            ${mediaHtml}
 
-          <div class="post-footer" style="display: flex; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--border-light);">
-            <button class="action-btn btn-like ${post.isLiked ? 'active-like' : ''}" data-id="${post.id}" title="Like this post" aria-label="Like post">
-              <i class="${post.isLiked ? 'fa-solid' : 'fa-regular'} fa-thumbs-up"></i>
-              <span>${post.likes || 0}</span>
-            </button>
-            <div style="display: flex; align-items: center; gap: 8px;">
-              ${isCurrentUserAdmin() ? `
-                <button class="action-btn btn-admin-delete" data-id="${post.id}" title="Delete Post" aria-label="Delete post">
-                  <i class="fa-solid fa-trash-can" style="color: #fca5a5;"></i>
+            <div class="post-footer">
+              <div class="post-actions-group">
+                <button class="action-btn btn-like ${post.isLiked ? 'active-like' : ''}" data-id="${post.id}" title="Like this post" aria-label="Like post">
+                  <i class="${post.isLiked ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
+                  <span>${post.likes || 0}</span>
                 </button>
-              ` : ''}
-              <span style="font-size: 0.72rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.05em;"><i class="fa-solid fa-heart" style="color: var(--accent-pink); font-size: 0.68rem;"></i> Likes Only</span>
+                ${isCurrentUserAdmin() ? `
+                  <button class="action-btn btn-admin-delete" data-id="${post.id}" title="Delete Post" aria-label="Delete post">
+                    <i class="fa-solid fa-trash-can" style="color: #fca5a5;"></i>
+                  </button>
+                ` : ''}
+              </div>
+              <span class="post-timestamp">Likes Only</span>
             </div>
           </div>
         </article>
       `;
     }
 
-    const authorLinkHtml = String(post.id || '').startsWith('rockstar_')
-      ? `<a href="https://www.rockstargames.com/newswire" target="_blank" rel="noopener noreferrer nofollow" class="post-author-box" title="Official Rockstar Games Newswire">`
-      : `<a href="profile.html?u=${encodeURIComponent(post.username || post.author)}" class="post-author-box" title="View @${escapeHtml(post.username)} profile">`;
+    const authorHref = String(post.id || '').startsWith('rockstar_')
+      ? 'https://www.rockstargames.com/newswire'
+      : `profile.html?u=${encodeURIComponent(post.username || post.author)}`;
+    const authorTargetAttrs = String(post.id || '').startsWith('rockstar_')
+      ? 'target="_blank" rel="noopener noreferrer nofollow"'
+      : '';
 
     return `
-      <article class="post-card ${isPinnedClass}" data-id="${post.id}">
-        <div class="post-header">
-          ${authorLinkHtml}
-            <img class="post-avatar" src="${escapeHtml(safeAvatar)}" alt="${escapeHtml(post.author)}" width="40" height="40" loading="lazy">
-            <div class="post-author-info">
-              <div class="author-name-row">
-                ${pinBadge}
-                <span class="author-username">${escapeHtml(post.author)}</span>
-                ${badgeHtml}
-              </div>
-              <span class="post-timestamp">${escapeHtml(formatTimeAgo(post.time))} &bull; @${escapeHtml(post.username)}</span>
+      <article class="post-card post-timeline-row ${isPinnedClass}" data-id="${post.id}">
+        <a href="${authorHref}" ${authorTargetAttrs} class="post-avatar-col" aria-label="View ${escapeHtml(post.author)}">
+          <img class="post-avatar" src="${escapeHtml(safeAvatar)}" alt="${escapeHtml(post.author)}" width="40" height="40" loading="lazy">
+        </a>
+        <div class="post-body-col">
+          <div class="post-header">
+            <div class="post-meta-inline">
+              ${pinBadge}
+              <a href="${authorHref}" ${authorTargetAttrs} class="author-username">${escapeHtml(post.author)}</a>
+              ${badgeHtml}
+              <span class="post-timestamp">@${escapeHtml(post.username)} &middot; ${escapeHtml(formatTimeAgo(post.time))}</span>
             </div>
-          </a>
-          <span class="post-category-tag">${escapeHtml(post.categoryLabel)}</span>
-        </div>
-
-        <h2 class="post-title"><a href="/d/${encodeURIComponent(post.id)}" class="post-title-link">${escapeHtml(post.title)}</a></h2>
-        <p class="post-text">${escapeHtml(post.text)}</p>
-        ${mediaHtml}
-
-        <div class="post-footer">
-          <div class="post-actions-group">
-            <button class="action-btn btn-like ${post.isLiked ? 'active-like' : ''}" data-id="${post.id}" aria-label="Like post">
-              <i class="${post.isLiked ? 'fa-solid' : 'fa-regular'} fa-thumbs-up"></i>
-              <span>${post.likes}</span>
-            </button>
-            <button class="action-btn btn-comments-toggle" data-id="${post.id}" aria-label="Toggle comments">
-              <i class="fa-regular fa-comment"></i>
-              <span>${post.comments.length}</span>
-            </button>
-            <a href="/d/${encodeURIComponent(post.id)}" class="action-btn" title="Open full discussion thread" aria-label="Open thread: ${escapeHtml(post.title)}">
-              <i class="fa-solid fa-arrow-up-right-from-square"></i> Thread
-            </a>
-            <button class="action-btn btn-share" data-id="${post.id}" data-title="${escapeHtml(post.title)}" aria-label="Share post">
-              <i class="fa-solid fa-share-nodes"></i> Share
-            </button>
-            ${(!isOwnPost && !isOfficialRockstar) ? `
-              <button class="action-btn btn-report-post" data-id="${post.id}" data-title="${escapeHtml(post.title)}" title="Report Post" aria-label="Report post">
-                <i class="fa-regular fa-flag"></i> Report
-              </button>
-            ` : ''}
-            ${isCurrentUserAdmin() ? `
-              <button class="action-btn btn-admin-pin" data-id="${post.id}" title="${post.pinned ? 'Unpin Post' : 'Pin Post'}" aria-label="${post.pinned ? 'Unpin post' : 'Pin post'}">
-                <i class="fa-solid fa-thumbtack" style="color: ${post.pinned ? 'var(--accent-pink)' : 'inherit'};"></i>
-              </button>
-              <button class="action-btn btn-admin-delete" data-id="${post.id}" title="Delete Post" aria-label="Delete post">
-                <i class="fa-solid fa-trash-can" style="color: #fca5a5;"></i>
-              </button>
-            ` : ''}
+            <span class="post-category-tag">${escapeHtml(post.categoryLabel)}</span>
           </div>
-          <button class="action-btn btn-bookmark ${post.isBookmarked ? 'active-bookmark' : ''}" data-id="${post.id}" title="Bookmark post" aria-label="Bookmark post">
-            <i class="${post.isBookmarked ? 'fa-solid' : 'fa-regular'} fa-bookmark"></i>
-          </button>
-        </div>
 
-        <div class="post-comments-drawer" id="comments-${post.id}">
-          <div class="comment-input-row">
-            <input type="text" class="comment-input-field" placeholder="Write a comment..." maxlength="280">
-            <button class="comment-submit-btn" data-id="${post.id}">Post</button>
+          <h2 class="post-title"><a href="/d/${encodeURIComponent(post.id)}" class="post-title-link">${escapeHtml(post.title)}</a></h2>
+          <p class="post-text">${escapeHtml(post.text)}</p>
+          ${mediaHtml}
+
+          <div class="post-footer">
+            <div class="post-actions-group">
+              <button class="action-btn btn-like ${post.isLiked ? 'active-like' : ''}" data-id="${post.id}" aria-label="Like post">
+                <i class="${post.isLiked ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
+                <span>${post.likes}</span>
+              </button>
+              <button class="action-btn btn-comments-toggle" data-id="${post.id}" aria-label="Toggle comments">
+                <i class="fa-regular fa-comment"></i>
+                <span>${post.comments.length}</span>
+              </button>
+              <a href="/d/${encodeURIComponent(post.id)}" class="action-btn" title="Open full discussion thread" aria-label="Open thread: ${escapeHtml(post.title)}">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+              </a>
+              <button class="action-btn btn-share" data-id="${post.id}" data-title="${escapeHtml(post.title)}" title="Share post" aria-label="Share post">
+                <i class="fa-solid fa-share-nodes"></i>
+              </button>
+              ${(!isOwnPost && !isOfficialRockstar) ? `
+                <button class="action-btn btn-report-post" data-id="${post.id}" data-title="${escapeHtml(post.title)}" title="Report Post" aria-label="Report post">
+                  <i class="fa-regular fa-flag"></i>
+                </button>
+              ` : ''}
+              ${isCurrentUserAdmin() ? `
+                <button class="action-btn btn-admin-pin" data-id="${post.id}" title="${post.pinned ? 'Unpin Post' : 'Pin Post'}" aria-label="${post.pinned ? 'Unpin post' : 'Pin post'}">
+                  <i class="fa-solid fa-thumbtack" style="color: ${post.pinned ? 'var(--accent-pink)' : 'inherit'};"></i>
+                </button>
+                <button class="action-btn btn-admin-delete" data-id="${post.id}" title="Delete Post" aria-label="Delete post">
+                  <i class="fa-solid fa-trash-can" style="color: #fca5a5;"></i>
+                </button>
+              ` : ''}
+            </div>
+            <button class="action-btn btn-bookmark ${post.isBookmarked ? 'active-bookmark' : ''}" data-id="${post.id}" title="Bookmark post" aria-label="Bookmark post">
+              <i class="${post.isBookmarked ? 'fa-solid' : 'fa-regular'} fa-bookmark"></i>
+            </button>
           </div>
-          <div class="comments-list" id="comments-list-${post.id}">
-            ${initialCommentsHtml}
-            ${extraCommentsHtml}
+
+          <div class="post-comments-drawer" id="comments-${post.id}">
+            <div class="comment-input-row">
+              <input type="text" class="comment-input-field" placeholder="Write a comment..." maxlength="280">
+              <button class="comment-submit-btn" data-id="${post.id}">Post</button>
+            </div>
+            <div class="comments-list" id="comments-list-${post.id}">
+              ${initialCommentsHtml}
+              ${extraCommentsHtml}
+            </div>
           </div>
         </div>
       </article>
