@@ -7,25 +7,6 @@
   enableAsyncStyles();
   document.addEventListener('DOMContentLoaded', enableAsyncStyles);
 
-  function loadDeferredGtm() {
-    if (window.__vchGtmLoaded) return;
-    if (document.querySelector('script[src*="googletagmanager.com/gtm.js"]')) {
-      window.__vchGtmLoaded = true;
-      return;
-    }
-    window.__vchGtmLoaded = true;
-    var s = document.createElement('script');
-    s.async = true;
-    s.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-576B86L9';
-    document.head.appendChild(s);
-  }
-  window.addEventListener('load', function () {
-    setTimeout(loadDeferredGtm, 1500);
-  });
-  ['pointerdown', 'keydown', 'scroll'].forEach(function (ev) {
-    window.addEventListener(ev, loadDeferredGtm, { once: true, passive: true });
-  });
-
   var isExcluded = false;
 
   try {
@@ -68,6 +49,7 @@
   window.gtag = gtag;
 
   if (isExcluded) {
+    window['ga-disable-G-VJFSDJ2LRE'] = true;
     window['ga-disable-GTM-576B86L9'] = true;
     window['ga-disable-analytics'] = true;
     window['vch_analytics_excluded'] = true;
@@ -93,6 +75,25 @@
   gtag('set', 'url_passthrough', true);
   gtag('js', new Date());
   window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+
+  function loadDeferredGtm() {
+    if (window.__vchGtmLoaded) return;
+    if (document.querySelector('script[src*="googletagmanager.com/gtm.js"]')) {
+      window.__vchGtmLoaded = true;
+      return;
+    }
+    window.__vchGtmLoaded = true;
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-576B86L9';
+    document.head.appendChild(s);
+  }
+  window.addEventListener('load', function () {
+    setTimeout(loadDeferredGtm, 1500);
+  });
+  ['pointerdown', 'keydown', 'scroll'].forEach(function (ev) {
+    window.addEventListener(ev, loadDeferredGtm, { once: true, passive: true });
+  });
 
   function initAdSenseUnits() {
     try {
