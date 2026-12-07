@@ -37,6 +37,18 @@
     <priority>0.96</priority>
   </url>
   <url>
+    <loc>https://vicecityhub.eu/characters</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.96</priority>
+  </url>
+  <url>
+    <loc>https://vicecityhub.eu/locations</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.96</priority>
+  </url>
+  <url>
     <loc>https://vicecityhub.eu/gta-6-map-size-comparison</loc>
     <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>

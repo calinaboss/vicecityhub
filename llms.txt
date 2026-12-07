@@ -6,18 +6,20 @@
 
 - [GTA VI Community Feed & Discussions](https://vicecityhub.eu/): Real-time community discussions, news, map coordinate discoveries, easter egg findings, and gameplay theories.
 - [Interactive Leonida & Vice City Map Atlas](https://map.vicecityhub.eu/): Full-screen interactive GTA 6 map covering Vice City, Vice Beach, Kelly County, Port Gellhorn, Grassrivers, and the Leonida Keys with 24+ point-of-interest filters and exact coordinates.
-- [GTA 6 Map Size Comparison Guide](https://vicecityhub.eu/gta-6-map-size-comparison.html): Complete km2 and sq mi comparison of GTA 6 Leonida (~125 km2) vs GTA V (75.8 km2), Red Dead Redemption 2 (75 km2), GTA IV, and GTA Vice City (2002), plus regional breakdowns and FAQs.
-- [Can My PC Run It? GTA 6 FPS Estimator](https://vicecityhub.eu/can-i-run-it.html): Interactive hardware compatibility calculator and FPS estimator for 70+ GPUs and 60+ CPUs across 1080p, 1440p, and 4K resolutions with bottleneck and VRAM diagnostics.
-- [GTA VI Database Hub](https://vicecityhub.eu/database.html): Complete central index for all confirmed in-game assets, mechanics, vehicles, weapons, and soundtrack stations.
-- [GTA VI Vehicles Database](https://vicecityhub.eu/vehicles.html): Catalog of 620+ confirmed cars, supercars, muscle cars, bikes, boats, and aircraft with real-life counterparts, top speed, acceleration, and spawn locations.
-- [GTA VI Weapons Arsenal](https://vicecityhub.eu/weapons.html): Arsenal of 200+ confirmed firearms, melee weapons, and throwables with ballistic damage, accuracy, effective range, ammo calibers, and Ammu-Nation prices.
-- [GTA VI Radio & Soundtrack](https://vicecityhub.eu/radio.html): All 26 confirmed radio stations across Leonida with genres, celebrity DJs, and verified tracklists.
-- [GTA VI Discord Servers Directory](https://vicecityhub.eu/discords.html): Filterable directory of verified GTA 6 Discord communities across 60+ countries and categories (Roleplay, Heists & LFG, Modding, General).
-- [GTA VI Cheat Codes Guide](https://vicecityhub.eu/cheats.html): Complete in-game phone D-Pad cheat codes guide and button sequences for PlayStation 5 (L1 + R1 + D-Pad) and Xbox Series X/S (LB + RB + D-Pad).
-- [GTA VI Video Tutorials & Secrets](https://vicecityhub.eu/tutorials.html): Curated video guides, secret vehicle locations, money methods, and map easter eggs.
-- [Frequently Asked Questions (FAQ)](https://vicecityhub.eu/faq.html): Answers regarding GTA 6 cheats, hardware requirements, interactive map tools, and moderation policies.
-- [Trust & Verification Center](https://vicecityhub.eu/trust.html): Editorial standards, 4-tier source verification policy (Officially Confirmed, In-Game Verified, Community Discovery, Unconfirmed), Official Rockstar Newswire sync methodology, OWASP security commitments, AI usage policy, and corrections process.
-- [Embed GTA 6 Map, FPS Widget & Badges](https://vicecityhub.eu/embed.html): Free sandboxed iframe embeds for the Interactive Leonida Map and Can My PC Run It FPS calculator, verified HTML/Markdown badges, and public read-only JSON/RSS endpoints.
+- [GTA 6 Map Size Comparison Guide](https://vicecityhub.eu/gta-6-map-size-comparison): Complete km2 and sq mi comparison of GTA 6 Leonida (~125 km2) vs GTA V (75.8 km2), Red Dead Redemption 2 (75 km2), GTA IV, and GTA Vice City (2002), plus regional breakdowns and FAQs.
+- [Can My PC Run It? GTA 6 FPS Estimator](https://vicecityhub.eu/can-i-run-it): Interactive hardware compatibility calculator and FPS estimator for 70+ GPUs and 60+ CPUs across 1080p, 1440p, and 4K resolutions with bottleneck and VRAM diagnostics.
+- [GTA VI Database Hub](https://vicecityhub.eu/database): Complete central index for all confirmed in-game assets, characters, locations, vehicles, weapons, and soundtrack stations.
+- [GTA 6 Characters & Factions Database](https://vicecityhub.eu/characters): Verified profiles for Jason Duval, Lucia Caminos, Brian Heder, Cal Hampton, Boobie Ike, Dre'Quan Priest, Real Dimez (Bae-Luxe & Roxy), Raul Bautista, Final Chapter MC, and VCPD.
+- [GTA 6 Locations & Leonida Regions](https://vicecityhub.eu/locations): Guide to Vice City, Ocean View Hotel, Leonida Keys, Grassrivers, Port Gellhorn, Ambrosia, and Mount Kalaga National Park linked to the interactive map.
+- [GTA VI Vehicles Database](https://vicecityhub.eu/vehicles): Catalog of 620+ confirmed cars, supercars, muscle cars, bikes, boats, and aircraft with real-life counterparts, top speed, acceleration, and spawn locations.
+- [GTA VI Weapons Arsenal](https://vicecityhub.eu/weapons): Arsenal of 200+ confirmed firearms, melee weapons, and throwables with ballistic damage, accuracy, effective range, ammo calibers, and Ammu-Nation prices.
+- [GTA VI Radio & Soundtrack](https://vicecityhub.eu/radio): All 26 confirmed radio stations across Leonida with genres, celebrity DJs, and verified tracklists.
+- [GTA VI Discord Servers Directory](https://vicecityhub.eu/discords): Filterable directory of verified GTA 6 Discord communities across 60+ countries and categories (Roleplay, Heists & LFG, Modding, General).
+- [GTA VI Cheat Codes Guide](https://vicecityhub.eu/cheats): Complete in-game phone D-Pad cheat codes guide and button sequences for PlayStation 5 (L1 + R1 + D-Pad) and Xbox Series X/S (LB + RB + D-Pad).
+- [GTA VI Video Tutorials & Secrets](https://vicecityhub.eu/tutorials): Curated video guides, secret vehicle locations, money methods, and map easter eggs.
+- [Frequently Asked Questions (FAQ)](https://vicecityhub.eu/faq): Answers regarding GTA 6 cheats, prone controls, hardware requirements, interactive map tools, and moderation policies.
+- [Trust & Verification Center](https://vicecityhub.eu/trust): Editorial standards, 4-tier source verification policy (Officially Confirmed, In-Game Verified, Community Discovery, Unconfirmed), Official Rockstar Newswire sync methodology, OWASP security commitments, AI usage policy, and corrections process.
+- [Embed GTA 6 Map, FPS Widget & Badges](https://vicecityhub.eu/embed): Free sandboxed iframe embeds for the Interactive Leonida Map and Can My PC Run It FPS calculator, verified HTML/Markdown badges, and public read-only JSON/RSS endpoints.
 - [Dynamic XML Sitemap](https://vicecityhub.eu/sitemap.xml): Search engine indexing sitemap.
 - [Full AI Knowledge Base](https://vicecityhub.eu/llms-full.txt): Complete structured reference for AI assistants, search engines, and RAG systems.
 
