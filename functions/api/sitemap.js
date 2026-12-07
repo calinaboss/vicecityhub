@@ -25,24 +25,23 @@ export async function onRequest(context) {
 
   const urls = [
     { loc: 'https://vicecityhub.eu/', lastmod: today, changefreq: 'hourly', priority: '1.0' },
-    { loc: 'https://vicecityhub.eu/can-i-run-it.html', lastmod: today, changefreq: 'weekly', priority: '0.95' },
-    { loc: 'https://vicecityhub.eu/database.html', lastmod: today, changefreq: 'daily', priority: '0.97' },
-    { loc: 'https://vicecityhub.eu/vehicles.html', lastmod: today, changefreq: 'daily', priority: '0.96' },
-    { loc: 'https://vicecityhub.eu/weapons.html', lastmod: today, changefreq: 'daily', priority: '0.96' },
-    { loc: 'https://vicecityhub.eu/radio.html', lastmod: today, changefreq: 'daily', priority: '0.96' },
-    { loc: 'https://map.vicecityhub.eu/', lastmod: today, changefreq: 'daily', priority: '0.98' },
-    { loc: 'https://vicecityhub.eu/gta-6-map-size-comparison.html', lastmod: today, changefreq: 'weekly', priority: '0.96' },
-    { loc: 'https://vicecityhub.eu/discords.html', lastmod: today, changefreq: 'hourly', priority: '0.95' },
-    { loc: 'https://vicecityhub.eu/cheats.html', lastmod: today, changefreq: 'daily', priority: '0.95' },
-    { loc: 'https://vicecityhub.eu/tutorials.html', lastmod: today, changefreq: 'daily', priority: '0.95' },
-    { loc: 'https://vicecityhub.eu/faq.html', lastmod: today, changefreq: 'weekly', priority: '0.85' },
-    { loc: 'https://vicecityhub.eu/about.html', lastmod: today, changefreq: 'monthly', priority: '0.70' },
-    { loc: 'https://vicecityhub.eu/trust.html', lastmod: today, changefreq: 'monthly', priority: '0.80' },
-    { loc: 'https://vicecityhub.eu/embed.html', lastmod: today, changefreq: 'monthly', priority: '0.88' },
-    { loc: 'https://vicecityhub.eu/privacy.html', lastmod: today, changefreq: 'monthly', priority: '0.50' },
-    { loc: 'https://vicecityhub.eu/terms.html', lastmod: today, changefreq: 'monthly', priority: '0.50' },
-    { loc: 'https://vicecityhub.eu/cookies.html', lastmod: today, changefreq: 'monthly', priority: '0.45' },
-    { loc: 'https://vicecityhub.eu/dsa.html', lastmod: today, changefreq: 'monthly', priority: '0.45' },
+    { loc: 'https://vicecityhub.eu/can-i-run-it', lastmod: today, changefreq: 'weekly', priority: '0.95' },
+    { loc: 'https://vicecityhub.eu/database', lastmod: today, changefreq: 'daily', priority: '0.97' },
+    { loc: 'https://vicecityhub.eu/vehicles', lastmod: today, changefreq: 'daily', priority: '0.96' },
+    { loc: 'https://vicecityhub.eu/weapons', lastmod: today, changefreq: 'daily', priority: '0.96' },
+    { loc: 'https://vicecityhub.eu/radio', lastmod: today, changefreq: 'daily', priority: '0.96' },
+    { loc: 'https://vicecityhub.eu/gta-6-map-size-comparison', lastmod: today, changefreq: 'weekly', priority: '0.96' },
+    { loc: 'https://vicecityhub.eu/discords', lastmod: today, changefreq: 'hourly', priority: '0.95' },
+    { loc: 'https://vicecityhub.eu/cheats', lastmod: today, changefreq: 'daily', priority: '0.95' },
+    { loc: 'https://vicecityhub.eu/tutorials', lastmod: today, changefreq: 'daily', priority: '0.95' },
+    { loc: 'https://vicecityhub.eu/faq', lastmod: today, changefreq: 'weekly', priority: '0.85' },
+    { loc: 'https://vicecityhub.eu/about', lastmod: today, changefreq: 'monthly', priority: '0.70' },
+    { loc: 'https://vicecityhub.eu/trust', lastmod: today, changefreq: 'monthly', priority: '0.80' },
+    { loc: 'https://vicecityhub.eu/embed', lastmod: today, changefreq: 'monthly', priority: '0.88' },
+    { loc: 'https://vicecityhub.eu/privacy', lastmod: today, changefreq: 'monthly', priority: '0.50' },
+    { loc: 'https://vicecityhub.eu/terms', lastmod: today, changefreq: 'monthly', priority: '0.50' },
+    { loc: 'https://vicecityhub.eu/cookies', lastmod: today, changefreq: 'monthly', priority: '0.45' },
+    { loc: 'https://vicecityhub.eu/dsa', lastmod: today, changefreq: 'monthly', priority: '0.45' },
     { loc: 'https://vicecityhub.eu/llms.txt', lastmod: today, changefreq: 'daily', priority: '0.80' },
     { loc: 'https://vicecityhub.eu/llms-full.txt', lastmod: today, changefreq: 'daily', priority: '0.80' }
   ];
@@ -68,7 +67,7 @@ export async function onRequest(context) {
         if (!rawDate.includes('T')) rawDate = rawDate.replace(' ', 'T');
         if (!rawDate.endsWith('Z') && !rawDate.includes('+')) rawDate += '+00:00';
 
-        const tutUrl = `https://vicecityhub.eu/tutorials.html?id=${encodeURIComponent(t.id)}`;
+        const tutUrl = `https://vicecityhub.eu/tutorials?id=${encodeURIComponent(t.id)}`;
         if (!seenUrls.has(tutUrl)) {
           seenUrls.add(tutUrl);
           urls.push({
