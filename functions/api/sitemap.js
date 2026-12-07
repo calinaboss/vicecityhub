@@ -33,6 +33,8 @@ export async function onRequest(context) {
     { loc: 'https://vicecityhub.eu/characters', lastmod: today, changefreq: 'weekly', priority: '0.96' },
     { loc: 'https://vicecityhub.eu/locations', lastmod: today, changefreq: 'weekly', priority: '0.96' },
     { loc: 'https://vicecityhub.eu/gta-6-map-size-comparison', lastmod: today, changefreq: 'weekly', priority: '0.96' },
+    { loc: 'https://vicecityhub.eu/submit-discord', lastmod: today, changefreq: 'weekly', priority: '0.92' },
+    { loc: 'https://vicecityhub.eu/submit-tutorial', lastmod: today, changefreq: 'weekly', priority: '0.90' },
     { loc: 'https://vicecityhub.eu/discords', lastmod: today, changefreq: 'hourly', priority: '0.95' },
     { loc: 'https://vicecityhub.eu/cheats', lastmod: today, changefreq: 'daily', priority: '0.95' },
     { loc: 'https://vicecityhub.eu/tutorials', lastmod: today, changefreq: 'daily', priority: '0.95' },
