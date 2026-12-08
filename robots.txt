@@ -55,5 +55,4 @@ User-agent: Bytespider
 Allow: /
 
 Sitemap: https://vicecityhub.eu/sitemap.xml
-Sitemap: https://vicecityhub.eu/api/sitemap
 Sitemap: https://map.vicecityhub.eu/sitemap.xml
