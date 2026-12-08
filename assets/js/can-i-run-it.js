@@ -542,7 +542,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  fetch('assets/data/hardware.json?v=2.5')
+  fetch('assets/data/hardware.json?v=2.6')
     .then(r => r.ok ? r.json() : { gpus: [], cpus: [] })
     .then(data => {
       hardwareData = data;

@@ -1360,6 +1360,15 @@
       "tier": "High"
     },
     {
+      "id": "ryzen-5-5600x3d",
+      "name": "AMD Ryzen 5 5600X3D",
+      "vendor": "AMD",
+      "score": 216,
+      "cores": 6,
+      "threads": 12,
+      "tier": "High"
+    },
+    {
       "id": "ryzen-ai-9-365",
       "name": "AMD Ryzen AI 9 365 (Laptop)",
       "vendor": "AMD",
@@ -1389,6 +1398,15 @@
     {
       "id": "ryzen-5-7600x",
       "name": "AMD Ryzen 5 7600X",
+      "vendor": "AMD",
+      "score": 204,
+      "cores": 6,
+      "threads": 12,
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "ryzen-5-5500x3d",
+      "name": "AMD Ryzen 5 5500X3D",
       "vendor": "AMD",
       "score": 204,
       "cores": 6,
