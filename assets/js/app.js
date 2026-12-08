@@ -2838,7 +2838,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!document.getElementById('vch-promo-toast-style')) {
       const st = document.createElement('style');
       st.id = 'vch-promo-toast-style';
-      st.textContent = '.vch-promo-toast{position:fixed;bottom:20px;right:20px;width:320px;background:rgba(22,27,34,0.96);border:1px solid rgba(255,255,255,0.14);border-radius:12px;padding:12px 14px;display:flex;align-items:flex-start;gap:11px;box-shadow:0 12px 32px rgba(0,0,0,0.6);backdrop-filter:blur(10px);z-index:99990;opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity .28s ease,transform .28s ease;}.vch-promo-toast.visible{opacity:1;transform:translateY(0);pointer-events:auto;}.vch-promo-icon{width:34px;height:34px;border-radius:8px;background:#0d1117;border:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}.vch-promo-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;}.vch-promo-title{font-size:12.5px;font-weight:700;color:#ffffff;line-height:1.3;}.vch-promo-desc{font-size:11px;color:#94a3b8;line-height:1.35;}.vch-promo-link{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:#ff2a85;text-decoration:none;margin-top:3px;}.vch-promo-link:hover{color:#ff5ca1;text-decoration:underline;}.vch-promo-close{background:transparent;border:none;color:#8b949e;font-size:18px;line-height:1;cursor:pointer;padding:0 2px;flex-shrink:0;}.vch-promo-close:hover{color:#ffffff;}@media(max-width:768px){.vch-promo-toast{bottom:72px;left:12px;right:12px;width:auto;}}';
+      st.textContent = '.vch-promo-toast{position:fixed;bottom:20px;right:20px;width:320px;min-height:96px;box-sizing:border-box;contain:layout style;will-change:transform,opacity;background:rgba(22,27,34,0.96);border:1px solid rgba(255,255,255,0.14);border-radius:12px;padding:12px 14px;display:flex;align-items:flex-start;gap:11px;box-shadow:0 12px 32px rgba(0,0,0,0.6);backdrop-filter:blur(10px);z-index:99990;opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity .28s ease,transform .28s ease;}.vch-promo-toast.visible{opacity:1;transform:translateY(0);pointer-events:auto;}.vch-promo-icon{width:34px;height:34px;border-radius:8px;background:#0d1117;border:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}.vch-promo-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;}.vch-promo-title{font-size:12.5px;font-weight:700;color:#ffffff;line-height:1.3;}.vch-promo-desc{font-size:11px;color:#94a3b8;line-height:1.35;}.vch-promo-link{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:#ff2a85;text-decoration:none;margin-top:3px;}.vch-promo-link:hover{color:#ff5ca1;text-decoration:underline;}.vch-promo-close{background:transparent;border:none;color:#8b949e;font-size:18px;line-height:1;cursor:pointer;padding:0 2px;flex-shrink:0;}.vch-promo-close:hover{color:#ffffff;}@media(max-width:768px){.vch-promo-toast{bottom:72px;left:12px;right:12px;width:auto;min-height:92px;}}';
       document.head.appendChild(st);
     }
 
@@ -2848,14 +2848,13 @@ document.addEventListener('DOMContentLoaded', () => {
     box.setAttribute('role', 'region');
     box.setAttribute('aria-label', 'ViceCityHub Highlight');
     box.innerHTML = '<div class="vch-promo-icon" id="vch-promo-icon"></div><div class="vch-promo-body"><div class="vch-promo-title" id="vch-promo-title"></div><div class="vch-promo-desc" id="vch-promo-desc"></div><a href="/" class="vch-promo-link" id="vch-promo-link"><span id="vch-promo-cta"></span><i class="fa-solid fa-arrow-right"></i></a></div><button type="button" class="vch-promo-close" id="vch-promo-close" aria-label="Dismiss">&times;</button>';
-    document.body.appendChild(box);
 
-    const iconEl = document.getElementById('vch-promo-icon');
-    const titleEl = document.getElementById('vch-promo-title');
-    const descEl = document.getElementById('vch-promo-desc');
-    const linkEl = document.getElementById('vch-promo-link');
-    const ctaEl = document.getElementById('vch-promo-cta');
-    const closeBtn = document.getElementById('vch-promo-close');
+    const iconEl = box.querySelector('#vch-promo-icon');
+    const titleEl = box.querySelector('#vch-promo-title');
+    const descEl = box.querySelector('#vch-promo-desc');
+    const linkEl = box.querySelector('#vch-promo-link');
+    const ctaEl = box.querySelector('#vch-promo-cta');
+    const closeBtn = box.querySelector('#vch-promo-close');
 
     let idx = Math.floor(Math.random() * promos.length);
     let dismissed = false;
@@ -2887,7 +2886,10 @@ document.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => {
       if (dismissed) return;
       renderPromo(idx);
-      box.classList.add('visible');
+      document.body.appendChild(box);
+      requestAnimationFrame(() => {
+        if (!dismissed) box.classList.add('visible');
+      });
       rotateTimer = setInterval(() => {
         if (dismissed) return;
         box.classList.remove('visible');

@@ -81,7 +81,11 @@ document.addEventListener('DOMContentLoaded', () => {
   function populateSelect(selectEl, items, placeholder) {
     if (!selectEl) return;
     const currentVal = selectEl.value;
-    selectEl.innerHTML = `<option value="">-- ${placeholder} --</option>`;
+    const frag = document.createDocumentFragment();
+    const defaultOpt = document.createElement('option');
+    defaultOpt.value = '';
+    defaultOpt.textContent = `-- ${placeholder} --`;
+    frag.appendChild(defaultOpt);
 
     const vendors = {};
     items.forEach(item => {
@@ -99,12 +103,23 @@ document.addEventListener('DOMContentLoaded', () => {
         opt.textContent = item.name + (item.vram ? ` (${item.vram}GB)` : '');
         group.appendChild(opt);
       });
-      selectEl.appendChild(group);
+      frag.appendChild(group);
     });
+
+    selectEl.textContent = '';
+    selectEl.appendChild(frag);
 
     if (currentVal && items.some(i => i.id === currentVal)) {
       selectEl.value = currentVal;
     }
+  }
+
+  function prepareSearchIndex(list) {
+    if (!Array.isArray(list)) return;
+    list.forEach(item => {
+      const raw = (item.name + ' ' + item.id + ' ' + (item.vendor || '')).toLowerCase();
+      item._search = raw + ' ' + raw.replace(/[-_]/g, ' ');
+    });
   }
 
   function matchHardware(item, query) {
@@ -112,9 +127,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const rawQ = query.toLowerCase().trim();
     const tokens = rawQ.replace(/[-_]/g, ' ').split(/\s+/).filter(Boolean);
     if (!tokens.length) return true;
-    const rawSearchable = (item.name + ' ' + item.id + ' ' + (item.vendor || '')).toLowerCase();
-    const spaceSearchable = rawSearchable.replace(/[-_]/g, ' ');
-    const combined = rawSearchable + ' ' + spaceSearchable;
+    const combined = item._search || ((item.name + ' ' + item.id + ' ' + (item.vendor || '')).toLowerCase());
     return tokens.every(token => combined.includes(token));
   }
 
@@ -554,6 +567,8 @@ document.addEventListener('DOMContentLoaded', () => {
     .then(r => r.ok ? r.json() : { gpus: [], cpus: [] })
     .then(data => {
       hardwareData = data;
+      prepareSearchIndex(hardwareData.gpus);
+      prepareSearchIndex(hardwareData.cpus);
       populateSelect(gpuSelect, hardwareData.gpus, 'Select Graphics Card (GPU)');
       populateSelect(cpuSelect, hardwareData.cpus, 'Select Processor (CPU)');
 
@@ -622,9 +637,13 @@ document.addEventListener('DOMContentLoaded', () => {
     })
     .catch(() => {});
 
+  let gpuSearchTimer = null;
   if (gpuSearch) {
     gpuSearch.addEventListener('input', () => {
-      filterOptions(gpuSelect, gpuSearch, hardwareData.gpus, 'Select Graphics Card (GPU)', gpuChipsContainer, defaultPopularGPUs);
+      if (gpuSearchTimer) clearTimeout(gpuSearchTimer);
+      gpuSearchTimer = setTimeout(() => {
+        filterOptions(gpuSelect, gpuSearch, hardwareData.gpus, 'Select Graphics Card (GPU)', gpuChipsContainer, defaultPopularGPUs);
+      }, 120);
     });
     gpuSearch.addEventListener('focus', () => {
       if (!gpuSearch.value.trim()) {
@@ -633,9 +652,13 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  let cpuSearchTimer = null;
   if (cpuSearch) {
     cpuSearch.addEventListener('input', () => {
-      filterOptions(cpuSelect, cpuSearch, hardwareData.cpus, 'Select Processor (CPU)', cpuChipsContainer, defaultPopularCPUs);
+      if (cpuSearchTimer) clearTimeout(cpuSearchTimer);
+      cpuSearchTimer = setTimeout(() => {
+        filterOptions(cpuSelect, cpuSearch, hardwareData.cpus, 'Select Processor (CPU)', cpuChipsContainer, defaultPopularCPUs);
+      }, 120);
     });
     cpuSearch.addEventListener('focus', () => {
       if (!cpuSearch.value.trim()) {
@@ -644,9 +667,18 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  let calcRafId = null;
+  function scheduleCalculatePerformance() {
+    if (calcRafId) cancelAnimationFrame(calcRafId);
+    calcRafId = requestAnimationFrame(() => {
+      calcRafId = null;
+      calculatePerformance();
+    });
+  }
+
   const triggers = [gpuSelect, cpuSelect, ramSelect, storageSelect, resSelect, presetSelect, upscalerSelect, framegenSelect];
   triggers.forEach(el => {
-    if (el) el.addEventListener('change', calculatePerformance);
+    if (el) el.addEventListener('change', scheduleCalculatePerformance);
   });
 
   function showToast(message) {

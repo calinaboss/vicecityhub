@@ -92,6 +92,7 @@
   align-items: center;
   gap: 5px;
   flex-wrap: wrap;
+  min-height: 22px;
 }
 
 .suggestions-caption {
@@ -107,6 +108,7 @@
   align-items: center;
   gap: 4px;
   flex-wrap: wrap;
+  min-height: 22px;
 }
 
 .suggestion-chip {
@@ -318,6 +320,7 @@
   color: var(--text-main);
   margin: 0 auto 18px;
   max-width: 440px;
+  min-height: 44px;
   text-align: center;
 }
 
@@ -392,6 +395,7 @@
   font-size: 0.82rem;
   color: var(--text-muted);
   line-height: 1.45;
+  min-height: 36px;
   text-align: center;
 }
 
