@@ -405,14 +405,17 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     const baseVramReq = (vramDemands[resolution] && vramDemands[resolution][preset]) || 8;
     const vramReduction = upscalerVramSave[upscaler] || 0;
-    const requiredVram = Math.max(4, baseVramReq - vramReduction) + fgVramExtra;
+    const requiredVram = Math.max(6, baseVramReq - vramReduction) + fgVramExtra;
     let vramPenalty = 1.0;
     let vramDeficit = 0;
     let vramNotice = `${gpu.vram}GB VRAM (${requiredVram}GB est. used)`;
 
     if (gpu.vram < requiredVram) {
       vramDeficit = requiredVram - gpu.vram;
-      vramPenalty = Math.max(0.55, 1.0 - (vramDeficit * 0.08));
+      vramPenalty = Math.max(0.50, 1.0 - (vramDeficit * 0.09));
+      if (gpu.vram <= 4) {
+        vramPenalty *= 0.72;
+      }
       vramNotice = `VRAM Warning: ${gpu.vram}GB installed vs ~${requiredVram}GB needed (-${Math.round((1 - vramPenalty) * 100)}% FPS).`;
     }
 
