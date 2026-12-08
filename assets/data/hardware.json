@@ -3052,6 +3052,24 @@
       "tier": "Legacy"
     },
     {
+      "id": "i7-7700",
+      "name": "Intel Core i7-7700",
+      "vendor": "Intel",
+      "score": 68,
+      "cores": 4,
+      "threads": 8,
+      "tier": "Legacy"
+    },
+    {
+      "id": "i7-6700",
+      "name": "Intel Core i7-6700",
+      "vendor": "Intel",
+      "score": 62,
+      "cores": 4,
+      "threads": 8,
+      "tier": "Below Minimum"
+    },
+    {
       "id": "i7-4790k",
       "name": "Intel Core i7-4790K",
       "vendor": "Intel",
@@ -3065,6 +3083,42 @@
       "name": "Intel Core i5-6600K",
       "vendor": "Intel",
       "score": 54,
+      "cores": 4,
+      "threads": 4,
+      "tier": "Below Minimum"
+    },
+    {
+      "id": "i7-4770k",
+      "name": "Intel Core i7-4770K",
+      "vendor": "Intel",
+      "score": 54,
+      "cores": 4,
+      "threads": 8,
+      "tier": "Below Minimum"
+    },
+    {
+      "id": "i5-7400",
+      "name": "Intel Core i5-7400",
+      "vendor": "Intel",
+      "score": 52,
+      "cores": 4,
+      "threads": 4,
+      "tier": "Below Minimum"
+    },
+    {
+      "id": "i7-4770",
+      "name": "Intel Core i7-4770",
+      "vendor": "Intel",
+      "score": 50,
+      "cores": 4,
+      "threads": 8,
+      "tier": "Below Minimum"
+    },
+    {
+      "id": "i5-6500",
+      "name": "Intel Core i5-6500",
+      "vendor": "Intel",
+      "score": 48,
       "cores": 4,
       "threads": 4,
       "tier": "Below Minimum"
