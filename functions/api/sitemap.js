@@ -45,52 +45,19 @@ export async function onRequest(context) {
     { loc: 'https://vicecityhub.eu/privacy', lastmod: today, changefreq: 'monthly', priority: '0.50' },
     { loc: 'https://vicecityhub.eu/terms', lastmod: today, changefreq: 'monthly', priority: '0.50' },
     { loc: 'https://vicecityhub.eu/cookies', lastmod: today, changefreq: 'monthly', priority: '0.45' },
-    { loc: 'https://vicecityhub.eu/dsa', lastmod: today, changefreq: 'monthly', priority: '0.45' },
-    { loc: 'https://vicecityhub.eu/llms.txt', lastmod: today, changefreq: 'daily', priority: '0.80' },
-    { loc: 'https://vicecityhub.eu/llms-full.txt', lastmod: today, changefreq: 'daily', priority: '0.80' }
+    { loc: 'https://vicecityhub.eu/dsa', lastmod: today, changefreq: 'monthly', priority: '0.45' }
   ];
 
   const seenUrls = new Set(urls.map(u => u.loc));
 
   if (isTursoConfigured(env)) {
     try {
-      const [tutRes, postRes] = await runTursoPipeline(env, [
-        {
-          sql: "SELECT id, title, description, category_label, video_url, embed_url, thumbnail_url, created_at FROM tutorials WHERE status = 'approved' ORDER BY created_at DESC LIMIT 150",
-          args: []
-        },
+      const [postRes] = await runTursoPipeline(env, [
         {
           sql: "SELECT id, username, created_at FROM community_posts WHERE status = 'approved' ORDER BY created_at DESC LIMIT 100",
           args: []
         }
       ]);
-      const tutorials = tutRes?.rows || [];
-      for (const t of tutorials) {
-        const mod = (t.created_at || today).slice(0, 10);
-        let rawDate = t.created_at || today;
-        if (!rawDate.includes('T')) rawDate = rawDate.replace(' ', 'T');
-        if (!rawDate.endsWith('Z') && !rawDate.includes('+')) rawDate += '+00:00';
-
-        const tutUrl = `https://vicecityhub.eu/tutorials?id=${encodeURIComponent(t.id)}`;
-        if (!seenUrls.has(tutUrl)) {
-          seenUrls.add(tutUrl);
-          urls.push({
-            loc: tutUrl,
-            lastmod: mod,
-            changefreq: 'daily',
-            priority: '0.92',
-            video: {
-              thumbnail: toAbsoluteUrl(t.thumbnail_url, 'https://vicecityhub.eu/assets/brand/og-banner.jpg'),
-              title: t.title,
-              description: t.description || t.title,
-              contentLoc: toAbsoluteUrl(t.video_url, tutUrl),
-              playerLoc: toAbsoluteUrl(t.embed_url || t.video_url, tutUrl),
-              pubDate: rawDate,
-              category: t.category_label || 'GTA VI Guides'
-            }
-          });
-        }
-      }
 
       const posts = postRes?.rows || [];
       for (const p of posts) {

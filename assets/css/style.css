@@ -5307,3 +5307,12 @@ body.page-map-view {
   color: #ffffff;
   transform: translateY(-1px);
 }
+
+button.tutorial-lazy-embed {
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: block;
+}

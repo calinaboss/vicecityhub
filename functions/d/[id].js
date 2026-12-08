@@ -111,13 +111,13 @@ export async function onRequest(context) {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Discussion Not Found &bull; ViceCityHub</title>
-  <link rel="stylesheet" href="/assets/css/style.css?v=4.4">
+  <link rel="stylesheet" href="/assets/css/style.css?v=6.7">
 </head>
 <body style="display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center;background:#0d1117;color:#c9d1d9;">
   <div style="max-width:480px;padding:24px;">
     <h1 style="font-size:1.8rem;color:#fca5a5;margin-bottom:12px;">Discussion Not Found</h1>
     <p style="font-size:0.92rem;color:#8b949e;margin-bottom:20px;">The GTA VI discussion thread you are looking for has been removed, renamed or does not exist.</p>
-    <a href="/index.html" class="btn-post-submit" style="text-decoration:none;display:inline-flex;">Return to Community Feed</a>
+    <a href="/" class="btn-post-submit" style="text-decoration:none;display:inline-flex;">Return to Community Feed</a>
   </div>
 </body>
 </html>`;
@@ -176,10 +176,10 @@ export async function onRequest(context) {
   const rawBodyText = stripTags(post.text);
   const categoryName = post.categoryLabel || 'GTA 6 Discussions';
   const authorHandle = post.username || post.author || 'VicePlayer';
-  const tagsSuffix = ' #GTA6 #GTAVI #ViceCity #ViceCityHub';
-  const cleanExcerpt = `[${categoryName}] @${authorHandle}: ${rawBodyText.slice(0, 140)}${rawBodyText.length > 140 ? '...' : ''}${tagsSuffix}`;
+  const rawExcerpt = `${postTitle} - ${rawBodyText}`.replace(/\s+/g, ' ').trim();
+  const cleanExcerpt = rawExcerpt.length > 155 ? `${rawExcerpt.slice(0, 152)}...` : rawExcerpt;
   const postUrl = `https://vicecityhub.eu/d/${encodeURIComponent(post.id)}`;
-  const authorProfileUrl = `https://vicecityhub.eu/profile.html?u=${encodeURIComponent(post.username || post.author)}`;
+  const authorProfileUrl = `https://vicecityhub.eu/profile?u=${encodeURIComponent(post.username || post.author)}`;
   const postIsoDate = formatIsoTime(post.created_at);
   const displayDate = formatDisplayDate(post.created_at);
 
@@ -232,7 +232,7 @@ export async function onRequest(context) {
       author: {
         '@type': 'Person',
         name: c.author || c.username || 'ViceCityHub Member',
-        url: `https://vicecityhub.eu/profile.html?u=${encodeURIComponent(c.username || c.author || 'member')}`
+        url: `https://vicecityhub.eu/profile?u=${encodeURIComponent(c.username || c.author || 'member')}`
       }
     }))
   };
@@ -353,13 +353,12 @@ export async function onRequest(context) {
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Teko:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <link rel="stylesheet" href="/assets/css/style.css?v=4.4">
+  <link rel="stylesheet" href="/assets/css/style.css?v=6.7">
 
   <script type="application/ld+json">${safeJsonLd(discussionSchema)}</script>
   <script type="application/ld+json">${safeJsonLd(breadcrumbsSchema)}</script>
 
-  <script src="/assets/js/analytics.js?v=4.5"></script>
-  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-576B86L9"></script>
+  <script src="/assets/js/analytics.js?v=4.8" defer></script>
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3729233023466811" crossorigin="anonymous"></script>
 </head>
 <body>
@@ -368,16 +367,16 @@ export async function onRequest(context) {
     <div class="header-container">
       <span class="mobile-brand-title">VICECITYHUB</span>
       <nav class="header-nav-left" aria-label="Main Navigation">
-        <a href="/index.html" class="nav-link">Feed</a>
-        <a href="/discords.html" class="nav-link">GTA VI Discords</a>
+        <a href="/" class="nav-link">Feed</a>
+        <a href="/discords" class="nav-link">GTA VI Discords</a>
         <a href="https://map.vicecityhub.eu" class="nav-link">Map</a>
-        <a href="/cheats.html" class="nav-link">Cheats</a>
+        <a href="/cheats" class="nav-link">Cheats</a>
       </nav>
       <div class="header-nav-right">
-        <a href="/post.html" class="btn-post" aria-label="New Post">
+        <a href="/post" class="btn-post" aria-label="New Post">
           <i class="fa-solid fa-plus"></i> New Post
         </a>
-        <a href="/profile.html" class="btn-secondary" style="height:34px;padding:0 12px;font-size:0.82rem;">
+        <a href="/profile" class="btn-secondary" style="height:34px;padding:0 12px;font-size:0.82rem;">
           <i class="fa-solid fa-user"></i> Profile
         </a>
       </div>
@@ -388,7 +387,7 @@ export async function onRequest(context) {
 
     <div style="flex:1;min-width:300px;">
       <nav aria-label="Breadcrumb" style="margin-bottom:14px;font-size:0.8rem;color:var(--text-dim);">
-        <a href="/index.html" style="color:var(--text-muted);text-decoration:none;"><i class="fa-solid fa-arrow-left"></i> Feed</a>
+        <a href="/" style="color:var(--text-muted);text-decoration:none;"><i class="fa-solid fa-arrow-left"></i> Feed</a>
         <span style="margin:0 6px;">/</span>
         <span style="color:var(--accent-pink);">${escapeHtml(post.categoryLabel || 'Discussion')}</span>
       </nav>
@@ -414,15 +413,15 @@ export async function onRequest(context) {
 
         <div class="post-footer" style="margin-top:16px;">
           <div class="post-actions-group">
-            <button class="action-btn btn-like ${isLiked ? 'active-like' : ''}" id="btn-discussion-like" data-id="${escapeHtml(post.id)}">
+            <button class="action-btn btn-like ${isLiked ? 'active-like' : ''}" id="btn-discussion-like" data-id="${escapeHtml(post.id)}" aria-label="Like discussion">
               <i class="${isLiked ? 'fa-solid' : 'fa-regular'} fa-thumbs-up"></i>
               <span id="d-like-count">${likesCount}</span>
             </button>
-            <button class="action-btn" id="btn-discussion-share" data-id="${escapeHtml(post.id)}" data-title="${escapeHtml(postTitle)}">
+            <button class="action-btn" id="btn-discussion-share" data-id="${escapeHtml(post.id)}" data-title="${escapeHtml(postTitle)}" aria-label="Share discussion">
               <i class="fa-solid fa-share-nodes"></i> Share
             </button>
           </div>
-          <button class="action-btn btn-bookmark ${isBookmarked ? 'active-bookmark' : ''}" id="btn-discussion-bookmark" data-id="${escapeHtml(post.id)}">
+          <button class="action-btn btn-bookmark ${isBookmarked ? 'active-bookmark' : ''}" id="btn-discussion-bookmark" data-id="${escapeHtml(post.id)}" aria-label="Bookmark discussion">
             <i class="${isBookmarked ? 'fa-solid' : 'fa-regular'} fa-bookmark"></i>
           </button>
         </div>
@@ -444,14 +443,14 @@ export async function onRequest(context) {
             <i class="fa-regular fa-comments" style="color:var(--accent-pink);"></i>
             <span>Replies (<span id="d-comment-count">${comments.length}</span>)</span>
           </h2>
-          <a href="/index.html#post-${escapeHtml(post.id)}" class="btn-post-submit" style="text-decoration:none;padding:6px 14px;font-size:0.82rem;display:inline-flex;align-items:center;gap:6px;">
+          <a href="/#post-${escapeHtml(post.id)}" class="btn-post-submit" style="text-decoration:none;padding:6px 14px;font-size:0.82rem;display:inline-flex;align-items:center;gap:6px;">
             <i class="fa-solid fa-reply"></i> Reply in Feed
           </a>
         </div>
 
         <div style="background:#11161d;border:1px dashed #30363d;border-radius:8px;padding:12px 14px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
           <span style="font-size:0.84rem;color:var(--text-muted);">Want to join this discussion or share your thoughts?</span>
-          <a href="/index.html#post-${escapeHtml(post.id)}" style="color:var(--accent-pink);font-size:0.84rem;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:4px;">
+          <a href="/#post-${escapeHtml(post.id)}" style="color:var(--accent-pink);font-size:0.84rem;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:4px;">
             Open in Community Feed &rarr;
           </a>
         </div>

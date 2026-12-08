@@ -150,17 +150,10 @@ document.addEventListener('DOMContentLoaded', () => {
           }
           if (tiktokEmbed) {
             mediaHtml = `
-              <div class="tutorial-media-frame tiktok-frame">
-                <iframe
-                  src="${escapeHtml(tiktokEmbed)}"
-                  class="tutorial-tiktok-iframe"
-                  frameborder="0"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture; web-share"
-                  allowfullscreen
-                  loading="lazy"
-                  title="${escapeHtml(tut.title)}"
-                ></iframe>
-              </div>
+              <button type="button" class="tutorial-phone-preview tutorial-lazy-embed" data-embed-src="${escapeHtml(tiktokEmbed)}" data-embed-platform="tiktok" data-embed-title="${escapeHtml(tut.title)}" data-view-id="${escapeHtml(tut.id)}" aria-label="Play ${escapeHtml(tut.title)}">
+                <img src="${escapeHtml(thumbUrl)}" alt="${escapeHtml(tut.title)}" class="tutorial-thumb-img" loading="lazy" referrerpolicy="no-referrer" onerror="this.src='/assets/brand/video-fallback-16x9.webp'">
+                <div class="tutorial-play-center"><i class="fa-solid fa-play"></i></div>
+              </button>
             `;
           } else {
             mediaHtml = `
@@ -180,17 +173,10 @@ document.addEventListener('DOMContentLoaded', () => {
           }
           if (ytEmbed) {
             mediaHtml = `
-              <div class="tutorial-media-frame youtube-frame">
-                <iframe
-                  src="${escapeHtml(ytEmbed)}"
-                  class="tutorial-youtube-iframe"
-                  frameborder="0"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  allowfullscreen
-                  loading="lazy"
-                  title="${escapeHtml(tut.title)}"
-                ></iframe>
-              </div>
+              <button type="button" class="tutorial-phone-preview tutorial-lazy-embed" data-embed-src="${escapeHtml(ytEmbed)}" data-embed-platform="youtube" data-embed-title="${escapeHtml(tut.title)}" data-view-id="${escapeHtml(tut.id)}" aria-label="Play ${escapeHtml(tut.title)}">
+                <img src="${escapeHtml(thumbUrl)}" alt="${escapeHtml(tut.title)}" class="tutorial-thumb-img" loading="lazy" referrerpolicy="no-referrer" onerror="this.src='/assets/brand/video-fallback-16x9.webp'">
+                <div class="tutorial-play-center"><i class="fa-solid fa-play"></i></div>
+              </button>
             `;
           } else {
             mediaHtml = `
@@ -245,6 +231,29 @@ document.addEventListener('DOMContentLoaded', () => {
       }).join('');
 
       updateVideoSchema(items);
+
+      if (container && !container.dataset.lazyEmbedBound) {
+        container.dataset.lazyEmbedBound = '1';
+        container.addEventListener('click', (e) => {
+          const btn = e.target.closest('.tutorial-lazy-embed');
+          if (!btn) return;
+          const src = btn.getAttribute('data-embed-src');
+          const plat = btn.getAttribute('data-embed-platform');
+          const title = btn.getAttribute('data-embed-title') || 'Video tutorial';
+          if (!src) return;
+          const frameWrap = document.createElement('div');
+          frameWrap.className = plat === 'tiktok' ? 'tutorial-media-frame tiktok-frame' : 'tutorial-media-frame youtube-frame';
+          const iframe = document.createElement('iframe');
+          iframe.src = src + (src.includes('?') ? '&' : '?') + 'autoplay=1';
+          iframe.className = plat === 'tiktok' ? 'tutorial-tiktok-iframe' : 'tutorial-youtube-iframe';
+          iframe.setAttribute('frameborder', '0');
+          iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture; web-share');
+          iframe.setAttribute('allowfullscreen', '');
+          iframe.title = title;
+          frameWrap.appendChild(iframe);
+          btn.replaceWith(frameWrap);
+        });
+      }
 
       if (targetId) {
         setTimeout(() => {
