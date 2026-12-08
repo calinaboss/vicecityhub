@@ -287,13 +287,15 @@
           </div>
 
           <div class="estimator-field-group">
-            <label for="framegen-select" class="estimator-label">Frame Generation</label>
-            <select id="framegen-select" class="estimator-select" aria-label="Select Frame Generation Mode">
+            <label for="framegen-select" class="estimator-label">Frame Gen &amp; DLSS 5</label>
+            <select id="framegen-select" class="estimator-select" aria-label="Select Frame Generation or DLSS 5 Mode">
               <option value="off" selected>Off (True Rendered FPS)</option>
-              <option value="fsr-fg">FSR 3 Frame Gen (2x - Modern GPUs)</option>
+              <option value="fsr-fg">FSR 3/4 Frame Gen (2x - Modern GPUs)</option>
               <option value="dlss-fg">DLSS 3/4 Frame Gen (2x - RTX 40/50)</option>
               <option value="dlss-mfg-3x">DLSS 4 Multi-Frame Gen (3x - RTX 50)</option>
               <option value="dlss-mfg-4x">DLSS 4 Multi-Frame Gen (4x - RTX 50)</option>
+              <option value="dlss5-nr">DLSS 5 Neural Rendering (-24% FPS - RTX 50)</option>
+              <option value="dlss5-nr-mfg">DLSS 5 Neural + MFG 3x (RTX 50)</option>
             </select>
           </div>
 
@@ -721,6 +723,6 @@
   </footer>
 
   <script src="assets/js/app.js?v=5.5" defer></script>
-  <script src="assets/js/can-i-run-it.js?v=2.0"></script>
+  <script src="assets/js/can-i-run-it.js?v=2.1"></script>
 </body>
 </html>

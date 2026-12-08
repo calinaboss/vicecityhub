@@ -246,22 +246,29 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const fgCap = gpu.fg || 'none';
-    let fgMultiplier = 1.0;
+    let fgBaseFactor = 1.0;
+    let fgOutputMultiplier = 1.0;
+    let fgVramExtra = 0;
     let fgActive = false;
+    let dlss5Active = false;
     let fgNote = '';
     let fgLabel = 'No Frame Gen';
 
     if (framegen === 'fsr-fg') {
       if (fgCap === 'none') {
-        fgNote = 'FSR 3 FG unsupported on legacy GPU - showing base FPS';
+        fgNote = 'FSR 3/4 FG unsupported on legacy GPU - showing base FPS';
       } else {
-        fgMultiplier = 1.65;
+        fgBaseFactor = 0.88;
+        fgOutputMultiplier = 1.88;
+        fgVramExtra = 1;
         fgActive = true;
-        fgLabel = 'FSR 3 Frame Gen (2x)';
+        fgLabel = 'FSR 3/4 Frame Gen (2x)';
       }
     } else if (framegen === 'dlss-fg') {
       if (fgCap === 'dlss3' || fgCap === 'dlss4') {
-        fgMultiplier = 1.72;
+        fgBaseFactor = 0.90;
+        fgOutputMultiplier = 1.91;
+        fgVramExtra = 1;
         fgActive = true;
         fgLabel = 'DLSS 3/4 Frame Gen (2x)';
       } else {
@@ -269,7 +276,9 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     } else if (framegen === 'dlss-mfg-3x') {
       if (fgCap === 'dlss4') {
-        fgMultiplier = 2.35;
+        fgBaseFactor = 0.87;
+        fgOutputMultiplier = 2.70;
+        fgVramExtra = 1;
         fgActive = true;
         fgLabel = 'DLSS 4 MFG (3x)';
       } else {
@@ -277,11 +286,34 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     } else if (framegen === 'dlss-mfg-4x') {
       if (fgCap === 'dlss4') {
-        fgMultiplier = 2.95;
+        fgBaseFactor = 0.85;
+        fgOutputMultiplier = 3.47;
+        fgVramExtra = 2;
         fgActive = true;
         fgLabel = 'DLSS 4 MFG (4x)';
       } else {
         fgNote = 'DLSS 4 MFG requires RTX 50 series - showing base FPS';
+      }
+    } else if (framegen === 'dlss5-nr') {
+      if (fgCap === 'dlss4') {
+        fgBaseFactor = 0.76;
+        fgOutputMultiplier = 1.0;
+        fgVramExtra = 2;
+        dlss5Active = true;
+        fgLabel = 'DLSS 5 Neural Rendering';
+      } else {
+        fgNote = 'DLSS 5 Neural Rendering requires RTX 50 series - showing base FPS';
+      }
+    } else if (framegen === 'dlss5-nr-mfg') {
+      if (fgCap === 'dlss4') {
+        fgBaseFactor = 0.67;
+        fgOutputMultiplier = 2.70;
+        fgVramExtra = 3;
+        fgActive = true;
+        dlss5Active = true;
+        fgLabel = 'DLSS 5 Neural + MFG 3x';
+      } else {
+        fgNote = 'DLSS 5 Neural + MFG requires RTX 50 series - showing base FPS';
       }
     }
 
@@ -359,7 +391,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const baseVramReq = (vramDemands[resolution] && vramDemands[resolution][preset]) || 8;
-    const requiredVram = baseVramReq + (fgActive ? 1 : 0);
+    const requiredVram = baseVramReq + fgVramExtra;
     let vramPenalty = 1.0;
     let vramDeficit = 0;
     let vramNotice = `${gpu.vram}GB VRAM (${requiredVram}GB est. used)`;
@@ -370,12 +402,13 @@ document.addEventListener('DOMContentLoaded', () => {
       vramNotice = `VRAM Warning: ${gpu.vram}GB installed vs ~${requiredVram}GB needed (-${Math.round((1 - vramPenalty) * 100)}% FPS).`;
     }
 
-    renderedFps = renderedFps * ramPenalty * storagePenalty * vramPenalty;
-    const baseFps = Math.max(10, Math.round(renderedFps));
-    const avgFps = fgActive ? Math.max(baseFps + 4, Math.round(renderedFps * fgMultiplier)) : baseFps;
+    const rawPreFgFps = renderedFps * ramPenalty * storagePenalty * vramPenalty;
+    const effectiveBaseRaw = rawPreFgFps * fgBaseFactor;
+    const baseFps = Math.max(8, Math.round(effectiveBaseRaw));
+    const avgFps = fgActive ? Math.max(baseFps + 4, Math.round(effectiveBaseRaw * fgOutputMultiplier)) : baseFps;
 
     const lowFactor = vramDeficit >= 2 ? 0.54 : (storage === 'hdd' ? 0.55 : (ramGb < 16 ? 0.64 : 0.78));
-    const lowFps = Math.max(6, Math.round(baseFps * lowFactor));
+    const lowFps = Math.max(5, Math.round(baseFps * lowFactor));
 
     if (fpsNumber) {
       fpsNumber.textContent = `${avgFps} FPS`;
@@ -384,7 +417,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (fpsRange) {
       if (fgActive) {
         const latencyWarn = baseFps < 40 ? ' - High FG Latency (<40 Base)' : '';
-        fpsRange.textContent = `Base Rendered: ${baseFps} FPS | 1% Low: ${lowFps} FPS${latencyWarn}`;
+        const modeTag = dlss5Active ? 'DLSS 5 Base' : 'Base Rendered';
+        fpsRange.textContent = `${modeTag}: ${baseFps} FPS | 1% Low: ${lowFps} FPS${latencyWarn}`;
+      } else if (dlss5Active) {
+        fpsRange.textContent = `DLSS 5 Neural Cost (-24% FPS) | 1% Low: ${lowFps} FPS`;
       } else if (fgNote) {
         fpsRange.textContent = `1% Low: ${lowFps} FPS | ${fgNote}`;
       } else {
@@ -440,6 +476,7 @@ document.addEventListener('DOMContentLoaded', () => {
       upscaler: upscalerLabels[upscaler] || 'Native',
       framegen: fgLabel,
       fgActive: fgActive,
+      dlss5Active: dlss5Active,
       summary: verdictSummary ? verdictSummary.textContent : 'Estimated benchmark performance for Grand Theft Auto VI.'
     };
 
@@ -472,7 +509,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  fetch('assets/data/hardware.json?v=2.0')
+  fetch('assets/data/hardware.json?v=2.1')
     .then(r => r.ok ? r.json() : { gpus: [], cpus: [] })
     .then(data => {
       hardwareData = data;
@@ -534,7 +571,7 @@ document.addEventListener('DOMContentLoaded', () => {
         upscalerSelect.value = 'quality';
       }
 
-      if (qFg && ['off', 'fsr-fg', 'dlss-fg', 'dlss-mfg-3x', 'dlss-mfg-4x'].includes(qFg)) {
+      if (qFg && ['off', 'fsr-fg', 'dlss-fg', 'dlss-mfg-3x', 'dlss-mfg-4x', 'dlss5-nr', 'dlss5-nr-mfg'].includes(qFg)) {
         if (framegenSelect) framegenSelect.value = qFg;
       } else if (framegenSelect) {
         framegenSelect.value = 'off';
@@ -585,7 +622,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (modalFpsNum) modalFpsNum.textContent = `${lastBenchmarkData.avgFps}`;
     if (modalVerdictSummary) modalVerdictSummary.textContent = lastBenchmarkData.summary;
     if (modalSpecsSummary) {
-      const fgPart = lastBenchmarkData.fgActive ? ` + ${lastBenchmarkData.framegen} (${lastBenchmarkData.baseFps} Base FPS)` : ' (No Frame Gen)';
+      const fgPart = lastBenchmarkData.fgActive
+        ? ` + ${lastBenchmarkData.framegen} (${lastBenchmarkData.baseFps} Base FPS)`
+        : (lastBenchmarkData.dlss5Active ? ` + ${lastBenchmarkData.framegen} (No FG)` : ' (No Frame Gen)');
       modalSpecsSummary.textContent = `${lastBenchmarkData.gpuName} | ${lastBenchmarkData.cpuName} | ${lastBenchmarkData.ram}GB RAM | ${lastBenchmarkData.storage} | ${lastBenchmarkData.res} ${lastBenchmarkData.preset} - ${lastBenchmarkData.upscaler}${fgPart} | 1% Low: ${lastBenchmarkData.lowFps} FPS`;
     }
     calcModal.classList.add('active');
@@ -630,7 +669,9 @@ document.addEventListener('DOMContentLoaded', () => {
   function getBenchmarkShareText(includeUrl) {
     const d = lastBenchmarkData;
     const shareUrl = getBenchmarkShareUrl();
-    const fgSuffix = d.fgActive ? ` + ${d.framegen}, ${d.baseFps} Base` : ' - No FG';
+    const fgSuffix = d.fgActive
+      ? ` + ${d.framegen}, ${d.baseFps} Base`
+      : (d.dlss5Active ? ` + ${d.framegen}` : ' - No FG');
     const baseText = `My PC runs GTA 6 at ~${d.avgFps} AVG FPS (${d.res} - ${d.preset} - ${d.upscaler}${fgSuffix}) | Specs: ${d.gpuName}, ${d.cpuName}, ${d.ram}GB RAM, ${d.storage}. Test your PC on ViceCityHub:`;
     return includeUrl ? `${baseText} ${shareUrl}` : baseText;
   }
