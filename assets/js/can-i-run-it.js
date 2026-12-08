@@ -53,6 +53,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const storageStatusText = document.getElementById('storage-status-text');
 
   const bottleneckBar = document.getElementById('bottleneck-bar');
+  const upgradeCtaTitle = document.getElementById('upgrade-cta-title');
+  const upgradeCtaDesc = document.getElementById('upgrade-cta-desc');
+  const btnUpgradePc = document.getElementById('btn-upgrade-pc');
+  const sponsorModal = document.getElementById('sponsor-upgrade-modal');
+  const closeSponsorModal = document.getElementById('close-sponsor-modal');
+  const dismissSponsorModal = document.getElementById('dismiss-sponsor-modal');
   const bottleneckDesc = document.getElementById('bottleneck-desc');
 
   const defaultPopularCPUs = [
@@ -504,6 +510,22 @@ document.addEventListener('DOMContentLoaded', () => {
       storageStatusText.textContent = `${storage.toUpperCase()} Drive - ${storageNotice}`;
     }
 
+    if (upgradeCtaTitle && upgradeCtaDesc) {
+      if (vramDeficit > 0) {
+        upgradeCtaTitle.textContent = 'VRAM Bottleneck Detected -- Upgrade Your GPU';
+        upgradeCtaDesc.textContent = `Your ${gpu.vram}GB GPU is short for ${resolution.toUpperCase()} ${presetLabels[preset] || 'High'}. Explore 12GB-16GB+ GPU upgrades.`;
+      } else if (gpuDemandFps > cpuMaxFps * 1.05) {
+        upgradeCtaTitle.textContent = 'CPU Bottleneck Detected -- Upgrade Your Processor';
+        upgradeCtaDesc.textContent = `${shortCpu} is limiting your ${shortGpu}. See top gaming CPU upgrades for GTA 6.`;
+      } else if (avgFps < 60) {
+        upgradeCtaTitle.textContent = `Want 60+ FPS in GTA 6 at ${resolution.toUpperCase()}?`;
+        upgradeCtaDesc.textContent = 'Explore recommended GPU, CPU & NVMe SSD upgrades for smoother gameplay.';
+      } else {
+        upgradeCtaTitle.textContent = 'Planning a Next-Gen GTA 6 PC Upgrade?';
+        upgradeCtaDesc.textContent = 'Check featured GPU, CPU & PC gaming hardware upgrades.';
+      }
+    }
+
     if (resultContainer) {
       resultContainer.style.display = 'block';
     }
@@ -705,6 +727,38 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   }
+
+  function openSponsorModal() {
+    if (!sponsorModal) return;
+    sponsorModal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function hideSponsorModal() {
+    if (!sponsorModal) return;
+    sponsorModal.classList.remove('active');
+    document.body.style.overflow = '';
+  }
+
+  if (btnUpgradePc) {
+    btnUpgradePc.addEventListener('click', openSponsorModal);
+  }
+  if (closeSponsorModal) {
+    closeSponsorModal.addEventListener('click', hideSponsorModal);
+  }
+  if (dismissSponsorModal) {
+    dismissSponsorModal.addEventListener('click', hideSponsorModal);
+  }
+  if (sponsorModal) {
+    sponsorModal.addEventListener('click', (e) => {
+      if (e.target === sponsorModal) hideSponsorModal();
+    });
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && sponsorModal && sponsorModal.classList.contains('active')) {
+      hideSponsorModal();
+    }
+  });
 
   if (btnCalculate) {
     btnCalculate.addEventListener('click', () => {
