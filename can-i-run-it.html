@@ -212,7 +212,7 @@
               </div>
             </div>
             <div class="estimator-search-wrap">
-              <input type="text" id="gpu-search" class="estimator-search-input" placeholder="Type to filter GPUs (e.g. 4070, 7800, 3060)..." autocomplete="off">
+              <input type="text" id="gpu-search" class="estimator-search-input" placeholder="Type to filter GPUs (e.g. 5070, 9070 XT, 4070, 3060)..." autocomplete="off">
             </div>
             <select id="gpu-select" class="estimator-select" aria-label="Select Graphics Card">
               <option value="">Loading hardware database...</option>
@@ -228,7 +228,7 @@
               </div>
             </div>
             <div class="estimator-search-wrap">
-              <input type="text" id="cpu-search" class="estimator-search-input" placeholder="Type to filter CPUs (e.g. 7800X3D, 13600K, 5600)..." autocomplete="off">
+              <input type="text" id="cpu-search" class="estimator-search-input" placeholder="Type to filter CPUs (e.g. 9800X3D, 7800X3D, 14700K, 5600)..." autocomplete="off">
             </div>
             <select id="cpu-select" class="estimator-select" aria-label="Select Processor">
               <option value="">Loading processor database...</option>
@@ -276,13 +276,24 @@
             </select>
           </div>
 
-          <div class="estimator-field-group estimator-field-full">
-            <label for="upscaler-select" class="estimator-label">Upscaling Technology (DLSS / FSR / XeSS)</label>
+          <div class="estimator-field-group">
+            <label for="upscaler-select" class="estimator-label">Upscaling (DLSS / FSR / XeSS)</label>
             <select id="upscaler-select" class="estimator-select" aria-label="Select Upscaling Mode">
               <option value="native">Native Resolution (No Upscaling)</option>
-              <option value="quality" selected>Quality Mode (Recommended +25% FPS)</option>
-              <option value="balanced">Balanced Mode (+40% FPS)</option>
-              <option value="performance">Performance Mode (+60% FPS)</option>
+              <option value="quality" selected>Quality Mode (~+28% FPS)</option>
+              <option value="balanced">Balanced Mode (~+48% FPS)</option>
+              <option value="performance">Performance Mode (~+72% FPS)</option>
+            </select>
+          </div>
+
+          <div class="estimator-field-group">
+            <label for="framegen-select" class="estimator-label">Frame Generation</label>
+            <select id="framegen-select" class="estimator-select" aria-label="Select Frame Generation Mode">
+              <option value="off" selected>Off (True Rendered FPS)</option>
+              <option value="fsr-fg">FSR 3 Frame Gen (2x - Modern GPUs)</option>
+              <option value="dlss-fg">DLSS 3/4 Frame Gen (2x - RTX 40/50)</option>
+              <option value="dlss-mfg-3x">DLSS 4 Multi-Frame Gen (3x - RTX 50)</option>
+              <option value="dlss-mfg-4x">DLSS 4 Multi-Frame Gen (4x - RTX 50)</option>
             </select>
           </div>
 
@@ -300,6 +311,7 @@
             <span class="fps-number" id="fps-number">--</span>
             <span class="fps-unit">AVG FPS</span>
           </div>
+          <div class="fps-range" id="fps-range">--</div>
         </div>
 
         <p class="verdict-summary" id="verdict-summary">
@@ -709,6 +721,6 @@
   </footer>
 
   <script src="assets/js/app.js?v=5.5" defer></script>
-  <script src="assets/js/can-i-run-it.js?v=1.4"></script>
+  <script src="assets/js/can-i-run-it.js?v=2.0"></script>
 </body>
 </html>
