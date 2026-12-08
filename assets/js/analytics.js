@@ -73,6 +73,7 @@
     analytics_storage: 'granted'
   });
   gtag('set', 'url_passthrough', true);
+  gtag('set', 'cookie_flags', 'SameSite=Lax;Secure');
   gtag('js', new Date());
   window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
 
