@@ -120,7 +120,7 @@
               <input type="text" id="new-username-input" class="form-input" placeholder="e.g. ViceLegend_86" required minlength="3" maxlength="24">
             </div>
 
-            <div class="form-group">
+            <div class="form-group" id="username-pw-group">
               <label for="username-current-pw" class="form-label">Current Password</label>
               <div class="password-input-wrap">
                 <input type="password" id="username-current-pw" class="form-input" placeholder="••••••••" required autocomplete="current-password">
@@ -145,12 +145,12 @@
         <h2 class="settings-section-title" id="heading-change-password">
           <i class="fa-solid fa-key" style="color: var(--accent-cyan);"></i> Change Password
         </h2>
-        <p class="settings-section-desc">
-          Use a strong password of at least 8 characters. Click the eye icon to inspect your password while typing.
+        <p class="settings-section-desc" id="change-password-desc">
+          Enter your current password and a new strong password of at least 8 characters.
         </p>
 
         <form id="form-change-password" class="dedicated-form" autocomplete="off">
-          <div class="form-group">
+          <div class="form-group" id="pw-current-group">
             <label for="pw-current-input" class="form-label">Current Password</label>
             <div class="password-input-wrap">
               <input type="password" id="pw-current-input" class="form-input" placeholder="••••••••" required autocomplete="current-password">
@@ -189,6 +189,9 @@
               <i class="fa-solid fa-lock"></i> Save New Password
             </button>
           </div>
+          <p style="margin: 10px 0 0; font-size: 0.78rem; color: var(--text-dim);">
+            Forgot your password? Contact <a href="mailto:info@vicecityhub.eu?subject=Password%20Reset%20Request%20-%20ViceCityHub" style="color: var(--accent-pink); font-weight: 700;">info@vicecityhub.eu</a> to reset your password.
+          </p>
         </form>
       </section>
 
@@ -287,7 +290,7 @@
     </div>
   </footer>
 
-  <script src="assets/js/settings.js?v=4.0"></script>
+  <script src="assets/js/settings.js?v=2.0"></script>
   <script src="assets/js/app.js?v=5.7" defer></script>
   <div class="mobile-drawer" id="mobile-drawer">
     <div class="drawer-panel">

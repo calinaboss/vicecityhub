@@ -361,17 +361,24 @@ export async function onRequest(context) {
         if (newUsername.length < 3) {
           return jsonResponse({ error: 'New username must be between 3 and 24 characters (letters, numbers, _ . -).' }, 400);
         }
-        if (!currentPassword) {
-          return jsonResponse({ error: 'Current password is required to change your username.' }, 400);
-        }
 
         const { rows: userRows } = await runTursoSql(
           env,
           'SELECT password_hash FROM users WHERE id = ? LIMIT 1',
           [viewer.id]
         );
-        if (userRows.length === 0 || !(await verifyPassword(currentPassword, userRows[0].password_hash))) {
-          return jsonResponse({ error: 'Incorrect current password.' }, 403);
+        if (userRows.length === 0) {
+          return jsonResponse({ error: 'Account not found.' }, 404);
+        }
+        const storedHash = String(userRows[0].password_hash || '');
+        const isOauthNoPassword = storedHash.startsWith('oauth:');
+        if (!isOauthNoPassword) {
+          if (!currentPassword) {
+            return jsonResponse({ error: 'Current password is required to change your username.' }, 400);
+          }
+          if (!(await verifyPassword(currentPassword, storedHash))) {
+            return jsonResponse({ error: 'Incorrect current password.' }, 403);
+          }
         }
 
         const { rows: taken } = await runTursoSql(
@@ -410,7 +417,7 @@ export async function onRequest(context) {
         const currentPassword = body.current_password || '';
         const newPassword = body.new_password || '';
 
-        if (!currentPassword || typeof newPassword !== 'string' || newPassword.length < 8 || newPassword.length > 128) {
+        if (typeof newPassword !== 'string' || newPassword.length < 8 || newPassword.length > 128) {
           return jsonResponse({ error: 'New password must be between 8 and 128 characters.' }, 400);
         }
 
@@ -419,14 +426,24 @@ export async function onRequest(context) {
           'SELECT password_hash FROM users WHERE id = ? LIMIT 1',
           [viewer.id]
         );
-        if (userRows.length === 0 || !(await verifyPassword(currentPassword, userRows[0].password_hash))) {
-          return jsonResponse({ error: 'Incorrect current password.' }, 403);
+        if (userRows.length === 0) {
+          return jsonResponse({ error: 'Account not found.' }, 404);
+        }
+        const storedHash = String(userRows[0].password_hash || '');
+        const isOauthNoPassword = storedHash.startsWith('oauth:');
+        if (!isOauthNoPassword) {
+          if (!currentPassword) {
+            return jsonResponse({ error: 'Current password is required.' }, 400);
+          }
+          if (!(await verifyPassword(currentPassword, storedHash))) {
+            return jsonResponse({ error: 'Incorrect current password.' }, 403);
+          }
         }
 
         const newHash = await hashPassword(newPassword);
         await runTursoSql(env, 'UPDATE users SET password_hash = ? WHERE id = ?', [newHash, viewer.id]);
 
-        return jsonResponse({ ok: true });
+        return jsonResponse({ ok: true, has_password: true });
       }
 
       if (action === 'support') {

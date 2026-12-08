@@ -101,7 +101,18 @@ export async function onRequest(context) {
       if (!user) {
         return jsonResponse({ authenticated: false });
       }
-      return jsonResponse({ authenticated: true, user });
+      let hasPassword = true;
+      try {
+        const { rows: pwRows } = await runTursoSql(
+          env,
+          'SELECT password_hash FROM users WHERE id = ? LIMIT 1',
+          [user.id]
+        );
+        if (pwRows && pwRows.length > 0 && typeof pwRows[0].password_hash === 'string') {
+          hasPassword = !pwRows[0].password_hash.startsWith('oauth:');
+        }
+      } catch (e) {}
+      return jsonResponse({ authenticated: true, user: { ...user, has_password: hasPassword } });
     }
 
     if (request.method === 'POST' && (action === 'login' || action === 'register')) {
@@ -193,6 +204,9 @@ export async function onRequest(context) {
         const user = rows[0];
         if (Number(user.is_banned) === 1) {
           return jsonResponse({ error: 'This account has been suspended.' }, 403);
+        }
+        if (typeof user.password_hash === 'string' && user.password_hash.startsWith('oauth:')) {
+          return jsonResponse({ error: 'This account uses Google Sign-In. Click "Continue with Google" or set a password in Account Settings.' }, 401);
         }
         const valid = await verifyPassword(password, user.password_hash);
         if (!valid) {

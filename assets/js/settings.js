@@ -28,6 +28,37 @@ document.querySelectorAll('[data-toggle-pw]').forEach(btn => {
       el.textContent = msg;
     }
 
+    function applyPasswordUiState(hasPassword) {
+      const unamePwGroup = document.getElementById('username-pw-group');
+      const unamePwInput = document.getElementById('username-current-pw');
+      const pwCurrentGroup = document.getElementById('pw-current-group');
+      const pwCurrentInput = document.getElementById('pw-current-input');
+      const pwHeading = document.getElementById('heading-change-password');
+      const pwDesc = document.getElementById('change-password-desc');
+
+      if (!hasPassword) {
+        if (unamePwGroup) unamePwGroup.style.display = 'none';
+        if (unamePwInput) {
+          unamePwInput.required = false;
+          unamePwInput.value = '';
+        }
+        if (pwCurrentGroup) pwCurrentGroup.style.display = 'none';
+        if (pwCurrentInput) {
+          pwCurrentInput.required = false;
+          pwCurrentInput.value = '';
+        }
+        if (pwHeading) pwHeading.innerHTML = '<i class="fa-solid fa-key" style="color: var(--accent-cyan);"></i> Set Account Password (Google Account)';
+        if (pwDesc) pwDesc.textContent = 'You signed in with Google so you do not have a local password yet. You can change your username without a password, or set a password below to also log in with email and password.';
+      } else {
+        if (unamePwGroup) unamePwGroup.style.display = '';
+        if (unamePwInput) unamePwInput.required = true;
+        if (pwCurrentGroup) pwCurrentGroup.style.display = '';
+        if (pwCurrentInput) pwCurrentInput.required = true;
+        if (pwHeading) pwHeading.innerHTML = '<i class="fa-solid fa-key" style="color: var(--accent-cyan);"></i> Change Password';
+        if (pwDesc) pwDesc.textContent = 'Enter your current password and a new strong password of at least 8 characters.';
+      }
+    }
+
     async function initSettingsPage() {
       try {
         const res = await fetch('/api/auth?action=me', { credentials: 'same-origin' });
@@ -38,10 +69,11 @@ document.querySelectorAll('[data-toggle-pw]').forEach(btn => {
           const emailInput = document.getElementById('support-email-input');
           if (unameInput) unameInput.value = data.user.username || '';
           if (emailInput && data.user.email) emailInput.value = data.user.email;
+          applyPasswordUiState(data.user.has_password !== false);
         } else {
           const cached = localStorage.getItem('vicecityhub_user');
           if (!cached) {
-            window.location.href = 'login.html';
+            window.location.href = '/login';
           }
         }
       } catch (e) {}
@@ -108,7 +140,11 @@ document.querySelectorAll('[data-toggle-pw]').forEach(btn => {
             return;
           }
           formPassword.reset();
-          showBoxFeedback(passwordFeedback, 'success', 'Password updated with PBKDF2-SHA256!');
+          const cachedUser = JSON.parse(localStorage.getItem('vicecityhub_user') || '{}');
+          cachedUser.has_password = true;
+          localStorage.setItem('vicecityhub_user', JSON.stringify(cachedUser));
+          applyPasswordUiState(true);
+          showBoxFeedback(passwordFeedback, 'success', 'Password saved! You can now log in with your email/username and password.');
         } catch (err) {
           showBoxFeedback(passwordFeedback, 'error', 'Network error while updating password.');
         }
