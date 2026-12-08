@@ -56,6 +56,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const upgradeCtaTitle = document.getElementById('upgrade-cta-title');
   const upgradeCtaDesc = document.getElementById('upgrade-cta-desc');
   const btnUpgradePc = document.getElementById('btn-upgrade-pc');
+  const btnModalUpgradePc = document.getElementById('btn-modal-upgrade-pc');
   const sponsorModal = document.getElementById('sponsor-upgrade-modal');
   const closeSponsorModal = document.getElementById('close-sponsor-modal');
   const dismissSponsorModal = document.getElementById('dismiss-sponsor-modal');
@@ -742,6 +743,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (btnUpgradePc) {
     btnUpgradePc.addEventListener('click', openSponsorModal);
+  }
+  if (btnModalUpgradePc) {
+    btnModalUpgradePc.addEventListener('click', () => {
+      closeResultsModal();
+      openSponsorModal();
+    });
   }
   if (closeSponsorModal) {
     closeSponsorModal.addEventListener('click', hideSponsorModal);
