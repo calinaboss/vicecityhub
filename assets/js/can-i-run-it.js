@@ -324,7 +324,15 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
-    const gpuBaseFps = gpu.score * 0.45;
+    let effectiveGpuScore = gpu.score;
+    if (gpu.id === 'no-gpu') {
+      const cname = (cpu.name || '').toLowerCase();
+      if (/8700g|8600g|8945|8845|7840|ai 9/.test(cname)) effectiveGpuScore = 34;
+      else if (/7640|6800h|7735|260|250|240|170|150|ultra 7 155|ultra 9 185|ultra 7 255|ultra 9 285/.test(cname)) effectiveGpuScore = 26;
+      else if (/5700g|5600g|5600gt|5500gt|4600g|5800h|5600h/.test(cname)) effectiveGpuScore = 18;
+      else effectiveGpuScore = 12;
+    }
+    const gpuBaseFps = effectiveGpuScore * 0.45;
     const resFactor = resMultipliers[resolution] || 0.67;
     const presetFactor = presetMultipliers[preset] || 1.0;
     const upscalerFactor = upscalerMultipliers[upscaler] || 1.28;
@@ -542,7 +550,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  fetch('assets/data/hardware.json?v=2.7')
+  fetch('assets/data/hardware.json?v=2.8')
     .then(r => r.ok ? r.json() : { gpus: [], cpus: [] })
     .then(data => {
       hardwareData = data;
