@@ -37,6 +37,7 @@
 
 .estimator-controls-card,
 .estimator-output-card {
+  min-height: 520px;
   background: #161b22;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
