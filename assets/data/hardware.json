@@ -1131,6 +1131,16 @@
       "tier": "Integrated"
     },
     {
+      "id": "no-gpu-vega-8-5700g",
+      "name": "No Dedicated GPU (AMD Radeon Vega 8 - Ryzen 7 5700G)",
+      "vendor": "Handheld / APU",
+      "score": 20,
+      "vram": 4,
+      "rt": 0.44,
+      "fg": "none",
+      "tier": "Below Minimum"
+    },
+    {
       "id": "amd-radeon-vega-7",
       "name": "AMD Radeon Vega 7 / 8 (Ryzen 5000 / 4000 Laptop iGPU)",
       "vendor": "Handheld / APU",
@@ -1147,6 +1157,26 @@
       "score": 18,
       "vram": 4,
       "rt": 0.45,
+      "fg": "none",
+      "tier": "Below Minimum"
+    },
+    {
+      "id": "no-gpu-vega-7-5600g",
+      "name": "No Dedicated GPU (AMD Radeon Vega 7 - Ryzen 5 5600G / 5600GT)",
+      "vendor": "Handheld / APU",
+      "score": 17,
+      "vram": 4,
+      "rt": 0.42,
+      "fg": "none",
+      "tier": "Below Minimum"
+    },
+    {
+      "id": "no-gpu-intel-uhd",
+      "name": "No Dedicated GPU (Intel UHD Graphics 730 / 770)",
+      "vendor": "Handheld / APU",
+      "score": 10,
+      "vram": 2,
+      "rt": 0.35,
       "fg": "none",
       "tier": "Below Minimum"
     }
