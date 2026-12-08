@@ -16,7 +16,10 @@ export function getGoogleRedirectUri(request) {
 }
 
 export async function signOauthPayload(data, secret) {
-  const keySecret = secret || 'vch_jwt_fallback_key_2026';
+  if (!secret || typeof secret !== 'string') {
+    throw new Error('OAuth signing secret is not configured');
+  }
+  const keySecret = secret;
   const enc = new TextEncoder();
   const key = await crypto.subtle.importKey(
     'raw',
@@ -38,7 +41,8 @@ export async function verifyOauthPayload(token, secret) {
   if (parts.length !== 2) return null;
   const [b64, sigHex] = parts;
   if (!sigHex || sigHex.length !== 64) return null;
-  const keySecret = secret || 'vch_jwt_fallback_key_2026';
+  if (!secret || typeof secret !== 'string') return null;
+  const keySecret = secret;
   const enc = new TextEncoder();
   try {
     const key = await crypto.subtle.importKey(
