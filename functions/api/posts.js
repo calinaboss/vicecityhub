@@ -123,7 +123,7 @@ async function syncOfficialRockstarNews(env) {
         env,
         `INSERT OR IGNORE INTO community_posts
           (id, user_id, category, category_label, pinned, author, username, badge, badge_class, title, content, media_url, media_type, author_avatar, status, created_at)
-         VALUES (?, NULL, 'official', 'Official Rockstar', 0, 'Rockstar Games', 'rockstargames', 'Official Source', 'mod', ?, ?, ?, 'link', 'assets/brand/favicon-192x192.png', 'approved', ?)`,
+         VALUES (?, NULL, 'official', 'Official Rockstar', 0, 'Rockstar Games', 'rockstargames', 'Official Source', 'mod', ?, ?, ?, 'link', '/assets/brand/favicon-192x192.png', 'approved', ?)`,
         [postId, item.title, summary, item.link, item.createdAt]
       );
     }
@@ -250,7 +250,7 @@ export async function onRequest(context) {
 
       const formatted = postRows.map(p => ({
         ...p,
-        avatar: (!p.avatar || /favicon-(?:192x192|512x512)\.png$/i.test(p.avatar)) ? 'assets/brand/favicon-64x64.webp' : p.avatar,
+        avatar: (!p.avatar || /favicon-(?:192x192|512x512)\.png$/i.test(p.avatar)) ? '/assets/brand/favicon-64x64.webp' : (/^(https?:|data:|\/)/i.test(p.avatar) ? p.avatar : `/${p.avatar}`),
         pinned: Number(p.pinned) === 1,
         likes: Number(p.likes) || 0,
         isLiked: userLikedPostIds.has(p.id),
@@ -321,7 +321,7 @@ export async function onRequest(context) {
         mediaUrl = sanitizeExternalUrl(rawMedia);
       }
       const mediaType = body.mediaType === 'video' ? 'video' : 'image';
-      const authorAvatar = authUser.avatar_url || 'assets/brand/favicon-192x192.png';
+      const authorAvatar = authUser.avatar_url || '/assets/brand/favicon-192x192.png';
 
       if (title.length < 6) {
         return jsonResponse({ error: 'Post title must be at least 6 characters long.' }, 400);

@@ -269,7 +269,7 @@ export async function onRequest(context) {
             id: viewer.id,
             username: viewer.username,
             role: viewer.role,
-            avatar_url: avatarUrl || 'assets/brand/favicon-192x192.png',
+            avatar_url: avatarUrl || '/assets/brand/favicon-192x192.png',
             banner_color: bannerColor,
             bio,
             discord_handle: discordHandle,

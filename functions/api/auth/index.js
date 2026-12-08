@@ -232,7 +232,7 @@ export async function onRequest(context) {
               username: user.username,
               email: user.email,
               role: user.role,
-              avatar_url: user.avatar_url || 'assets/brand/favicon-192x192.png',
+              avatar_url: user.avatar_url || '/assets/brand/favicon-192x192.png',
               banner_color: user.banner_color || '#ff2a85'
             }
           },

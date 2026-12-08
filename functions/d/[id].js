@@ -67,6 +67,13 @@ function safeJsonLd(obj) {
     .replace(/&/g, '\\u0026');
 }
 
+function normalizeAssetUrl(url, fallback) {
+  const raw = (url || '').trim();
+  if (!raw) return fallback;
+  if (/^(https?:|data:|\/)/i.test(raw)) return raw;
+  return `/${raw}`;
+}
+
 export async function onRequest(context) {
   const { request, env, params } = context;
   const rawId = (params && params.id) ? String(params.id).trim() : '';
@@ -352,7 +359,7 @@ export async function onRequest(context) {
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Teko:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer">
   <link rel="stylesheet" href="/assets/css/style.css?v=6.7">
 
   <script type="application/ld+json">${safeJsonLd(discussionSchema)}</script>
@@ -395,7 +402,7 @@ export async function onRequest(context) {
       <article class="post-card" style="margin-bottom:20px;">
         <div class="post-header">
           <a href="${authorProfileUrl}" class="post-author-box" style="text-decoration:none;">
-            <img class="post-avatar" src="${escapeHtml(post.avatar || '/assets/brand/favicon-192x192.png')}" alt="${escapeHtml(post.author)}">
+            <img class="post-avatar" src="${escapeHtml(normalizeAssetUrl(post.avatar, '/assets/brand/favicon-192x192.png'))}" alt="${escapeHtml(post.author)}">
             <div class="post-author-info">
               <div class="author-name-row">
                 <span class="author-username">${escapeHtml(post.author)}</span>

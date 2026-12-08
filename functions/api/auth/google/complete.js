@@ -87,7 +87,7 @@ export async function onRequest(context) {
 
     const googleId = String(oauthData.googleId).trim();
     const email = String(oauthData.email).trim().toLowerCase();
-    const avatarUrl = oauthData.picture || 'assets/brand/favicon-192x192.png';
+    const avatarUrl = oauthData.picture || '/assets/brand/favicon-192x192.png';
 
     const { rows: existingAccount } = await runTursoSql(
       env,

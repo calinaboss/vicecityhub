@@ -225,7 +225,7 @@ export async function onRequest(context) {
             id, user_id, category, category_label, pinned, author, username,
             badge, badge_class, title, content, media_url, media_type, author_avatar,
             likes_count, bookmarks_count, comments_count, status, created_at
-          ) VALUES (?, ?, 'admin_feed', 'Official Feed', 1, 'ViceCityHub', 'vicecityhub', 'Admin Feed', 'mod', ?, ?, ?, 'image', 'assets/brand/favicon-512x512.png', 0, 0, 0, 'approved', datetime('now'))`,
+          ) VALUES (?, ?, 'admin_feed', 'Official Feed', 1, 'ViceCityHub', 'vicecityhub', 'Admin Feed', 'mod', ?, ?, ?, 'image', '/assets/brand/favicon-512x512.png', 0, 0, 0, 'approved', datetime('now'))`,
           [newId, authUser ? authUser.id : 'admin', title, content, mediaUrl]
         );
         return jsonResponse({ ok: true, id: newId });
