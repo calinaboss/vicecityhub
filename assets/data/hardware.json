@@ -1,202 +1,2531 @@
 {
   "gpus": [
-    { "id": "rtx-5090", "name": "NVIDIA GeForce RTX 5090", "vendor": "NVIDIA", "score": 395, "vram": 32, "rt": 1.12, "fg": "dlss4", "tier": "Enthusiast" },
-    { "id": "rtx-5080", "name": "NVIDIA GeForce RTX 5080", "vendor": "NVIDIA", "score": 280, "vram": 16, "rt": 1.08, "fg": "dlss4", "tier": "Enthusiast" },
-    { "id": "rtx-5070-ti", "name": "NVIDIA GeForce RTX 5070 Ti", "vendor": "NVIDIA", "score": 238, "vram": 16, "rt": 1.06, "fg": "dlss4", "tier": "Ultra" },
-    { "id": "rtx-5070", "name": "NVIDIA GeForce RTX 5070", "vendor": "NVIDIA", "score": 195, "vram": 12, "rt": 1.05, "fg": "dlss4", "tier": "High" },
-    { "id": "rtx-5060-ti-16gb", "name": "NVIDIA GeForce RTX 5060 Ti 16GB", "vendor": "NVIDIA", "score": 152, "vram": 16, "rt": 1.04, "fg": "dlss4", "tier": "Mid-Range" },
-    { "id": "rtx-5060-ti-8gb", "name": "NVIDIA GeForce RTX 5060 Ti 8GB", "vendor": "NVIDIA", "score": 148, "vram": 8, "rt": 1.04, "fg": "dlss4", "tier": "Mid-Range" },
-    { "id": "rtx-5060", "name": "NVIDIA GeForce RTX 5060", "vendor": "NVIDIA", "score": 126, "vram": 8, "rt": 1.03, "fg": "dlss4", "tier": "Mid-Range" },
-    { "id": "rtx-5050", "name": "NVIDIA GeForce RTX 5050", "vendor": "NVIDIA", "score": 94, "vram": 8, "rt": 1.00, "fg": "dlss4", "tier": "Entry" },
-    { "id": "rtx-5090-laptop", "name": "NVIDIA GeForce RTX 5090 Laptop", "vendor": "NVIDIA", "score": 255, "vram": 24, "rt": 1.06, "fg": "dlss4", "tier": "Ultra" },
-    { "id": "rtx-5080-laptop", "name": "NVIDIA GeForce RTX 5080 Laptop", "vendor": "NVIDIA", "score": 215, "vram": 16, "rt": 1.05, "fg": "dlss4", "tier": "Ultra" },
-    { "id": "rtx-5070-ti-laptop", "name": "NVIDIA GeForce RTX 5070 Ti Laptop", "vendor": "NVIDIA", "score": 178, "vram": 12, "rt": 1.04, "fg": "dlss4", "tier": "High" },
-    { "id": "rtx-5070-laptop", "name": "NVIDIA GeForce RTX 5070 Laptop", "vendor": "NVIDIA", "score": 145, "vram": 8, "rt": 1.03, "fg": "dlss4", "tier": "Mid-Range" },
-    { "id": "rtx-5050-laptop", "name": "NVIDIA GeForce RTX 5050 Laptop", "vendor": "NVIDIA", "score": 82, "vram": 8, "rt": 0.98, "fg": "dlss4", "tier": "Entry" },
-    { "id": "rtx-4090", "name": "NVIDIA GeForce RTX 4090", "vendor": "NVIDIA", "score": 300, "vram": 24, "rt": 1.08, "fg": "dlss3", "tier": "Enthusiast" },
-    { "id": "rtx-4080-super", "name": "NVIDIA GeForce RTX 4080 Super", "vendor": "NVIDIA", "score": 245, "vram": 16, "rt": 1.05, "fg": "dlss3", "tier": "Ultra" },
-    { "id": "rtx-4080", "name": "NVIDIA GeForce RTX 4080", "vendor": "NVIDIA", "score": 238, "vram": 16, "rt": 1.05, "fg": "dlss3", "tier": "Ultra" },
-    { "id": "rtx-4070-ti-super", "name": "NVIDIA GeForce RTX 4070 Ti Super", "vendor": "NVIDIA", "score": 212, "vram": 16, "rt": 1.04, "fg": "dlss3", "tier": "Ultra" },
-    { "id": "rtx-4070-ti", "name": "NVIDIA GeForce RTX 4070 Ti", "vendor": "NVIDIA", "score": 198, "vram": 12, "rt": 1.03, "fg": "dlss3", "tier": "High" },
-    { "id": "rtx-4070-super", "name": "NVIDIA GeForce RTX 4070 Super", "vendor": "NVIDIA", "score": 188, "vram": 12, "rt": 1.03, "fg": "dlss3", "tier": "High" },
-    { "id": "rtx-4070", "name": "NVIDIA GeForce RTX 4070", "vendor": "NVIDIA", "score": 168, "vram": 12, "rt": 1.02, "fg": "dlss3", "tier": "High" },
-    { "id": "rtx-4060-ti-16gb", "name": "NVIDIA GeForce RTX 4060 Ti 16GB", "vendor": "NVIDIA", "score": 134, "vram": 16, "rt": 1.00, "fg": "dlss3", "tier": "Mid-Range" },
-    { "id": "rtx-4060-ti", "name": "NVIDIA GeForce RTX 4060 Ti 8GB", "vendor": "NVIDIA", "score": 130, "vram": 8, "rt": 1.00, "fg": "dlss3", "tier": "Mid-Range" },
-    { "id": "rtx-4060", "name": "NVIDIA GeForce RTX 4060", "vendor": "NVIDIA", "score": 110, "vram": 8, "rt": 0.98, "fg": "dlss3", "tier": "Mid-Range" },
-    { "id": "rtx-4090-laptop", "name": "NVIDIA GeForce RTX 4090 Laptop", "vendor": "NVIDIA", "score": 215, "vram": 16, "rt": 1.04, "fg": "dlss3", "tier": "Ultra" },
-    { "id": "rtx-4080-laptop", "name": "NVIDIA GeForce RTX 4080 Laptop", "vendor": "NVIDIA", "score": 185, "vram": 12, "rt": 1.03, "fg": "dlss3", "tier": "High" },
-    { "id": "rtx-4070-laptop", "name": "NVIDIA GeForce RTX 4070 Laptop", "vendor": "NVIDIA", "score": 122, "vram": 8, "rt": 0.99, "fg": "dlss3", "tier": "Mid-Range" },
-    { "id": "rtx-4060-laptop", "name": "NVIDIA GeForce RTX 4060 Laptop", "vendor": "NVIDIA", "score": 104, "vram": 8, "rt": 0.97, "fg": "dlss3", "tier": "Mid-Range" },
-    { "id": "rtx-4050-laptop", "name": "NVIDIA GeForce RTX 4050 Laptop", "vendor": "NVIDIA", "score": 78, "vram": 6, "rt": 0.94, "fg": "dlss3", "tier": "Entry" },
-    { "id": "rtx-3090-ti", "name": "NVIDIA GeForce RTX 3090 Ti", "vendor": "NVIDIA", "score": 208, "vram": 24, "rt": 0.98, "fg": "fsr3", "tier": "Ultra" },
-    { "id": "rtx-3090", "name": "NVIDIA GeForce RTX 3090", "vendor": "NVIDIA", "score": 192, "vram": 24, "rt": 0.96, "fg": "fsr3", "tier": "High" },
-    { "id": "rtx-3080-ti", "name": "NVIDIA GeForce RTX 3080 Ti", "vendor": "NVIDIA", "score": 186, "vram": 12, "rt": 0.96, "fg": "fsr3", "tier": "High" },
-    { "id": "rtx-3080-12gb", "name": "NVIDIA GeForce RTX 3080 12GB", "vendor": "NVIDIA", "score": 178, "vram": 12, "rt": 0.95, "fg": "fsr3", "tier": "High" },
-    { "id": "rtx-3080", "name": "NVIDIA GeForce RTX 3080 10GB", "vendor": "NVIDIA", "score": 172, "vram": 10, "rt": 0.95, "fg": "fsr3", "tier": "High" },
-    { "id": "rtx-3070-ti", "name": "NVIDIA GeForce RTX 3070 Ti", "vendor": "NVIDIA", "score": 146, "vram": 8, "rt": 0.94, "fg": "fsr3", "tier": "Mid-Range" },
-    { "id": "rtx-3070", "name": "NVIDIA GeForce RTX 3070", "vendor": "NVIDIA", "score": 138, "vram": 8, "rt": 0.94, "fg": "fsr3", "tier": "Mid-Range" },
-    { "id": "rtx-3060-ti", "name": "NVIDIA GeForce RTX 3060 Ti", "vendor": "NVIDIA", "score": 124, "vram": 8, "rt": 0.92, "fg": "fsr3", "tier": "Mid-Range" },
-    { "id": "rtx-3060", "name": "NVIDIA GeForce RTX 3060 12GB", "vendor": "NVIDIA", "score": 98, "vram": 12, "rt": 0.90, "fg": "fsr3", "tier": "Mid-Range" },
-    { "id": "rtx-3060-8gb", "name": "NVIDIA GeForce RTX 3060 8GB", "vendor": "NVIDIA", "score": 84, "vram": 8, "rt": 0.88, "fg": "fsr3", "tier": "Entry" },
-    { "id": "rtx-3050", "name": "NVIDIA GeForce RTX 3050 8GB", "vendor": "NVIDIA", "score": 64, "vram": 8, "rt": 0.85, "fg": "fsr3", "tier": "Entry" },
-    { "id": "rtx-3050-6gb", "name": "NVIDIA GeForce RTX 3050 6GB", "vendor": "NVIDIA", "score": 52, "vram": 6, "rt": 0.82, "fg": "fsr3", "tier": "Legacy" },
-    { "id": "rtx-3070-laptop", "name": "NVIDIA GeForce RTX 3070 Laptop", "vendor": "NVIDIA", "score": 106, "vram": 8, "rt": 0.90, "fg": "fsr3", "tier": "Mid-Range" },
-    { "id": "rtx-3060-laptop", "name": "NVIDIA GeForce RTX 3060 Laptop", "vendor": "NVIDIA", "score": 84, "vram": 6, "rt": 0.88, "fg": "fsr3", "tier": "Entry" },
-    { "id": "rtx-2080-ti", "name": "NVIDIA GeForce RTX 2080 Ti", "vendor": "NVIDIA", "score": 142, "vram": 11, "rt": 0.86, "fg": "fsr3", "tier": "Mid-Range" },
-    { "id": "rtx-2080-super", "name": "NVIDIA GeForce RTX 2080 Super", "vendor": "NVIDIA", "score": 120, "vram": 8, "rt": 0.85, "fg": "fsr3", "tier": "Mid-Range" },
-    { "id": "rtx-2080", "name": "NVIDIA GeForce RTX 2080", "vendor": "NVIDIA", "score": 112, "vram": 8, "rt": 0.84, "fg": "fsr3", "tier": "Mid-Range" },
-    { "id": "rtx-2070-super", "name": "NVIDIA GeForce RTX 2070 Super", "vendor": "NVIDIA", "score": 106, "vram": 8, "rt": 0.84, "fg": "fsr3", "tier": "Mid-Range" },
-    { "id": "rtx-2070", "name": "NVIDIA GeForce RTX 2070", "vendor": "NVIDIA", "score": 96, "vram": 8, "rt": 0.82, "fg": "fsr3", "tier": "Entry" },
-    { "id": "rtx-2060-super", "name": "NVIDIA GeForce RTX 2060 Super", "vendor": "NVIDIA", "score": 88, "vram": 8, "rt": 0.82, "fg": "fsr3", "tier": "Entry" },
-    { "id": "rtx-2060", "name": "NVIDIA GeForce RTX 2060 6GB", "vendor": "NVIDIA", "score": 78, "vram": 6, "rt": 0.80, "fg": "fsr3", "tier": "Entry" },
-    { "id": "gtx-1660-ti", "name": "NVIDIA GeForce GTX 1660 Ti", "vendor": "NVIDIA", "score": 65, "vram": 6, "rt": 0.55, "fg": "fsr3", "tier": "Entry" },
-    { "id": "gtx-1660-super", "name": "NVIDIA GeForce GTX 1660 Super", "vendor": "NVIDIA", "score": 62, "vram": 6, "rt": 0.55, "fg": "fsr3", "tier": "Entry" },
-    { "id": "gtx-1660", "name": "NVIDIA GeForce GTX 1660", "vendor": "NVIDIA", "score": 56, "vram": 6, "rt": 0.55, "fg": "fsr3", "tier": "Entry" },
-    { "id": "gtx-1650-super", "name": "NVIDIA GeForce GTX 1650 Super", "vendor": "NVIDIA", "score": 48, "vram": 4, "rt": 0.52, "fg": "none", "tier": "Legacy" },
-    { "id": "gtx-1650", "name": "NVIDIA GeForce GTX 1650", "vendor": "NVIDIA", "score": 36, "vram": 4, "rt": 0.50, "fg": "none", "tier": "Below Minimum" },
-    { "id": "gtx-1080-ti", "name": "NVIDIA GeForce GTX 1080 Ti", "vendor": "NVIDIA", "score": 106, "vram": 11, "rt": 0.55, "fg": "none", "tier": "Mid-Range" },
-    { "id": "gtx-1080", "name": "NVIDIA GeForce GTX 1080", "vendor": "NVIDIA", "score": 84, "vram": 8, "rt": 0.54, "fg": "none", "tier": "Entry" },
-    { "id": "gtx-1070-ti", "name": "NVIDIA GeForce GTX 1070 Ti", "vendor": "NVIDIA", "score": 76, "vram": 8, "rt": 0.54, "fg": "none", "tier": "Entry" },
-    { "id": "gtx-1070", "name": "NVIDIA GeForce GTX 1070", "vendor": "NVIDIA", "score": 68, "vram": 8, "rt": 0.52, "fg": "none", "tier": "Entry" },
-    { "id": "gtx-1060-6gb", "name": "NVIDIA GeForce GTX 1060 6GB", "vendor": "NVIDIA", "score": 48, "vram": 6, "rt": 0.50, "fg": "none", "tier": "Legacy" },
-    { "id": "gtx-1060-3gb", "name": "NVIDIA GeForce GTX 1060 3GB", "vendor": "NVIDIA", "score": 40, "vram": 3, "rt": 0.48, "fg": "none", "tier": "Below Minimum" },
-    { "id": "gtx-1050-ti", "name": "NVIDIA GeForce GTX 1050 Ti", "vendor": "NVIDIA", "score": 26, "vram": 4, "rt": 0.48, "fg": "none", "tier": "Below Minimum" },
-    { "id": "gtx-980-ti", "name": "NVIDIA GeForce GTX 980 Ti", "vendor": "NVIDIA", "score": 56, "vram": 6, "rt": 0.48, "fg": "none", "tier": "Legacy" },
-    { "id": "gtx-970", "name": "NVIDIA GeForce GTX 970", "vendor": "NVIDIA", "score": 38, "vram": 4, "rt": 0.46, "fg": "none", "tier": "Below Minimum" },
-    { "id": "rx-9070-xt", "name": "AMD Radeon RX 9070 XT", "vendor": "AMD", "score": 235, "vram": 16, "rt": 1.00, "fg": "fsr3", "tier": "Ultra" },
-    { "id": "rx-9070", "name": "AMD Radeon RX 9070", "vendor": "AMD", "score": 205, "vram": 16, "rt": 0.98, "fg": "fsr3", "tier": "High" },
-    { "id": "rx-9070-gre", "name": "AMD Radeon RX 9070 GRE 12GB", "vendor": "AMD", "score": 182, "vram": 12, "rt": 0.97, "fg": "fsr3", "tier": "High" },
-    { "id": "rx-9060-xt-16gb", "name": "AMD Radeon RX 9060 XT 16GB", "vendor": "AMD", "score": 142, "vram": 16, "rt": 0.95, "fg": "fsr3", "tier": "Mid-Range" },
-    { "id": "rx-9060-xt-8gb", "name": "AMD Radeon RX 9060 XT 8GB", "vendor": "AMD", "score": 136, "vram": 8, "rt": 0.95, "fg": "fsr3", "tier": "Mid-Range" },
-    { "id": "rx-9060", "name": "AMD Radeon RX 9060 8GB", "vendor": "AMD", "score": 112, "vram": 8, "rt": 0.92, "fg": "fsr3", "tier": "Mid-Range" },
-    { "id": "rx-7900-xtx", "name": "AMD Radeon RX 7900 XTX", "vendor": "AMD", "score": 265, "vram": 24, "rt": 0.86, "fg": "fsr3", "tier": "Enthusiast" },
-    { "id": "rx-7900-xt", "name": "AMD Radeon RX 7900 XT", "vendor": "AMD", "score": 230, "vram": 20, "rt": 0.85, "fg": "fsr3", "tier": "Ultra" },
-    { "id": "rx-7900-gre", "name": "AMD Radeon RX 7900 GRE", "vendor": "AMD", "score": 195, "vram": 16, "rt": 0.84, "fg": "fsr3", "tier": "High" },
-    { "id": "rx-7800-xt", "name": "AMD Radeon RX 7800 XT", "vendor": "AMD", "score": 176, "vram": 16, "rt": 0.84, "fg": "fsr3", "tier": "High" },
-    { "id": "rx-7700-xt", "name": "AMD Radeon RX 7700 XT", "vendor": "AMD", "score": 148, "vram": 12, "rt": 0.83, "fg": "fsr3", "tier": "Mid-Range" },
-    { "id": "rx-7600-xt", "name": "AMD Radeon RX 7600 XT 16GB", "vendor": "AMD", "score": 108, "vram": 16, "rt": 0.80, "fg": "fsr3", "tier": "Mid-Range" },
-    { "id": "rx-7600", "name": "AMD Radeon RX 7600", "vendor": "AMD", "score": 98, "vram": 8, "rt": 0.80, "fg": "fsr3", "tier": "Mid-Range" },
-    { "id": "rx-6950-xt", "name": "AMD Radeon RX 6950 XT", "vendor": "AMD", "score": 202, "vram": 16, "rt": 0.76, "fg": "fsr3", "tier": "High" },
-    { "id": "rx-6900-xt", "name": "AMD Radeon RX 6900 XT", "vendor": "AMD", "score": 186, "vram": 16, "rt": 0.76, "fg": "fsr3", "tier": "High" },
-    { "id": "rx-6800-xt", "name": "AMD Radeon RX 6800 XT", "vendor": "AMD", "score": 172, "vram": 16, "rt": 0.75, "fg": "fsr3", "tier": "High" },
-    { "id": "rx-6800", "name": "AMD Radeon RX 6800", "vendor": "AMD", "score": 152, "vram": 16, "rt": 0.75, "fg": "fsr3", "tier": "Mid-Range" },
-    { "id": "rx-6750-xt", "name": "AMD Radeon RX 6750 XT", "vendor": "AMD", "score": 134, "vram": 12, "rt": 0.74, "fg": "fsr3", "tier": "Mid-Range" },
-    { "id": "rx-6700-xt", "name": "AMD Radeon RX 6700 XT", "vendor": "AMD", "score": 126, "vram": 12, "rt": 0.74, "fg": "fsr3", "tier": "Mid-Range" },
-    { "id": "rx-6700", "name": "AMD Radeon RX 6700 10GB", "vendor": "AMD", "score": 112, "vram": 10, "rt": 0.73, "fg": "fsr3", "tier": "Mid-Range" },
-    { "id": "rx-6650-xt", "name": "AMD Radeon RX 6650 XT", "vendor": "AMD", "score": 102, "vram": 8, "rt": 0.72, "fg": "fsr3", "tier": "Mid-Range" },
-    { "id": "rx-6600-xt", "name": "AMD Radeon RX 6600 XT", "vendor": "AMD", "score": 96, "vram": 8, "rt": 0.72, "fg": "fsr3", "tier": "Mid-Range" },
-    { "id": "rx-6600", "name": "AMD Radeon RX 6600", "vendor": "AMD", "score": 82, "vram": 8, "rt": 0.70, "fg": "fsr3", "tier": "Entry" },
-    { "id": "rx-6500-xt", "name": "AMD Radeon RX 6500 XT", "vendor": "AMD", "score": 40, "vram": 4, "rt": 0.60, "fg": "none", "tier": "Below Minimum" },
-    { "id": "rx-5700-xt", "name": "AMD Radeon RX 5700 XT", "vendor": "AMD", "score": 92, "vram": 8, "rt": 0.56, "fg": "fsr3", "tier": "Entry" },
-    { "id": "rx-5700", "name": "AMD Radeon RX 5700", "vendor": "AMD", "score": 82, "vram": 8, "rt": 0.55, "fg": "fsr3", "tier": "Entry" },
-    { "id": "rx-5600-xt", "name": "AMD Radeon RX 5600 XT", "vendor": "AMD", "score": 72, "vram": 6, "rt": 0.54, "fg": "fsr3", "tier": "Entry" },
-    { "id": "rx-vega-64", "name": "AMD Radeon RX Vega 64", "vendor": "AMD", "score": 64, "vram": 8, "rt": 0.52, "fg": "none", "tier": "Legacy" },
-    { "id": "rx-590", "name": "AMD Radeon RX 590", "vendor": "AMD", "score": 48, "vram": 8, "rt": 0.50, "fg": "none", "tier": "Legacy" },
-    { "id": "rx-580", "name": "AMD Radeon RX 580 8GB", "vendor": "AMD", "score": 44, "vram": 8, "rt": 0.48, "fg": "none", "tier": "Legacy" },
-    { "id": "rx-570", "name": "AMD Radeon RX 570 4GB/8GB", "vendor": "AMD", "score": 38, "vram": 4, "rt": 0.48, "fg": "none", "tier": "Below Minimum" },
-    { "id": "rx-480", "name": "AMD Radeon RX 480 8GB", "vendor": "AMD", "score": 42, "vram": 8, "rt": 0.48, "fg": "none", "tier": "Legacy" },
-    { "id": "arc-b580", "name": "Intel Arc B580 12GB (Battlemage)", "vendor": "Intel", "score": 134, "vram": 12, "rt": 0.90, "fg": "fsr3", "tier": "Mid-Range" },
-    { "id": "arc-b570", "name": "Intel Arc B570 10GB (Battlemage)", "vendor": "Intel", "score": 114, "vram": 10, "rt": 0.88, "fg": "fsr3", "tier": "Mid-Range" },
-    { "id": "arc-a770", "name": "Intel Arc A770 16GB", "vendor": "Intel", "score": 104, "vram": 16, "rt": 0.86, "fg": "fsr3", "tier": "Mid-Range" },
-    { "id": "arc-a750", "name": "Intel Arc A750 8GB", "vendor": "Intel", "score": 92, "vram": 8, "rt": 0.85, "fg": "fsr3", "tier": "Entry" },
-    { "id": "arc-a580", "name": "Intel Arc A580 8GB", "vendor": "Intel", "score": 76, "vram": 8, "rt": 0.82, "fg": "fsr3", "tier": "Entry" },
-    { "id": "arc-a380", "name": "Intel Arc A380 6GB", "vendor": "Intel", "score": 36, "vram": 6, "rt": 0.72, "fg": "none", "tier": "Below Minimum" },
-    { "id": "radeon-890m", "name": "AMD Radeon 890M (Ryzen AI 9 / Z2 Extreme)", "vendor": "Handheld / APU", "score": 48, "vram": 8, "rt": 0.68, "fg": "fsr3", "tier": "Handheld" },
-    { "id": "rog-ally-x-z1e", "name": "AMD Radeon 780M (ROG Ally / Legion Go Z1E)", "vendor": "Handheld / APU", "score": 40, "vram": 8, "rt": 0.65, "fg": "fsr3", "tier": "Handheld" },
-    { "id": "steam-deck-oled", "name": "AMD Van Gogh APU (Steam Deck / OLED)", "vendor": "Handheld / APU", "score": 28, "vram": 6, "rt": 0.55, "fg": "fsr3", "tier": "Handheld" }
+    {
+      "id": "rtx-5090",
+      "name": "NVIDIA GeForce RTX 5090",
+      "vendor": "NVIDIA",
+      "score": 395,
+      "vram": 32,
+      "rt": 1.12,
+      "fg": "dlss4",
+      "tier": "Enthusiast"
+    },
+    {
+      "id": "rtx-5080",
+      "name": "NVIDIA GeForce RTX 5080",
+      "vendor": "NVIDIA",
+      "score": 280,
+      "vram": 16,
+      "rt": 1.08,
+      "fg": "dlss4",
+      "tier": "Enthusiast"
+    },
+    {
+      "id": "rtx-5070-ti",
+      "name": "NVIDIA GeForce RTX 5070 Ti",
+      "vendor": "NVIDIA",
+      "score": 238,
+      "vram": 16,
+      "rt": 1.06,
+      "fg": "dlss4",
+      "tier": "Ultra"
+    },
+    {
+      "id": "rtx-5070",
+      "name": "NVIDIA GeForce RTX 5070",
+      "vendor": "NVIDIA",
+      "score": 195,
+      "vram": 12,
+      "rt": 1.05,
+      "fg": "dlss4",
+      "tier": "High"
+    },
+    {
+      "id": "rtx-5060-ti-16gb",
+      "name": "NVIDIA GeForce RTX 5060 Ti 16GB",
+      "vendor": "NVIDIA",
+      "score": 152,
+      "vram": 16,
+      "rt": 1.04,
+      "fg": "dlss4",
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "rtx-5060-ti-8gb",
+      "name": "NVIDIA GeForce RTX 5060 Ti 8GB",
+      "vendor": "NVIDIA",
+      "score": 148,
+      "vram": 8,
+      "rt": 1.04,
+      "fg": "dlss4",
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "rtx-5060",
+      "name": "NVIDIA GeForce RTX 5060",
+      "vendor": "NVIDIA",
+      "score": 126,
+      "vram": 8,
+      "rt": 1.03,
+      "fg": "dlss4",
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "rtx-5050",
+      "name": "NVIDIA GeForce RTX 5050",
+      "vendor": "NVIDIA",
+      "score": 94,
+      "vram": 8,
+      "rt": 1,
+      "fg": "dlss4",
+      "tier": "Entry"
+    },
+    {
+      "id": "rtx-5090-laptop",
+      "name": "NVIDIA GeForce RTX 5090 Laptop",
+      "vendor": "NVIDIA",
+      "score": 255,
+      "vram": 24,
+      "rt": 1.06,
+      "fg": "dlss4",
+      "tier": "Ultra"
+    },
+    {
+      "id": "rtx-5080-laptop",
+      "name": "NVIDIA GeForce RTX 5080 Laptop",
+      "vendor": "NVIDIA",
+      "score": 215,
+      "vram": 16,
+      "rt": 1.05,
+      "fg": "dlss4",
+      "tier": "Ultra"
+    },
+    {
+      "id": "rtx-5070-ti-laptop",
+      "name": "NVIDIA GeForce RTX 5070 Ti Laptop",
+      "vendor": "NVIDIA",
+      "score": 178,
+      "vram": 12,
+      "rt": 1.04,
+      "fg": "dlss4",
+      "tier": "High"
+    },
+    {
+      "id": "rtx-5070-laptop",
+      "name": "NVIDIA GeForce RTX 5070 Laptop",
+      "vendor": "NVIDIA",
+      "score": 145,
+      "vram": 8,
+      "rt": 1.03,
+      "fg": "dlss4",
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "rtx-5050-laptop",
+      "name": "NVIDIA GeForce RTX 5050 Laptop",
+      "vendor": "NVIDIA",
+      "score": 82,
+      "vram": 8,
+      "rt": 0.98,
+      "fg": "dlss4",
+      "tier": "Entry"
+    },
+    {
+      "id": "rtx-4090",
+      "name": "NVIDIA GeForce RTX 4090",
+      "vendor": "NVIDIA",
+      "score": 300,
+      "vram": 24,
+      "rt": 1.08,
+      "fg": "dlss3",
+      "tier": "Enthusiast"
+    },
+    {
+      "id": "rtx-4080-super",
+      "name": "NVIDIA GeForce RTX 4080 Super",
+      "vendor": "NVIDIA",
+      "score": 245,
+      "vram": 16,
+      "rt": 1.05,
+      "fg": "dlss3",
+      "tier": "Ultra"
+    },
+    {
+      "id": "rtx-4080",
+      "name": "NVIDIA GeForce RTX 4080",
+      "vendor": "NVIDIA",
+      "score": 238,
+      "vram": 16,
+      "rt": 1.05,
+      "fg": "dlss3",
+      "tier": "Ultra"
+    },
+    {
+      "id": "rtx-4070-ti-super",
+      "name": "NVIDIA GeForce RTX 4070 Ti Super",
+      "vendor": "NVIDIA",
+      "score": 212,
+      "vram": 16,
+      "rt": 1.04,
+      "fg": "dlss3",
+      "tier": "Ultra"
+    },
+    {
+      "id": "rtx-4070-ti",
+      "name": "NVIDIA GeForce RTX 4070 Ti",
+      "vendor": "NVIDIA",
+      "score": 198,
+      "vram": 12,
+      "rt": 1.03,
+      "fg": "dlss3",
+      "tier": "High"
+    },
+    {
+      "id": "rtx-4070-super",
+      "name": "NVIDIA GeForce RTX 4070 Super",
+      "vendor": "NVIDIA",
+      "score": 188,
+      "vram": 12,
+      "rt": 1.03,
+      "fg": "dlss3",
+      "tier": "High"
+    },
+    {
+      "id": "rtx-4070",
+      "name": "NVIDIA GeForce RTX 4070",
+      "vendor": "NVIDIA",
+      "score": 168,
+      "vram": 12,
+      "rt": 1.02,
+      "fg": "dlss3",
+      "tier": "High"
+    },
+    {
+      "id": "rtx-4060-ti-16gb",
+      "name": "NVIDIA GeForce RTX 4060 Ti 16GB",
+      "vendor": "NVIDIA",
+      "score": 134,
+      "vram": 16,
+      "rt": 1,
+      "fg": "dlss3",
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "rtx-4060-ti",
+      "name": "NVIDIA GeForce RTX 4060 Ti 8GB",
+      "vendor": "NVIDIA",
+      "score": 130,
+      "vram": 8,
+      "rt": 1,
+      "fg": "dlss3",
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "rtx-4060",
+      "name": "NVIDIA GeForce RTX 4060",
+      "vendor": "NVIDIA",
+      "score": 110,
+      "vram": 8,
+      "rt": 0.98,
+      "fg": "dlss3",
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "rtx-4090-laptop",
+      "name": "NVIDIA GeForce RTX 4090 Laptop",
+      "vendor": "NVIDIA",
+      "score": 215,
+      "vram": 16,
+      "rt": 1.04,
+      "fg": "dlss3",
+      "tier": "Ultra"
+    },
+    {
+      "id": "rtx-4080-laptop",
+      "name": "NVIDIA GeForce RTX 4080 Laptop",
+      "vendor": "NVIDIA",
+      "score": 185,
+      "vram": 12,
+      "rt": 1.03,
+      "fg": "dlss3",
+      "tier": "High"
+    },
+    {
+      "id": "rtx-4070-laptop",
+      "name": "NVIDIA GeForce RTX 4070 Laptop",
+      "vendor": "NVIDIA",
+      "score": 122,
+      "vram": 8,
+      "rt": 0.99,
+      "fg": "dlss3",
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "rtx-4060-laptop",
+      "name": "NVIDIA GeForce RTX 4060 Laptop",
+      "vendor": "NVIDIA",
+      "score": 104,
+      "vram": 8,
+      "rt": 0.97,
+      "fg": "dlss3",
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "rtx-4050-laptop",
+      "name": "NVIDIA GeForce RTX 4050 Laptop",
+      "vendor": "NVIDIA",
+      "score": 78,
+      "vram": 6,
+      "rt": 0.94,
+      "fg": "dlss3",
+      "tier": "Entry"
+    },
+    {
+      "id": "rtx-3090-ti",
+      "name": "NVIDIA GeForce RTX 3090 Ti",
+      "vendor": "NVIDIA",
+      "score": 208,
+      "vram": 24,
+      "rt": 0.98,
+      "fg": "fsr3",
+      "tier": "Ultra"
+    },
+    {
+      "id": "rtx-3090",
+      "name": "NVIDIA GeForce RTX 3090",
+      "vendor": "NVIDIA",
+      "score": 192,
+      "vram": 24,
+      "rt": 0.96,
+      "fg": "fsr3",
+      "tier": "High"
+    },
+    {
+      "id": "rtx-3080-ti",
+      "name": "NVIDIA GeForce RTX 3080 Ti",
+      "vendor": "NVIDIA",
+      "score": 186,
+      "vram": 12,
+      "rt": 0.96,
+      "fg": "fsr3",
+      "tier": "High"
+    },
+    {
+      "id": "rtx-3080-12gb",
+      "name": "NVIDIA GeForce RTX 3080 12GB",
+      "vendor": "NVIDIA",
+      "score": 178,
+      "vram": 12,
+      "rt": 0.95,
+      "fg": "fsr3",
+      "tier": "High"
+    },
+    {
+      "id": "rtx-3080",
+      "name": "NVIDIA GeForce RTX 3080 10GB",
+      "vendor": "NVIDIA",
+      "score": 172,
+      "vram": 10,
+      "rt": 0.95,
+      "fg": "fsr3",
+      "tier": "High"
+    },
+    {
+      "id": "rtx-3070-ti",
+      "name": "NVIDIA GeForce RTX 3070 Ti",
+      "vendor": "NVIDIA",
+      "score": 146,
+      "vram": 8,
+      "rt": 0.94,
+      "fg": "fsr3",
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "rtx-3070",
+      "name": "NVIDIA GeForce RTX 3070",
+      "vendor": "NVIDIA",
+      "score": 138,
+      "vram": 8,
+      "rt": 0.94,
+      "fg": "fsr3",
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "rtx-3060-ti",
+      "name": "NVIDIA GeForce RTX 3060 Ti",
+      "vendor": "NVIDIA",
+      "score": 124,
+      "vram": 8,
+      "rt": 0.92,
+      "fg": "fsr3",
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "rtx-3060",
+      "name": "NVIDIA GeForce RTX 3060 12GB",
+      "vendor": "NVIDIA",
+      "score": 98,
+      "vram": 12,
+      "rt": 0.9,
+      "fg": "fsr3",
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "rtx-3060-8gb",
+      "name": "NVIDIA GeForce RTX 3060 8GB",
+      "vendor": "NVIDIA",
+      "score": 84,
+      "vram": 8,
+      "rt": 0.88,
+      "fg": "fsr3",
+      "tier": "Entry"
+    },
+    {
+      "id": "rtx-3050",
+      "name": "NVIDIA GeForce RTX 3050 8GB",
+      "vendor": "NVIDIA",
+      "score": 64,
+      "vram": 8,
+      "rt": 0.85,
+      "fg": "fsr3",
+      "tier": "Entry"
+    },
+    {
+      "id": "rtx-3050-6gb",
+      "name": "NVIDIA GeForce RTX 3050 6GB",
+      "vendor": "NVIDIA",
+      "score": 52,
+      "vram": 6,
+      "rt": 0.82,
+      "fg": "fsr3",
+      "tier": "Legacy"
+    },
+    {
+      "id": "rtx-3070-laptop",
+      "name": "NVIDIA GeForce RTX 3070 Laptop",
+      "vendor": "NVIDIA",
+      "score": 106,
+      "vram": 8,
+      "rt": 0.9,
+      "fg": "fsr3",
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "rtx-3060-laptop",
+      "name": "NVIDIA GeForce RTX 3060 Laptop",
+      "vendor": "NVIDIA",
+      "score": 84,
+      "vram": 6,
+      "rt": 0.88,
+      "fg": "fsr3",
+      "tier": "Entry"
+    },
+    {
+      "id": "rtx-2080-ti",
+      "name": "NVIDIA GeForce RTX 2080 Ti",
+      "vendor": "NVIDIA",
+      "score": 142,
+      "vram": 11,
+      "rt": 0.86,
+      "fg": "fsr3",
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "rtx-2080-super",
+      "name": "NVIDIA GeForce RTX 2080 Super",
+      "vendor": "NVIDIA",
+      "score": 120,
+      "vram": 8,
+      "rt": 0.85,
+      "fg": "fsr3",
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "rtx-2080",
+      "name": "NVIDIA GeForce RTX 2080",
+      "vendor": "NVIDIA",
+      "score": 112,
+      "vram": 8,
+      "rt": 0.84,
+      "fg": "fsr3",
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "rtx-2070-super",
+      "name": "NVIDIA GeForce RTX 2070 Super",
+      "vendor": "NVIDIA",
+      "score": 106,
+      "vram": 8,
+      "rt": 0.84,
+      "fg": "fsr3",
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "rtx-2070",
+      "name": "NVIDIA GeForce RTX 2070",
+      "vendor": "NVIDIA",
+      "score": 96,
+      "vram": 8,
+      "rt": 0.82,
+      "fg": "fsr3",
+      "tier": "Entry"
+    },
+    {
+      "id": "rtx-2060-super",
+      "name": "NVIDIA GeForce RTX 2060 Super",
+      "vendor": "NVIDIA",
+      "score": 88,
+      "vram": 8,
+      "rt": 0.82,
+      "fg": "fsr3",
+      "tier": "Entry"
+    },
+    {
+      "id": "rtx-2060",
+      "name": "NVIDIA GeForce RTX 2060 6GB",
+      "vendor": "NVIDIA",
+      "score": 78,
+      "vram": 6,
+      "rt": 0.8,
+      "fg": "fsr3",
+      "tier": "Entry"
+    },
+    {
+      "id": "gtx-1660-ti",
+      "name": "NVIDIA GeForce GTX 1660 Ti",
+      "vendor": "NVIDIA",
+      "score": 65,
+      "vram": 6,
+      "rt": 0.55,
+      "fg": "fsr3",
+      "tier": "Entry"
+    },
+    {
+      "id": "gtx-1660-super",
+      "name": "NVIDIA GeForce GTX 1660 Super",
+      "vendor": "NVIDIA",
+      "score": 62,
+      "vram": 6,
+      "rt": 0.55,
+      "fg": "fsr3",
+      "tier": "Entry"
+    },
+    {
+      "id": "gtx-1660",
+      "name": "NVIDIA GeForce GTX 1660",
+      "vendor": "NVIDIA",
+      "score": 56,
+      "vram": 6,
+      "rt": 0.55,
+      "fg": "fsr3",
+      "tier": "Entry"
+    },
+    {
+      "id": "gtx-1650-super",
+      "name": "NVIDIA GeForce GTX 1650 Super",
+      "vendor": "NVIDIA",
+      "score": 48,
+      "vram": 4,
+      "rt": 0.52,
+      "fg": "none",
+      "tier": "Legacy"
+    },
+    {
+      "id": "gtx-1650",
+      "name": "NVIDIA GeForce GTX 1650",
+      "vendor": "NVIDIA",
+      "score": 36,
+      "vram": 4,
+      "rt": 0.5,
+      "fg": "none",
+      "tier": "Below Minimum"
+    },
+    {
+      "id": "gtx-1080-ti",
+      "name": "NVIDIA GeForce GTX 1080 Ti",
+      "vendor": "NVIDIA",
+      "score": 106,
+      "vram": 11,
+      "rt": 0.55,
+      "fg": "none",
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "gtx-1080",
+      "name": "NVIDIA GeForce GTX 1080",
+      "vendor": "NVIDIA",
+      "score": 84,
+      "vram": 8,
+      "rt": 0.54,
+      "fg": "none",
+      "tier": "Entry"
+    },
+    {
+      "id": "gtx-1070-ti",
+      "name": "NVIDIA GeForce GTX 1070 Ti",
+      "vendor": "NVIDIA",
+      "score": 76,
+      "vram": 8,
+      "rt": 0.54,
+      "fg": "none",
+      "tier": "Entry"
+    },
+    {
+      "id": "gtx-1070",
+      "name": "NVIDIA GeForce GTX 1070",
+      "vendor": "NVIDIA",
+      "score": 68,
+      "vram": 8,
+      "rt": 0.52,
+      "fg": "none",
+      "tier": "Entry"
+    },
+    {
+      "id": "gtx-1060-6gb",
+      "name": "NVIDIA GeForce GTX 1060 6GB",
+      "vendor": "NVIDIA",
+      "score": 48,
+      "vram": 6,
+      "rt": 0.5,
+      "fg": "none",
+      "tier": "Legacy"
+    },
+    {
+      "id": "gtx-1060-3gb",
+      "name": "NVIDIA GeForce GTX 1060 3GB",
+      "vendor": "NVIDIA",
+      "score": 40,
+      "vram": 3,
+      "rt": 0.48,
+      "fg": "none",
+      "tier": "Below Minimum"
+    },
+    {
+      "id": "gtx-1050-ti",
+      "name": "NVIDIA GeForce GTX 1050 Ti",
+      "vendor": "NVIDIA",
+      "score": 26,
+      "vram": 4,
+      "rt": 0.48,
+      "fg": "none",
+      "tier": "Below Minimum"
+    },
+    {
+      "id": "gtx-980-ti",
+      "name": "NVIDIA GeForce GTX 980 Ti",
+      "vendor": "NVIDIA",
+      "score": 56,
+      "vram": 6,
+      "rt": 0.48,
+      "fg": "none",
+      "tier": "Legacy"
+    },
+    {
+      "id": "gtx-970",
+      "name": "NVIDIA GeForce GTX 970",
+      "vendor": "NVIDIA",
+      "score": 38,
+      "vram": 4,
+      "rt": 0.46,
+      "fg": "none",
+      "tier": "Below Minimum"
+    },
+    {
+      "id": "rx-9070-xt",
+      "name": "AMD Radeon RX 9070 XT",
+      "vendor": "AMD",
+      "score": 235,
+      "vram": 16,
+      "rt": 1,
+      "fg": "fsr3",
+      "tier": "Ultra"
+    },
+    {
+      "id": "rx-9070",
+      "name": "AMD Radeon RX 9070",
+      "vendor": "AMD",
+      "score": 205,
+      "vram": 16,
+      "rt": 0.98,
+      "fg": "fsr3",
+      "tier": "High"
+    },
+    {
+      "id": "rx-9070-gre",
+      "name": "AMD Radeon RX 9070 GRE 12GB",
+      "vendor": "AMD",
+      "score": 182,
+      "vram": 12,
+      "rt": 0.97,
+      "fg": "fsr3",
+      "tier": "High"
+    },
+    {
+      "id": "rx-9060-xt-16gb",
+      "name": "AMD Radeon RX 9060 XT 16GB",
+      "vendor": "AMD",
+      "score": 142,
+      "vram": 16,
+      "rt": 0.95,
+      "fg": "fsr3",
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "rx-9060-xt-8gb",
+      "name": "AMD Radeon RX 9060 XT 8GB",
+      "vendor": "AMD",
+      "score": 136,
+      "vram": 8,
+      "rt": 0.95,
+      "fg": "fsr3",
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "rx-9060",
+      "name": "AMD Radeon RX 9060 8GB",
+      "vendor": "AMD",
+      "score": 112,
+      "vram": 8,
+      "rt": 0.92,
+      "fg": "fsr3",
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "rx-7900-xtx",
+      "name": "AMD Radeon RX 7900 XTX",
+      "vendor": "AMD",
+      "score": 265,
+      "vram": 24,
+      "rt": 0.86,
+      "fg": "fsr3",
+      "tier": "Enthusiast"
+    },
+    {
+      "id": "rx-7900-xt",
+      "name": "AMD Radeon RX 7900 XT",
+      "vendor": "AMD",
+      "score": 230,
+      "vram": 20,
+      "rt": 0.85,
+      "fg": "fsr3",
+      "tier": "Ultra"
+    },
+    {
+      "id": "rx-7900-gre",
+      "name": "AMD Radeon RX 7900 GRE",
+      "vendor": "AMD",
+      "score": 195,
+      "vram": 16,
+      "rt": 0.84,
+      "fg": "fsr3",
+      "tier": "High"
+    },
+    {
+      "id": "rx-7800-xt",
+      "name": "AMD Radeon RX 7800 XT",
+      "vendor": "AMD",
+      "score": 176,
+      "vram": 16,
+      "rt": 0.84,
+      "fg": "fsr3",
+      "tier": "High"
+    },
+    {
+      "id": "rx-7700-xt",
+      "name": "AMD Radeon RX 7700 XT",
+      "vendor": "AMD",
+      "score": 148,
+      "vram": 12,
+      "rt": 0.83,
+      "fg": "fsr3",
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "rx-7600-xt",
+      "name": "AMD Radeon RX 7600 XT 16GB",
+      "vendor": "AMD",
+      "score": 108,
+      "vram": 16,
+      "rt": 0.8,
+      "fg": "fsr3",
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "rx-7600",
+      "name": "AMD Radeon RX 7600",
+      "vendor": "AMD",
+      "score": 98,
+      "vram": 8,
+      "rt": 0.8,
+      "fg": "fsr3",
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "rx-6950-xt",
+      "name": "AMD Radeon RX 6950 XT",
+      "vendor": "AMD",
+      "score": 202,
+      "vram": 16,
+      "rt": 0.76,
+      "fg": "fsr3",
+      "tier": "High"
+    },
+    {
+      "id": "rx-6900-xt",
+      "name": "AMD Radeon RX 6900 XT",
+      "vendor": "AMD",
+      "score": 186,
+      "vram": 16,
+      "rt": 0.76,
+      "fg": "fsr3",
+      "tier": "High"
+    },
+    {
+      "id": "rx-6800-xt",
+      "name": "AMD Radeon RX 6800 XT",
+      "vendor": "AMD",
+      "score": 172,
+      "vram": 16,
+      "rt": 0.75,
+      "fg": "fsr3",
+      "tier": "High"
+    },
+    {
+      "id": "rx-6800",
+      "name": "AMD Radeon RX 6800",
+      "vendor": "AMD",
+      "score": 152,
+      "vram": 16,
+      "rt": 0.75,
+      "fg": "fsr3",
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "rx-6750-xt",
+      "name": "AMD Radeon RX 6750 XT",
+      "vendor": "AMD",
+      "score": 134,
+      "vram": 12,
+      "rt": 0.74,
+      "fg": "fsr3",
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "rx-6700-xt",
+      "name": "AMD Radeon RX 6700 XT",
+      "vendor": "AMD",
+      "score": 126,
+      "vram": 12,
+      "rt": 0.74,
+      "fg": "fsr3",
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "rx-6700",
+      "name": "AMD Radeon RX 6700 10GB",
+      "vendor": "AMD",
+      "score": 112,
+      "vram": 10,
+      "rt": 0.73,
+      "fg": "fsr3",
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "rx-6650-xt",
+      "name": "AMD Radeon RX 6650 XT",
+      "vendor": "AMD",
+      "score": 102,
+      "vram": 8,
+      "rt": 0.72,
+      "fg": "fsr3",
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "rx-6600-xt",
+      "name": "AMD Radeon RX 6600 XT",
+      "vendor": "AMD",
+      "score": 96,
+      "vram": 8,
+      "rt": 0.72,
+      "fg": "fsr3",
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "rx-6600",
+      "name": "AMD Radeon RX 6600",
+      "vendor": "AMD",
+      "score": 82,
+      "vram": 8,
+      "rt": 0.7,
+      "fg": "fsr3",
+      "tier": "Entry"
+    },
+    {
+      "id": "rx-6500-xt",
+      "name": "AMD Radeon RX 6500 XT",
+      "vendor": "AMD",
+      "score": 40,
+      "vram": 4,
+      "rt": 0.6,
+      "fg": "none",
+      "tier": "Below Minimum"
+    },
+    {
+      "id": "rx-5700-xt",
+      "name": "AMD Radeon RX 5700 XT",
+      "vendor": "AMD",
+      "score": 92,
+      "vram": 8,
+      "rt": 0.56,
+      "fg": "fsr3",
+      "tier": "Entry"
+    },
+    {
+      "id": "rx-5700",
+      "name": "AMD Radeon RX 5700",
+      "vendor": "AMD",
+      "score": 82,
+      "vram": 8,
+      "rt": 0.55,
+      "fg": "fsr3",
+      "tier": "Entry"
+    },
+    {
+      "id": "rx-5600-xt",
+      "name": "AMD Radeon RX 5600 XT",
+      "vendor": "AMD",
+      "score": 72,
+      "vram": 6,
+      "rt": 0.54,
+      "fg": "fsr3",
+      "tier": "Entry"
+    },
+    {
+      "id": "rx-vega-64",
+      "name": "AMD Radeon RX Vega 64",
+      "vendor": "AMD",
+      "score": 64,
+      "vram": 8,
+      "rt": 0.52,
+      "fg": "none",
+      "tier": "Legacy"
+    },
+    {
+      "id": "rx-590",
+      "name": "AMD Radeon RX 590",
+      "vendor": "AMD",
+      "score": 48,
+      "vram": 8,
+      "rt": 0.5,
+      "fg": "none",
+      "tier": "Legacy"
+    },
+    {
+      "id": "rx-580",
+      "name": "AMD Radeon RX 580 8GB",
+      "vendor": "AMD",
+      "score": 44,
+      "vram": 8,
+      "rt": 0.48,
+      "fg": "none",
+      "tier": "Legacy"
+    },
+    {
+      "id": "rx-570",
+      "name": "AMD Radeon RX 570 4GB/8GB",
+      "vendor": "AMD",
+      "score": 38,
+      "vram": 4,
+      "rt": 0.48,
+      "fg": "none",
+      "tier": "Below Minimum"
+    },
+    {
+      "id": "rx-480",
+      "name": "AMD Radeon RX 480 8GB",
+      "vendor": "AMD",
+      "score": 42,
+      "vram": 8,
+      "rt": 0.48,
+      "fg": "none",
+      "tier": "Legacy"
+    },
+    {
+      "id": "arc-b580",
+      "name": "Intel Arc B580 12GB (Battlemage)",
+      "vendor": "Intel",
+      "score": 134,
+      "vram": 12,
+      "rt": 0.9,
+      "fg": "fsr3",
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "arc-b570",
+      "name": "Intel Arc B570 10GB (Battlemage)",
+      "vendor": "Intel",
+      "score": 114,
+      "vram": 10,
+      "rt": 0.88,
+      "fg": "fsr3",
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "arc-a770",
+      "name": "Intel Arc A770 16GB",
+      "vendor": "Intel",
+      "score": 104,
+      "vram": 16,
+      "rt": 0.86,
+      "fg": "fsr3",
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "arc-a750",
+      "name": "Intel Arc A750 8GB",
+      "vendor": "Intel",
+      "score": 92,
+      "vram": 8,
+      "rt": 0.85,
+      "fg": "fsr3",
+      "tier": "Entry"
+    },
+    {
+      "id": "arc-a580",
+      "name": "Intel Arc A580 8GB",
+      "vendor": "Intel",
+      "score": 76,
+      "vram": 8,
+      "rt": 0.82,
+      "fg": "fsr3",
+      "tier": "Entry"
+    },
+    {
+      "id": "arc-a380",
+      "name": "Intel Arc A380 6GB",
+      "vendor": "Intel",
+      "score": 36,
+      "vram": 6,
+      "rt": 0.72,
+      "fg": "none",
+      "tier": "Below Minimum"
+    },
+    {
+      "id": "radeon-890m",
+      "name": "AMD Radeon 890M (Ryzen AI 9 / Z2 Extreme)",
+      "vendor": "Handheld / APU",
+      "score": 48,
+      "vram": 8,
+      "rt": 0.68,
+      "fg": "fsr3",
+      "tier": "Handheld"
+    },
+    {
+      "id": "rog-ally-x-z1e",
+      "name": "AMD Radeon 780M (ROG Ally / Legion Go Z1E)",
+      "vendor": "Handheld / APU",
+      "score": 40,
+      "vram": 8,
+      "rt": 0.65,
+      "fg": "fsr3",
+      "tier": "Handheld"
+    },
+    {
+      "id": "steam-deck-oled",
+      "name": "AMD Van Gogh APU (Steam Deck / OLED)",
+      "vendor": "Handheld / APU",
+      "score": 28,
+      "vram": 6,
+      "rt": 0.55,
+      "fg": "fsr3",
+      "tier": "Handheld"
+    }
   ],
   "cpus": [
-    { "id": "ryzen-9-9950x3d2", "name": "AMD Ryzen 9 9950X3D2 (Dual X3D)", "vendor": "AMD", "score": 330, "cores": 16, "threads": 32, "tier": "Top Gaming Tier" },
-    { "id": "ryzen-7-9850x3d", "name": "AMD Ryzen 7 9850X3D", "vendor": "AMD", "score": 326, "cores": 8, "threads": 16, "tier": "Top Gaming Tier" },
-    { "id": "ryzen-9-9950x3d", "name": "AMD Ryzen 9 9950X3D", "vendor": "AMD", "score": 318, "cores": 16, "threads": 32, "tier": "Top Gaming Tier" },
-    { "id": "ryzen-7-9800x3d", "name": "AMD Ryzen 7 9800X3D", "vendor": "AMD", "score": 312, "cores": 8, "threads": 16, "tier": "Top Gaming Tier" },
-    { "id": "ryzen-9-9900x3d", "name": "AMD Ryzen 9 9900X3D", "vendor": "AMD", "score": 298, "cores": 12, "threads": 24, "tier": "Top Gaming Tier" },
-    { "id": "ryzen-7-7800x3d", "name": "AMD Ryzen 7 7800X3D", "vendor": "AMD", "score": 290, "cores": 8, "threads": 16, "tier": "Top Gaming Tier" },
-    { "id": "ryzen-9-7950x3d", "name": "AMD Ryzen 9 7950X3D", "vendor": "AMD", "score": 286, "cores": 16, "threads": 32, "tier": "Top Gaming Tier" },
-    { "id": "ryzen-9-9950x", "name": "AMD Ryzen 9 9950X", "vendor": "AMD", "score": 274, "cores": 16, "threads": 32, "tier": "Enthusiast" },
-    { "id": "ryzen-5-7600x3d", "name": "AMD Ryzen 5 7600X3D", "vendor": "AMD", "score": 268, "cores": 6, "threads": 12, "tier": "Enthusiast" },
-    { "id": "ryzen-5-7500x3d", "name": "AMD Ryzen 5 7500X3D", "vendor": "AMD", "score": 256, "cores": 6, "threads": 12, "tier": "Enthusiast" },
-    { "id": "ryzen-9-7950x", "name": "AMD Ryzen 9 7950X", "vendor": "AMD", "score": 260, "cores": 16, "threads": 32, "tier": "Enthusiast" },
-    { "id": "ryzen-9-7900x3d", "name": "AMD Ryzen 9 7900X3D", "vendor": "AMD", "score": 258, "cores": 12, "threads": 24, "tier": "Enthusiast" },
-    { "id": "ryzen-9-9900x", "name": "AMD Ryzen 9 9900X", "vendor": "AMD", "score": 252, "cores": 12, "threads": 24, "tier": "High" },
-    { "id": "ryzen-7-9700x", "name": "AMD Ryzen 7 9700X", "vendor": "AMD", "score": 242, "cores": 8, "threads": 16, "tier": "High" },
-    { "id": "ryzen-7-7700x", "name": "AMD Ryzen 7 7700X", "vendor": "AMD", "score": 226, "cores": 8, "threads": 16, "tier": "High" },
-    { "id": "ryzen-7-7700", "name": "AMD Ryzen 7 7700", "vendor": "AMD", "score": 218, "cores": 8, "threads": 16, "tier": "High" },
-    { "id": "ryzen-5-9600x", "name": "AMD Ryzen 5 9600X", "vendor": "AMD", "score": 216, "cores": 6, "threads": 12, "tier": "High" },
-    { "id": "ryzen-5-7600x", "name": "AMD Ryzen 5 7600X", "vendor": "AMD", "score": 204, "cores": 6, "threads": 12, "tier": "Mid-Range" },
-    { "id": "ryzen-5-7600", "name": "AMD Ryzen 5 7600", "vendor": "AMD", "score": 196, "cores": 6, "threads": 12, "tier": "Mid-Range" },
-    { "id": "ryzen-5-7500f", "name": "AMD Ryzen 5 7500F", "vendor": "AMD", "score": 190, "cores": 6, "threads": 12, "tier": "Mid-Range" },
-    { "id": "ryzen-7-5800x3d", "name": "AMD Ryzen 7 5800X3D", "vendor": "AMD", "score": 236, "cores": 8, "threads": 16, "tier": "High" },
-    { "id": "ryzen-7-5700x3d", "name": "AMD Ryzen 7 5700X3D", "vendor": "AMD", "score": 224, "cores": 8, "threads": 16, "tier": "High" },
-    { "id": "ryzen-9-7945hx", "name": "AMD Ryzen 9 7945HX (Laptop)", "vendor": "AMD", "score": 235, "cores": 16, "threads": 32, "tier": "High" },
-    { "id": "ryzen-9-5950x", "name": "AMD Ryzen 9 5950X", "vendor": "AMD", "score": 198, "cores": 16, "threads": 32, "tier": "Mid-Range" },
-    { "id": "ryzen-9-5900x", "name": "AMD Ryzen 9 5900X", "vendor": "AMD", "score": 190, "cores": 12, "threads": 24, "tier": "Mid-Range" },
-    { "id": "ryzen-7-5800xt", "name": "AMD Ryzen 7 5800XT", "vendor": "AMD", "score": 180, "cores": 8, "threads": 16, "tier": "Mid-Range" },
-    { "id": "ryzen-7-5800x", "name": "AMD Ryzen 7 5800X", "vendor": "AMD", "score": 176, "cores": 8, "threads": 16, "tier": "Mid-Range" },
-    { "id": "ryzen-7-5700x", "name": "AMD Ryzen 7 5700X", "vendor": "AMD", "score": 170, "cores": 8, "threads": 16, "tier": "Mid-Range" },
-    { "id": "ryzen-5-5600x", "name": "AMD Ryzen 5 5600X", "vendor": "AMD", "score": 162, "cores": 6, "threads": 12, "tier": "Mid-Range" },
-    { "id": "ryzen-5-5600", "name": "AMD Ryzen 5 5600", "vendor": "AMD", "score": 156, "cores": 6, "threads": 12, "tier": "Mid-Range" },
-    { "id": "ryzen-7-5700", "name": "AMD Ryzen 7 5700", "vendor": "AMD", "score": 146, "cores": 8, "threads": 16, "tier": "Entry" },
-    { "id": "ryzen-5-5600gt", "name": "AMD Ryzen 5 5600GT", "vendor": "AMD", "score": 142, "cores": 6, "threads": 12, "tier": "Entry" },
-    { "id": "ryzen-5-5500", "name": "AMD Ryzen 5 5500", "vendor": "AMD", "score": 134, "cores": 6, "threads": 12, "tier": "Entry" },
-    { "id": "ryzen-9-3900x", "name": "AMD Ryzen 9 3900X", "vendor": "AMD", "score": 145, "cores": 12, "threads": 24, "tier": "Entry" },
-    { "id": "ryzen-7-3800x", "name": "AMD Ryzen 7 3800X", "vendor": "AMD", "score": 142, "cores": 8, "threads": 16, "tier": "Entry" },
-    { "id": "ryzen-7-3700x", "name": "AMD Ryzen 7 3700X", "vendor": "AMD", "score": 138, "cores": 8, "threads": 16, "tier": "Entry" },
-    { "id": "ryzen-5-3600x", "name": "AMD Ryzen 5 3600X", "vendor": "AMD", "score": 130, "cores": 6, "threads": 12, "tier": "Entry" },
-    { "id": "ryzen-5-3600", "name": "AMD Ryzen 5 3600", "vendor": "AMD", "score": 125, "cores": 6, "threads": 12, "tier": "Entry" },
-    { "id": "ryzen-7-2700x", "name": "AMD Ryzen 7 2700X", "vendor": "AMD", "score": 100, "cores": 8, "threads": 16, "tier": "Legacy" },
-    { "id": "ryzen-5-2600", "name": "AMD Ryzen 5 2600", "vendor": "AMD", "score": 90, "cores": 6, "threads": 12, "tier": "Legacy" },
-    { "id": "ryzen-5-1600", "name": "AMD Ryzen 5 1600", "vendor": "AMD", "score": 75, "cores": 6, "threads": 12, "tier": "Legacy" },
-    { "id": "ryzen-3-3300x", "name": "AMD Ryzen 3 3300X", "vendor": "AMD", "score": 95, "cores": 4, "threads": 8, "tier": "Legacy" },
-    { "id": "ryzen-3-1200", "name": "AMD Ryzen 3 1200", "vendor": "AMD", "score": 50, "cores": 4, "threads": 4, "tier": "Below Minimum" },
-    { "id": "ryzen-z1-extreme", "name": "AMD Ryzen Z1 Extreme (Handheld)", "vendor": "AMD", "score": 136, "cores": 8, "threads": 16, "tier": "Handheld" },
-    { "id": "steam-deck-apu", "name": "AMD Zen 2 Custom APU (Steam Deck)", "vendor": "AMD", "score": 82, "cores": 4, "threads": 8, "tier": "Handheld" },
-    { "id": "core-ultra-9-290k-plus", "name": "Intel Core Ultra 9 290K Plus", "vendor": "Intel", "score": 282, "cores": 24, "threads": 24, "tier": "Enthusiast" },
-    { "id": "i9-14900ks", "name": "Intel Core i9-14900KS", "vendor": "Intel", "score": 278, "cores": 24, "threads": 32, "tier": "Enthusiast" },
-    { "id": "core-ultra-9-285k", "name": "Intel Core Ultra 9 285K", "vendor": "Intel", "score": 272, "cores": 24, "threads": 24, "tier": "Enthusiast" },
-    { "id": "i9-14900k", "name": "Intel Core i9-14900K", "vendor": "Intel", "score": 272, "cores": 24, "threads": 32, "tier": "Enthusiast" },
-    { "id": "i9-14900kf", "name": "Intel Core i9-14900KF", "vendor": "Intel", "score": 272, "cores": 24, "threads": 32, "tier": "Enthusiast" },
-    { "id": "core-ultra-7-270k-plus", "name": "Intel Core Ultra 7 270K Plus", "vendor": "Intel", "score": 262, "cores": 20, "threads": 20, "tier": "High" },
-    { "id": "core-ultra-7-265k", "name": "Intel Core Ultra 7 265K", "vendor": "Intel", "score": 252, "cores": 20, "threads": 20, "tier": "High" },
-    { "id": "i9-13900k", "name": "Intel Core i9-13900K", "vendor": "Intel", "score": 262, "cores": 24, "threads": 32, "tier": "Enthusiast" },
-    { "id": "i7-14700k", "name": "Intel Core i7-14700K", "vendor": "Intel", "score": 254, "cores": 20, "threads": 28, "tier": "High" },
-    { "id": "i7-14700kf", "name": "Intel Core i7-14700KF", "vendor": "Intel", "score": 254, "cores": 20, "threads": 28, "tier": "High" },
-    { "id": "i7-13700k", "name": "Intel Core i7-13700K", "vendor": "Intel", "score": 242, "cores": 16, "threads": 24, "tier": "High" },
-    { "id": "i9-14900hx", "name": "Intel Core i9-14900HX (Laptop)", "vendor": "Intel", "score": 236, "cores": 24, "threads": 32, "tier": "High" },
-    { "id": "core-ultra-5-250k-plus", "name": "Intel Core Ultra 5 250K Plus", "vendor": "Intel", "score": 232, "cores": 14, "threads": 14, "tier": "High" },
-    { "id": "core-ultra-5-245k", "name": "Intel Core Ultra 5 245K", "vendor": "Intel", "score": 224, "cores": 14, "threads": 14, "tier": "High" },
-    { "id": "i9-12900k", "name": "Intel Core i9-12900K", "vendor": "Intel", "score": 226, "cores": 16, "threads": 24, "tier": "High" },
-    { "id": "i5-14600k", "name": "Intel Core i5-14600K", "vendor": "Intel", "score": 222, "cores": 14, "threads": 20, "tier": "High" },
-    { "id": "i5-14600kf", "name": "Intel Core i5-14600KF", "vendor": "Intel", "score": 222, "cores": 14, "threads": 20, "tier": "High" },
-    { "id": "i7-14700hx", "name": "Intel Core i7-14700HX (Laptop)", "vendor": "Intel", "score": 216, "cores": 20, "threads": 28, "tier": "High" },
-    { "id": "i5-13600k", "name": "Intel Core i5-13600K", "vendor": "Intel", "score": 212, "cores": 14, "threads": 20, "tier": "High" },
-    { "id": "i7-12700k", "name": "Intel Core i7-12700K", "vendor": "Intel", "score": 202, "cores": 12, "threads": 20, "tier": "Mid-Range" },
-    { "id": "i5-12600k", "name": "Intel Core i5-12600K", "vendor": "Intel", "score": 188, "cores": 10, "threads": 16, "tier": "Mid-Range" },
-    { "id": "i7-13700h", "name": "Intel Core i7-13700H (Laptop)", "vendor": "Intel", "score": 186, "cores": 14, "threads": 20, "tier": "Mid-Range" },
-    { "id": "i5-14400", "name": "Intel Core i5-14400", "vendor": "Intel", "score": 172, "cores": 10, "threads": 16, "tier": "Mid-Range" },
-    { "id": "i5-14400f", "name": "Intel Core i5-14400F", "vendor": "Intel", "score": 172, "cores": 10, "threads": 16, "tier": "Mid-Range" },
-    { "id": "i5-13400", "name": "Intel Core i5-13400", "vendor": "Intel", "score": 166, "cores": 10, "threads": 16, "tier": "Mid-Range" },
-    { "id": "i5-13400f", "name": "Intel Core i5-13400F", "vendor": "Intel", "score": 166, "cores": 10, "threads": 16, "tier": "Mid-Range" },
-    { "id": "i5-12400", "name": "Intel Core i5-12400", "vendor": "Intel", "score": 156, "cores": 6, "threads": 12, "tier": "Mid-Range" },
-    { "id": "i5-12400f", "name": "Intel Core i5-12400F", "vendor": "Intel", "score": 156, "cores": 6, "threads": 12, "tier": "Mid-Range" },
-    { "id": "i3-14100", "name": "Intel Core i3-14100", "vendor": "Intel", "score": 136, "cores": 4, "threads": 8, "tier": "Entry" },
-    { "id": "i3-12100", "name": "Intel Core i3-12100", "vendor": "Intel", "score": 126, "cores": 4, "threads": 8, "tier": "Entry" },
-    { "id": "i9-11900k", "name": "Intel Core i9-11900K", "vendor": "Intel", "score": 168, "cores": 8, "threads": 16, "tier": "Mid-Range" },
-    { "id": "i7-11700k", "name": "Intel Core i7-11700K", "vendor": "Intel", "score": 156, "cores": 8, "threads": 16, "tier": "Mid-Range" },
-    { "id": "i5-11600k", "name": "Intel Core i5-11600K", "vendor": "Intel", "score": 142, "cores": 6, "threads": 12, "tier": "Entry" },
-    { "id": "i5-11400", "name": "Intel Core i5-11400", "vendor": "Intel", "score": 130, "cores": 6, "threads": 12, "tier": "Entry" },
-    { "id": "i5-11400f", "name": "Intel Core i5-11400F", "vendor": "Intel", "score": 130, "cores": 6, "threads": 12, "tier": "Entry" },
-    { "id": "i9-10900k", "name": "Intel Core i9-10900K", "vendor": "Intel", "score": 158, "cores": 10, "threads": 20, "tier": "Mid-Range" },
-    { "id": "i7-10700k", "name": "Intel Core i7-10700K", "vendor": "Intel", "score": 145, "cores": 8, "threads": 16, "tier": "Entry" },
-    { "id": "i5-10600k", "name": "Intel Core i5-10600K", "vendor": "Intel", "score": 132, "cores": 6, "threads": 12, "tier": "Entry" },
-    { "id": "i5-10400", "name": "Intel Core i5-10400", "vendor": "Intel", "score": 120, "cores": 6, "threads": 12, "tier": "Entry" },
-    { "id": "i5-10400f", "name": "Intel Core i5-10400F", "vendor": "Intel", "score": 120, "cores": 6, "threads": 12, "tier": "Entry" },
-    { "id": "i9-9900k", "name": "Intel Core i9-9900K", "vendor": "Intel", "score": 134, "cores": 8, "threads": 16, "tier": "Entry" },
-    { "id": "i7-9700k", "name": "Intel Core i7-9700K", "vendor": "Intel", "score": 118, "cores": 8, "threads": 8, "tier": "Entry" },
-    { "id": "i5-9600k", "name": "Intel Core i5-9600K", "vendor": "Intel", "score": 98, "cores": 6, "threads": 6, "tier": "Legacy" },
-    { "id": "i7-8700k", "name": "Intel Core i7-8700K", "vendor": "Intel", "score": 112, "cores": 6, "threads": 12, "tier": "Legacy" },
-    { "id": "i5-8400", "name": "Intel Core i5-8400", "vendor": "Intel", "score": 84, "cores": 6, "threads": 6, "tier": "Legacy" },
-    { "id": "i7-7700k", "name": "Intel Core i7-7700K", "vendor": "Intel", "score": 74, "cores": 4, "threads": 8, "tier": "Legacy" },
-    { "id": "i5-6600k", "name": "Intel Core i5-6600K", "vendor": "Intel", "score": 54, "cores": 4, "threads": 4, "tier": "Below Minimum" }
+    {
+      "id": "ryzen-9-9950x3d2",
+      "name": "AMD Ryzen 9 9950X3D2 (Dual X3D)",
+      "vendor": "AMD",
+      "score": 330,
+      "cores": 16,
+      "threads": 32,
+      "tier": "Top Gaming Tier"
+    },
+    {
+      "id": "ryzen-7-9850x3d",
+      "name": "AMD Ryzen 7 9850X3D",
+      "vendor": "AMD",
+      "score": 326,
+      "cores": 8,
+      "threads": 16,
+      "tier": "Top Gaming Tier"
+    },
+    {
+      "id": "ryzen-9-9950x3d",
+      "name": "AMD Ryzen 9 9950X3D",
+      "vendor": "AMD",
+      "score": 318,
+      "cores": 16,
+      "threads": 32,
+      "tier": "Top Gaming Tier"
+    },
+    {
+      "id": "ryzen-7-9800x3d",
+      "name": "AMD Ryzen 7 9800X3D",
+      "vendor": "AMD",
+      "score": 312,
+      "cores": 8,
+      "threads": 16,
+      "tier": "Top Gaming Tier"
+    },
+    {
+      "id": "ryzen-9-9900x3d",
+      "name": "AMD Ryzen 9 9900X3D",
+      "vendor": "AMD",
+      "score": 298,
+      "cores": 12,
+      "threads": 24,
+      "tier": "Top Gaming Tier"
+    },
+    {
+      "id": "ryzen-7-7800x3d",
+      "name": "AMD Ryzen 7 7800X3D",
+      "vendor": "AMD",
+      "score": 290,
+      "cores": 8,
+      "threads": 16,
+      "tier": "Top Gaming Tier"
+    },
+    {
+      "id": "ryzen-9-7950x3d",
+      "name": "AMD Ryzen 9 7950X3D",
+      "vendor": "AMD",
+      "score": 286,
+      "cores": 16,
+      "threads": 32,
+      "tier": "Top Gaming Tier"
+    },
+    {
+      "id": "ryzen-9-9950x",
+      "name": "AMD Ryzen 9 9950X",
+      "vendor": "AMD",
+      "score": 274,
+      "cores": 16,
+      "threads": 32,
+      "tier": "Enthusiast"
+    },
+    {
+      "id": "ryzen-5-7600x3d",
+      "name": "AMD Ryzen 5 7600X3D",
+      "vendor": "AMD",
+      "score": 268,
+      "cores": 6,
+      "threads": 12,
+      "tier": "Enthusiast"
+    },
+    {
+      "id": "ryzen-9-7950x",
+      "name": "AMD Ryzen 9 7950X",
+      "vendor": "AMD",
+      "score": 260,
+      "cores": 16,
+      "threads": 32,
+      "tier": "Enthusiast"
+    },
+    {
+      "id": "ryzen-9-7900x3d",
+      "name": "AMD Ryzen 9 7900X3D",
+      "vendor": "AMD",
+      "score": 258,
+      "cores": 12,
+      "threads": 24,
+      "tier": "Enthusiast"
+    },
+    {
+      "id": "ryzen-5-7500x3d",
+      "name": "AMD Ryzen 5 7500X3D",
+      "vendor": "AMD",
+      "score": 256,
+      "cores": 6,
+      "threads": 12,
+      "tier": "Enthusiast"
+    },
+    {
+      "id": "ryzen-9-9900x",
+      "name": "AMD Ryzen 9 9900X",
+      "vendor": "AMD",
+      "score": 252,
+      "cores": 12,
+      "threads": 24,
+      "tier": "High"
+    },
+    {
+      "id": "ryzen-7-9700x",
+      "name": "AMD Ryzen 7 9700X",
+      "vendor": "AMD",
+      "score": 242,
+      "cores": 8,
+      "threads": 16,
+      "tier": "High"
+    },
+    {
+      "id": "ryzen-9-7900x",
+      "name": "AMD Ryzen 9 7900X",
+      "vendor": "AMD",
+      "score": 242,
+      "cores": 12,
+      "threads": 24,
+      "tier": "High"
+    },
+    {
+      "id": "ryzen-7-5800x3d",
+      "name": "AMD Ryzen 7 5800X3D",
+      "vendor": "AMD",
+      "score": 236,
+      "cores": 8,
+      "threads": 16,
+      "tier": "High"
+    },
+    {
+      "id": "ryzen-9-7945hx",
+      "name": "AMD Ryzen 9 7945HX (Laptop)",
+      "vendor": "AMD",
+      "score": 235,
+      "cores": 16,
+      "threads": 32,
+      "tier": "High"
+    },
+    {
+      "id": "ryzen-9-7900",
+      "name": "AMD Ryzen 9 7900",
+      "vendor": "AMD",
+      "score": 232,
+      "cores": 12,
+      "threads": 24,
+      "tier": "High"
+    },
+    {
+      "id": "ryzen-7-7700x",
+      "name": "AMD Ryzen 7 7700X",
+      "vendor": "AMD",
+      "score": 226,
+      "cores": 8,
+      "threads": 16,
+      "tier": "High"
+    },
+    {
+      "id": "ryzen-7-5700x3d",
+      "name": "AMD Ryzen 7 5700X3D",
+      "vendor": "AMD",
+      "score": 224,
+      "cores": 8,
+      "threads": 16,
+      "tier": "High"
+    },
+    {
+      "id": "ryzen-7-7700",
+      "name": "AMD Ryzen 7 7700",
+      "vendor": "AMD",
+      "score": 218,
+      "cores": 8,
+      "threads": 16,
+      "tier": "High"
+    },
+    {
+      "id": "ryzen-5-9600x",
+      "name": "AMD Ryzen 5 9600X",
+      "vendor": "AMD",
+      "score": 216,
+      "cores": 6,
+      "threads": 12,
+      "tier": "High"
+    },
+    {
+      "id": "ryzen-5-9600",
+      "name": "AMD Ryzen 5 9600",
+      "vendor": "AMD",
+      "score": 208,
+      "cores": 6,
+      "threads": 12,
+      "tier": "High"
+    },
+    {
+      "id": "ryzen-9-8945hs",
+      "name": "AMD Ryzen 9 8945HS (Laptop)",
+      "vendor": "AMD",
+      "score": 205,
+      "cores": 8,
+      "threads": 16,
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "ryzen-5-7600x",
+      "name": "AMD Ryzen 5 7600X",
+      "vendor": "AMD",
+      "score": 204,
+      "cores": 6,
+      "threads": 12,
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "ryzen-9-5950x",
+      "name": "AMD Ryzen 9 5950X",
+      "vendor": "AMD",
+      "score": 198,
+      "cores": 16,
+      "threads": 32,
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "ryzen-5-7600",
+      "name": "AMD Ryzen 5 7600",
+      "vendor": "AMD",
+      "score": 196,
+      "cores": 6,
+      "threads": 12,
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "ryzen-9-5900xt",
+      "name": "AMD Ryzen 9 5900XT",
+      "vendor": "AMD",
+      "score": 196,
+      "cores": 16,
+      "threads": 32,
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "ryzen-7-8845hs",
+      "name": "AMD Ryzen 7 8845HS (Laptop)",
+      "vendor": "AMD",
+      "score": 196,
+      "cores": 8,
+      "threads": 16,
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "ryzen-7-7840hs",
+      "name": "AMD Ryzen 7 7840HS (Laptop)",
+      "vendor": "AMD",
+      "score": 192,
+      "cores": 8,
+      "threads": 16,
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "ryzen-5-7500f",
+      "name": "AMD Ryzen 5 7500F",
+      "vendor": "AMD",
+      "score": 190,
+      "cores": 6,
+      "threads": 12,
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "ryzen-9-5900x",
+      "name": "AMD Ryzen 9 5900X",
+      "vendor": "AMD",
+      "score": 190,
+      "cores": 12,
+      "threads": 24,
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "ryzen-7-8700g",
+      "name": "AMD Ryzen 7 8700G",
+      "vendor": "AMD",
+      "score": 186,
+      "cores": 8,
+      "threads": 16,
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "ryzen-7-8700f",
+      "name": "AMD Ryzen 7 8700F",
+      "vendor": "AMD",
+      "score": 182,
+      "cores": 8,
+      "threads": 16,
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "ryzen-7-5800xt",
+      "name": "AMD Ryzen 7 5800XT",
+      "vendor": "AMD",
+      "score": 180,
+      "cores": 8,
+      "threads": 16,
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "ryzen-7-5800x",
+      "name": "AMD Ryzen 7 5800X",
+      "vendor": "AMD",
+      "score": 176,
+      "cores": 8,
+      "threads": 16,
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "ryzen-5-7640hs",
+      "name": "AMD Ryzen 5 7640HS (Laptop)",
+      "vendor": "AMD",
+      "score": 174,
+      "cores": 6,
+      "threads": 12,
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "ryzen-5-8600g",
+      "name": "AMD Ryzen 5 8600G",
+      "vendor": "AMD",
+      "score": 172,
+      "cores": 6,
+      "threads": 12,
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "ryzen-7-5700x",
+      "name": "AMD Ryzen 7 5700X",
+      "vendor": "AMD",
+      "score": 170,
+      "cores": 8,
+      "threads": 16,
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "ryzen-5-8400f",
+      "name": "AMD Ryzen 5 8400F",
+      "vendor": "AMD",
+      "score": 166,
+      "cores": 6,
+      "threads": 12,
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "ryzen-5-5600xt",
+      "name": "AMD Ryzen 5 5600XT",
+      "vendor": "AMD",
+      "score": 166,
+      "cores": 6,
+      "threads": 12,
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "ryzen-5-5600x",
+      "name": "AMD Ryzen 5 5600X",
+      "vendor": "AMD",
+      "score": 162,
+      "cores": 6,
+      "threads": 12,
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "ryzen-7-7735hs",
+      "name": "AMD Ryzen 7 7735HS (Laptop)",
+      "vendor": "AMD",
+      "score": 162,
+      "cores": 8,
+      "threads": 16,
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "ryzen-5-5600t",
+      "name": "AMD Ryzen 5 5600T",
+      "vendor": "AMD",
+      "score": 158,
+      "cores": 6,
+      "threads": 12,
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "ryzen-7-6800h",
+      "name": "AMD Ryzen 7 6800H (Laptop)",
+      "vendor": "AMD",
+      "score": 158,
+      "cores": 8,
+      "threads": 16,
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "ryzen-5-5600",
+      "name": "AMD Ryzen 5 5600",
+      "vendor": "AMD",
+      "score": 156,
+      "cores": 6,
+      "threads": 12,
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "ryzen-5-8500g",
+      "name": "AMD Ryzen 5 8500G",
+      "vendor": "AMD",
+      "score": 152,
+      "cores": 6,
+      "threads": 12,
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "ryzen-9-3950x",
+      "name": "AMD Ryzen 9 3950X",
+      "vendor": "AMD",
+      "score": 152,
+      "cores": 16,
+      "threads": 32,
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "ryzen-7-5700g",
+      "name": "AMD Ryzen 7 5700G",
+      "vendor": "AMD",
+      "score": 148,
+      "cores": 8,
+      "threads": 16,
+      "tier": "Entry"
+    },
+    {
+      "id": "ryzen-7-5800h",
+      "name": "AMD Ryzen 7 5800H (Laptop)",
+      "vendor": "AMD",
+      "score": 148,
+      "cores": 8,
+      "threads": 16,
+      "tier": "Entry"
+    },
+    {
+      "id": "ryzen-7-5700",
+      "name": "AMD Ryzen 7 5700",
+      "vendor": "AMD",
+      "score": 146,
+      "cores": 8,
+      "threads": 16,
+      "tier": "Entry"
+    },
+    {
+      "id": "ryzen-9-3900x",
+      "name": "AMD Ryzen 9 3900X",
+      "vendor": "AMD",
+      "score": 145,
+      "cores": 12,
+      "threads": 24,
+      "tier": "Entry"
+    },
+    {
+      "id": "ryzen-5-5600gt",
+      "name": "AMD Ryzen 5 5600GT",
+      "vendor": "AMD",
+      "score": 142,
+      "cores": 6,
+      "threads": 12,
+      "tier": "Entry"
+    },
+    {
+      "id": "ryzen-7-3800x",
+      "name": "AMD Ryzen 7 3800X",
+      "vendor": "AMD",
+      "score": 142,
+      "cores": 8,
+      "threads": 16,
+      "tier": "Entry"
+    },
+    {
+      "id": "ryzen-7-3700x",
+      "name": "AMD Ryzen 7 3700X",
+      "vendor": "AMD",
+      "score": 138,
+      "cores": 8,
+      "threads": 16,
+      "tier": "Entry"
+    },
+    {
+      "id": "ryzen-5-5600g",
+      "name": "AMD Ryzen 5 5600G",
+      "vendor": "AMD",
+      "score": 138,
+      "cores": 6,
+      "threads": 12,
+      "tier": "Entry"
+    },
+    {
+      "id": "ryzen-z1-extreme",
+      "name": "AMD Ryzen Z1 Extreme (Handheld)",
+      "vendor": "AMD",
+      "score": 136,
+      "cores": 8,
+      "threads": 16,
+      "tier": "Handheld"
+    },
+    {
+      "id": "ryzen-5-5500gt",
+      "name": "AMD Ryzen 5 5500GT",
+      "vendor": "AMD",
+      "score": 136,
+      "cores": 6,
+      "threads": 12,
+      "tier": "Entry"
+    },
+    {
+      "id": "ryzen-5-5500",
+      "name": "AMD Ryzen 5 5500",
+      "vendor": "AMD",
+      "score": 134,
+      "cores": 6,
+      "threads": 12,
+      "tier": "Entry"
+    },
+    {
+      "id": "ryzen-5-3600xt",
+      "name": "AMD Ryzen 5 3600XT",
+      "vendor": "AMD",
+      "score": 134,
+      "cores": 6,
+      "threads": 12,
+      "tier": "Entry"
+    },
+    {
+      "id": "ryzen-5-5600h",
+      "name": "AMD Ryzen 5 5600H (Laptop)",
+      "vendor": "AMD",
+      "score": 134,
+      "cores": 6,
+      "threads": 12,
+      "tier": "Entry"
+    },
+    {
+      "id": "ryzen-5-3600x",
+      "name": "AMD Ryzen 5 3600X",
+      "vendor": "AMD",
+      "score": 130,
+      "cores": 6,
+      "threads": 12,
+      "tier": "Entry"
+    },
+    {
+      "id": "ryzen-5-3600",
+      "name": "AMD Ryzen 5 3600",
+      "vendor": "AMD",
+      "score": 125,
+      "cores": 6,
+      "threads": 12,
+      "tier": "Entry"
+    },
+    {
+      "id": "ryzen-5-4600g",
+      "name": "AMD Ryzen 5 4600G",
+      "vendor": "AMD",
+      "score": 116,
+      "cores": 6,
+      "threads": 12,
+      "tier": "Entry"
+    },
+    {
+      "id": "ryzen-5-3500x",
+      "name": "AMD Ryzen 5 3500X",
+      "vendor": "AMD",
+      "score": 112,
+      "cores": 6,
+      "threads": 6,
+      "tier": "Entry"
+    },
+    {
+      "id": "ryzen-5-4500",
+      "name": "AMD Ryzen 5 4500",
+      "vendor": "AMD",
+      "score": 110,
+      "cores": 6,
+      "threads": 12,
+      "tier": "Entry"
+    },
+    {
+      "id": "ryzen-5-3500",
+      "name": "AMD Ryzen 5 3500",
+      "vendor": "AMD",
+      "score": 108,
+      "cores": 6,
+      "threads": 6,
+      "tier": "Entry"
+    },
+    {
+      "id": "ryzen-7-2700x",
+      "name": "AMD Ryzen 7 2700X",
+      "vendor": "AMD",
+      "score": 100,
+      "cores": 8,
+      "threads": 16,
+      "tier": "Legacy"
+    },
+    {
+      "id": "ryzen-5-2600x",
+      "name": "AMD Ryzen 5 2600X",
+      "vendor": "AMD",
+      "score": 96,
+      "cores": 6,
+      "threads": 12,
+      "tier": "Legacy"
+    },
+    {
+      "id": "ryzen-3-3300x",
+      "name": "AMD Ryzen 3 3300X",
+      "vendor": "AMD",
+      "score": 95,
+      "cores": 4,
+      "threads": 8,
+      "tier": "Legacy"
+    },
+    {
+      "id": "ryzen-7-2700",
+      "name": "AMD Ryzen 7 2700",
+      "vendor": "AMD",
+      "score": 94,
+      "cores": 8,
+      "threads": 16,
+      "tier": "Legacy"
+    },
+    {
+      "id": "ryzen-5-2600",
+      "name": "AMD Ryzen 5 2600",
+      "vendor": "AMD",
+      "score": 90,
+      "cores": 6,
+      "threads": 12,
+      "tier": "Legacy"
+    },
+    {
+      "id": "ryzen-5-1600-af",
+      "name": "AMD Ryzen 5 1600 AF",
+      "vendor": "AMD",
+      "score": 88,
+      "cores": 6,
+      "threads": 12,
+      "tier": "Legacy"
+    },
+    {
+      "id": "ryzen-5-3400g",
+      "name": "AMD Ryzen 5 3400G",
+      "vendor": "AMD",
+      "score": 86,
+      "cores": 4,
+      "threads": 8,
+      "tier": "Legacy"
+    },
+    {
+      "id": "ryzen-3-3100",
+      "name": "AMD Ryzen 3 3100",
+      "vendor": "AMD",
+      "score": 84,
+      "cores": 4,
+      "threads": 8,
+      "tier": "Legacy"
+    },
+    {
+      "id": "steam-deck-apu",
+      "name": "AMD Zen 2 Custom APU (Steam Deck)",
+      "vendor": "AMD",
+      "score": 82,
+      "cores": 4,
+      "threads": 8,
+      "tier": "Handheld"
+    },
+    {
+      "id": "ryzen-7-1700x",
+      "name": "AMD Ryzen 7 1700X",
+      "vendor": "AMD",
+      "score": 80,
+      "cores": 8,
+      "threads": 16,
+      "tier": "Legacy"
+    },
+    {
+      "id": "ryzen-7-1700",
+      "name": "AMD Ryzen 7 1700",
+      "vendor": "AMD",
+      "score": 76,
+      "cores": 8,
+      "threads": 16,
+      "tier": "Legacy"
+    },
+    {
+      "id": "ryzen-5-1600",
+      "name": "AMD Ryzen 5 1600",
+      "vendor": "AMD",
+      "score": 75,
+      "cores": 6,
+      "threads": 12,
+      "tier": "Legacy"
+    },
+    {
+      "id": "ryzen-3-1200",
+      "name": "AMD Ryzen 3 1200",
+      "vendor": "AMD",
+      "score": 50,
+      "cores": 4,
+      "threads": 4,
+      "tier": "Below Minimum"
+    },
+    {
+      "id": "core-ultra-9-290k-plus",
+      "name": "Intel Core Ultra 9 290K Plus",
+      "vendor": "Intel",
+      "score": 282,
+      "cores": 24,
+      "threads": 24,
+      "tier": "Enthusiast"
+    },
+    {
+      "id": "i9-14900ks",
+      "name": "Intel Core i9-14900KS",
+      "vendor": "Intel",
+      "score": 278,
+      "cores": 24,
+      "threads": 32,
+      "tier": "Enthusiast"
+    },
+    {
+      "id": "core-ultra-9-285k",
+      "name": "Intel Core Ultra 9 285K",
+      "vendor": "Intel",
+      "score": 272,
+      "cores": 24,
+      "threads": 24,
+      "tier": "Enthusiast"
+    },
+    {
+      "id": "i9-14900k",
+      "name": "Intel Core i9-14900K",
+      "vendor": "Intel",
+      "score": 272,
+      "cores": 24,
+      "threads": 32,
+      "tier": "Enthusiast"
+    },
+    {
+      "id": "i9-14900kf",
+      "name": "Intel Core i9-14900KF",
+      "vendor": "Intel",
+      "score": 272,
+      "cores": 24,
+      "threads": 32,
+      "tier": "Enthusiast"
+    },
+    {
+      "id": "i9-13900ks",
+      "name": "Intel Core i9-13900KS",
+      "vendor": "Intel",
+      "score": 268,
+      "cores": 24,
+      "threads": 32,
+      "tier": "Enthusiast"
+    },
+    {
+      "id": "core-ultra-7-270k-plus",
+      "name": "Intel Core Ultra 7 270K Plus",
+      "vendor": "Intel",
+      "score": 262,
+      "cores": 20,
+      "threads": 20,
+      "tier": "High"
+    },
+    {
+      "id": "i9-13900k",
+      "name": "Intel Core i9-13900K",
+      "vendor": "Intel",
+      "score": 262,
+      "cores": 24,
+      "threads": 32,
+      "tier": "Enthusiast"
+    },
+    {
+      "id": "i9-13900kf",
+      "name": "Intel Core i9-13900KF",
+      "vendor": "Intel",
+      "score": 262,
+      "cores": 24,
+      "threads": 32,
+      "tier": "Enthusiast"
+    },
+    {
+      "id": "i7-14700k",
+      "name": "Intel Core i7-14700K",
+      "vendor": "Intel",
+      "score": 254,
+      "cores": 20,
+      "threads": 28,
+      "tier": "High"
+    },
+    {
+      "id": "i7-14700kf",
+      "name": "Intel Core i7-14700KF",
+      "vendor": "Intel",
+      "score": 254,
+      "cores": 20,
+      "threads": 28,
+      "tier": "High"
+    },
+    {
+      "id": "core-ultra-7-265k",
+      "name": "Intel Core Ultra 7 265K",
+      "vendor": "Intel",
+      "score": 252,
+      "cores": 20,
+      "threads": 20,
+      "tier": "High"
+    },
+    {
+      "id": "i7-13700k",
+      "name": "Intel Core i7-13700K",
+      "vendor": "Intel",
+      "score": 242,
+      "cores": 16,
+      "threads": 24,
+      "tier": "High"
+    },
+    {
+      "id": "i7-13700kf",
+      "name": "Intel Core i7-13700KF",
+      "vendor": "Intel",
+      "score": 242,
+      "cores": 16,
+      "threads": 24,
+      "tier": "High"
+    },
+    {
+      "id": "i9-14900hx",
+      "name": "Intel Core i9-14900HX (Laptop)",
+      "vendor": "Intel",
+      "score": 236,
+      "cores": 24,
+      "threads": 32,
+      "tier": "High"
+    },
+    {
+      "id": "core-ultra-5-250k-plus",
+      "name": "Intel Core Ultra 5 250K Plus",
+      "vendor": "Intel",
+      "score": 232,
+      "cores": 14,
+      "threads": 14,
+      "tier": "High"
+    },
+    {
+      "id": "i7-13700",
+      "name": "Intel Core i7-13700",
+      "vendor": "Intel",
+      "score": 228,
+      "cores": 16,
+      "threads": 24,
+      "tier": "High"
+    },
+    {
+      "id": "i7-13700f",
+      "name": "Intel Core i7-13700F",
+      "vendor": "Intel",
+      "score": 228,
+      "cores": 16,
+      "threads": 24,
+      "tier": "High"
+    },
+    {
+      "id": "i9-13900hx",
+      "name": "Intel Core i9-13900HX (Laptop)",
+      "vendor": "Intel",
+      "score": 228,
+      "cores": 24,
+      "threads": 32,
+      "tier": "High"
+    },
+    {
+      "id": "i9-12900k",
+      "name": "Intel Core i9-12900K",
+      "vendor": "Intel",
+      "score": 226,
+      "cores": 16,
+      "threads": 24,
+      "tier": "High"
+    },
+    {
+      "id": "i9-12900kf",
+      "name": "Intel Core i9-12900KF",
+      "vendor": "Intel",
+      "score": 226,
+      "cores": 16,
+      "threads": 24,
+      "tier": "High"
+    },
+    {
+      "id": "core-ultra-5-245k",
+      "name": "Intel Core Ultra 5 245K",
+      "vendor": "Intel",
+      "score": 224,
+      "cores": 14,
+      "threads": 14,
+      "tier": "High"
+    },
+    {
+      "id": "i5-14600k",
+      "name": "Intel Core i5-14600K",
+      "vendor": "Intel",
+      "score": 222,
+      "cores": 14,
+      "threads": 20,
+      "tier": "High"
+    },
+    {
+      "id": "i5-14600kf",
+      "name": "Intel Core i5-14600KF",
+      "vendor": "Intel",
+      "score": 222,
+      "cores": 14,
+      "threads": 20,
+      "tier": "High"
+    },
+    {
+      "id": "i7-14700hx",
+      "name": "Intel Core i7-14700HX (Laptop)",
+      "vendor": "Intel",
+      "score": 216,
+      "cores": 20,
+      "threads": 28,
+      "tier": "High"
+    },
+    {
+      "id": "i5-13600k",
+      "name": "Intel Core i5-13600K",
+      "vendor": "Intel",
+      "score": 212,
+      "cores": 14,
+      "threads": 20,
+      "tier": "High"
+    },
+    {
+      "id": "i5-13600kf",
+      "name": "Intel Core i5-13600KF",
+      "vendor": "Intel",
+      "score": 212,
+      "cores": 14,
+      "threads": 20,
+      "tier": "High"
+    },
+    {
+      "id": "i7-13700hx",
+      "name": "Intel Core i7-13700HX (Laptop)",
+      "vendor": "Intel",
+      "score": 208,
+      "cores": 16,
+      "threads": 24,
+      "tier": "High"
+    },
+    {
+      "id": "i7-12700k",
+      "name": "Intel Core i7-12700K",
+      "vendor": "Intel",
+      "score": 202,
+      "cores": 12,
+      "threads": 20,
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "i9-13900h",
+      "name": "Intel Core i9-13900H (Laptop)",
+      "vendor": "Intel",
+      "score": 202,
+      "cores": 14,
+      "threads": 20,
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "i7-12700kf",
+      "name": "Intel Core i7-12700KF",
+      "vendor": "Intel",
+      "score": 202,
+      "cores": 12,
+      "threads": 20,
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "i7-13650hx",
+      "name": "Intel Core i7-13650HX (Laptop)",
+      "vendor": "Intel",
+      "score": 194,
+      "cores": 14,
+      "threads": 20,
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "i7-12700f",
+      "name": "Intel Core i7-12700F",
+      "vendor": "Intel",
+      "score": 192,
+      "cores": 12,
+      "threads": 20,
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "i5-12600k",
+      "name": "Intel Core i5-12600K",
+      "vendor": "Intel",
+      "score": 188,
+      "cores": 10,
+      "threads": 16,
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "i5-12600kf",
+      "name": "Intel Core i5-12600KF",
+      "vendor": "Intel",
+      "score": 188,
+      "cores": 10,
+      "threads": 16,
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "i7-13700h",
+      "name": "Intel Core i7-13700H (Laptop)",
+      "vendor": "Intel",
+      "score": 186,
+      "cores": 14,
+      "threads": 20,
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "i5-13500",
+      "name": "Intel Core i5-13500",
+      "vendor": "Intel",
+      "score": 186,
+      "cores": 14,
+      "threads": 20,
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "i7-12700h",
+      "name": "Intel Core i7-12700H (Laptop)",
+      "vendor": "Intel",
+      "score": 176,
+      "cores": 14,
+      "threads": 20,
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "i5-14400",
+      "name": "Intel Core i5-14400",
+      "vendor": "Intel",
+      "score": 172,
+      "cores": 10,
+      "threads": 16,
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "i5-14400f",
+      "name": "Intel Core i5-14400F",
+      "vendor": "Intel",
+      "score": 172,
+      "cores": 10,
+      "threads": 16,
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "i9-11900k",
+      "name": "Intel Core i9-11900K",
+      "vendor": "Intel",
+      "score": 168,
+      "cores": 8,
+      "threads": 16,
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "i5-13400",
+      "name": "Intel Core i5-13400",
+      "vendor": "Intel",
+      "score": 166,
+      "cores": 10,
+      "threads": 16,
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "i5-13400f",
+      "name": "Intel Core i5-13400F",
+      "vendor": "Intel",
+      "score": 166,
+      "cores": 10,
+      "threads": 16,
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "i5-13500h",
+      "name": "Intel Core i5-13500H (Laptop)",
+      "vendor": "Intel",
+      "score": 164,
+      "cores": 12,
+      "threads": 16,
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "i5-12500",
+      "name": "Intel Core i5-12500",
+      "vendor": "Intel",
+      "score": 162,
+      "cores": 6,
+      "threads": 12,
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "i9-10900k",
+      "name": "Intel Core i9-10900K",
+      "vendor": "Intel",
+      "score": 158,
+      "cores": 10,
+      "threads": 20,
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "i5-12400",
+      "name": "Intel Core i5-12400",
+      "vendor": "Intel",
+      "score": 156,
+      "cores": 6,
+      "threads": 12,
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "i5-12400f",
+      "name": "Intel Core i5-12400F",
+      "vendor": "Intel",
+      "score": 156,
+      "cores": 6,
+      "threads": 12,
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "i7-11700k",
+      "name": "Intel Core i7-11700K",
+      "vendor": "Intel",
+      "score": 156,
+      "cores": 8,
+      "threads": 16,
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "i5-12500h",
+      "name": "Intel Core i5-12500H (Laptop)",
+      "vendor": "Intel",
+      "score": 156,
+      "cores": 12,
+      "threads": 16,
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "i5-13420h",
+      "name": "Intel Core i5-13420H (Laptop)",
+      "vendor": "Intel",
+      "score": 152,
+      "cores": 8,
+      "threads": 12,
+      "tier": "Entry"
+    },
+    {
+      "id": "i7-11700f",
+      "name": "Intel Core i7-11700F",
+      "vendor": "Intel",
+      "score": 148,
+      "cores": 8,
+      "threads": 16,
+      "tier": "Entry"
+    },
+    {
+      "id": "i7-10700k",
+      "name": "Intel Core i7-10700K",
+      "vendor": "Intel",
+      "score": 145,
+      "cores": 8,
+      "threads": 16,
+      "tier": "Entry"
+    },
+    {
+      "id": "i5-11600k",
+      "name": "Intel Core i5-11600K",
+      "vendor": "Intel",
+      "score": 142,
+      "cores": 6,
+      "threads": 12,
+      "tier": "Entry"
+    },
+    {
+      "id": "i5-12450h",
+      "name": "Intel Core i5-12450H (Laptop)",
+      "vendor": "Intel",
+      "score": 142,
+      "cores": 8,
+      "threads": 12,
+      "tier": "Entry"
+    },
+    {
+      "id": "i7-10700f",
+      "name": "Intel Core i7-10700F",
+      "vendor": "Intel",
+      "score": 138,
+      "cores": 8,
+      "threads": 16,
+      "tier": "Entry"
+    },
+    {
+      "id": "i7-11800h",
+      "name": "Intel Core i7-11800H (Laptop)",
+      "vendor": "Intel",
+      "score": 138,
+      "cores": 8,
+      "threads": 16,
+      "tier": "Entry"
+    },
+    {
+      "id": "i3-14100",
+      "name": "Intel Core i3-14100",
+      "vendor": "Intel",
+      "score": 136,
+      "cores": 4,
+      "threads": 8,
+      "tier": "Entry"
+    },
+    {
+      "id": "i3-14100f",
+      "name": "Intel Core i3-14100F",
+      "vendor": "Intel",
+      "score": 136,
+      "cores": 4,
+      "threads": 8,
+      "tier": "Entry"
+    },
+    {
+      "id": "i9-9900k",
+      "name": "Intel Core i9-9900K",
+      "vendor": "Intel",
+      "score": 134,
+      "cores": 8,
+      "threads": 16,
+      "tier": "Entry"
+    },
+    {
+      "id": "i5-10600k",
+      "name": "Intel Core i5-10600K",
+      "vendor": "Intel",
+      "score": 132,
+      "cores": 6,
+      "threads": 12,
+      "tier": "Entry"
+    },
+    {
+      "id": "i3-13100f",
+      "name": "Intel Core i3-13100F",
+      "vendor": "Intel",
+      "score": 132,
+      "cores": 4,
+      "threads": 8,
+      "tier": "Entry"
+    },
+    {
+      "id": "i5-10600kf",
+      "name": "Intel Core i5-10600KF",
+      "vendor": "Intel",
+      "score": 132,
+      "cores": 6,
+      "threads": 12,
+      "tier": "Entry"
+    },
+    {
+      "id": "i5-11400",
+      "name": "Intel Core i5-11400",
+      "vendor": "Intel",
+      "score": 130,
+      "cores": 6,
+      "threads": 12,
+      "tier": "Entry"
+    },
+    {
+      "id": "i5-11400f",
+      "name": "Intel Core i5-11400F",
+      "vendor": "Intel",
+      "score": 130,
+      "cores": 6,
+      "threads": 12,
+      "tier": "Entry"
+    },
+    {
+      "id": "i3-12100",
+      "name": "Intel Core i3-12100",
+      "vendor": "Intel",
+      "score": 126,
+      "cores": 4,
+      "threads": 8,
+      "tier": "Entry"
+    },
+    {
+      "id": "i3-12100f",
+      "name": "Intel Core i3-12100F",
+      "vendor": "Intel",
+      "score": 126,
+      "cores": 4,
+      "threads": 8,
+      "tier": "Entry"
+    },
+    {
+      "id": "i5-11400h",
+      "name": "Intel Core i5-11400H (Laptop)",
+      "vendor": "Intel",
+      "score": 124,
+      "cores": 6,
+      "threads": 12,
+      "tier": "Entry"
+    },
+    {
+      "id": "i5-10400",
+      "name": "Intel Core i5-10400",
+      "vendor": "Intel",
+      "score": 120,
+      "cores": 6,
+      "threads": 12,
+      "tier": "Entry"
+    },
+    {
+      "id": "i5-10400f",
+      "name": "Intel Core i5-10400F",
+      "vendor": "Intel",
+      "score": 120,
+      "cores": 6,
+      "threads": 12,
+      "tier": "Entry"
+    },
+    {
+      "id": "i7-9700k",
+      "name": "Intel Core i7-9700K",
+      "vendor": "Intel",
+      "score": 118,
+      "cores": 8,
+      "threads": 8,
+      "tier": "Entry"
+    },
+    {
+      "id": "i7-8700k",
+      "name": "Intel Core i7-8700K",
+      "vendor": "Intel",
+      "score": 112,
+      "cores": 6,
+      "threads": 12,
+      "tier": "Legacy"
+    },
+    {
+      "id": "i7-9700f",
+      "name": "Intel Core i7-9700F",
+      "vendor": "Intel",
+      "score": 112,
+      "cores": 8,
+      "threads": 8,
+      "tier": "Entry"
+    },
+    {
+      "id": "i7-8700",
+      "name": "Intel Core i7-8700",
+      "vendor": "Intel",
+      "score": 104,
+      "cores": 6,
+      "threads": 12,
+      "tier": "Legacy"
+    },
+    {
+      "id": "xeon-e5-2690-v4",
+      "name": "Intel Xeon E5-2690 v4",
+      "vendor": "Intel",
+      "score": 102,
+      "cores": 14,
+      "threads": 28,
+      "tier": "Legacy"
+    },
+    {
+      "id": "i5-9600k",
+      "name": "Intel Core i5-9600K",
+      "vendor": "Intel",
+      "score": 98,
+      "cores": 6,
+      "threads": 6,
+      "tier": "Legacy"
+    },
+    {
+      "id": "xeon-e5-2680-v4",
+      "name": "Intel Xeon E5-2680 v4",
+      "vendor": "Intel",
+      "score": 96,
+      "cores": 14,
+      "threads": 28,
+      "tier": "Legacy"
+    },
+    {
+      "id": "i3-10100f",
+      "name": "Intel Core i3-10100F",
+      "vendor": "Intel",
+      "score": 92,
+      "cores": 4,
+      "threads": 8,
+      "tier": "Legacy"
+    },
+    {
+      "id": "i5-9400f",
+      "name": "Intel Core i5-9400F",
+      "vendor": "Intel",
+      "score": 88,
+      "cores": 6,
+      "threads": 6,
+      "tier": "Legacy"
+    },
+    {
+      "id": "i5-8400",
+      "name": "Intel Core i5-8400",
+      "vendor": "Intel",
+      "score": 84,
+      "cores": 6,
+      "threads": 6,
+      "tier": "Legacy"
+    },
+    {
+      "id": "xeon-e5-2670-v3",
+      "name": "Intel Xeon E5-2670 v3",
+      "vendor": "Intel",
+      "score": 84,
+      "cores": 12,
+      "threads": 24,
+      "tier": "Legacy"
+    },
+    {
+      "id": "i7-7700k",
+      "name": "Intel Core i7-7700K",
+      "vendor": "Intel",
+      "score": 74,
+      "cores": 4,
+      "threads": 8,
+      "tier": "Legacy"
+    },
+    {
+      "id": "i7-6700k",
+      "name": "Intel Core i7-6700K",
+      "vendor": "Intel",
+      "score": 68,
+      "cores": 4,
+      "threads": 8,
+      "tier": "Legacy"
+    },
+    {
+      "id": "i7-4790k",
+      "name": "Intel Core i7-4790K",
+      "vendor": "Intel",
+      "score": 58,
+      "cores": 4,
+      "threads": 8,
+      "tier": "Below Minimum"
+    },
+    {
+      "id": "i5-6600k",
+      "name": "Intel Core i5-6600K",
+      "vendor": "Intel",
+      "score": 54,
+      "cores": 4,
+      "threads": 4,
+      "tier": "Below Minimum"
+    }
   ]
 }
