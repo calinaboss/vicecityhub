@@ -44,3 +44,5 @@
 4. Contact & Compliance:
    - Official contact: info@vicecityhub.eu (24-hour response time).
    - Compliance with OWASP security practices and Take-Two/Rockstar intellectual property guidelines.
+
+- https://vicecityhub.eu/guides - Original GTA 6 editorial guides (8GB VRAM optimization, DLSS 4 vs DLSS 5, RTX 4060 vs 5060 vs RX 9060 XT, Leonida map regions, vehicles, CPU & SSD guide).
