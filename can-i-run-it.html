@@ -115,6 +115,14 @@
               "@type": "Answer",
               "text": "8GB of RAM will struggle significantly and will cause heavy micro-stuttering due to Windows pagefile swapping. 16GB of dual-channel RAM is the bare minimum, while 32GB is recommended for smooth gameplay and ray tracing."
             }
+          },
+          {
+            "@type": "Question",
+            "name": "How does this GTA 6 FPS calculator estimate performance before PC launch?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Because official GTA 6 PC benchmarks are not available yet, our engine projects FPS from PS5 and Xbox Series X RAGE 9 hardware targets with mandatory Ray Traced Global Illumination (RTGI), cross-referenced against real-world relative benchmarks for 104 GPUs and 92 CPUs, VRAM overflow curves, and Frame Generation or DLSS 5 neural rendering overhead."
+            }
           }
         ]
       }
@@ -363,6 +371,10 @@
             <div class="component-desc" id="storage-status-text">--</div>
           </div>
         </div>
+
+        <p style="margin: 14px 0 0; padding: 10px 12px; border-radius: 8px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.07); font-size: 0.74rem; line-height: 1.5; color: #94a3b8; text-align: left;">
+          <i class="fa-solid fa-circle-info" style="color: var(--accent-cyan); margin-right: 5px;"></i><strong style="color: #e2e8f0;">Pre-Launch Estimate:</strong> Projected from PS5/XSX RAGE 9 targets (mandatory RTGI), real relative benchmarks for 104 GPUs &amp; 92 CPUs, VRAM limits, and Frame Gen / DLSS 5 overhead. <a href="#methodology-faq" style="color: var(--accent-cyan); text-decoration: underline;">How we calculate FPS</a>.
+        </p>
       </div>
     </section>
 
@@ -552,7 +564,14 @@
         Upscaling &amp; Frame Generation: Balancing DLSS, FSR &amp; XeSS
       </h3>
       <p style="font-size: 0.84rem; line-height: 1.65; margin-bottom: 16px; color: #94a3b8; text-align: center;">
-        Enabling AI upscalers is standard practice for modern AAA open-world titles. DLSS 3.5, AMD FSR 3.1, and Intel XeSS render frames at lower internal resolutions and reconstruct native-quality edges and textures. For RTX 40 and 50 series users, Frame Generation doubles perceived smoothness on high-refresh-rate displays. For older hardware, combining FSR Quality with optimized volumetric cloud and shadow settings yields a 35% performance uplift without degrading visual depth.
+        Enabling AI upscalers is standard practice for modern AAA open-world titles. DLSS 4, AMD FSR 3/4, and Intel XeSS render frames at lower internal resolutions and reconstruct native-quality edges and textures. Frame Generation (DLSS 3/4 FG, Multi-Frame Gen, FSR 3/4 FG) trades a 10-15% drop in real base FPS and extra VRAM for much higher output smoothness, while DLSS 5 3D-Guided Neural Rendering adds a ~24% raw GPU cost unless paired with Multi-Frame Gen.
+      </p>
+
+      <h3 id="methodology-faq" style="font-size: 1rem; color: #e2e8f0; font-weight: 700; margin-top: 22px; margin-bottom: 10px; text-align: center;">
+        How Are These GTA 6 FPS Estimated Before PC Launch?
+      </h3>
+      <p style="font-size: 0.84rem; line-height: 1.65; margin-bottom: 16px; color: #94a3b8; text-align: center;">
+        Rockstar has not released official GTA 6 PC benchmarks yet, so every number shown here is an engineering projection rather than a live capture. Our baseline is anchored to PlayStation 5 and Xbox Series X RAGE 9 targets (roughly equivalent to an RX 6700 / RTX 2070 Super + Ryzen 7 3700X running mandatory Ray Traced Global Illumination at 30 FPS), then scaled using real-world relative GPU and CPU performance data across 104 graphics cards and 92 processors. We factor in resolution scaling, RT architecture differences, VRAM overflow penalties, CPU frame-time ceilings, and real Frame Generation / DLSS 5 overhead, and we will recalibrate directly against live PC benchmarks at launch.
       </p>
     </section>
 
