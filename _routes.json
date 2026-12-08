@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "include": [
+    "/api/*",
+    "/d/*",
+    "/discussion",
+    "/discussion.html",
+    "/admin",
+    "/admin.html",
+    "/sitemap.xml"
+  ],
+  "exclude": []
+}
