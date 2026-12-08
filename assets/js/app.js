@@ -2777,4 +2777,124 @@ document.addEventListener('DOMContentLoaded', () => {
 
     sheet.classList.add('show');
   };
+
+  (function initVchPromoToast() {
+    const p = (window.location.pathname || '/').toLowerCase();
+    if (/\/(admin|login|embed|settings|403|404)/.test(p)) return;
+    try {
+      if (sessionStorage.getItem('vch_promo_dismissed') === 'true') return;
+    } catch (e) {}
+
+    const allPromos = [
+      {
+        key: 'discord',
+        skip: /\/(submit-discord|discords)/.test(p),
+        icon: '<i class="fa-brands fa-discord" style="color:#5865F2;"></i>',
+        title: 'Advertise Your GTA 6 Discord for Free',
+        desc: 'List your RP, modding, or crew server in our verified directory.',
+        cta: 'Submit Server Free',
+        href: '/submit-discord',
+        ext: false
+      },
+      {
+        key: 'map',
+        skip: /\/map/.test(p),
+        icon: '<i class="fa-solid fa-map-location-dot" style="color:#ff2a85;"></i>',
+        title: 'Find All GTA 6 Cars & Locations',
+        desc: 'Explore 450+ Leonida vehicle spawns, weapons & secrets on our live map.',
+        cta: 'Open Interactive Map',
+        href: 'https://map.vicecityhub.eu',
+        ext: true
+      },
+      {
+        key: 'tiktok',
+        skip: /\/submit-tutorial/.test(p),
+        icon: '<i class="fa-brands fa-tiktok" style="color:#00f2ea;"></i>',
+        title: 'Promote Your GTA 6 TikTok & Videos',
+        desc: 'Submit your TikTok clips, YouTube guides or easter eggs for free.',
+        cta: 'Submit Your Video',
+        href: '/submit-tutorial',
+        ext: false
+      },
+      {
+        key: 'advertise',
+        skip: /\/advertise/.test(p),
+        icon: '<i class="fa-solid fa-bullhorn" style="color:#ffb703;"></i>',
+        title: 'Custom Paid Advertising & Sponsors',
+        desc: 'Reach thousands of GTA 6 PC gamers with custom banners & placements.',
+        cta: 'View Sponsorships',
+        href: '/advertise',
+        ext: false
+      }
+    ];
+
+    const promos = allPromos.filter(item => !item.skip);
+    if (!promos.length) return;
+
+    if (!document.getElementById('vch-promo-toast-style')) {
+      const st = document.createElement('style');
+      st.id = 'vch-promo-toast-style';
+      st.textContent = '.vch-promo-toast{position:fixed;bottom:20px;right:20px;width:320px;background:rgba(22,27,34,0.96);border:1px solid rgba(255,255,255,0.12);border-radius:12px;padding:12px 14px;display:flex;align-items:flex-start;gap:11px;box-shadow:0 12px 32px rgba(0,0,0,0.55);backdrop-filter:blur(10px);z-index:9990;opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity .28s ease,transform .28s ease;}.vch-promo-toast.visible{opacity:1;transform:translateY(0);pointer-events:auto;}.vch-promo-icon{width:34px;height:34px;border-radius:8px;background:#0d1117;border:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}.vch-promo-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;}.vch-promo-title{font-size:12.5px;font-weight:700;color:#ffffff;line-height:1.3;}.vch-promo-desc{font-size:11px;color:#94a3b8;line-height:1.35;}.vch-promo-link{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:#ff2a85;text-decoration:none;margin-top:3px;}.vch-promo-link:hover{color:#ff5ca1;text-decoration:underline;}.vch-promo-close{background:transparent;border:none;color:#8b949e;font-size:18px;line-height:1;cursor:pointer;padding:0 2px;flex-shrink:0;}.vch-promo-close:hover{color:#ffffff;}@media(max-width:768px){.vch-promo-toast{bottom:72px;left:12px;right:12px;width:auto;}}';
+      document.head.appendChild(st);
+    }
+
+    const box = document.createElement('div');
+    box.id = 'vch-promo-toast';
+    box.className = 'vch-promo-toast';
+    box.setAttribute('role', 'region');
+    box.setAttribute('aria-label', 'ViceCityHub Highlight');
+    box.innerHTML = '<div class="vch-promo-icon" id="vch-promo-icon"></div><div class="vch-promo-body"><div class="vch-promo-title" id="vch-promo-title"></div><div class="vch-promo-desc" id="vch-promo-desc"></div><a href="/" class="vch-promo-link" id="vch-promo-link"><span id="vch-promo-cta"></span><i class="fa-solid fa-arrow-right"></i></a></div><button type="button" class="vch-promo-close" id="vch-promo-close" aria-label="Dismiss">&times;</button>';
+    document.body.appendChild(box);
+
+    const iconEl = document.getElementById('vch-promo-icon');
+    const titleEl = document.getElementById('vch-promo-title');
+    const descEl = document.getElementById('vch-promo-desc');
+    const linkEl = document.getElementById('vch-promo-link');
+    const ctaEl = document.getElementById('vch-promo-cta');
+    const closeBtn = document.getElementById('vch-promo-close');
+
+    let idx = Math.floor(Math.random() * promos.length);
+    let dismissed = false;
+    let rotateTimer = null;
+
+    function renderPromo(i) {
+      const item = promos[i % promos.length];
+      iconEl.innerHTML = item.icon;
+      titleEl.textContent = item.title;
+      descEl.textContent = item.desc;
+      ctaEl.textContent = item.cta;
+      linkEl.href = item.href;
+      if (item.ext) {
+        linkEl.target = '_blank';
+        linkEl.rel = 'noopener noreferrer';
+      } else {
+        linkEl.removeAttribute('target');
+        linkEl.removeAttribute('rel');
+      }
+    }
+
+    closeBtn.addEventListener('click', () => {
+      dismissed = true;
+      box.classList.remove('visible');
+      if (rotateTimer) clearInterval(rotateTimer);
+      try { sessionStorage.setItem('vch_promo_dismissed', 'true'); } catch (e) {}
+    });
+
+    setTimeout(() => {
+      if (dismissed) return;
+      renderPromo(idx);
+      box.classList.add('visible');
+      rotateTimer = setInterval(() => {
+        if (dismissed) return;
+        box.classList.remove('visible');
+        setTimeout(() => {
+          if (dismissed) return;
+          idx = (idx + 1) % promos.length;
+          renderPromo(idx);
+          box.classList.add('visible');
+        }, 320);
+      }, 15000);
+    }, 5000);
+  })();
+
 });
