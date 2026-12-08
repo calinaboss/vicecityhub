@@ -397,15 +397,22 @@ document.addEventListener('DOMContentLoaded', () => {
       storageNotice = 'NVMe SSD: Fast DirectStorage asset streaming.';
     }
 
+    const upscalerVramSave = {
+      'native': 0,
+      'quality': 1,
+      'balanced': 2,
+      'performance': 3
+    };
     const baseVramReq = (vramDemands[resolution] && vramDemands[resolution][preset]) || 8;
-    const requiredVram = baseVramReq + fgVramExtra;
+    const vramReduction = upscalerVramSave[upscaler] || 0;
+    const requiredVram = Math.max(4, baseVramReq - vramReduction) + fgVramExtra;
     let vramPenalty = 1.0;
     let vramDeficit = 0;
     let vramNotice = `${gpu.vram}GB VRAM (${requiredVram}GB est. used)`;
 
     if (gpu.vram < requiredVram) {
       vramDeficit = requiredVram - gpu.vram;
-      vramPenalty = Math.max(0.45, 1.0 - (vramDeficit * 0.11));
+      vramPenalty = Math.max(0.55, 1.0 - (vramDeficit * 0.08));
       vramNotice = `VRAM Warning: ${gpu.vram}GB installed vs ~${requiredVram}GB needed (-${Math.round((1 - vramPenalty) * 100)}% FPS).`;
     }
 
