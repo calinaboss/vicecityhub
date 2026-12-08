@@ -2359,6 +2359,15 @@
       "tier": "High"
     },
     {
+      "id": "i7-13850hx",
+      "name": "Intel Core i7-13850HX (Laptop)",
+      "vendor": "Intel",
+      "score": 212,
+      "cores": 20,
+      "threads": 28,
+      "tier": "High"
+    },
+    {
       "id": "i7-13700hx",
       "name": "Intel Core i7-13700HX (Laptop)",
       "vendor": "Intel",
@@ -2374,6 +2383,15 @@
       "score": 206,
       "cores": 16,
       "threads": 16,
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "i7-14650hx",
+      "name": "Intel Core i7-14650HX (Laptop)",
+      "vendor": "Intel",
+      "score": 204,
+      "cores": 16,
+      "threads": 24,
       "tier": "Mid-Range"
     },
     {
@@ -2467,12 +2485,30 @@
       "tier": "Mid-Range"
     },
     {
+      "id": "i5-14500hx",
+      "name": "Intel Core i5-14500HX (Laptop)",
+      "vendor": "Intel",
+      "score": 186,
+      "cores": 14,
+      "threads": 20,
+      "tier": "Mid-Range"
+    },
+    {
       "id": "core-ultra-7-155h",
       "name": "Intel Core Ultra 7 155H (Laptop)",
       "vendor": "Intel",
       "score": 184,
       "cores": 16,
       "threads": 22,
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "i5-13500hx",
+      "name": "Intel Core i5-13500HX (Laptop)",
+      "vendor": "Intel",
+      "score": 178,
+      "cores": 14,
+      "threads": 20,
       "tier": "Mid-Range"
     },
     {
@@ -2505,6 +2541,15 @@
     {
       "id": "i5-14400f",
       "name": "Intel Core i5-14400F",
+      "vendor": "Intel",
+      "score": 172,
+      "cores": 10,
+      "threads": 16,
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "i5-14450hx",
+      "name": "Intel Core i5-14450HX (Laptop)",
       "vendor": "Intel",
       "score": 172,
       "cores": 10,
@@ -2553,6 +2598,15 @@
       "vendor": "Intel",
       "score": 164,
       "cores": 12,
+      "threads": 16,
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "i5-13450hx",
+      "name": "Intel Core i5-13450HX (Laptop)",
+      "vendor": "Intel",
+      "score": 164,
+      "cores": 10,
       "threads": 16,
       "tier": "Mid-Range"
     },
