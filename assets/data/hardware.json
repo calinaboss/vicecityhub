@@ -1208,6 +1208,15 @@
       "tier": "Top Gaming Tier"
     },
     {
+      "id": "ryzen-9-9955hx3d",
+      "name": "AMD Ryzen 9 9955HX3D (Laptop)",
+      "vendor": "AMD",
+      "score": 296,
+      "cores": 16,
+      "threads": 32,
+      "tier": "Top Gaming Tier"
+    },
+    {
       "id": "ryzen-7-7800x3d",
       "name": "AMD Ryzen 7 7800X3D",
       "vendor": "AMD",
@@ -1244,6 +1253,15 @@
       "tier": "Enthusiast"
     },
     {
+      "id": "ryzen-9-7945hx3d",
+      "name": "AMD Ryzen 9 7945HX3D (Laptop)",
+      "vendor": "AMD",
+      "score": 264,
+      "cores": 16,
+      "threads": 32,
+      "tier": "Enthusiast"
+    },
+    {
       "id": "ryzen-9-7950x",
       "name": "AMD Ryzen 9 7950X",
       "vendor": "AMD",
@@ -1259,6 +1277,15 @@
       "score": 258,
       "cores": 12,
       "threads": 24,
+      "tier": "Enthusiast"
+    },
+    {
+      "id": "ryzen-9-9955hx",
+      "name": "AMD Ryzen 9 9955HX (Laptop)",
+      "vendor": "AMD",
+      "score": 254,
+      "cores": 16,
+      "threads": 32,
       "tier": "Enthusiast"
     },
     {
