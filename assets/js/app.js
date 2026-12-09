@@ -804,18 +804,21 @@ document.addEventListener('DOMContentLoaded', () => {
         comments: []
       }));
     }
+    let hasFreshFeedCache = false;
     try {
       const cachedRaw = sessionStorage.getItem('vch_feed_cache_v1');
       if (cachedRaw) {
         const cached = JSON.parse(cachedRaw);
-        if (cached && Array.isArray(cached.posts) && cached.posts.length > 0 && (Date.now() - (cached.ts || 0)) < 300000) {
+        if (cached && Array.isArray(cached.posts) && cached.posts.length > 0 && (Date.now() - (cached.ts || 0)) < 120000) {
           posts = cached.posts;
           isFeedLoading = false;
+          hasFreshFeedCache = true;
         }
       }
     } catch (e) {}
     renderFeed();
 
+    if (!hasFreshFeedCache) {
     fetch('/api/posts')
       .then(r => r.ok ? r.json() : null)
       .then(data => {
@@ -887,6 +890,7 @@ document.addEventListener('DOMContentLoaded', () => {
         isFeedLoading = false;
         renderFeed();
       });
+    }
   }
 
   const dedicatedPostForm = document.getElementById('dedicated-post-form');
@@ -1495,15 +1499,33 @@ document.addEventListener('DOMContentLoaded', () => {
         : 'See more <i class="fa-solid fa-chevron-down"></i>';
     });
 
-    fetch('/api/discords')
-      .then(r => r.ok ? r.json() : null)
-      .then(data => {
-        if (data && Array.isArray(data.servers)) {
-          discordServers = data.servers;
+    let hasFreshDiscordsCache = false;
+    try {
+      const cachedDiscordsRaw = sessionStorage.getItem('vch_discords_cache_v1');
+      if (cachedDiscordsRaw) {
+        const parsed = JSON.parse(cachedDiscordsRaw);
+        if (parsed && Array.isArray(parsed.servers) && parsed.servers.length > 0 && (Date.now() - (parsed.ts || 0)) < 300000) {
+          discordServers = parsed.servers;
+          hasFreshDiscordsCache = true;
           renderDiscords();
         }
-      })
-      .catch(() => {});
+      }
+    } catch (e) {}
+
+    if (!hasFreshDiscordsCache) {
+      fetch('/api/discords')
+        .then(r => r.ok ? r.json() : null)
+        .then(data => {
+          if (data && Array.isArray(data.servers)) {
+            discordServers = data.servers;
+            try {
+              sessionStorage.setItem('vch_discords_cache_v1', JSON.stringify({ ts: Date.now(), servers: data.servers }));
+            } catch (e) {}
+            renderDiscords();
+          }
+        })
+        .catch(() => {});
+    }
 
     if (discordSearchInput) discordSearchInput.addEventListener('input', debounce(renderDiscords, 180));
     if (discordCountryFilter) discordCountryFilter.addEventListener('change', renderDiscords);

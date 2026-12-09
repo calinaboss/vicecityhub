@@ -592,9 +592,7 @@ export async function onRequest(context) {
     status: 200,
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
-      'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
-      'Pragma': 'no-cache',
-      'Expires': '0',
+      'Cache-Control': authUser ? 'private, no-store' : 'public, max-age=180, stale-while-revalidate=600',
       'X-Content-Type-Options': 'nosniff'
     }
   });
