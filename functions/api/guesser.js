@@ -1,0 +1,526 @@
+import {
+  getClientIp,
+  sha256Hex,
+  generateUuid,
+  jsonResponse,
+  isTursoConfigured,
+  runTursoSql,
+  ensureTursoSchema,
+  checkRateLimit,
+  getAuthenticatedUser,
+  sanitizePlainText
+} from './_turso.js';
+
+const ALLOWED_REGIONS = new Set([
+  'Vice City',
+  'Vice Beach',
+  'Leonida Keys',
+  'Grassrivers',
+  'Port Gellhorn',
+  'Ambrosia',
+  'Mount Kalaga',
+  'Kelly County',
+  'Hamlet',
+  'Leonida',
+  'Other Leonida'
+]);
+
+const ALLOWED_ORIGINS = new Set([
+  'https://vicecityhub.eu',
+  'https://www.vicecityhub.eu',
+  'http://localhost:8788',
+  'http://127.0.0.1:8788'
+]);
+
+const SEC_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'X-Frame-Options': 'DENY'
+};
+
+const NO_STORE_HEADERS = {
+  ...SEC_HEADERS,
+  'Cache-Control': 'no-store'
+};
+
+function getUtcDayKey() {
+  const now = new Date();
+  const y = now.getUTCFullYear();
+  const m = String(now.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(now.getUTCDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function normalizeAvatar(url) {
+  const raw = (url || '').trim();
+  if (!raw || /favicon-(?:192x192|512x512)\.png$/i.test(raw)) {
+    return '/assets/brand/favicon-64x64.webp';
+  }
+  if (/^(https?:|data:|\/)/i.test(raw)) return raw;
+  return `/${raw}`;
+}
+
+function sanitizeSpotMediaUrl(rawVal) {
+  const val = String(rawVal || '').trim();
+  if (/^\/api\/media\?id=[0-9a-fA-F-]{20,40}$/.test(val)) return val;
+  if (/^\/?assets\/images\/guesser\/[a-zA-Z0-9._/-]+\.(?:webp|jpg|jpeg|png|mp4)$/i.test(val)) {
+    if (val.includes('..')) return '';
+    return val.startsWith('/') ? val : `/${val}`;
+  }
+  return '';
+}
+
+function isOriginAllowed(request) {
+  const origin = request.headers.get('Origin');
+  if (!origin) return true;
+  return ALLOWED_ORIGINS.has(origin);
+}
+
+async function readSafeJson(request, maxBytes = 16384) {
+  const cl = parseInt(request.headers.get('Content-Length') || '0', 10);
+  if (cl > maxBytes) throw new Error('PAYLOAD_TOO_LARGE');
+  const text = await request.text();
+  if (text.length > maxBytes) throw new Error('PAYLOAD_TOO_LARGE');
+  return JSON.parse(text || '{}');
+}
+
+let guesserSchemaReady = false;
+
+async function ensureGuesserSchema(env) {
+  if (guesserSchemaReady) return;
+  await runTursoSql(
+    env,
+    `CREATE TABLE IF NOT EXISTS guesser_spots (
+      id TEXT PRIMARY KEY,
+      user_id TEXT,
+      author TEXT NOT NULL DEFAULT 'ViceCityHub',
+      username TEXT NOT NULL DEFAULT '',
+      title TEXT NOT NULL DEFAULT 'Leonida Spot',
+      region TEXT NOT NULL DEFAULT 'Leonida',
+      hint TEXT NOT NULL DEFAULT '',
+      image_url TEXT NOT NULL,
+      map_screenshot_url TEXT NOT NULL DEFAULT '',
+      x REAL NOT NULL,
+      y REAL NOT NULL,
+      difficulty TEXT NOT NULL DEFAULT 'medium',
+      status TEXT NOT NULL DEFAULT 'pending',
+      plays_count INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    )`
+  );
+  await runTursoSql(
+    env,
+    `CREATE TABLE IF NOT EXISTS guesser_scores (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      username TEXT NOT NULL,
+      avatar_url TEXT NOT NULL DEFAULT '/assets/brand/favicon-64x64.webp',
+      mode TEXT NOT NULL DEFAULT 'daily',
+      day_key TEXT NOT NULL,
+      score INTEGER NOT NULL,
+      rounds INTEGER NOT NULL DEFAULT 5,
+      avg_distance_m INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    )`
+  );
+  await runTursoSql(
+    env,
+    `CREATE TABLE IF NOT EXISTS guesser_feedback (
+      id TEXT PRIMARY KEY,
+      user_id TEXT,
+      username TEXT NOT NULL DEFAULT 'Guest',
+      rating INTEGER NOT NULL,
+      note TEXT NOT NULL DEFAULT '',
+      ip_hash TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    )`
+  );
+  try {
+    await runTursoSql(env, `ALTER TABLE guesser_spots ADD COLUMN map_screenshot_url TEXT NOT NULL DEFAULT ''`);
+  } catch (e) {}
+  try {
+    await runTursoSql(env, `CREATE INDEX IF NOT EXISTS idx_guesser_spots_status ON guesser_spots(status, created_at DESC)`);
+    await runTursoSql(env, `CREATE INDEX IF NOT EXISTS idx_guesser_scores_daily ON guesser_scores(mode, day_key, score DESC)`);
+  } catch (e) {}
+  guesserSchemaReady = true;
+}
+
+export async function onRequest(context) {
+  try {
+    const { request, env } = context;
+    const url = new URL(request.url);
+    const action = (url.searchParams.get('action') || 'spots').toLowerCase().trim();
+
+    if (!isTursoConfigured(env)) {
+      return jsonResponse({ error: 'Database not configured' }, 500, SEC_HEADERS);
+    }
+
+    await ensureTursoSchema(env);
+    await ensureGuesserSchema(env);
+
+    if (request.method === 'GET') {
+      if (action === 'spots') {
+        const { rows } = await runTursoSql(
+          env,
+          `SELECT id, author, username, title, region, image_url as imageUrl, x, y, plays_count as plays, created_at
+           FROM guesser_spots
+           WHERE status = 'approved' AND x IS NOT NULL AND y IS NOT NULL
+           ORDER BY created_at DESC
+           LIMIT 500`
+        );
+        const normalized = (rows || []).map(r => {
+          const media = r.imageUrl || '';
+          const isVid = /\.mp4|\.webm|\/api\/media/i.test(media);
+          return {
+            ...r,
+            videoUrl: isVid ? media : '',
+            imageUrl: isVid ? '' : media
+          };
+        });
+        return jsonResponse({ spots: normalized }, 200, {
+          ...SEC_HEADERS,
+          'Cache-Control': 'public, max-age=120, s-maxage=300, stale-while-revalidate=600'
+        });
+      }
+
+      if (action === 'leaderboard') {
+        const dayKey = getUtcDayKey();
+
+        const { rows: dailyRows } = await runTursoSql(
+          env,
+          `SELECT s.username, s.score, s.avg_distance_m as avgDistanceM, s.created_at,
+                  COALESCE(u.avatar_url, s.avatar_url) as avatarUrl
+           FROM guesser_scores s
+           LEFT JOIN users u ON u.id = s.user_id
+           WHERE s.mode = 'daily' AND s.day_key = ?
+           ORDER BY s.score DESC, s.avg_distance_m ASC, s.created_at ASC
+           LIMIT 25`,
+          [dayKey]
+        );
+
+        const { rows: allTimeRows } = await runTursoSql(
+          env,
+          `SELECT s.username,
+                  MAX(s.score) as bestScore,
+                  SUM(s.score) as totalScore,
+                  COUNT(*) as gamesPlayed,
+                  COALESCE(u.avatar_url, MAX(s.avatar_url)) as avatarUrl
+           FROM guesser_scores s
+           LEFT JOIN users u ON u.id = s.user_id
+           WHERE s.mode = 'daily'
+           GROUP BY s.user_id, s.username
+           ORDER BY bestScore DESC, totalScore DESC
+           LIMIT 25`
+        );
+
+        const { rows: contributorRows } = await runTursoSql(
+          env,
+          `SELECT g.username,
+                  COUNT(*) as spotsCount,
+                  COALESCE(u.avatar_url, '/assets/brand/favicon-64x64.webp') as avatarUrl
+           FROM guesser_spots g
+           LEFT JOIN users u ON u.id = g.user_id
+           WHERE g.status = 'approved' AND g.username != ''
+           GROUP BY g.username
+           ORDER BY spotsCount DESC
+           LIMIT 15`
+        );
+
+        return jsonResponse({
+          dayKey,
+          daily: (dailyRows || []).map(r => ({
+            username: r.username,
+            score: Number(r.score) || 0,
+            avgDistanceM: Number(r.avgDistanceM) || 0,
+            avatarUrl: normalizeAvatar(r.avatarUrl)
+          })),
+          allTime: (allTimeRows || []).map(r => ({
+            username: r.username,
+            bestScore: Number(r.bestScore) || 0,
+            totalScore: Number(r.totalScore) || 0,
+            gamesPlayed: Number(r.gamesPlayed) || 0,
+            avatarUrl: normalizeAvatar(r.avatarUrl)
+          })),
+          contributors: (contributorRows || []).map(r => ({
+            username: r.username,
+            spotsCount: Number(r.spotsCount) || 0,
+            avatarUrl: normalizeAvatar(r.avatarUrl)
+          }))
+        }, 200, {
+          ...SEC_HEADERS,
+          'Cache-Control': 'public, max-age=60, s-maxage=120, stale-while-revalidate=300'
+        });
+      }
+
+      if (action === 'admin_spots') {
+        const authUser = await getAuthenticatedUser(request, env);
+        if (!authUser || authUser.role !== 'admin') {
+          return jsonResponse({ error: 'Admin access required' }, 403, SEC_HEADERS);
+        }
+        const { rows } = await runTursoSql(
+          env,
+          `SELECT id, user_id, author, username, title, region, image_url as imageUrl, map_screenshot_url as mapScreenshotUrl, x, y, status, created_at
+           FROM guesser_spots
+           ORDER BY CASE WHEN status = 'pending' THEN 0 ELSE 1 END, created_at DESC
+           LIMIT 300`
+        );
+        return jsonResponse({ spots: rows || [] }, 200, NO_STORE_HEADERS);
+      }
+
+      if (action === 'admin_feedback') {
+        const authUser = await getAuthenticatedUser(request, env);
+        if (!authUser || authUser.role !== 'admin') {
+          return jsonResponse({ error: 'Admin access required' }, 403, NO_STORE_HEADERS);
+        }
+        const { rows } = await runTursoSql(
+          env,
+          `SELECT id, username, rating, note, created_at
+           FROM guesser_feedback
+           ORDER BY created_at DESC
+           LIMIT 200`
+        );
+        return jsonResponse({ feedback: rows || [] }, 200, NO_STORE_HEADERS);
+      }
+
+      return jsonResponse({ error: 'Unknown action' }, 400, SEC_HEADERS);
+    }
+
+    if (request.method === 'POST') {
+      if (!isOriginAllowed(request)) {
+        return jsonResponse({ error: 'Invalid request origin' }, 403, SEC_HEADERS);
+      }
+
+      const ct = (request.headers.get('Content-Type') || '').toLowerCase();
+      if (!ct.includes('application/json')) {
+        return jsonResponse({ error: 'Content-Type must be application/json' }, 415, SEC_HEADERS);
+      }
+
+      const authUser = await getAuthenticatedUser(request, env);
+      if (action === 'submit_feedback') {
+        let fbBody;
+        try {
+          fbBody = await readSafeJson(request, 4096);
+        } catch (e) {
+          const code = e.message === 'PAYLOAD_TOO_LARGE' ? 413 : 400;
+          return jsonResponse({ error: code === 413 ? 'Payload too large' : 'Invalid JSON body' }, code, SEC_HEADERS);
+        }
+        const fbIpHash = await sha256Hex(getClientIp(request));
+        const fbKey = authUser ? `geo_fb_${authUser.id}` : `geo_fb_${fbIpHash}`;
+        const fbAllowed = await checkRateLimit(env, fbKey, 5, 3600000);
+        if (!fbAllowed) {
+          return jsonResponse({ error: 'Too many feedback submissions. Please try again later.' }, 429, SEC_HEADERS);
+        }
+        const rating = parseInt(fbBody.rating, 10);
+        if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+          return jsonResponse({ error: 'Rating must be between 1 and 5 stars.' }, 400, SEC_HEADERS);
+        }
+        const note = sanitizePlainText(fbBody.note || '', 400);
+        const fbId = generateUuid();
+        await runTursoSql(
+          env,
+          `INSERT INTO guesser_feedback (id, user_id, username, rating, note, ip_hash, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, datetime('now'))`,
+          [
+            fbId,
+            authUser ? authUser.id : null,
+            authUser ? authUser.username : 'Guest',
+            rating,
+            note,
+            fbIpHash
+          ]
+        );
+        return jsonResponse({ ok: true, id: fbId }, 201, SEC_HEADERS);
+      }
+
+      if (!authUser) {
+        return jsonResponse({ error: 'Authentication required' }, 401, SEC_HEADERS);
+      }
+      if (authUser.is_banned) {
+        return jsonResponse({ error: 'Account suspended' }, 403, SEC_HEADERS);
+      }
+
+      let body;
+      try {
+        body = await readSafeJson(request, 16384);
+      } catch (e) {
+        const code = e.message === 'PAYLOAD_TOO_LARGE' ? 413 : 400;
+        return jsonResponse({ error: code === 413 ? 'Payload too large' : 'Invalid JSON body' }, code, SEC_HEADERS);
+      }
+
+      const ip = getClientIp(request);
+      const ipHash = await sha256Hex(ip);
+
+      if (action === 'submit_spot') {
+        const isAdmin = authUser.role === 'admin';
+        if (!isAdmin) {
+          const allowed = await checkRateLimit(env, `geo_spot_${authUser.id}_${ipHash}`, 10, 3600000);
+          if (!allowed) {
+            return jsonResponse({ error: 'Too many submissions. Please try again later.' }, 429, SEC_HEADERS);
+          }
+        }
+
+        const regionRaw = sanitizePlainText(body.region || 'Leonida', 40);
+        const region = ALLOWED_REGIONS.has(regionRaw) ? regionRaw : 'Leonida';
+        const imageUrl = sanitizeSpotMediaUrl(body.imageUrl);
+        const mapScreenshotUrl = sanitizeSpotMediaUrl(body.mapScreenshotUrl || '');
+        const x = Number(body.x);
+        const y = Number(body.y);
+
+        if (!imageUrl) {
+          return jsonResponse({ error: 'A valid uploaded media file is required.' }, 400, SEC_HEADERS);
+        }
+        if (!isAdmin && !mapScreenshotUrl) {
+          return jsonResponse({ error: 'A pause-map location screenshot is required.' }, 400, SEC_HEADERS);
+        }
+        if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || x > 100 || y < 0 || y > 100) {
+          return jsonResponse({ error: 'Please drop a valid pin on the Leonida map.' }, 400, SEC_HEADERS);
+        }
+
+        const spotId = generateUuid();
+        const status = isAdmin ? 'approved' : 'pending';
+
+        await runTursoSql(
+          env,
+          `INSERT INTO guesser_spots (id, user_id, author, username, title, region, hint, image_url, map_screenshot_url, x, y, difficulty, status, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, '', ?, ?, ?, ?, 'medium', ?, datetime('now'))`,
+          [
+            spotId,
+            authUser.id,
+            authUser.username,
+            authUser.username.toLowerCase(),
+            'Leonida Spot',
+            region,
+            imageUrl,
+            mapScreenshotUrl,
+            Math.round(x * 100) / 100,
+            Math.round(y * 100) / 100,
+            status
+          ]
+        );
+
+        return jsonResponse({
+          ok: true,
+          id: spotId,
+          status,
+          message: isAdmin
+            ? 'Spot published live.'
+            : 'Spot submitted for admin review. Once approved you earn +1 on Top Contributors.'
+        }, 201, SEC_HEADERS);
+      }
+
+      if (action === 'submit_score') {
+        const allowed = await checkRateLimit(env, `geo_score_${authUser.id}_${ipHash}`, 10, 60000);
+        if (!allowed) {
+          return jsonResponse({ error: 'Rate limit exceeded.' }, 429, SEC_HEADERS);
+        }
+
+        const mode = body.mode === 'endless' ? 'endless' : 'daily';
+        const rounds = Math.max(1, Math.min(100, parseInt(body.rounds, 10) || 5));
+        const elapsedSec = Math.max(3, Math.min(86400, Math.round(Number(body.elapsedSec) || 0)));
+        const maxPossible = mode === 'daily' ? 50000 : rounds * 10000;
+        const score = Math.max(0, Math.min(maxPossible, Math.round(Number(body.score) || 0)));
+        const avgDistanceM = Math.max(0, Math.min(25000, Math.round(Number(body.avgDistanceM) || 0)));
+
+        if (score > 0 && elapsedSec < rounds * 1) {
+          return jsonResponse({ error: 'Invalid session timing.' }, 400, SEC_HEADERS);
+        }
+
+        const dayKey = getUtcDayKey();
+
+        if (mode === 'daily') {
+          const { rows: existing } = await runTursoSql(
+            env,
+            `SELECT id, score FROM guesser_scores WHERE user_id = ? AND mode = 'daily' AND day_key = ? LIMIT 1`,
+            [authUser.id, dayKey]
+          );
+          if (existing && existing.length > 0) {
+            return jsonResponse({
+              ok: true,
+              alreadySubmitted: true,
+              savedScore: Number(existing[0].score) || 0,
+              dayKey
+            }, 200, SEC_HEADERS);
+          }
+        }
+
+        const scoreId = generateUuid();
+        await runTursoSql(
+          env,
+          `INSERT INTO guesser_scores (id, user_id, username, avatar_url, mode, day_key, score, rounds, avg_distance_m, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))`,
+          [
+            scoreId,
+            authUser.id,
+            authUser.username,
+            normalizeAvatar(authUser.avatar_url),
+            mode,
+            dayKey,
+            score,
+            rounds,
+            avgDistanceM
+          ]
+        );
+
+        return jsonResponse({
+          ok: true,
+          id: scoreId,
+          savedScore: score,
+          dayKey
+        }, 201, SEC_HEADERS);
+      }
+
+      if (action === 'approve_spot' || action === 'reject_spot' || action === 'delete_spot' || action === 'update_spot_pin') {
+        if (authUser.role !== 'admin') {
+          return jsonResponse({ error: 'Admin access required' }, 403, SEC_HEADERS);
+        }
+        const spotId = sanitizePlainText(body.spotId, 64);
+        if (!spotId || !/^[a-zA-Z0-9_-]{4,64}$/.test(spotId)) {
+          return jsonResponse({ error: 'Invalid spotId' }, 400, SEC_HEADERS);
+        }
+
+        if (action === 'delete_spot' || action === 'reject_spot') {
+          await runTursoSql(env, 'DELETE FROM guesser_spots WHERE id = ?', [spotId]);
+          return jsonResponse({ ok: true, deleted: true }, 200, SEC_HEADERS);
+        }
+
+        const hasCoords = body.x !== undefined && body.y !== undefined && body.x !== null && body.y !== null;
+        if (hasCoords) {
+          const nx = Number(body.x);
+          const ny = Number(body.y);
+          if (!Number.isFinite(nx) || !Number.isFinite(ny) || nx < 0 || nx > 100 || ny < 0 || ny > 100) {
+            return jsonResponse({ error: 'Invalid coordinates' }, 400, SEC_HEADERS);
+          }
+          const rx = Math.round(nx * 100) / 100;
+          const ry = Math.round(ny * 100) / 100;
+          if (action === 'update_spot_pin') {
+            await runTursoSql(env, 'UPDATE guesser_spots SET x = ?, y = ? WHERE id = ?', [rx, ry, spotId]);
+            return jsonResponse({ ok: true, updated: true, x: rx, y: ry }, 200, SEC_HEADERS);
+          }
+          await runTursoSql(env, "UPDATE guesser_spots SET x = ?, y = ?, status = 'approved' WHERE id = ?", [rx, ry, spotId]);
+          return jsonResponse({ ok: true, approved: true, x: rx, y: ry }, 200, SEC_HEADERS);
+        }
+
+        await runTursoSql(env, "UPDATE guesser_spots SET status = 'approved' WHERE id = ?", [spotId]);
+        return jsonResponse({ ok: true, approved: true }, 200, SEC_HEADERS);
+      }
+
+      if (action === 'delete_feedback') {
+        if (authUser.role !== 'admin') {
+          return jsonResponse({ error: 'Admin access required' }, 403, SEC_HEADERS);
+        }
+        const fbId = sanitizePlainText(body.feedbackId, 64);
+        if (!fbId || !/^[a-zA-Z0-9_-]{4,64}$/.test(fbId)) {
+          return jsonResponse({ error: 'Invalid feedbackId' }, 400, SEC_HEADERS);
+        }
+        await runTursoSql(env, 'DELETE FROM guesser_feedback WHERE id = ?', [fbId]);
+        return jsonResponse({ ok: true, deleted: true }, 200, SEC_HEADERS);
+      }
+
+      return jsonResponse({ error: 'Unknown action' }, 400, SEC_HEADERS);
+    }
+
+    return jsonResponse({ error: 'Method not allowed' }, 405, SEC_HEADERS);
+  } catch (err) {
+    return jsonResponse({ error: 'Server error' }, 500, SEC_HEADERS);
+  }
+}

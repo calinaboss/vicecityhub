@@ -111,16 +111,44 @@ export async function onRequest(context) {
         offset += arr.byteLength;
       }
 
+      const rangeHeader = request.headers.get('Range');
+      const baseHeaders = {
+        'Content-Type': mimeType,
+        'X-Content-Type-Options': 'nosniff',
+        'Content-Disposition': 'inline',
+        'Content-Security-Policy': "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'",
+        'Cache-Control': 'public, max-age=31536000, immutable',
+        'Accept-Ranges': 'bytes'
+      };
+
+      if (rangeHeader && /^bytes=\d*-\d*$/i.test(rangeHeader.trim())) {
+        const parts = rangeHeader.trim().slice(6).split('-');
+        let start = parts[0] ? parseInt(parts[0], 10) : 0;
+        let end = parts[1] ? parseInt(parts[1], 10) : totalLen - 1;
+        if (!Number.isFinite(start) || start < 0) start = 0;
+        if (!Number.isFinite(end) || end >= totalLen) end = totalLen - 1;
+        if (start >= totalLen || start > end) {
+          return new Response(null, {
+            status: 416,
+            headers: { 'Content-Range': `bytes */${totalLen}` }
+          });
+        }
+        const slice = combined.subarray(start, end + 1);
+        return new Response(slice, {
+          status: 206,
+          headers: {
+            ...baseHeaders,
+            'Content-Length': String(slice.byteLength),
+            'Content-Range': `bytes ${start}-${end}/${totalLen}`
+          }
+        });
+      }
+
       return new Response(combined.buffer, {
         status: 200,
         headers: {
-          'Content-Type': mimeType,
-          'Content-Length': String(totalLen),
-          'X-Content-Type-Options': 'nosniff',
-          'Content-Disposition': 'inline',
-          'Content-Security-Policy': "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'",
-          'Cache-Control': 'public, max-age=31536000, immutable',
-          'Accept-Ranges': 'bytes'
+          ...baseHeaders,
+          'Content-Length': String(totalLen)
         }
       });
     }

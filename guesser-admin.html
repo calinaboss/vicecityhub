@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GTA 6 Guesser Admin Panel | ViceCityHub</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32x32.png?v=2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="assets/css/style.css?v=6.7">
+  <link rel="stylesheet" href="assets/css/guesser-admin.css?v=1.0">
+</head>
+<body class="has-x-rail">
+  <aside class="desktop-left-rail" aria-label="Quick Hub Navigation">
+    <a href="/" class="left-rail-brand" aria-label="ViceCityHub Home">
+      <img src="assets/brand/logo.webp" alt="ViceCityHub" width="115" height="30" loading="lazy">
+    </a>
+    <nav class="left-rail-nav">
+      <a href="/" class="left-rail-link"><i class="fa-solid fa-house"></i><span>Home</span></a>
+      <a href="/guesser" class="left-rail-link active"><i class="fa-solid fa-earth-americas"></i><span>GTA 6 Guesser</span></a>
+      <a href="/guesser-submit" class="left-rail-link"><i class="fa-solid fa-upload"></i><span>Submit Clip</span></a>
+      <a href="/admin" class="left-rail-link"><i class="fa-solid fa-shield-halved"></i><span>Main Admin</span></a>
+    </nav>
+  </aside>
+
+  <header class="site-header">
+    <div class="header-container">
+      <a href="/" class="mobile-brand-link" aria-label="ViceCityHub Homepage">
+        <img src="assets/brand/favicon-128x128.webp" alt="ViceCityHub" class="mobile-brand-logo" width="44" height="44">
+      </a>
+      <nav class="header-nav-left" aria-label="Admin Navigation">
+        <a href="/guesser" class="nav-link">Play Guesser</a>
+        <a href="/guesser-admin" class="nav-link active">Guesser Admin</a>
+        <a href="/admin" class="nav-link">Main Admin</a>
+      </nav>
+      <div class="header-nav-right">
+        <span id="ga-admin-badge" class="ga-admin-pill"><i class="fa-solid fa-shield-halved"></i> Verifying Admin...</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="ga-shell" id="ga-main" style="display: none;">
+    <section class="ga-header">
+      <div>
+        <h1>GTA 6 Guesser Admin</h1>
+        <p>Review pending 360&deg; clip requests, manage live spots, and read player feedback.</p>
+      </div>
+      <button type="button" class="ga-btn-secondary" id="ga-refresh-btn">
+        <i class="fa-solid fa-rotate"></i> Refresh Data
+      </button>
+    </section>
+
+    <section class="ga-stats-grid" style="grid-template-columns: repeat(3, 1fr);">
+      <div class="ga-stat-card">
+        <span class="ga-stat-label">Pending Clips</span>
+        <strong class="ga-stat-val" id="ga-stat-pending" style="color:#fbbf24;">0</strong>
+      </div>
+      <div class="ga-stat-card">
+        <span class="ga-stat-label">Approved Live Clips</span>
+        <strong class="ga-stat-val" id="ga-stat-approved" style="color:#34d399;">0</strong>
+      </div>
+      <div class="ga-stat-card">
+        <span class="ga-stat-label">Ranked Players</span>
+        <strong class="ga-stat-val" id="ga-stat-players">0</strong>
+      </div>
+    </section>
+
+    <div class="ga-tabs" role="tablist">
+      <button type="button" class="ga-tab active" data-ga-tab="pending">Pending Requests (<span id="ga-tab-pending-count">0</span>)</button>
+      <button type="button" class="ga-tab" data-ga-tab="approved">Approved Live (<span id="ga-tab-approved-count">0</span>)</button>
+      <button type="button" class="ga-tab" data-ga-tab="feedback">Feedback (<span id="ga-tab-fb-count">0</span>)</button>
+      <button type="button" class="ga-tab" data-ga-tab="upload">Publish Direct Clip</button>
+    </div>
+
+    <section class="ga-panel active" id="ga-panel-pending">
+      <div id="ga-pending-list" class="ga-list"></div>
+    </section>
+
+    <section class="ga-panel" id="ga-panel-approved">
+      <div id="ga-approved-list" class="ga-list"></div>
+    </section>
+
+    <section class="ga-panel" id="ga-panel-feedback">
+      <div id="ga-feedback-list" class="ga-list"></div>
+    </section>
+
+    <section class="ga-panel" id="ga-panel-upload">
+      <div class="ga-card">
+        <h2>Publish Official 360&deg; Clip Directly</h2>
+        <p style="color:#94a3b8;font-size:0.86rem;margin:0 0 16px;">Admin uploads bypass the pending queue and go live immediately.</p>
+        <div class="ga-upload-grid">
+          <div>
+            <label class="ga-label" for="ga-clip-file">1. Select 5-7s 360&deg; Video Clip (MP4 / WebM)</label>
+            <input type="file" id="ga-clip-file" accept="video/mp4,video/webm" class="ga-input">
+            <div id="ga-upload-status" style="font-size:0.8rem;color:#34d399;margin-top:8px;"></div>
+            <video id="ga-clip-preview" controls muted playsinline style="display:none;width:100%;max-height:240px;border-radius:10px;margin-top:10px;background:#000;"></video>
+          </div>
+          <div>
+            <label class="ga-label">2. Drop Exact Pin on Leonida Map</label>
+            <div class="ga-picker" id="ga-picker">
+              <img src="assets/images/guesser/basemap.webp?v=2" alt="Leonida Map Picker">
+              <div class="ga-pin" id="ga-picker-pin" style="display:none;"></div>
+            </div>
+            <div id="ga-picker-coords" style="font-size:0.8rem;color:#34d399;margin-top:6px;text-align:center;">Click map to pin location</div>
+          </div>
+        </div>
+        <button type="button" class="ga-btn-primary" id="ga-publish-btn" style="margin-top:16px;">
+          <i class="fa-solid fa-cloud-arrow-up"></i> Publish Live Spot
+        </button>
+        <div id="ga-publish-msg" style="font-size:0.84rem;color:#34d399;margin-top:8px;"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="ga-modal-backdrop" id="ga-pin-modal" role="dialog" aria-modal="true" aria-labelledby="ga-pin-modal-title">
+    <div class="ga-modal">
+      <div class="ga-modal-head">
+        <div>
+          <h3 id="ga-pin-modal-title">Set Exact Location &amp; Approve</h3>
+          <div id="ga-pin-modal-sub" class="ga-modal-sub">Scroll to zoom, drag to pan, click to drop the exact pin.</div>
+        </div>
+        <button type="button" class="ga-modal-close" id="ga-pin-modal-close" aria-label="Close">&times;</button>
+      </div>
+      <div class="ga-modal-grid">
+        <div class="ga-modal-media-col">
+          <video id="ga-modal-video" controls muted loop playsinline class="ga-modal-video"></video>
+          <div id="ga-modal-ref-wrap" class="ga-modal-ref-wrap" style="display:none;">
+            <div class="ga-modal-ref-label"><i class="fa-solid fa-map-pin"></i> User Pause-Map Reference (+50% Priority)</div>
+            <a id="ga-modal-ref-link" href="#" target="_blank" rel="noopener noreferrer">
+              <img id="ga-modal-ref-img" alt="Pause map reference">
+            </a>
+          </div>
+        </div>
+        <div class="ga-modal-map-col">
+          <div class="ga-map-toolbar">
+            <span id="ga-modal-zoom-label" class="ga-zoom-pill">1.0x</span>
+            <div class="ga-map-btn-group">
+              <button type="button" class="ga-map-btn" id="ga-modal-zoom-in" title="Zoom In"><i class="fa-solid fa-plus"></i></button>
+              <button type="button" class="ga-map-btn" id="ga-modal-zoom-out" title="Zoom Out"><i class="fa-solid fa-minus"></i></button>
+              <button type="button" class="ga-map-btn" id="ga-modal-zoom-reset" title="Reset View"><i class="fa-solid fa-rotate-right"></i></button>
+            </div>
+          </div>
+          <div class="ga-map-viewport" id="ga-modal-viewport">
+            <div class="ga-map-stage" id="ga-modal-stage">
+              <img src="assets/images/guesser/basemap.webp?v=2" alt="Leonida Map" draggable="false">
+              <div class="ga-modal-pin" id="ga-modal-pin" style="display:none;"></div>
+            </div>
+          </div>
+          <div class="ga-modal-footer">
+            <span id="ga-modal-coords" class="ga-coords-readout">Click on the map to place the pin</span>
+            <button type="button" class="ga-btn-primary" id="ga-modal-save-btn" disabled>
+              <i class="fa-solid fa-check"></i> Save Pin &amp; Approve
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="ga-toast" class="ga-toast" role="status" aria-live="polite"></div>
+  <script src="assets/js/guesser-admin.js?v=2.0" defer></script>
+</body>
+</html>
