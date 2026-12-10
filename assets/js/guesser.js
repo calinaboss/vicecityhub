@@ -448,32 +448,38 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (e) {}
   }
 
+  function shuffleArray(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      let r = Math.random();
+      if (window.crypto && window.crypto.getRandomValues) {
+        const buf = new Uint32Array(1);
+        window.crypto.getRandomValues(buf);
+        r = buf[0] / 4294967296;
+      }
+      const j = Math.floor(r * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
   function buildSessionSpots(mode) {
     if (!allSpots.length) return [];
-    const videoSpots = allSpots.filter(s => Boolean(s.videoUrl));
+    const videoSpots = allSpots.filter(s => Boolean(getSpotVideoUrl(s)));
     const basePool = videoSpots.length > 0 ? videoSpots.slice() : allSpots.slice();
-    if (mode === 'daily') {
-      const rand = seededRandom('vch-daily-' + getUtcDayKey());
-      for (let i = basePool.length - 1; i > 0; i--) {
-        const j = Math.floor(rand() * (i + 1));
-        [basePool[i], basePool[j]] = [basePool[j], basePool[i]];
-      }
-      return basePool.slice(0, Math.min(DAILY_ROUNDS, basePool.length));
-    }
     const persisted = getPersistedSeenIds();
-    let fresh = basePool.filter(s => !sessionSeenIds.has(s.id) && !persisted.has(s.id));
-    if (fresh.length === 0) {
-      fresh = basePool.filter(s => !sessionSeenIds.has(s.id));
+    const fresh = shuffleArray(basePool.filter(s => !sessionSeenIds.has(s.id) && !persisted.has(s.id)));
+    const rest = shuffleArray(basePool.filter(s => !fresh.includes(s)));
+
+    if (mode === 'daily') {
+      const combined = [...fresh, ...rest];
+      return combined.slice(0, Math.min(DAILY_ROUNDS, combined.length));
     }
-    if (fresh.length === 0) {
-      sessionSeenIds.clear();
-      fresh = basePool.slice();
-    }
-    for (let i = fresh.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [fresh[i], fresh[j]] = [fresh[j], fresh[i]];
-    }
-    return fresh;
+
+    if (fresh.length > 0) return fresh;
+    const sessionFresh = shuffleArray(basePool.filter(s => !sessionSeenIds.has(s.id)));
+    if (sessionFresh.length > 0) return sessionFresh;
+    sessionSeenIds.clear();
+    return shuffleArray(basePool.slice());
   }
 
   function animateScoreCountUp(targetScore, maxPts) {
