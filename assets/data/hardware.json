@@ -1299,6 +1299,16 @@
       "rt": 0.55,
       "fg": "fsr3",
       "tier": "Entry"
+    },
+    {
+      "id": "rtx-pro-5000-laptop",
+      "name": "NVIDIA RTX PRO 5000 Blackwell Laptop",
+      "vendor": "NVIDIA",
+      "score": 248,
+      "vram": 24,
+      "rt": 1.08,
+      "fg": "dlss4",
+      "tier": "Flagship"
     }
   ],
   "cpus": [
