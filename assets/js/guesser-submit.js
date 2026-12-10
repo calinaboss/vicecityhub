@@ -271,6 +271,37 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  async function stripExifToWebp(file) {
+    const imgUrl = URL.createObjectURL(file);
+    try {
+      const img = await new Promise((resolve, reject) => {
+        const el = new Image();
+        el.onload = () => resolve(el);
+        el.onerror = () => reject(new Error('Invalid image file.'));
+        el.src = imgUrl;
+      });
+      const maxDim = 1600;
+      let w = img.naturalWidth || img.width;
+      let h = img.naturalHeight || img.height;
+      if (w > maxDim || h > maxDim) {
+        const ratio = Math.min(maxDim / w, maxDim / h);
+        w = Math.max(1, Math.round(w * ratio));
+        h = Math.max(1, Math.round(h * ratio));
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      const blob = await new Promise((resolve, reject) => {
+        canvas.toBlob(b => b ? resolve(b) : reject(new Error('Image encoding failed.')), 'image/webp', 0.85);
+      });
+      return new File([blob], 'map-ref.webp', { type: 'image/webp' });
+    } finally {
+      URL.revokeObjectURL(imgUrl);
+    }
+  }
+
   if (refInput) {
     refInput.addEventListener('change', async () => {
       const file = refInput.files && refInput.files[0];
@@ -280,15 +311,16 @@ document.addEventListener('DOMContentLoaded', () => {
         refStatus.textContent = 'Only JPG, PNG, or WebP screenshots are accepted.';
         return;
       }
-      if (file.size > 5 * 1024 * 1024) {
+      if (file.size > 10 * 1024 * 1024) {
         refStatus.style.color = '#f87171';
-        refStatus.textContent = 'Screenshot must be under 5MB.';
+        refStatus.textContent = 'Screenshot must be under 10MB.';
         return;
       }
       refStatus.style.color = '#94a3b8';
-      refStatus.textContent = 'Uploading pause-map screenshot...';
+      refStatus.textContent = 'Sanitizing & uploading pause-map screenshot...';
       try {
-        uploadedRefUrl = await uploadMediaFile(file, refStatus);
+        const cleanFile = await stripExifToWebp(file);
+        uploadedRefUrl = await uploadMediaFile(cleanFile, refStatus);
         refStatus.style.color = '#34d399';
         refStatus.textContent = 'Pause-map screenshot uploaded and ready.';
         refPreview.src = uploadedRefUrl;

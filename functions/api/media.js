@@ -18,6 +18,11 @@ const ALLOWED_MEDIA_MIMES = new Set([
   'video/webm'
 ]);
 
+const ALLOWED_ORIGINS = new Set([
+  'https://vicecityhub.eu',
+  'https://www.vicecityhub.eu'
+]);
+
 const MAX_MEDIA_BYTES = 15 * 1024 * 1024;
 
 function verifyMagicBytes(mime, b64Chunk) {
@@ -154,6 +159,15 @@ export async function onRequest(context) {
     }
 
     if (request.method === 'POST') {
+      const origin = request.headers.get('Origin');
+      if (origin && !ALLOWED_ORIGINS.has(origin)) {
+        return jsonResponse({ error: 'Invalid request origin.' }, 403);
+      }
+      const ct = (request.headers.get('Content-Type') || '').toLowerCase();
+      if (!ct.includes('application/json')) {
+        return jsonResponse({ error: 'Content-Type must be application/json.' }, 415);
+      }
+
       const ip = getClientIp(request);
       const ipHash = await sha256Hex(ip);
       const allowed = await checkRateLimit(env, `media_up_${ipHash}`, 45, 60000);
@@ -164,6 +178,9 @@ export async function onRequest(context) {
       const user = await getAuthenticatedUser(request, env);
       if (!user) {
         return jsonResponse({ error: 'Authentication required. Please log in to upload media.' }, 401);
+      }
+      if (user.is_banned) {
+        return jsonResponse({ error: 'Account suspended.' }, 403);
       }
 
       let body;
@@ -187,7 +204,8 @@ export async function onRequest(context) {
         if (totalBytes <= 0 || totalBytes > MAX_MEDIA_BYTES) {
           return jsonResponse({ error: 'File exceeds the 15 MB maximum size limit.' }, 400);
         }
-        if (totalChunks < 1 || totalChunks > 35) {
+        const maxExpectedChunks = Math.min(35, Math.ceil(totalBytes / 400000) + 1);
+        if (totalChunks < 1 || totalChunks > maxExpectedChunks) {
           return jsonResponse({ error: 'Invalid chunk count.' }, 400);
         }
         if (!firstChunkB64 || firstChunkB64.length > 1100000 || !/^[A-Za-z0-9+/=]+$/.test(firstChunkB64)) {

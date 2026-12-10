@@ -68,3 +68,14 @@
 
 /d/*
   Cache-Control: public, max-age=0, must-revalidate
+
+/guesser-admin
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/guesser-admin.html
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/assets/images/guesser/videos/*
+  Cache-Control: public, max-age=2592000, immutable

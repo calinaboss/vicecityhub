@@ -27,9 +27,7 @@ const ALLOWED_REGIONS = new Set([
 
 const ALLOWED_ORIGINS = new Set([
   'https://vicecityhub.eu',
-  'https://www.vicecityhub.eu',
-  'http://localhost:8788',
-  'http://127.0.0.1:8788'
+  'https://www.vicecityhub.eu'
 ]);
 
 const SEC_HEADERS = {
