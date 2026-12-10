@@ -1159,6 +1159,136 @@
       "rt": 0.42,
       "fg": "none",
       "tier": "Below Minimum"
+    },
+    {
+      "id": "rtx-3080-ti-laptop",
+      "name": "NVIDIA GeForce RTX 3080 Ti Laptop",
+      "vendor": "NVIDIA",
+      "score": 136,
+      "vram": 16,
+      "rt": 0.92,
+      "fg": "fsr3",
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "rtx-5060-laptop",
+      "name": "NVIDIA GeForce RTX 5060 Laptop",
+      "vendor": "NVIDIA",
+      "score": 126,
+      "vram": 8,
+      "rt": 1.01,
+      "fg": "dlss4",
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "rtx-3080-laptop",
+      "name": "NVIDIA GeForce RTX 3080 Laptop",
+      "vendor": "NVIDIA",
+      "score": 126,
+      "vram": 16,
+      "rt": 0.91,
+      "fg": "fsr3",
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "rtx-3070-ti-laptop",
+      "name": "NVIDIA GeForce RTX 3070 Ti Laptop",
+      "vendor": "NVIDIA",
+      "score": 116,
+      "vram": 8,
+      "rt": 0.9,
+      "fg": "fsr3",
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "rx-6800m",
+      "name": "AMD Radeon RX 6800M (Laptop)",
+      "vendor": "AMD",
+      "score": 112,
+      "vram": 12,
+      "rt": 0.72,
+      "fg": "fsr3",
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "rx-7700s",
+      "name": "AMD Radeon RX 7700S (Laptop)",
+      "vendor": "AMD",
+      "score": 98,
+      "vram": 8,
+      "rt": 0.8,
+      "fg": "fsr3",
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "rx-7600m-xt",
+      "name": "AMD Radeon RX 7600M XT (Laptop)",
+      "vendor": "AMD",
+      "score": 96,
+      "vram": 8,
+      "rt": 0.79,
+      "fg": "fsr3",
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "rtx-2080-super-laptop",
+      "name": "NVIDIA GeForce RTX 2080 Super Laptop",
+      "vendor": "NVIDIA",
+      "score": 88,
+      "vram": 8,
+      "rt": 0.84,
+      "fg": "fsr3",
+      "tier": "Entry-Mid"
+    },
+    {
+      "id": "rx-7600s",
+      "name": "AMD Radeon RX 7600S (Laptop)",
+      "vendor": "AMD",
+      "score": 86,
+      "vram": 8,
+      "rt": 0.78,
+      "fg": "fsr3",
+      "tier": "Entry-Mid"
+    },
+    {
+      "id": "rtx-2070-laptop",
+      "name": "NVIDIA GeForce RTX 2070 Laptop",
+      "vendor": "NVIDIA",
+      "score": 74,
+      "vram": 8,
+      "rt": 0.82,
+      "fg": "fsr3",
+      "tier": "Entry"
+    },
+    {
+      "id": "rtx-3050-6gb-laptop",
+      "name": "NVIDIA GeForce RTX 3050 6GB Laptop",
+      "vendor": "NVIDIA",
+      "score": 62,
+      "vram": 6,
+      "rt": 0.86,
+      "fg": "fsr3",
+      "tier": "Entry"
+    },
+    {
+      "id": "rtx-2060-laptop",
+      "name": "NVIDIA GeForce RTX 2060 Laptop",
+      "vendor": "NVIDIA",
+      "score": 62,
+      "vram": 6,
+      "rt": 0.8,
+      "fg": "fsr3",
+      "tier": "Entry"
+    },
+    {
+      "id": "gtx-1660-ti-laptop",
+      "name": "NVIDIA GeForce GTX 1660 Ti Laptop",
+      "vendor": "NVIDIA",
+      "score": 54,
+      "vram": 6,
+      "rt": 0.55,
+      "fg": "fsr3",
+      "tier": "Entry"
     }
   ],
   "cpus": [
@@ -3177,6 +3307,141 @@
       "cores": 4,
       "threads": 4,
       "tier": "Below Minimum"
+    },
+    {
+      "id": "ultra-9-275hx",
+      "name": "Intel Core Ultra 9 275HX (Laptop)",
+      "vendor": "Intel",
+      "score": 248,
+      "cores": 24,
+      "threads": 24,
+      "tier": "Flagship"
+    },
+    {
+      "id": "r9-8945hx",
+      "name": "AMD Ryzen 9 8945HX (Laptop)",
+      "vendor": "AMD",
+      "score": 238,
+      "cores": 16,
+      "threads": 32,
+      "tier": "Flagship"
+    },
+    {
+      "id": "i9-13980hx",
+      "name": "Intel Core i9-13980HX (Laptop)",
+      "vendor": "Intel",
+      "score": 234,
+      "cores": 24,
+      "threads": 32,
+      "tier": "Flagship"
+    },
+    {
+      "id": "i9-13950hx",
+      "name": "Intel Core i9-13950HX (Laptop)",
+      "vendor": "Intel",
+      "score": 232,
+      "cores": 24,
+      "threads": 32,
+      "tier": "Flagship"
+    },
+    {
+      "id": "ultra-7-255hx",
+      "name": "Intel Core Ultra 7 255HX (Laptop)",
+      "vendor": "Intel",
+      "score": 226,
+      "cores": 20,
+      "threads": 20,
+      "tier": "Flagship"
+    },
+    {
+      "id": "r9-7845hx",
+      "name": "AMD Ryzen 9 7845HX (Laptop)",
+      "vendor": "AMD",
+      "score": 220,
+      "cores": 12,
+      "threads": 24,
+      "tier": "High"
+    },
+    {
+      "id": "r7-7745hx",
+      "name": "AMD Ryzen 7 7745HX (Laptop)",
+      "vendor": "AMD",
+      "score": 204,
+      "cores": 8,
+      "threads": 16,
+      "tier": "High"
+    },
+    {
+      "id": "i9-12900hx",
+      "name": "Intel Core i9-12900HX (Laptop)",
+      "vendor": "Intel",
+      "score": 198,
+      "cores": 16,
+      "threads": 24,
+      "tier": "High"
+    },
+    {
+      "id": "r9-7940hs",
+      "name": "AMD Ryzen 9 7940HS (Laptop)",
+      "vendor": "AMD",
+      "score": 198,
+      "cores": 8,
+      "threads": 16,
+      "tier": "High"
+    },
+    {
+      "id": "i9-12900h",
+      "name": "Intel Core i9-12900H (Laptop)",
+      "vendor": "Intel",
+      "score": 184,
+      "cores": 14,
+      "threads": 20,
+      "tier": "Mid-High"
+    },
+    {
+      "id": "ultra-5-225h",
+      "name": "Intel Core Ultra 5 225H (Laptop)",
+      "vendor": "Intel",
+      "score": 184,
+      "cores": 14,
+      "threads": 14,
+      "tier": "Mid-High"
+    },
+    {
+      "id": "i7-13620h",
+      "name": "Intel Core i7-13620H (Laptop)",
+      "vendor": "Intel",
+      "score": 174,
+      "cores": 10,
+      "threads": 16,
+      "tier": "Mid-High"
+    },
+    {
+      "id": "i7-12650h",
+      "name": "Intel Core i7-12650H (Laptop)",
+      "vendor": "Intel",
+      "score": 166,
+      "cores": 10,
+      "threads": 16,
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "r9-6900hx",
+      "name": "AMD Ryzen 9 6900HX (Laptop)",
+      "vendor": "AMD",
+      "score": 164,
+      "cores": 8,
+      "threads": 16,
+      "tier": "Mid-Range"
+    },
+    {
+      "id": "r9-5900hx",
+      "name": "AMD Ryzen 9 5900HX (Laptop)",
+      "vendor": "AMD",
+      "score": 154,
+      "cores": 8,
+      "threads": 16,
+      "tier": "Mid-Range"
     }
   ]
 }
