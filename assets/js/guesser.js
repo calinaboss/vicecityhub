@@ -76,8 +76,40 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const videoWrapEl = document.getElementById('geo-video-wrap');
   const video360El = document.getElementById('geo-video-360');
+  const stageLoaderEl = document.getElementById('geo-stage-loader');
   const panoViewerEl = document.getElementById('geo-pano-viewer');
   const singleImgEl = document.getElementById('geo-single-img');
+
+  const preloadedBlobs = new Map();
+  const preloadingUrls = new Set();
+
+  function getSpotVideoUrl(spot) {
+    if (!spot) return '';
+    return spot.videoUrl || (/\.mp4|\.webm|\/api\/media/i.test(spot.imageUrl || '') ? spot.imageUrl : '');
+  }
+
+  function preloadSpotVideo(spot) {
+    const url = getSpotVideoUrl(spot);
+    if (!url || preloadedBlobs.has(url) || preloadingUrls.has(url)) return;
+    preloadingUrls.add(url);
+    fetch(url)
+      .then(res => res.ok ? res.blob() : null)
+      .then(blob => {
+        preloadingUrls.delete(url);
+        if (!blob) return;
+        const objUrl = URL.createObjectURL(blob);
+        preloadedBlobs.set(url, objUrl);
+        if (preloadedBlobs.size > 4) {
+          const oldestKey = preloadedBlobs.keys().next().value;
+          const oldestVal = preloadedBlobs.get(oldestKey);
+          if (oldestVal) URL.revokeObjectURL(oldestVal);
+          preloadedBlobs.delete(oldestKey);
+        }
+      })
+      .catch(() => {
+        preloadingUrls.delete(url);
+      });
+  }
 
   let vidDuration = 0;
   let vidTime = 0;
@@ -506,6 +538,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     sessionSpots = buildSessionSpots(mode);
     roundIndex = 0;
+    preloadSpotVideo(sessionSpots[0]);
+    preloadSpotVideo(sessionSpots[1]);
     totalScore = 0;
     roundHistory = [];
     loadRound();
@@ -653,6 +687,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (hudStreak) hudStreak.textContent = `${getDailyStreak()} days`;
 
     initStreetView(spot);
+    if (sessionSpots[roundIndex + 1]) preloadSpotVideo(sessionSpots[roundIndex + 1]);
+    if (sessionSpots[roundIndex + 2]) preloadSpotVideo(sessionSpots[roundIndex + 2]);
 
     if (photoCredit) {
       const u = spot.username || 'vicecityhub';
@@ -1023,6 +1059,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     video360El.addEventListener('loadeddata', () => {
       video360El.removeAttribute('poster');
+      video360El.classList.add('is-ready');
+      if (stageLoaderEl) stageLoaderEl.classList.add('is-hidden');
     });
   }
 
@@ -1051,11 +1089,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function initStreetView(spot) {
     destroyPano();
-    const resolvedVideo = spot.videoUrl || (/\.mp4|\.webm|\/api\/media/i.test(spot.imageUrl || '') ? spot.imageUrl : '');
+    const resolvedVideo = getSpotVideoUrl(spot);
     if (resolvedVideo && videoWrapEl && video360El) {
       if (panoViewerEl) panoViewerEl.style.display = 'none';
       if (singleImgEl) singleImgEl.style.display = 'none';
       videoWrapEl.style.display = 'block';
+      video360El.classList.remove('is-ready');
+      video360El.removeAttribute('poster');
+      if (stageLoaderEl) stageLoaderEl.classList.remove('is-hidden');
       vidDuration = 0;
       vidTime = 0.04;
       vidAppliedTime = -1;
@@ -1066,7 +1107,6 @@ document.addEventListener('DOMContentLoaded', () => {
       video360El.style.transformOrigin = '50% 50%';
       video360El.style.transform = 'scale(1)';
       video360El.preload = 'auto';
-      if (spot.imageUrl && spot.imageUrl !== resolvedVideo) video360El.poster = spot.imageUrl;
       video360El.onloadedmetadata = () => {
         vidDuration = video360El.duration || 4;
         vidTime = 0.04;
@@ -1085,7 +1125,8 @@ document.addEventListener('DOMContentLoaded', () => {
           flushVideoSeek();
         }
       };
-      video360El.src = resolvedVideo;
+      const blobUrl = preloadedBlobs.get(resolvedVideo);
+      video360El.src = blobUrl || resolvedVideo;
       video360El.load();
       return;
     }

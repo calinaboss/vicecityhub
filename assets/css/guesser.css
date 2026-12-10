@@ -2367,3 +2367,42 @@ body.geo-playing #vch-promo-toast {
   color: #ffffff;
   text-decoration: underline;
 }
+
+.geo-video-360 {
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.geo-video-360.is-ready {
+  opacity: 1;
+}
+
+.geo-stage-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: #0a0d13;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 0.18s ease;
+}
+
+.geo-stage-loader.is-hidden {
+  opacity: 0;
+}
+
+.geo-stage-spinner {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.14);
+  border-top-color: #ff2a85;
+  animation: geoSpin 0.7s linear infinite;
+}
+
+@keyframes geoSpin {
+  to { transform: rotate(360deg); }
+}
