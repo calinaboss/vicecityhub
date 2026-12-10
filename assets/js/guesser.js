@@ -1469,11 +1469,11 @@ document.addEventListener('DOMContentLoaded', () => {
   let selectedRating = 0;
 
   function openFeedbackModal() {
-    if (fbModal) fbModal.classList.add('open');
+    if (fbModal) fbModal.classList.add('active');
   }
 
   function closeFeedbackModal() {
-    if (fbModal) fbModal.classList.remove('open');
+    if (fbModal) fbModal.classList.remove('active');
   }
 
   if (btnOpenFb) btnOpenFb.addEventListener('click', openFeedbackModal);

@@ -2023,7 +2023,8 @@ body.geo-playing #vch-promo-toast {
   padding: 16px;
 }
 
-.geo-modal-backdrop.active {
+.geo-modal-backdrop.active,
+.geo-modal-backdrop.open {
   display: flex;
 }
 
