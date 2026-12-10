@@ -481,6 +481,16 @@
       "tier": "Entry"
     },
     {
+      "id": "rtx-2060-12gb",
+      "name": "NVIDIA GeForce RTX 2060 12GB",
+      "vendor": "NVIDIA",
+      "score": 84,
+      "vram": 12,
+      "rt": 0.81,
+      "fg": "fsr3",
+      "tier": "Entry"
+    },
+    {
       "id": "rtx-2060",
       "name": "NVIDIA GeForce RTX 2060 6GB",
       "vendor": "NVIDIA",
