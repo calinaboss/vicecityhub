@@ -2813,6 +2813,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const allPromos = [
       {
+        key: 'guesser',
+        skip: /\/guesser/.test(p),
+        icon: '<i class="fa-solid fa-earth-americas" style="color:#ff2a85;"></i>',
+        title: 'Play GTA 6 Guesser (360° Leonida)',
+        desc: 'Explore real GTA 6 locations, pin the map, and climb the Global Leaderboard.',
+        cta: 'Play GTA 6 Guesser',
+        href: '/guesser',
+        ext: false
+      },
+      {
         key: 'discord',
         skip: /\/(submit-discord|discords)/.test(p),
         icon: '<i class="fa-brands fa-discord" style="color:#5865F2;"></i>',
