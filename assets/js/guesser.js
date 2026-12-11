@@ -929,13 +929,13 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   async function loadLeaderboard(forceRefresh = false) {
-    const cacheKey = 'vch_guesser_lb_v1';
+    const cacheKey = 'vch_guesser_lb_v2';
     if (!forceRefresh) {
       try {
         const raw = sessionStorage.getItem(cacheKey);
         if (raw) {
           const cached = JSON.parse(raw);
-          if (cached && cached.ts && Date.now() - cached.ts < 120000 && cached.data) {
+          if (cached && cached.ts && Date.now() - cached.ts < 30000 && cached.data) {
             leaderboardData = cached.data;
             renderLeaderboard();
             return;
@@ -944,7 +944,8 @@ document.addEventListener('DOMContentLoaded', () => {
       } catch (e) {}
     }
     try {
-      const res = await fetch('/api/guesser?action=leaderboard');
+      const bucket = forceRefresh ? `_r=${Date.now()}` : `_b=${Math.floor(Date.now() / 60000)}`;
+      const res = await fetch(`/api/guesser?action=leaderboard&${bucket}`, { cache: 'no-store' });
       if (res.ok) {
         leaderboardData = await res.json();
         try {

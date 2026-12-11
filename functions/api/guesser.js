@@ -224,29 +224,35 @@ export async function onRequest(context) {
            LIMIT 500`
         );
 
+        const safeLbAvatar = (u) => {
+          const v = normalizeAvatar(u);
+          if (v.startsWith('data:') && v.length > 4000) return '/assets/brand/favicon-64x64.webp';
+          return v;
+        };
+
         return jsonResponse({
           dayKey,
           daily: (dailyRows || []).map(r => ({
             username: r.username,
             score: Number(r.score) || 0,
             avgDistanceM: Number(r.avgDistanceM) || 0,
-            avatarUrl: normalizeAvatar(r.avatarUrl)
+            avatarUrl: safeLbAvatar(r.avatarUrl)
           })),
           allTime: (allTimeRows || []).map(r => ({
             username: r.username,
             bestScore: Number(r.bestScore) || 0,
             totalScore: Number(r.totalScore) || 0,
             gamesPlayed: Number(r.gamesPlayed) || 0,
-            avatarUrl: normalizeAvatar(r.avatarUrl)
+            avatarUrl: safeLbAvatar(r.avatarUrl)
           })),
           contributors: (contributorRows || []).map(r => ({
             username: r.username,
             spotsCount: Number(r.spotsCount) || 0,
-            avatarUrl: normalizeAvatar(r.avatarUrl)
+            avatarUrl: safeLbAvatar(r.avatarUrl)
           }))
         }, 200, {
           ...SEC_HEADERS,
-          'Cache-Control': 'public, max-age=60, s-maxage=120, stale-while-revalidate=300'
+          'Cache-Control': 'public, max-age=30, s-maxage=60, stale-while-revalidate=60'
         });
       }
 
