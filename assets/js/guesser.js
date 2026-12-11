@@ -24,6 +24,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let dragStartY = 0;
   let panStartX = 0;
   let panStartY = 0;
+  let clearMapPointers = () => {};
 
   let pickerCoords = null;
   let uploadedImageUrl = '';
@@ -723,6 +724,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
+    clearMapPointers();
     clearPinsAndLine();
     resetMapView();
     if (roundResultBox) roundResultBox.classList.remove('visible');
@@ -1337,9 +1339,26 @@ document.addEventListener('DOMContentLoaded', () => {
       setMapZoom(mapZoom * factor, ax, ay);
     }, { passive: false });
 
+    clearMapPointers = () => {
+      activeMapPointers.clear();
+      isDragging = false;
+      dragMoved = false;
+      pinchUsed = false;
+    };
+
+    window.addEventListener('blur', clearMapPointers);
+
     mapViewport.addEventListener('pointerdown', (e) => {
       if (e.target && e.target.closest && e.target.closest('button')) return;
-      activeMapPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      const now = Date.now();
+      if (e.pointerType === 'mouse') {
+        activeMapPointers.clear();
+      } else {
+        for (const [id, pt] of activeMapPointers.entries()) {
+          if (now - pt.ts > 8000) activeMapPointers.delete(id);
+        }
+      }
+      activeMapPointers.set(e.pointerId, { x: e.clientX, y: e.clientY, ts: now });
       try { mapViewport.setPointerCapture(e.pointerId); } catch (err) {}
 
       if (activeMapPointers.size === 1) {
@@ -1364,7 +1383,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     mapViewport.addEventListener('pointermove', (e) => {
       if (!activeMapPointers.has(e.pointerId)) return;
-      activeMapPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      activeMapPointers.set(e.pointerId, { x: e.clientX, y: e.clientY, ts: Date.now() });
 
       if (activeMapPointers.size === 2) {
         const m = getPinchMetrics();
@@ -1427,10 +1446,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     mapViewport.addEventListener('pointerup', (e) => handleMapPointerEnd(e, false));
     mapViewport.addEventListener('pointercancel', (e) => handleMapPointerEnd(e, true));
+    mapViewport.addEventListener('lostpointercapture', (e) => {
+      if (activeMapPointers.has(e.pointerId)) handleMapPointerEnd(e, true);
+    });
   }
 
   function toggleFullscreenMap(forceState) {
     if (!minimapDock) return;
+    clearMapPointers();
     const next = typeof forceState === 'boolean' ? forceState : !minimapDock.classList.contains('fullscreen');
     minimapDock.classList.toggle('fullscreen', next);
     if (btnMapFullscreen) {
