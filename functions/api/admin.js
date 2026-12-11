@@ -103,12 +103,18 @@ export async function onRequest(context) {
          LIMIT 50`
       );
 
+      const { rows: usersCountRows } = await runTursoSql(
+        env,
+        'SELECT COUNT(*) AS cnt FROM users'
+      ).catch(() => ({ rows: [] }));
+      const totalUsersCount = Number(usersCountRows[0]?.cnt || 0);
+
       const { rows: users } = await runTursoSql(
         env,
         `SELECT id, username, email, role, avatar_url, followers_count, is_banned, created_at
          FROM users
          ORDER BY created_at DESC
-         LIMIT 100`
+         LIMIT 2000`
       );
 
       const { rows: tickets } = await runTursoSql(
@@ -180,6 +186,7 @@ export async function onRequest(context) {
         pendingDiscords: pendingDiscords || [],
         approvedDiscords: approvedDiscords || [],
         users: users || [],
+        totalUsersCount: totalUsersCount || (users ? users.length : 0),
         tutorials: (approvedTutorials || []).map(formatTutorialRow),
         pendingTutorials: (pendingTutorials || []).map(formatTutorialRow),
         approvedTutorials: (approvedTutorials || []).map(formatTutorialRow),

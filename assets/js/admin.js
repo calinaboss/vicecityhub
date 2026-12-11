@@ -19,6 +19,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const userSearchInput = document.getElementById('admin-user-search');
 
       let cachedUsers = [];
+      let totalUsersCount = 0;
 
       function showToast(msg) {
         const toast = document.getElementById('toast-notification');
@@ -200,7 +201,7 @@ document.addEventListener('DOMContentLoaded', () => {
       function renderUsersList() {
         const q = (userSearchInput?.value || '').trim().toLowerCase();
         const filtered = cachedUsers.filter(u => !q || (u.username || '').toLowerCase().includes(q) || (u.email || '').toLowerCase().includes(q));
-        document.getElementById('count-all-users').textContent = cachedUsers.length;
+        document.getElementById('count-all-users').textContent = (totalUsersCount || cachedUsers.length).toLocaleString();
 
         if (filtered.length === 0) {
           usersList.innerHTML = `<div class="empty-feed-state" style="padding: 20px 0;"><p style="color: var(--text-muted); font-size: 0.85rem;">No matching user profiles.</p></div>`;
@@ -441,6 +442,7 @@ document.addEventListener('DOMContentLoaded', () => {
           renderDiscords(data.pendingDiscords || [], data.approvedDiscords || []);
           renderAllPosts(data.allPosts || []);
           cachedUsers = data.users || [];
+          totalUsersCount = Number(data.totalUsersCount || cachedUsers.length);
           renderUsersList();
           renderReports(data.reports || []);
           renderTickets(data.tickets || []);
