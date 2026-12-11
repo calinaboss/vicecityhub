@@ -8,7 +8,8 @@ import {
   ensureTursoSchema,
   checkRateLimit,
   getAuthenticatedUser,
-  sanitizePlainText
+  sanitizePlainText,
+  sanitizeExternalUrl
 } from './_turso.js';
 
 function formatTutorialRow(r) {

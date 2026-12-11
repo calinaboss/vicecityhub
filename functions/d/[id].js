@@ -70,8 +70,9 @@ function safeJsonLd(obj) {
 function normalizeAssetUrl(url, fallback) {
   const raw = (url || '').trim();
   if (!raw) return fallback;
-  if (/^(https?:|data:|\/)/i.test(raw)) return raw;
-  return `/${raw}`;
+  if (/^(https?:|\/)/i.test(raw)) return raw;
+  if (/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(raw)) return raw;
+  return fallback;
 }
 
 export async function onRequest(context) {

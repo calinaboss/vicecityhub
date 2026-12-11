@@ -21,7 +21,6 @@ function checkAllowedOrigin(origin) {
       if (host === 'vicecityhub.eu' || host.endsWith('.vicecityhub.eu')) return true;
       if (host === 'vicecityhub.pages.dev' || host.endsWith('.vicecityhub.pages.dev')) return true;
     }
-    if (parsed.protocol === 'http:' && (host === 'localhost' || host === '127.0.0.1')) return true;
   } catch (e) {
     return false;
   }
@@ -31,6 +30,10 @@ function checkAllowedOrigin(origin) {
 export async function onRequest(context) {
   const { request } = context;
   const reqUrl = new URL(request.url);
+
+  if (/^\/(\.git|\.env)/i.test(reqUrl.pathname)) {
+    return new Response('Not Found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+  }
 
   const origin = request.headers.get('Origin') || '';
   const isAllowedOrigin = checkAllowedOrigin(origin);
@@ -74,7 +77,12 @@ export async function onRequest(context) {
   }
 
   const normPath = reqUrl.pathname.toLowerCase().replace(/\/+$/, '');
-  if (normPath === '/admin' || normPath === '/admin.html') {
+  if (
+    normPath === '/admin' ||
+    normPath === '/admin.html' ||
+    normPath === '/guesser-admin' ||
+    normPath === '/guesser-admin.html'
+  ) {
     const authUser = await getAuthenticatedUser(request, context.env);
     const isAdminEmail = Boolean(
       authUser &&

@@ -91,12 +91,11 @@ export async function onRequest(context) {
       await ensureTursoSchema(env);
     }
 
-    const allowed = await checkRateLimit(env, `auth_${ipHash}`, 20, 60000);
-    if (!allowed) {
-      return jsonResponse({ error: 'Too many authentication attempts. Please wait 1 minute.' }, 429);
-    }
-
     if (request.method === 'GET' && action === 'me') {
+      const meAllowed = await checkRateLimit(env, `auth_me_${ipHash}`, 60, 60000, false);
+      if (!meAllowed) {
+        return jsonResponse({ error: 'Too many requests. Please wait a moment.' }, 429);
+      }
       const user = await getAuthenticatedUser(request, env);
       if (!user) {
         return jsonResponse({ authenticated: false });
@@ -116,6 +115,11 @@ export async function onRequest(context) {
     }
 
     if (request.method === 'POST' && (action === 'login' || action === 'register')) {
+      const writeAllowed = await checkRateLimit(env, `auth_write_${ipHash}`, 10, 60000);
+      if (!writeAllowed) {
+        return jsonResponse({ error: 'Too many authentication attempts. Please wait 1 minute.' }, 429);
+      }
+
       let body;
       try {
         body = await request.json();
@@ -164,7 +168,7 @@ export async function onRequest(context) {
 
         const userId = generateUuid();
         const pwHash = await hashPassword(password);
-        const role = (env.ADMIN_EMAIL && email === env.ADMIN_EMAIL.trim().toLowerCase()) ? 'admin' : 'user';
+        const role = 'user';
 
         await runTursoSql(
           env,
@@ -193,6 +197,12 @@ export async function onRequest(context) {
       }
 
       if (action === 'login') {
+        const acctHash = await sha256Hex(email);
+        const acctAllowed = await checkRateLimit(env, `auth_acct_${acctHash}`, 10, 900000);
+        if (!acctAllowed) {
+          return jsonResponse({ error: 'Too many login attempts for this account. Please wait 15 minutes.' }, 429);
+        }
+
         const { rows } = await runTursoSql(
           env,
           'SELECT id, username, email, password_hash, role, avatar_url, banner_color, is_banned FROM users WHERE LOWER(email) = ? OR LOWER(username) = LOWER(?) LIMIT 1',

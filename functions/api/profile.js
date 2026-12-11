@@ -111,10 +111,10 @@ export async function onRequest(context) {
           env,
           `SELECT id, category, subject, message, status, created_at
            FROM support_tickets
-           WHERE (user_id = ? OR LOWER(email) = LOWER(?)) AND status = 'open'
+           WHERE user_id = ? AND status = 'open'
            ORDER BY created_at DESC
            LIMIT 30`,
-          [viewer.id, viewer.email]
+          [viewer.id]
         );
 
         const ticketIds = tickets.map(t => t.id);
@@ -493,9 +493,9 @@ export async function onRequest(context) {
         const { rows: tRows } = await runTursoSql(
           env,
           `SELECT id, user_id, email, status FROM support_tickets
-           WHERE id = ? AND (user_id = ? OR LOWER(email) = LOWER(?))
+           WHERE id = ? AND user_id = ?
            LIMIT 1`,
-          [ticketId, viewer.id, viewer.email]
+          [ticketId, viewer.id]
         );
         if (tRows.length === 0) {
           return jsonResponse({ error: 'Ticket not found or closed.' }, 404);
@@ -530,9 +530,9 @@ export async function onRequest(context) {
         const { rows: tRows } = await runTursoSql(
           env,
           `SELECT id FROM support_tickets
-           WHERE id = ? AND (user_id = ? OR LOWER(email) = LOWER(?))
+           WHERE id = ? AND user_id = ?
            LIMIT 1`,
-          [ticketId, viewer.id, viewer.email]
+          [ticketId, viewer.id]
         );
         if (tRows.length === 0) {
           return jsonResponse({ error: 'Ticket not found.' }, 404);
