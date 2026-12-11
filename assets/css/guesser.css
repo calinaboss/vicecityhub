@@ -441,6 +441,8 @@ body.geo-playing {
   overflow: hidden !important;
   height: 100dvh !important;
   padding-left: 0 !important;
+  overscroll-behavior: none !important;
+  touch-action: none;
 }
 
 body.geo-playing .desktop-left-rail,
@@ -462,6 +464,9 @@ body.geo-playing #vch-promo-toast {
   z-index: 50;
   background: #070a0f;
   overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 .geo-mobile-map-fab {
@@ -900,9 +905,6 @@ body.geo-playing #vch-promo-toast {
 @keyframes geoTimerPulse {
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.05); }
-}
-  border-radius: 999px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 }
 
 .geo-hud-chip {
@@ -2159,6 +2161,22 @@ body.geo-playing #vch-promo-toast {
     left: 12px !important;
     right: 12px !important;
     bottom: max(12px, env(safe-area-inset-bottom)) !important;
+  }
+  .geo-map-ctrl-btn {
+    width: 38px;
+    height: 38px;
+    font-size: 0.92rem;
+  }
+  .geo-map-controls {
+    gap: 8px;
+  }
+  .geo-btn-back-photo {
+    height: 38px;
+    padding: 0 14px;
+    font-size: 0.82rem;
+  }
+  #geo-map-pin-size {
+    display: none;
   }
   .geo-minimap-dock.result-view {
     width: calc(100vw - 24px) !important;

@@ -82,6 +82,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const preloadedBlobs = new Map();
   const preloadingUrls = new Set();
+  const isInAppOrIOS = /iPad|iPhone|iPod|Twitter|X\/|FBAN|FBAV|Instagram|TikTok|BytedanceWebview/i.test(navigator.userAgent || '');
 
   function getSpotVideoUrl(spot) {
     if (!spot) return '';
@@ -89,6 +90,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function preloadSpotVideo(spot) {
+    if (isInAppOrIOS) return;
     const url = getSpotVideoUrl(spot);
     if (!url || preloadedBlobs.has(url) || preloadingUrls.has(url)) return;
     preloadingUrls.add(url);
@@ -118,9 +120,11 @@ document.addEventListener('DOMContentLoaded', () => {
   let vidOriginX = 50;
   let vidOriginY = 50;
   let vidDragging = false;
+  let vidPointerId = null;
   let vidLastX = 0;
   let vidVel = 0;
   let vidRaf = null;
+  let currentSpotDirectUrl = '';
   const btnSkipRound = document.getElementById('geo-skip-round');
   const btnEndGame = document.getElementById('geo-end-game');
   const btnPlayAgain = document.getElementById('geo-play-again');
@@ -1057,16 +1061,28 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  function revealStageVideo() {
+    if (!video360El) return;
+    video360El.removeAttribute('poster');
+    video360El.classList.add('is-ready');
+    if (stageLoaderEl) stageLoaderEl.classList.add('is-hidden');
+  }
+
   if (video360El) {
     video360El.addEventListener('seeked', () => {
+      revealStageVideo();
       if (vidDuration && Math.abs(vidTime - vidAppliedTime) > 0.004) {
         flushVideoSeek();
       }
     });
-    video360El.addEventListener('loadeddata', () => {
-      video360El.removeAttribute('poster');
-      video360El.classList.add('is-ready');
-      if (stageLoaderEl) stageLoaderEl.classList.add('is-hidden');
+    video360El.addEventListener('loadeddata', revealStageVideo);
+    video360El.addEventListener('canplay', revealStageVideo);
+    video360El.addEventListener('playing', revealStageVideo);
+    video360El.addEventListener('error', () => {
+      if (currentSpotDirectUrl && video360El.src && video360El.src.startsWith('blob:')) {
+        video360El.src = currentSpotDirectUrl;
+        video360El.load();
+      }
     });
   }
 
@@ -1112,7 +1128,12 @@ document.addEventListener('DOMContentLoaded', () => {
       vidVel = 0;
       video360El.style.transformOrigin = '50% 50%';
       video360El.style.transform = 'scale(1)';
+      video360El.muted = true;
+      video360El.playsInline = true;
+      video360El.setAttribute('playsinline', '');
+      video360El.setAttribute('webkit-playsinline', 'true');
       video360El.preload = 'auto';
+      currentSpotDirectUrl = resolvedVideo;
       video360El.onloadedmetadata = () => {
         vidDuration = video360El.duration || 4;
         vidTime = 0.04;
@@ -1122,16 +1143,19 @@ document.addEventListener('DOMContentLoaded', () => {
           p.then(() => {
             video360El.pause();
             flushVideoSeek();
+            revealStageVideo();
           }).catch(() => {
             video360El.pause();
             flushVideoSeek();
+            revealStageVideo();
           });
         } else {
           video360El.pause();
           flushVideoSeek();
+          revealStageVideo();
         }
       };
-      const blobUrl = preloadedBlobs.get(resolvedVideo);
+      const blobUrl = isInAppOrIOS ? '' : preloadedBlobs.get(resolvedVideo);
       video360El.src = blobUrl || resolvedVideo;
       video360El.load();
       return;
@@ -1166,17 +1190,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (videoWrapEl && video360El) {
     videoWrapEl.addEventListener('pointerdown', (e) => {
-      if (!vidDuration) return;
+      if (video360El.readyState < 2) {
+        const up = video360El.play();
+        if (up && typeof up.then === 'function') {
+          up.then(() => { video360El.pause(); revealStageVideo(); }).catch(() => {});
+        }
+      }
+      if (!vidDuration || vidDragging) return;
       vidDragging = true;
+      vidPointerId = e.pointerId;
       vidVel = 0;
       vidLastX = e.clientX;
       videoWrapEl.classList.add('dragging');
-      videoWrapEl.setPointerCapture(e.pointerId);
+      try { videoWrapEl.setPointerCapture(e.pointerId); } catch (err) {}
       ensureVideoLoop();
     });
 
     videoWrapEl.addEventListener('pointermove', (e) => {
-      if (!vidDragging || !vidDuration) return;
+      if (!vidDragging || e.pointerId !== vidPointerId || !vidDuration) return;
       const dx = e.clientX - vidLastX;
       vidLastX = e.clientX;
       const w = videoWrapEl.clientWidth || 1000;
@@ -1186,9 +1217,10 @@ document.addEventListener('DOMContentLoaded', () => {
       ensureVideoLoop();
     });
 
-    const endVidDrag = () => {
-      if (!vidDragging) return;
+    const endVidDrag = (e) => {
+      if (!vidDragging || (e && e.pointerId !== vidPointerId)) return;
       vidDragging = false;
+      vidPointerId = null;
       videoWrapEl.classList.remove('dragging');
       ensureVideoLoop();
     };
@@ -1277,6 +1309,24 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (mapViewport) {
+    const activeMapPointers = new Map();
+    let pinchStartDist = 0;
+    let pinchStartZoom = 1;
+    let pinchPrevMidX = 0;
+    let pinchPrevMidY = 0;
+    let pinchUsed = false;
+
+    function getPinchMetrics() {
+      const pts = Array.from(activeMapPointers.values());
+      const dx = pts[1].x - pts[0].x;
+      const dy = pts[1].y - pts[0].y;
+      return {
+        dist: Math.hypot(dx, dy),
+        midX: (pts[0].x + pts[1].x) / 2,
+        midY: (pts[0].y + pts[1].y) / 2
+      };
+    }
+
     mapViewport.addEventListener('wheel', (e) => {
       e.preventDefault();
       const rect = mapViewport.getBoundingClientRect();
@@ -1287,44 +1337,95 @@ document.addEventListener('DOMContentLoaded', () => {
     }, { passive: false });
 
     mapViewport.addEventListener('pointerdown', (e) => {
-      isDragging = true;
-      dragMoved = false;
-      dragStartX = e.clientX;
-      dragStartY = e.clientY;
-      panStartX = mapPanX;
-      panStartY = mapPanY;
-      mapViewport.setPointerCapture(e.pointerId);
+      if (e.target && e.target.closest && e.target.closest('button')) return;
+      activeMapPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      try { mapViewport.setPointerCapture(e.pointerId); } catch (err) {}
+
+      if (activeMapPointers.size === 1) {
+        isDragging = true;
+        dragMoved = false;
+        pinchUsed = false;
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+        panStartX = mapPanX;
+        panStartY = mapPanY;
+      } else if (activeMapPointers.size === 2) {
+        isDragging = false;
+        dragMoved = true;
+        pinchUsed = true;
+        const m = getPinchMetrics();
+        pinchStartDist = Math.max(10, m.dist);
+        pinchStartZoom = mapZoom;
+        pinchPrevMidX = m.midX;
+        pinchPrevMidY = m.midY;
+      }
     });
 
     mapViewport.addEventListener('pointermove', (e) => {
-      if (!isDragging) return;
+      if (!activeMapPointers.has(e.pointerId)) return;
+      activeMapPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (activeMapPointers.size === 2) {
+        const m = getPinchMetrics();
+        const rect = mapViewport.getBoundingClientRect();
+        const ax = m.midX - rect.left;
+        const ay = m.midY - rect.top;
+        mapPanX += (m.midX - pinchPrevMidX);
+        mapPanY += (m.midY - pinchPrevMidY);
+        pinchPrevMidX = m.midX;
+        pinchPrevMidY = m.midY;
+        const nextZoom = pinchStartZoom * (m.dist / pinchStartDist);
+        setMapZoom(nextZoom, ax, ay);
+        return;
+      }
+
+      if (!isDragging || activeMapPointers.size !== 1) return;
       const dx = e.clientX - dragStartX;
       const dy = e.clientY - dragStartY;
-      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) dragMoved = true;
-      if (mapZoom > 1) {
-        mapPanX = panStartX + dx;
-        mapPanY = panStartY + dy;
-        applyMapTransform();
-      }
+      const threshold = e.pointerType === 'touch' ? 9 : 4;
+      if (Math.abs(dx) > threshold || Math.abs(dy) > threshold) dragMoved = true;
+      mapPanX = panStartX + dx;
+      mapPanY = panStartY + dy;
+      applyMapTransform();
     });
 
-    mapViewport.addEventListener('pointerup', (e) => {
-      if (!isDragging) return;
-      isDragging = false;
-      if (!dragMoved && !roundLocked && mapCanvas) {
-        const rect = mapCanvas.getBoundingClientRect();
-        const xPct = ((e.clientX - rect.left) / rect.width) * 100;
-        const yPct = ((e.clientY - rect.top) / rect.height) * 100;
-        if (xPct >= 0 && xPct <= 100 && yPct >= 0 && yPct <= 100) {
-          currentGuess = { x: xPct, y: yPct };
-          placePin(pinGuess, xPct, yPct);
-          if (guessBtn) {
-            guessBtn.disabled = false;
-            guessBtn.innerHTML = '<i class="fa-solid fa-check"></i> Lock In Guess';
+    const handleMapPointerEnd = (e, cancelled) => {
+      if (!activeMapPointers.has(e.pointerId)) return;
+      activeMapPointers.delete(e.pointerId);
+
+      if (activeMapPointers.size === 1) {
+        const remaining = Array.from(activeMapPointers.values())[0];
+        isDragging = true;
+        dragMoved = true;
+        dragStartX = remaining.x;
+        dragStartY = remaining.y;
+        panStartX = mapPanX;
+        panStartY = mapPanY;
+        return;
+      }
+
+      if (activeMapPointers.size === 0) {
+        const wasTap = !cancelled && !dragMoved && !pinchUsed;
+        isDragging = false;
+        pinchUsed = false;
+        if (wasTap && !roundLocked && mapCanvas) {
+          const rect = mapCanvas.getBoundingClientRect();
+          const xPct = ((e.clientX - rect.left) / rect.width) * 100;
+          const yPct = ((e.clientY - rect.top) / rect.height) * 100;
+          if (xPct >= 0 && xPct <= 100 && yPct >= 0 && yPct <= 100) {
+            currentGuess = { x: xPct, y: yPct };
+            placePin(pinGuess, xPct, yPct);
+            if (guessBtn) {
+              guessBtn.disabled = false;
+              guessBtn.innerHTML = '<i class="fa-solid fa-check"></i> Lock In Guess';
+            }
           }
         }
       }
-    });
+    };
+
+    mapViewport.addEventListener('pointerup', (e) => handleMapPointerEnd(e, false));
+    mapViewport.addEventListener('pointercancel', (e) => handleMapPointerEnd(e, true));
   }
 
   function toggleFullscreenMap(forceState) {
@@ -1336,7 +1437,11 @@ document.addEventListener('DOMContentLoaded', () => {
       btnMapFullscreen.innerHTML = next ? '<i class="fa-solid fa-compress"></i>' : '<i class="fa-solid fa-expand"></i>';
     }
     setTimeout(() => {
-      resetMapView();
+      if (next && mapZoom > getMinMapZoom() + 0.08) {
+        applyMapTransform();
+      } else {
+        resetMapView();
+      }
     }, 60);
   }
 
