@@ -79,3 +79,9 @@
 
 /assets/images/guesser/videos/*
   Cache-Control: public, max-age=2592000, immutable
+
+/login
+  X-Robots-Tag: noindex, nofollow
+
+/login.html
+  X-Robots-Tag: noindex, nofollow
