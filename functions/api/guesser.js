@@ -192,7 +192,7 @@ export async function onRequest(context) {
            LEFT JOIN users u ON u.id = s.user_id
            WHERE s.mode = 'daily' AND s.day_key = ?
            ORDER BY s.score DESC, s.avg_distance_m ASC, s.created_at ASC
-           LIMIT 25`,
+           LIMIT 1000`,
           [dayKey]
         );
 
@@ -208,7 +208,7 @@ export async function onRequest(context) {
            WHERE s.mode = 'daily'
            GROUP BY s.user_id, s.username
            ORDER BY bestScore DESC, totalScore DESC
-           LIMIT 25`
+           LIMIT 1000`
         );
 
         const { rows: contributorRows } = await runTursoSql(
@@ -221,7 +221,7 @@ export async function onRequest(context) {
            WHERE g.status = 'approved' AND g.username != ''
            GROUP BY g.username
            ORDER BY spotsCount DESC
-           LIMIT 15`
+           LIMIT 500`
         );
 
         return jsonResponse({

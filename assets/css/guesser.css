@@ -1603,6 +1603,37 @@ body.geo-playing #vch-promo-toast {
   margin: 0;
 }
 
+.geo-lb-scroll-wrap {
+  max-height: 460px;
+  overflow-y: auto;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  background: rgba(22, 27, 34, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 42, 133, 0.55) rgba(13, 17, 23, 0.6);
+}
+
+.geo-lb-scroll-wrap::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.geo-lb-scroll-wrap::-webkit-scrollbar-track {
+  background: rgba(13, 17, 23, 0.6);
+  border-radius: 999px;
+}
+
+.geo-lb-scroll-wrap::-webkit-scrollbar-thumb {
+  background: rgba(255, 42, 133, 0.55);
+  border-radius: 999px;
+}
+
+.geo-lb-scroll-wrap::-webkit-scrollbar-thumb:hover {
+  background: #ff2a85;
+}
+
 .geo-lb-table {
   width: 100%;
   border-collapse: collapse;
@@ -1617,6 +1648,11 @@ body.geo-playing #vch-promo-toast {
 }
 
 .geo-lb-table th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #141922;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
   color: var(--text-dim);
   font-size: 0.72rem;
   text-transform: uppercase;
