@@ -3,7 +3,7 @@
 /clips.html /                           301
 /vicecityhub.eu   /                     301
 /vicecityhub.eu/* /:splat               301
-/map        https://map.vicecityhub.eu  302
-/map.html   https://map.vicecityhub.eu  302
+/map        https://map.vicecityhub.eu  301
+/map.html   https://map.vicecityhub.eu  301
 /403        /403.html                   200
 /sitemap.xml /api/sitemap               200
