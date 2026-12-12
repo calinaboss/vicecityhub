@@ -117,6 +117,11 @@ document.addEventListener('DOMContentLoaded', () => {
   let vidDuration = 0;
   let vidTime = 0;
   let vidAppliedTime = -1;
+  let vidDualRing = false;
+  let vidRing = 0;
+  let vidYaw = 0;
+  let vidLastY = 0;
+  let vidPitchAcc = 0;
   let vidZoom = 1;
   let vidOriginX = 50;
   let vidOriginY = 50;
@@ -165,6 +170,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const summaryScoreEl = document.getElementById('geo-summary-score');
   const summaryAuthNote = document.getElementById('geo-summary-auth-note');
   const summaryRoundsEl = document.getElementById('geo-summary-rounds');
+  const summaryBreakdownEl = document.getElementById('geo-summary-breakdown');
+  const btnViewZoomIn = document.getElementById('geo-view-zoom-in');
+  const btnViewZoomOut = document.getElementById('geo-view-zoom-out');
   const btnShareCopy = document.getElementById('geo-share-copy');
   const btnShareX = document.getElementById('geo-share-x');
   const btnPlayEndless = document.getElementById('geo-play-endless');
@@ -258,8 +266,8 @@ document.addEventListener('DOMContentLoaded', () => {
   function getCoverMinZoom() {
     if (!leafletContainer) return 0.55;
     const isFs = Boolean(minimapDock && (minimapDock.classList.contains('fullscreen') || minimapDock.classList.contains('result-view')));
-    const w = isFs ? (leafletContainer.clientWidth || 640) : Math.max(leafletContainer.clientWidth || 360, 640);
-    const h = isFs ? (leafletContainer.clientHeight || 430) : Math.max(leafletContainer.clientHeight || 220, 430);
+    const w = isFs ? (leafletContainer.clientWidth || 760) : Math.max(leafletContainer.clientWidth || 360, Math.min(760, window.innerWidth * 0.56));
+    const h = isFs ? (leafletContainer.clientHeight || 420) : Math.max(leafletContainer.clientHeight || 220, 420);
     const spanLng = LF_MAX_LNG - LF_MIN_LNG;
     const spanLat = LF_MAX_LAT - LF_MIN_LAT;
     const zW = Math.log2(w / spanLng);
@@ -281,6 +289,84 @@ document.addEventListener('DOMContentLoaded', () => {
     } else if (leafletMap.getZoom() < minZ) {
       leafletMap.setZoom(minZ, { animate: false });
     }
+  }
+
+  const LEONIDA_MAP_LABELS = {
+    counties: [
+      { name: 'Vice-Dale County', x: 508, y: 462 },
+      { name: 'Leonard County', x: 486.8, y: 395.5 },
+      { name: 'Kelly County', x: 351.2, y: 398.2 },
+      { name: 'Lummox County', x: 412.7, y: 293 },
+      { name: 'Mariana County', x: 372.7, y: 640.4 },
+      { name: 'Grassrivers', x: 395, y: 545 },
+      { name: 'Leonida Keys', x: 437, y: 716 }
+    ],
+    cities: [
+      { name: 'Vice City', x: 503.9, y: 489.7 },
+      { name: 'Vice Beach', x: 558.6, y: 485.3 },
+      { name: 'Port Gellhorn', x: 305.8, y: 379.8 },
+      { name: 'Ambrosia', x: 415.8, y: 380.8 },
+      { name: 'Waning Sands', x: 503.1, y: 387.4 },
+      { name: 'Hamlet', x: 421.4, y: 610.6 },
+      { name: 'Capri', x: 289.3, y: 506.8 },
+      { name: 'Key Lento', x: 437, y: 700.4 },
+      { name: 'Watson Bay', x: 358.9, y: 619.5 },
+      { name: 'Gloriana Key', x: 533.3, y: 557 },
+      { name: 'Millport', x: 483.9, y: 308.6 }
+    ],
+    districts: [
+      { name: 'Ocean Beach', x: 569.6, y: 488.3 },
+      { name: 'Washington Beach', x: 566.2, y: 442.5 },
+      { name: 'Downtown', x: 491.6, y: 514.4 },
+      { name: 'Crosstown', x: 492.8, y: 473.5 },
+      { name: 'Rockridge', x: 470.9, y: 487.1 },
+      { name: 'Little Cuba', x: 474.3, y: 511.9 },
+      { name: 'Stockyard', x: 500.3, y: 456.1 },
+      { name: 'Southside', x: 454, y: 581.6 },
+      { name: 'Catalan Key', x: 511, y: 569.3 },
+      { name: 'Salton', x: 462.4, y: 518 },
+      { name: 'Tequesta', x: 484.8, y: 546.8 },
+      { name: 'Vice Decor District', x: 506.1, y: 443.4 },
+      { name: 'Port Vice City', x: 545.9, y: 530.1 },
+      { name: 'Vice City Airport', x: 435.5, y: 531.8 },
+      { name: 'La Perle', x: 482.2, y: 466.8 },
+      { name: 'Belville', x: 479.2, y: 424.5 },
+      { name: 'Bayside', x: 499.8, y: 481.1 },
+      { name: 'Rialto Islands', x: 523.1, y: 474 },
+      { name: 'Peregrine Bay', x: 460.9, y: 621.7 },
+      { name: 'Balsero', x: 447.3, y: 488.6 },
+      { name: 'Allied Crystal', x: 423.5, y: 396.8 },
+      { name: 'Gellhorn Raceway', x: 310.4, y: 450.5 }
+    ]
+  };
+
+  function syncLabelTiers() {
+    if (!leafletMap || !leafletContainer) return;
+    const z = leafletMap.getZoom();
+    leafletContainer.classList.toggle('geo-show-cities', z >= 1.25);
+    leafletContainer.classList.toggle('geo-show-districts', z >= 2.25);
+  }
+
+  function addLeonidaLabels() {
+    if (!leafletMap) return;
+    const addGroup = (list, cls) => {
+      list.forEach(item => {
+        L.marker([-item.y, item.x], {
+          interactive: false,
+          keyboard: false,
+          icon: L.divIcon({
+            className: `geo-map-lbl ${cls}`,
+            html: item.name,
+            iconSize: null
+          })
+        }).addTo(leafletMap);
+      });
+    };
+    addGroup(LEONIDA_MAP_LABELS.counties, 'geo-map-lbl-county');
+    addGroup(LEONIDA_MAP_LABELS.cities, 'geo-map-lbl-city');
+    addGroup(LEONIDA_MAP_LABELS.districts, 'geo-map-lbl-district');
+    leafletMap.on('zoomend zoom', syncLabelTiers);
+    syncLabelTiers();
   }
 
   function initLeafletMap() {
@@ -339,6 +425,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
+    addLeonidaLabels();
     syncLeafletBoundsAndZoom(true);
   }
 
@@ -353,6 +440,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function resetMapView() {
     initLeafletMap();
     if (!leafletMap || !leafletBounds) return;
+    addLeonidaLabels();
     syncLeafletBoundsAndZoom(true);
   }
 
@@ -431,9 +519,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (resultLine) leafletMap.removeLayer(resultLine);
     resultLine = L.polyline([pctToLatLng(x1, y1), pctToLatLng(x2, y2)], {
       color: '#ff2a85',
-      weight: 3,
-      dashArray: '8, 6',
-      opacity: 0.95
+      weight: 1.8,
+      dashArray: '6, 5',
+      opacity: 0.92
     }).addTo(leafletMap);
   }
 
@@ -920,6 +1008,20 @@ document.addEventListener('DOMContentLoaded', () => {
       summaryMetaLine.textContent = `Rounds: ${roundHistory.length}  |  Time: ${formatTimer(elapsedSec)}${playedRounds.length ? '  |  Avg Distance: ' + avgLabel : ''}`;
     }
 
+    if (summaryBreakdownEl) {
+      if (!roundHistory.length) {
+        summaryBreakdownEl.innerHTML = '';
+      } else {
+        summaryBreakdownEl.innerHTML = roundHistory.map((r, idx) => {
+          const dLabel = r.skipped
+            ? 'Skipped'
+            : (r.distMeters >= 1000 ? `${(r.distMeters / 1000).toFixed(2)} km` : `${r.distMeters} m`);
+          const pLabel = r.skipped ? '0 pts' : `+${Number(r.pts || 0).toLocaleString()} pts`;
+          return `<div class="geo-sb-row"><span class="geo-sb-round">Round ${idx + 1}</span><span class="geo-sb-dist">${escapeHtml(dLabel)}</span><span class="geo-sb-pts">${pLabel}</span></div>`;
+        }).join('');
+      }
+    }
+
     if (currentUser && roundHistory.length > 0) {
       if (summaryAuthNote) {
         summaryAuthNote.innerHTML = 'Saving your score to the Global Leaderboard...';
@@ -1089,7 +1191,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const merged = [];
     const seen = new Set();
     try {
-      const staticRes = await fetch('assets/data/guesser.json?v=2.0');
+      const staticRes = await fetch('assets/data/guesser.json?v=3.0');
       if (staticRes.ok) {
         const staticData = await staticRes.json();
         (staticData.spots || []).forEach(s => {
@@ -1101,7 +1203,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     } catch (e) {}
 
-    const spotsCacheKey = 'vch_guesser_spots_v2';
+    const spotsCacheKey = 'vch_guesser_spots_v3';
     let apiSpots = null;
     try {
       const raw = sessionStorage.getItem(spotsCacheKey);
@@ -1145,6 +1247,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function normalizeVidTime(t) {
     if (!vidDuration) return 0;
+    if (vidDualRing) {
+      const half = vidDuration * 0.5;
+      const minT = vidRing === 0 ? 0.04 : (half + 0.08);
+      const maxT = vidRing === 0 ? Math.max(minT + 0.2, half - 0.15) : Math.max(minT + 0.2, vidDuration - 0.08);
+      const span = maxT - minT;
+      let offset = (t - minT) % span;
+      if (offset < 0) offset += span;
+      vidYaw = offset / span;
+      return minT + offset;
+    }
     const minT = 0.04;
     const maxT = Math.max(minT + 0.1, vidDuration - 0.08);
     const span = maxT - minT;
@@ -1153,10 +1265,23 @@ document.addEventListener('DOMContentLoaded', () => {
     return minT + offset;
   }
 
+  function setDualRingLevel(nextRing) {
+    if (!vidDualRing || !vidDuration) return;
+    const clamped = nextRing ? 1 : 0;
+    if (clamped === vidRing) return;
+    vidRing = clamped;
+    const half = vidDuration * 0.5;
+    const minT = vidRing === 0 ? 0.04 : (half + 0.08);
+    const maxT = vidRing === 0 ? Math.max(minT + 0.2, half - 0.15) : Math.max(minT + 0.2, vidDuration - 0.08);
+    vidTime = minT + vidYaw * (maxT - minT);
+    vidVel = 0;
+    ensureVideoLoop();
+  }
+
   function flushVideoSeek() {
     if (!video360El || !vidDuration) return;
     vidTime = normalizeVidTime(vidTime);
-    if (!video360El.seeking && Math.abs(vidTime - vidAppliedTime) > 0.004) {
+    if (!video360El.seeking && Math.abs(vidTime - vidAppliedTime) > 0.015) {
       vidAppliedTime = vidTime;
       video360El.currentTime = vidTime;
     }
@@ -1172,7 +1297,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (video360El) {
     video360El.addEventListener('seeked', () => {
       revealStageVideo();
-      if (vidDuration && Math.abs(vidTime - vidAppliedTime) > 0.004) {
+      if (vidDuration && Math.abs(vidTime - vidAppliedTime) > 0.015) {
         flushVideoSeek();
       }
     });
@@ -1199,7 +1324,7 @@ document.addEventListener('DOMContentLoaded', () => {
       vidVel = 0;
     }
     flushVideoSeek();
-    if (vidDragging || Math.abs(vidVel) > 0.0008 || Math.abs(vidTime - vidAppliedTime) > 0.005) {
+    if (vidDragging || Math.abs(vidVel) > 0.0008 || Math.abs(vidTime - vidAppliedTime) > 0.015) {
       vidRaf = requestAnimationFrame(tickVideoLoop);
     } else {
       vidRaf = null;
@@ -1221,6 +1346,10 @@ document.addEventListener('DOMContentLoaded', () => {
       video360El.removeAttribute('poster');
       if (stageLoaderEl) stageLoaderEl.classList.remove('is-hidden');
       vidDuration = 0;
+      vidDualRing = Boolean(spot.dualRing);
+      vidRing = 0;
+      vidYaw = 0;
+      vidPitchAcc = 0;
       vidTime = 0.04;
       vidAppliedTime = -1;
       vidZoom = 1;
@@ -1237,7 +1366,7 @@ document.addEventListener('DOMContentLoaded', () => {
       currentSpotDirectUrl = resolvedVideo;
       video360El.onloadedmetadata = () => {
         vidDuration = video360El.duration || 4;
-        vidTime = 0.04;
+        vidTime = vidDuration * 0.5;
         vidAppliedTime = -1;
         const p = video360El.play();
         if (p && typeof p.then === 'function') {
@@ -1302,6 +1431,8 @@ document.addEventListener('DOMContentLoaded', () => {
       vidPointerId = e.pointerId;
       vidVel = 0;
       vidLastX = e.clientX;
+      vidLastY = e.clientY;
+      vidPitchAcc = 0;
       videoWrapEl.classList.add('dragging');
       try { videoWrapEl.setPointerCapture(e.pointerId); } catch (err) {}
       ensureVideoLoop();
@@ -1310,9 +1441,22 @@ document.addEventListener('DOMContentLoaded', () => {
     videoWrapEl.addEventListener('pointermove', (e) => {
       if (!vidDragging || e.pointerId !== vidPointerId || !vidDuration) return;
       const dx = e.clientX - vidLastX;
+      const dy = e.clientY - vidLastY;
       vidLastX = e.clientX;
+      vidLastY = e.clientY;
+      if (vidDualRing) {
+        vidPitchAcc += dy;
+        if (vidPitchAcc > 55 && vidRing === 0) {
+          vidPitchAcc = 0;
+          setDualRingLevel(1);
+        } else if (vidPitchAcc < -55 && vidRing === 1) {
+          vidPitchAcc = 0;
+          setDualRingLevel(0);
+        }
+      }
       const w = videoWrapEl.clientWidth || 1000;
-      const deltaT = -(dx / w) * vidDuration * 0.9;
+      const ringDur = vidDualRing ? (vidDuration * 0.5) : vidDuration;
+      const deltaT = -(dx / w) * ringDur * 0.9;
       vidTime = normalizeVidTime(vidTime + deltaT);
       vidVel = deltaT * 0.7;
       ensureVideoLoop();
@@ -1355,14 +1499,35 @@ document.addEventListener('DOMContentLoaded', () => {
     }, { passive: false });
   }
 
+  function applyViewZoom(nextZoom) {
+    if (!video360El) return;
+    const clamped = Math.max(1, Math.min(2.6, nextZoom));
+    if (clamped <= 1.02) {
+      vidZoom = 1;
+      vidOriginX = 50;
+      vidOriginY = 50;
+    } else {
+      vidZoom = clamped;
+    }
+    video360El.style.transformOrigin = `${vidOriginX.toFixed(1)}% ${vidOriginY.toFixed(1)}%`;
+    video360El.style.transform = `scale(${vidZoom.toFixed(3)})`;
+  }
+
+  if (btnViewZoomIn) btnViewZoomIn.addEventListener('click', () => applyViewZoom(vidZoom * 1.3));
+  if (btnViewZoomOut) btnViewZoomOut.addEventListener('click', () => applyViewZoom(vidZoom / 1.3));
+
   document.addEventListener('keydown', (e) => {
     if (!vidDuration || !videoWrapEl || videoWrapEl.style.display === 'none') return;
     if (e.key === 'ArrowLeft') {
-      vidVel = -vidDuration * 0.016;
+      vidVel = -(vidDualRing ? vidDuration * 0.5 : vidDuration) * 0.016;
       ensureVideoLoop();
     } else if (e.key === 'ArrowRight') {
-      vidVel = vidDuration * 0.016;
+      vidVel = (vidDualRing ? vidDuration * 0.5 : vidDuration) * 0.016;
       ensureVideoLoop();
+    } else if (e.key === 'ArrowUp' && vidDualRing) {
+      setDualRingLevel(1);
+    } else if (e.key === 'ArrowDown' && vidDualRing) {
+      setDualRingLevel(0);
     }
   });
 
@@ -1428,6 +1593,23 @@ document.addEventListener('DOMContentLoaded', () => {
   if (btnMapFullscreen) btnMapFullscreen.addEventListener('click', () => toggleFullscreenMap());
   if (btnMobileMap) btnMobileMap.addEventListener('click', () => toggleFullscreenMap(true));
   if (btnBackToPhoto) btnBackToPhoto.addEventListener('click', () => toggleFullscreenMap(false));
+  function applyViewZoom(nextZoom) {
+    if (!video360El) return;
+    const clamped = Math.max(1, Math.min(2.6, nextZoom));
+    if (clamped <= 1.02) {
+      vidZoom = 1;
+      vidOriginX = 50;
+      vidOriginY = 50;
+    } else {
+      vidZoom = clamped;
+    }
+    video360El.style.transformOrigin = `${vidOriginX.toFixed(1)}% ${vidOriginY.toFixed(1)}%`;
+    video360El.style.transform = `scale(${vidZoom.toFixed(3)})`;
+  }
+
+  if (btnViewZoomIn) btnViewZoomIn.addEventListener('click', () => applyViewZoom(vidZoom * 1.3));
+  if (btnViewZoomOut) btnViewZoomOut.addEventListener('click', () => applyViewZoom(vidZoom / 1.3));
+
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && minimapDock && minimapDock.classList.contains('fullscreen')) {
       toggleFullscreenMap(false);
@@ -1527,6 +1709,23 @@ document.addEventListener('DOMContentLoaded', () => {
       if (e.target === sponsorModal) closeSponsorModal();
     });
   }
+
+  function applyViewZoom(nextZoom) {
+    if (!video360El) return;
+    const clamped = Math.max(1, Math.min(2.6, nextZoom));
+    if (clamped <= 1.02) {
+      vidZoom = 1;
+      vidOriginX = 50;
+      vidOriginY = 50;
+    } else {
+      vidZoom = clamped;
+    }
+    video360El.style.transformOrigin = `${vidOriginX.toFixed(1)}% ${vidOriginY.toFixed(1)}%`;
+    video360El.style.transform = `scale(${vidZoom.toFixed(3)})`;
+  }
+
+  if (btnViewZoomIn) btnViewZoomIn.addEventListener('click', () => applyViewZoom(vidZoom * 1.3));
+  if (btnViewZoomOut) btnViewZoomOut.addEventListener('click', () => applyViewZoom(vidZoom / 1.3));
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && sponsorModal && sponsorModal.classList.contains('active')) {

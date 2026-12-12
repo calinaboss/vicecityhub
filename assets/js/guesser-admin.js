@@ -188,6 +188,29 @@ document.addEventListener('DOMContentLoaded', () => {
     }).addTo(modalLeafletMap);
 
     modalLeafletMap.on('zoomend', updateModalZoomReadout);
+    const adminLabels = [
+      { name: 'Vice City', x: 503.9, y: 489.7 },
+      { name: 'Vice Beach', x: 558.6, y: 485.3 },
+      { name: 'Port Gellhorn', x: 305.8, y: 379.8 },
+      { name: 'Ambrosia', x: 415.8, y: 380.8 },
+      { name: 'Waning Sands', x: 503.1, y: 387.4 },
+      { name: 'Hamlet', x: 421.4, y: 610.6 },
+      { name: 'Capri', x: 289.3, y: 506.8 },
+      { name: 'Key Lento', x: 437, y: 700.4 },
+      { name: 'Watson Bay', x: 358.9, y: 619.5 },
+      { name: 'Gloriana Key', x: 533.3, y: 557 }
+    ];
+    adminLabels.forEach(item => {
+      L.marker([-item.y, item.x], {
+        interactive: false,
+        keyboard: false,
+        icon: L.divIcon({
+          className: 'ga-city-lbl',
+          html: `<span style="font:800 11px Outfit,sans-serif;color:rgba(255,255,255,0.85);text-shadow:0 1px 4px #000;white-space:nowrap;pointer-events:none;">${item.name}</span>`,
+          iconSize: null
+        })
+      }).addTo(modalLeafletMap);
+    });
     modalLeafletMap.on('click', (e) => {
       const pct = latLngToPct(e.latlng);
       if (pct.x >= 0 && pct.x <= 100 && pct.y >= 0 && pct.y <= 100) {
