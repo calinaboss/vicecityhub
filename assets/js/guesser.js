@@ -138,11 +138,18 @@ document.addEventListener('DOMContentLoaded', () => {
   const hintText = document.getElementById('geo-hint-text');
 
   const mapViewport = document.getElementById('geo-map-viewport');
-  const mapCanvas = document.getElementById('geo-map-canvas');
-  const mapSvg = document.getElementById('geo-map-svg');
-  const pinGuess = document.getElementById('geo-pin-guess');
-  const pinActual = document.getElementById('geo-pin-actual');
+  const leafletContainer = document.getElementById('geo-leaflet-map');
   const guessBtn = document.getElementById('geo-btn-guess');
+
+  const LF_MIN_LAT = -760;
+  const LF_MAX_LAT = -195;
+  const LF_MIN_LNG = 195;
+  const LF_MAX_LNG = 795;
+  let leafletMap = null;
+  let leafletBounds = null;
+  let guessMarker = null;
+  let actualMarker = null;
+  let resultLine = null;
   const roundResultBox = document.getElementById('geo-round-result');
   const resultTitle = document.getElementById('geo-result-title');
   const resultScore = document.getElementById('geo-result-score');
@@ -236,104 +243,198 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function getMinMapZoom() {
-    if (!mapViewport || !mapCanvas) return 1.2;
-    const vw = mapViewport.clientWidth || 360;
-    const vh = mapViewport.clientHeight || 360;
-    const baseW = mapCanvas.offsetWidth || vw;
-    const baseH = mapCanvas.offsetHeight || baseW;
-    return Math.max(1.18, vw / baseW, vh / baseH);
+  function pctToLatLng(xPct, yPct) {
+    const lat = LF_MAX_LAT - (yPct / 100) * (LF_MAX_LAT - LF_MIN_LAT);
+    const lng = LF_MIN_LNG + (xPct / 100) * (LF_MAX_LNG - LF_MIN_LNG);
+    return L.latLng(lat, lng);
+  }
+
+  function latLngToPct(latlng) {
+    const x = ((latlng.lng - LF_MIN_LNG) / (LF_MAX_LNG - LF_MIN_LNG)) * 100;
+    const y = ((LF_MAX_LAT - latlng.lat) / (LF_MAX_LAT - LF_MIN_LAT)) * 100;
+    return { x, y };
+  }
+
+  function getCoverMinZoom() {
+    if (!leafletContainer) return 0.55;
+    const isFs = Boolean(minimapDock && (minimapDock.classList.contains('fullscreen') || minimapDock.classList.contains('result-view')));
+    const w = isFs ? (leafletContainer.clientWidth || 640) : Math.max(leafletContainer.clientWidth || 360, 640);
+    const h = isFs ? (leafletContainer.clientHeight || 430) : Math.max(leafletContainer.clientHeight || 220, 430);
+    const spanLng = LF_MAX_LNG - LF_MIN_LNG;
+    const spanLat = LF_MAX_LAT - LF_MIN_LAT;
+    const zW = Math.log2(w / spanLng);
+    const zH = Math.log2(h / spanLat);
+    return Math.max(0.45, zW, zH);
+  }
+
+  let mapResizeObs = null;
+
+  function syncLeafletBoundsAndZoom(resetToStart) {
+    if (!leafletMap || !leafletBounds) return;
+    leafletMap.invalidateSize({ animate: false, pan: false });
+    const minZ = getCoverMinZoom();
+    leafletMap.setMinZoom(minZ);
+    if (resetToStart) {
+      const center = L.latLng((LF_MIN_LAT + LF_MAX_LAT) / 2, (LF_MIN_LNG + LF_MAX_LNG) / 2);
+      const startZ = Math.min(2.0, minZ + 0.15);
+      leafletMap.setView(center, startZ, { animate: false });
+    } else if (leafletMap.getZoom() < minZ) {
+      leafletMap.setZoom(minZ, { animate: false });
+    }
+  }
+
+  function initLeafletMap() {
+    if (leafletMap || !leafletContainer || typeof window.L === 'undefined') return;
+    leafletBounds = L.latLngBounds([LF_MIN_LAT, LF_MIN_LNG], [LF_MAX_LAT, LF_MAX_LNG]);
+    const initialMinZ = getCoverMinZoom();
+    leafletMap = L.map(leafletContainer, {
+      crs: L.CRS.Simple,
+      preferCanvas: true,
+      minZoom: initialMinZ,
+      maxZoom: 7,
+      zoomSnap: 0,
+      zoomDelta: 1,
+      wheelDebounceTime: 10,
+      wheelPxPerZoomLevel: 28,
+      bounceAtZoomLimits: false,
+      fadeAnimation: false,
+      inertia: true,
+      inertiaDeceleration: 2800,
+      tapTolerance: 15,
+      zoomControl: false,
+      attributionControl: false,
+      maxBounds: leafletBounds,
+      maxBoundsViscosity: 1.0,
+      doubleClickZoom: false
+    });
+
+    L.tileLayer('https://fbritoferreira.github.io/gta6/tiles/night/{z}/{z},{y},{x}.webp', {
+      tileSize: 256,
+      minZoom: -1,
+      minNativeZoom: 0,
+      maxNativeZoom: 5,
+      maxZoom: 7,
+      noWrap: true,
+      keepBuffer: 8,
+      updateWhenZooming: false,
+      bounds: L.latLngBounds([-800, 160], [-160, 832])
+    }).addTo(leafletMap);
+
+    if (typeof ResizeObserver !== 'undefined' && !mapResizeObs) {
+      mapResizeObs = new ResizeObserver(() => {
+        if (leafletMap) leafletMap.invalidateSize({ animate: false, pan: false });
+      });
+      mapResizeObs.observe(leafletContainer);
+    }
+
+    leafletMap.on('click', (e) => {
+      if (roundLocked) return;
+      const pct = latLngToPct(e.latlng);
+      if (pct.x < 0 || pct.x > 100 || pct.y < 0 || pct.y > 100) return;
+      currentGuess = { x: pct.x, y: pct.y };
+      placeGuessMarker(pct.x, pct.y);
+      if (guessBtn) {
+        guessBtn.disabled = false;
+        guessBtn.innerHTML = '<i class="fa-solid fa-check"></i> Lock In Guess';
+      }
+    });
+
+    syncLeafletBoundsAndZoom(true);
   }
 
   function applyMapTransform() {
-    if (!mapViewport || !mapCanvas) return;
-    const vw = mapViewport.clientWidth || 360;
-    const vh = mapViewport.clientHeight || 360;
-    const baseW = mapCanvas.offsetWidth || vw;
-    const baseH = mapCanvas.offsetHeight || baseW;
-    const minZ = getMinMapZoom();
-    if (mapZoom < minZ) mapZoom = minZ;
-    const cw = baseW * mapZoom;
-    const ch = baseH * mapZoom;
-    const minX = Math.min(0, vw - cw);
-    const minY = Math.min(0, vh - ch);
-    mapPanX = Math.max(minX, Math.min(0, mapPanX));
-    mapPanY = Math.max(minY, Math.min(0, mapPanY));
-    mapCanvas.style.transform = `translate(${mapPanX}px, ${mapPanY}px) scale(${mapZoom})`;
-    const invScale = `translate(-50%, -50%) scale(${1 / mapZoom})`;
-    if (pinGuess) pinGuess.style.transform = invScale;
-    if (pinActual) pinActual.style.transform = invScale;
+    if (!leafletMap) {
+      initLeafletMap();
+      return;
+    }
+    syncLeafletBoundsAndZoom(false);
   }
 
   function resetMapView() {
-    if (!mapViewport || !mapCanvas) return;
-    const vw = mapViewport.clientWidth || 360;
-    const vh = mapViewport.clientHeight || 360;
-    const baseW = mapCanvas.offsetWidth || vw;
-    const baseH = mapCanvas.offsetHeight || baseW;
-    mapZoom = getMinMapZoom();
-    mapPanX = (vw - baseW * mapZoom) / 2;
-    mapPanY = (vh - baseH * mapZoom) / 2;
-    applyMapTransform();
+    initLeafletMap();
+    if (!leafletMap || !leafletBounds) return;
+    syncLeafletBoundsAndZoom(true);
   }
 
-  function setMapZoom(nextZoom, anchorX, anchorY) {
-    const minZ = getMinMapZoom();
-    const clamped = Math.max(minZ, Math.min(14, nextZoom));
-    if (clamped === mapZoom) return;
-    const vw = mapViewport.clientWidth || 360;
-    const vh = mapViewport.clientHeight || 360;
-    const ax = anchorX !== undefined ? anchorX : vw / 2;
-    const ay = anchorY !== undefined ? anchorY : vh / 2;
-    const worldX = (ax - mapPanX) / mapZoom;
-    const worldY = (ay - mapPanY) / mapZoom;
-    mapZoom = clamped;
-    mapPanX = ax - worldX * mapZoom;
-    mapPanY = ay - worldY * mapZoom;
-    applyMapTransform();
+  function setMapZoom(nextZoom) {
+    initLeafletMap();
+    if (!leafletMap) return;
+    const minZ = getCoverMinZoom();
+    const clamped = Math.max(minZ, Math.min(7, nextZoom));
+    leafletMap.setZoom(clamped);
   }
 
   function fitMapToPins(x1, y1, x2, y2) {
-    if (!mapViewport || !mapCanvas) return;
-    const vw = mapViewport.clientWidth || 600;
-    const vh = mapViewport.clientHeight || 420;
-    const baseW = mapCanvas.offsetWidth || vw;
-    const baseH = mapCanvas.offsetHeight || baseW;
-
-    const px1 = (x1 / 100) * baseW;
-    const py1 = (y1 / 100) * baseH;
-    const px2 = (x2 / 100) * baseW;
-    const py2 = (y2 / 100) * baseH;
-
-    const midX = (px1 + px2) / 2;
-    const midY = (py1 + py2) / 2;
-    const spanX = Math.max(Math.abs(px2 - px1), baseW * 0.08);
-    const spanY = Math.max(Math.abs(py2 - py1), baseH * 0.08);
-
-    const minZ = getMinMapZoom();
-    const desiredZ = Math.min((vw * 0.58) / spanX, (vh * 0.58) / spanY);
-    mapZoom = Math.max(minZ, Math.min(5.5, desiredZ));
-    mapPanX = vw / 2 - midX * mapZoom;
-    mapPanY = vh / 2 - midY * mapZoom;
-    applyMapTransform();
+    initLeafletMap();
+    if (!leafletMap) return;
+    leafletMap.invalidateSize({ animate: false, pan: false });
+    const minZ = getCoverMinZoom();
+    leafletMap.setMinZoom(minZ);
+    const p1 = pctToLatLng(x1, y1);
+    const p2 = pctToLatLng(x2, y2);
+    const b = L.latLngBounds([p1, p2]);
+    leafletMap.fitBounds(b, { padding: [70, 70], maxZoom: 4.2, animate: true, duration: 0.45 });
   }
 
   function clearPinsAndLine() {
-    if (pinGuess) pinGuess.style.display = 'none';
-    if (pinActual) pinActual.style.display = 'none';
-    if (mapSvg) mapSvg.innerHTML = '';
+    if (guessMarker && leafletMap) {
+      leafletMap.removeLayer(guessMarker);
+      guessMarker = null;
+    }
+    if (actualMarker && leafletMap) {
+      leafletMap.removeLayer(actualMarker);
+      actualMarker = null;
+    }
+    if (resultLine && leafletMap) {
+      leafletMap.removeLayer(resultLine);
+      resultLine = null;
+    }
   }
 
-  function placePin(el, xPct, yPct) {
-    if (!el) return;
-    el.style.left = `${xPct}%`;
-    el.style.top = `${yPct}%`;
-    el.style.display = 'block';
+  function placeGuessMarker(xPct, yPct) {
+    initLeafletMap();
+    if (!leafletMap) return;
+    const ll = pctToLatLng(xPct, yPct);
+    if (guessMarker) {
+      guessMarker.setLatLng(ll);
+    } else {
+      const icon = L.divIcon({
+        className: 'geo-lf-pin-icon',
+        html: '<div class="geo-lf-pin-guess"></div>',
+        iconSize: [30, 30],
+        iconAnchor: [15, 15]
+      });
+      guessMarker = L.marker(ll, { icon, interactive: false }).addTo(leafletMap);
+    }
+  }
+
+  function placeActualMarker(xPct, yPct) {
+    initLeafletMap();
+    if (!leafletMap) return;
+    const ll = pctToLatLng(xPct, yPct);
+    if (actualMarker) {
+      actualMarker.setLatLng(ll);
+    } else {
+      const icon = L.divIcon({
+        className: 'geo-lf-pin-icon',
+        html: '<div class="geo-lf-pin-actual"></div>',
+        iconSize: [22, 22],
+        iconAnchor: [11, 11]
+      });
+      actualMarker = L.marker(ll, { icon, interactive: false }).addTo(leafletMap);
+    }
   }
 
   function drawLine(x1, y1, x2, y2) {
-    if (!mapSvg) return;
-    mapSvg.innerHTML = `<line class="geo-line-anim" pathLength="200" x1="${x1}%" y1="${y1}%" x2="${x2}%" y2="${y2}%" stroke="#ff2a85" stroke-width="2.5" vector-effect="non-scaling-stroke" />`;
+    initLeafletMap();
+    if (!leafletMap) return;
+    if (resultLine) leafletMap.removeLayer(resultLine);
+    resultLine = L.polyline([pctToLatLng(x1, y1), pctToLatLng(x2, y2)], {
+      color: '#ff2a85',
+      weight: 3,
+      dashArray: '8, 6',
+      opacity: 0.95
+    }).addTo(leafletMap);
   }
 
   function computeRoundScore(guessX, guessY, targetX, targetY) {
@@ -753,15 +854,12 @@ document.addEventListener('DOMContentLoaded', () => {
       minimapDock.classList.remove('fullscreen');
       minimapDock.classList.add('result-view');
     }
-    placePin(pinGuess, currentGuess.x, currentGuess.y);
-    placePin(pinActual, Number(spot.x), Number(spot.y));
+    placeGuessMarker(currentGuess.x, currentGuess.y);
+    placeActualMarker(Number(spot.x), Number(spot.y));
     drawLine(currentGuess.x, currentGuess.y, Number(spot.x), Number(spot.y));
     requestAnimationFrame(() => {
       fitMapToPins(currentGuess.x, currentGuess.y, Number(spot.x), Number(spot.y));
     });
-    setTimeout(() => {
-      fitMapToPins(currentGuess.x, currentGuess.y, Number(spot.x), Number(spot.y));
-    }, 180);
 
     if (hudScore) hudScore.textContent = totalScore.toLocaleString();
 
@@ -991,7 +1089,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const merged = [];
     const seen = new Set();
     try {
-      const staticRes = await fetch('assets/data/guesser.json?v=1.0');
+      const staticRes = await fetch('assets/data/guesser.json?v=2.0');
       if (staticRes.ok) {
         const staticData = await staticRes.json();
         (staticData.spots || []).forEach(s => {
@@ -1003,7 +1101,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     } catch (e) {}
 
-    const spotsCacheKey = 'vch_guesser_spots_v1';
+    const spotsCacheKey = 'vch_guesser_spots_v2';
     let apiSpots = null;
     try {
       const raw = sessionStorage.getItem(spotsCacheKey);
@@ -1311,149 +1409,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  if (mapViewport) {
-    const activeMapPointers = new Map();
-    let pinchStartDist = 0;
-    let pinchStartZoom = 1;
-    let pinchPrevMidX = 0;
-    let pinchPrevMidY = 0;
-    let pinchUsed = false;
-
-    function getPinchMetrics() {
-      const pts = Array.from(activeMapPointers.values());
-      const dx = pts[1].x - pts[0].x;
-      const dy = pts[1].y - pts[0].y;
-      return {
-        dist: Math.hypot(dx, dy),
-        midX: (pts[0].x + pts[1].x) / 2,
-        midY: (pts[0].y + pts[1].y) / 2
-      };
-    }
-
-    mapViewport.addEventListener('wheel', (e) => {
-      e.preventDefault();
-      const rect = mapViewport.getBoundingClientRect();
-      const ax = e.clientX - rect.left;
-      const ay = e.clientY - rect.top;
-      const factor = e.deltaY < 0 ? 1.25 : 0.8;
-      setMapZoom(mapZoom * factor, ax, ay);
-    }, { passive: false });
-
-    clearMapPointers = () => {
-      activeMapPointers.clear();
-      isDragging = false;
-      dragMoved = false;
-      pinchUsed = false;
-    };
-
-    window.addEventListener('blur', clearMapPointers);
-
-    mapViewport.addEventListener('pointerdown', (e) => {
-      if (e.target && e.target.closest && e.target.closest('button')) return;
-      const now = Date.now();
-      if (e.pointerType === 'mouse') {
-        activeMapPointers.clear();
-      } else {
-        for (const [id, pt] of activeMapPointers.entries()) {
-          if (now - pt.ts > 8000) activeMapPointers.delete(id);
-        }
-      }
-      activeMapPointers.set(e.pointerId, { x: e.clientX, y: e.clientY, ts: now });
-      try { mapViewport.setPointerCapture(e.pointerId); } catch (err) {}
-
-      if (activeMapPointers.size === 1) {
-        isDragging = true;
-        dragMoved = false;
-        pinchUsed = false;
-        dragStartX = e.clientX;
-        dragStartY = e.clientY;
-        panStartX = mapPanX;
-        panStartY = mapPanY;
-      } else if (activeMapPointers.size === 2) {
-        isDragging = false;
-        dragMoved = true;
-        pinchUsed = true;
-        const m = getPinchMetrics();
-        pinchStartDist = Math.max(10, m.dist);
-        pinchStartZoom = mapZoom;
-        pinchPrevMidX = m.midX;
-        pinchPrevMidY = m.midY;
-      }
-    });
-
-    mapViewport.addEventListener('pointermove', (e) => {
-      if (!activeMapPointers.has(e.pointerId)) return;
-      activeMapPointers.set(e.pointerId, { x: e.clientX, y: e.clientY, ts: Date.now() });
-
-      if (activeMapPointers.size === 2) {
-        const m = getPinchMetrics();
-        const rect = mapViewport.getBoundingClientRect();
-        const ax = m.midX - rect.left;
-        const ay = m.midY - rect.top;
-        mapPanX += (m.midX - pinchPrevMidX);
-        mapPanY += (m.midY - pinchPrevMidY);
-        pinchPrevMidX = m.midX;
-        pinchPrevMidY = m.midY;
-        const nextZoom = pinchStartZoom * (m.dist / pinchStartDist);
-        setMapZoom(nextZoom, ax, ay);
-        return;
-      }
-
-      if (!isDragging || activeMapPointers.size !== 1) return;
-      const dx = e.clientX - dragStartX;
-      const dy = e.clientY - dragStartY;
-      const threshold = e.pointerType === 'touch' ? 9 : 4;
-      if (Math.abs(dx) > threshold || Math.abs(dy) > threshold) dragMoved = true;
-      mapPanX = panStartX + dx;
-      mapPanY = panStartY + dy;
-      applyMapTransform();
-    });
-
-    const handleMapPointerEnd = (e, cancelled) => {
-      if (!activeMapPointers.has(e.pointerId)) return;
-      activeMapPointers.delete(e.pointerId);
-
-      if (activeMapPointers.size === 1) {
-        const remaining = Array.from(activeMapPointers.values())[0];
-        isDragging = true;
-        dragMoved = true;
-        dragStartX = remaining.x;
-        dragStartY = remaining.y;
-        panStartX = mapPanX;
-        panStartY = mapPanY;
-        return;
-      }
-
-      if (activeMapPointers.size === 0) {
-        const wasTap = !cancelled && !dragMoved && !pinchUsed;
-        isDragging = false;
-        pinchUsed = false;
-        if (wasTap && !roundLocked && mapCanvas) {
-          const rect = mapCanvas.getBoundingClientRect();
-          const xPct = ((e.clientX - rect.left) / rect.width) * 100;
-          const yPct = ((e.clientY - rect.top) / rect.height) * 100;
-          if (xPct >= 0 && xPct <= 100 && yPct >= 0 && yPct <= 100) {
-            currentGuess = { x: xPct, y: yPct };
-            placePin(pinGuess, xPct, yPct);
-            if (guessBtn) {
-              guessBtn.disabled = false;
-              guessBtn.innerHTML = '<i class="fa-solid fa-check"></i> Lock In Guess';
-            }
-          }
-        }
-      }
-    };
-
-    mapViewport.addEventListener('pointerup', (e) => handleMapPointerEnd(e, false));
-    mapViewport.addEventListener('pointercancel', (e) => handleMapPointerEnd(e, true));
-    mapViewport.addEventListener('lostpointercapture', (e) => {
-      if (activeMapPointers.has(e.pointerId)) handleMapPointerEnd(e, true);
-    });
-  }
-
   function toggleFullscreenMap(forceState) {
     if (!minimapDock) return;
-    clearMapPointers();
     const next = typeof forceState === 'boolean' ? forceState : !minimapDock.classList.contains('fullscreen');
     minimapDock.classList.toggle('fullscreen', next);
     if (btnMapFullscreen) {
@@ -1461,12 +1418,11 @@ document.addEventListener('DOMContentLoaded', () => {
       btnMapFullscreen.innerHTML = next ? '<i class="fa-solid fa-compress"></i>' : '<i class="fa-solid fa-expand"></i>';
     }
     setTimeout(() => {
-      if (next && mapZoom > getMinMapZoom() + 0.08) {
-        applyMapTransform();
-      } else {
-        resetMapView();
+      initLeafletMap();
+      if (leafletMap) {
+        syncLeafletBoundsAndZoom(next && leafletMap.getZoom() <= getCoverMinZoom() + 0.1);
       }
-    }, 60);
+    }, 80);
   }
 
   if (btnMapFullscreen) btnMapFullscreen.addEventListener('click', () => toggleFullscreenMap());
@@ -1478,23 +1434,14 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  if (minimapDock) {
-    minimapDock.addEventListener('transitionend', (e) => {
-      if (e.propertyName === 'width' || e.propertyName === 'height') {
-        applyMapTransform();
-      }
-    });
-  }
-
   if (btnMapPinSize && minimapDock) {
     btnMapPinSize.addEventListener('click', () => {
       const active = btnMapPinSize.classList.toggle('active');
       minimapDock.classList.toggle('expanded', active);
-      setTimeout(applyMapTransform, 240);
     });
   }
-  if (btnZoomIn) btnZoomIn.addEventListener('click', () => setMapZoom(mapZoom * 1.35));
-  if (btnZoomOut) btnZoomOut.addEventListener('click', () => setMapZoom(mapZoom / 1.35));
+  if (btnZoomIn) btnZoomIn.addEventListener('click', () => { initLeafletMap(); if (leafletMap) leafletMap.zoomIn(0.75); });
+  if (btnZoomOut) btnZoomOut.addEventListener('click', () => { initLeafletMap(); if (leafletMap) leafletMap.zoomOut(0.75); });
   if (btnZoomReset) btnZoomReset.addEventListener('click', resetMapView);
 
   if (guessBtn) {

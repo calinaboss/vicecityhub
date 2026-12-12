@@ -29,8 +29,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const modalRefLink = document.getElementById('ga-modal-ref-link');
   const modalRefImg = document.getElementById('ga-modal-ref-img');
   const modalViewport = document.getElementById('ga-modal-viewport');
-  const modalStage = document.getElementById('ga-modal-stage');
-  const modalPin = document.getElementById('ga-modal-pin');
+  const modalLeafletEl = document.getElementById('ga-modal-leaflet');
   const modalZoomLabel = document.getElementById('ga-modal-zoom-label');
   const modalCoords = document.getElementById('ga-modal-coords');
   const modalSaveBtn = document.getElementById('ga-modal-save-btn');
@@ -38,7 +37,17 @@ document.addEventListener('DOMContentLoaded', () => {
   const modalZoomOut = document.getElementById('ga-modal-zoom-out');
   const modalZoomReset = document.getElementById('ga-modal-zoom-reset');
 
+  const LF_MIN_LAT = -760;
+  const LF_MAX_LAT = -195;
+  const LF_MIN_LNG = 195;
+  const LF_MAX_LNG = 795;
+  let modalLeafletMap = null;
+  let modalLeafletBounds = null;
+  let modalLeafletMarker = null;
+
   let allSpotsCache = [];
+  let allFeedbackCache = [];
+  let activeFbFilter = 'with_notes';
   let uploadedUrl = '';
   let picked = null;
 
@@ -118,59 +127,102 @@ document.addEventListener('DOMContentLoaded', () => {
     return initData.media_url;
   }
 
-  function getModalMinZoom() {
-    if (!modalViewport || !modalStage) return 1;
-    const vw = modalViewport.clientWidth || 1;
-    const vh = modalViewport.clientHeight || 1;
-    const sw = modalStage.offsetWidth || 1;
-    const sh = modalStage.offsetHeight || 1;
-    return Math.max(1, vw / sw, vh / sh);
+  function pctToLatLng(xPct, yPct) {
+    const lat = LF_MAX_LAT - (yPct / 100) * (LF_MAX_LAT - LF_MIN_LAT);
+    const lng = LF_MIN_LNG + (xPct / 100) * (LF_MAX_LNG - LF_MIN_LNG);
+    return L.latLng(lat, lng);
   }
 
-  function applyModalTransform() {
-    if (!modalStage || !modalViewport) return;
-    const minZ = getModalMinZoom();
-    mZoom = Math.max(minZ, Math.min(6, mZoom));
-    const vw = modalViewport.clientWidth;
-    const vh = modalViewport.clientHeight;
-    const sw = modalStage.offsetWidth * mZoom;
-    const sh = modalStage.offsetHeight * mZoom;
-    mPanX = Math.max(Math.min(0, vw - sw), Math.min(0, mPanX));
-    mPanY = Math.max(Math.min(0, vh - sh), Math.min(0, mPanY));
-    modalStage.style.transform = `translate3d(${mPanX}px, ${mPanY}px, 0) scale(${mZoom})`;
-    modalStage.style.setProperty('--ga-zoom', String(mZoom));
-    if (modalZoomLabel) modalZoomLabel.textContent = `${mZoom.toFixed(1)}x`;
+  function latLngToPct(latlng) {
+    const x = ((latlng.lng - LF_MIN_LNG) / (LF_MAX_LNG - LF_MIN_LNG)) * 100;
+    const y = ((LF_MAX_LAT - latlng.lat) / (LF_MAX_LAT - LF_MIN_LAT)) * 100;
+    return { x, y };
+  }
+
+  function getModalCoverMinZoom() {
+    if (!modalLeafletEl) return 0.5;
+    const w = modalLeafletEl.clientWidth || 520;
+    const h = modalLeafletEl.clientHeight || 420;
+    const zW = Math.log2(w / (LF_MAX_LNG - LF_MIN_LNG));
+    const zH = Math.log2(h / (LF_MAX_LAT - LF_MIN_LAT));
+    return Math.max(0.25, zW, zH);
+  }
+
+  function updateModalZoomReadout() {
+    if (!modalLeafletMap || !modalZoomLabel) return;
+    const z = modalLeafletMap.getZoom();
+    modalZoomLabel.textContent = `Z ${z.toFixed(1)}`;
+  }
+
+  function initModalLeaflet() {
+    if (modalLeafletMap || !modalLeafletEl || typeof window.L === 'undefined') return;
+    modalLeafletBounds = L.latLngBounds([LF_MIN_LAT, LF_MIN_LNG], [LF_MAX_LAT, LF_MAX_LNG]);
+    const minZ = getModalCoverMinZoom();
+    modalLeafletMap = L.map(modalLeafletEl, {
+      crs: L.CRS.Simple,
+      preferCanvas: true,
+      minZoom: minZ,
+      maxZoom: 7,
+      zoomSnap: 0,
+      zoomDelta: 1,
+      wheelDebounceTime: 10,
+      wheelPxPerZoomLevel: 28,
+      bounceAtZoomLimits: false,
+      inertia: true,
+      zoomControl: false,
+      attributionControl: false,
+      maxBounds: modalLeafletBounds,
+      maxBoundsViscosity: 1.0,
+      doubleClickZoom: false
+    });
+
+    L.tileLayer('https://fbritoferreira.github.io/gta6/tiles/night/{z}/{z},{y},{x}.webp', {
+      tileSize: 256,
+      minZoom: -1,
+      minNativeZoom: 0,
+      maxNativeZoom: 5,
+      maxZoom: 7,
+      noWrap: true,
+      keepBuffer: 4,
+      bounds: L.latLngBounds([-800, 160], [-160, 832])
+    }).addTo(modalLeafletMap);
+
+    modalLeafletMap.on('zoomend', updateModalZoomReadout);
+    modalLeafletMap.on('click', (e) => {
+      const pct = latLngToPct(e.latlng);
+      if (pct.x >= 0 && pct.x <= 100 && pct.y >= 0 && pct.y <= 100) {
+        setModalPin(pct.x, pct.y);
+      }
+    });
   }
 
   function resetModalMap() {
-    mZoom = getModalMinZoom();
-    const vw = modalViewport.clientWidth;
-    const vh = modalViewport.clientHeight;
-    const sw = modalStage.offsetWidth * mZoom;
-    const sh = modalStage.offsetHeight * mZoom;
-    mPanX = (vw - sw) / 2;
-    mPanY = (vh - sh) / 2;
-    applyModalTransform();
-  }
-
-  function zoomModalAround(nextZoom, clientX, clientY) {
-    const rect = modalViewport.getBoundingClientRect();
-    const cx = clientX - rect.left;
-    const cy = clientY - rect.top;
-    const prev = mZoom;
-    const clamped = Math.max(getModalMinZoom(), Math.min(6, nextZoom));
-    const ratio = clamped / prev;
-    mPanX = cx - (cx - mPanX) * ratio;
-    mPanY = cy - (cy - mPanY) * ratio;
-    mZoom = clamped;
-    applyModalTransform();
+    initModalLeaflet();
+    if (!modalLeafletMap || !modalLeafletBounds) return;
+    modalLeafletMap.invalidateSize({ animate: false });
+    const minZ = getModalCoverMinZoom();
+    modalLeafletMap.setMinZoom(minZ);
+    modalLeafletMap.setView(modalLeafletBounds.getCenter(), Math.min(2.2, minZ + 0.45), { animate: false });
+    updateModalZoomReadout();
   }
 
   function setModalPin(x, y) {
+    initModalLeaflet();
     modalPicked = { x: Number(x.toFixed(2)), y: Number(y.toFixed(2)) };
-    modalPin.style.left = `${modalPicked.x}%`;
-    modalPin.style.top = `${modalPicked.y}%`;
-    modalPin.style.display = 'block';
+    if (modalLeafletMap) {
+      const ll = pctToLatLng(modalPicked.x, modalPicked.y);
+      if (modalLeafletMarker) {
+        modalLeafletMarker.setLatLng(ll);
+      } else {
+        const icon = L.divIcon({
+          className: 'ga-lf-pin-wrap',
+          html: '<div style="width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:#ff2a85 url(assets/images/guesser/pin-guess.webp?v=1) center/cover no-repeat;box-shadow:0 2px 10px rgba(0,0,0,0.85);"></div>',
+          iconSize: [26, 26],
+          iconAnchor: [13, 13]
+        });
+        modalLeafletMarker = L.marker(ll, { icon, interactive: false }).addTo(modalLeafletMap);
+      }
+    }
     modalCoords.textContent = `Pin: X ${modalPicked.x}% | Y ${modalPicked.y}%`;
     modalSaveBtn.disabled = false;
   }
@@ -179,7 +231,10 @@ document.addEventListener('DOMContentLoaded', () => {
     activeSpot = spot;
     activeAction = actionType;
     modalPicked = null;
-    modalPin.style.display = 'none';
+    if (modalLeafletMarker && modalLeafletMap) {
+      modalLeafletMap.removeLayer(modalLeafletMarker);
+      modalLeafletMarker = null;
+    }
     modalSaveBtn.disabled = true;
     modalCoords.textContent = 'Click on the map to place the exact pin';
 
@@ -210,12 +265,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     pinModal.classList.add('open');
-    requestAnimationFrame(() => {
+    setTimeout(() => {
       resetModalMap();
       if (spot.x !== null && spot.x !== undefined && spot.y !== null && spot.y !== undefined && Number.isFinite(Number(spot.x)) && Number.isFinite(Number(spot.y))) {
         setModalPin(Number(spot.x), Number(spot.y));
       }
-    });
+    }, 60);
   }
 
   function closePinModal() {
@@ -235,60 +290,16 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  if (modalViewport) {
-    modalViewport.addEventListener('wheel', (e) => {
-      e.preventDefault();
-      zoomModalAround(mZoom * (e.deltaY < 0 ? 1.2 : 1 / 1.2), e.clientX, e.clientY);
-    }, { passive: false });
-
-    modalViewport.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0 && e.pointerType === 'mouse') return;
-      mDragging = true;
-      mMoved = 0;
-      mStartX = e.clientX;
-      mStartY = e.clientY;
-      mStartPanX = mPanX;
-      mStartPanY = mPanY;
-      modalViewport.setPointerCapture(e.pointerId);
-    });
-
-    modalViewport.addEventListener('pointermove', (e) => {
-      if (!mDragging) return;
-      const dx = e.clientX - mStartX;
-      const dy = e.clientY - mStartY;
-      mMoved = Math.hypot(dx, dy);
-      if (mMoved > 4) {
-        mPanX = mStartPanX + dx;
-        mPanY = mStartPanY + dy;
-        applyModalTransform();
-      }
-    });
-
-    modalViewport.addEventListener('pointerup', (e) => {
-      if (!mDragging) return;
-      mDragging = false;
-      try { modalViewport.releasePointerCapture(e.pointerId); } catch (err) {}
-      if (mMoved <= 6) {
-        const rect = modalStage.getBoundingClientRect();
-        const x = ((e.clientX - rect.left) / rect.width) * 100;
-        const y = ((e.clientY - rect.top) / rect.height) * 100;
-        if (x >= 0 && x <= 100 && y >= 0 && y <= 100) {
-          setModalPin(x, y);
-        }
-      }
-    });
-  }
-
   if (modalZoomIn) {
     modalZoomIn.addEventListener('click', () => {
-      const r = modalViewport.getBoundingClientRect();
-      zoomModalAround(mZoom * 1.35, r.left + r.width / 2, r.top + r.height / 2);
+      initModalLeaflet();
+      if (modalLeafletMap) modalLeafletMap.zoomIn(1);
     });
   }
   if (modalZoomOut) {
     modalZoomOut.addEventListener('click', () => {
-      const r = modalViewport.getBoundingClientRect();
-      zoomModalAround(mZoom / 1.35, r.left + r.width / 2, r.top + r.height / 2);
+      initModalLeaflet();
+      if (modalLeafletMap) modalLeafletMap.zoomOut(1);
     });
   }
   if (modalZoomReset) modalZoomReset.addEventListener('click', resetModalMap);
@@ -338,6 +349,67 @@ document.addEventListener('DOMContentLoaded', () => {
     return `<img src="${safe}" alt="Spot media" loading="lazy">`;
   }
 
+  function renderFeedbackList() {
+    if (!feedbackList) return;
+    const withNotes = allFeedbackCache.filter(f => (f.note || '').trim().length > 0);
+    const noNotes = allFeedbackCache.filter(f => (f.note || '').trim().length === 0);
+
+    const cNotes = document.getElementById('ga-fb-notes-count');
+    const cStars = document.getElementById('ga-fb-stars-count');
+    const cAll = document.getElementById('ga-fb-all-count');
+    const avgEl = document.getElementById('ga-fb-avg');
+    if (cNotes) cNotes.textContent = String(withNotes.length);
+    if (cStars) cStars.textContent = String(noNotes.length);
+    if (cAll) cAll.textContent = String(allFeedbackCache.length);
+    if (avgEl) {
+      if (allFeedbackCache.length) {
+        const avg = allFeedbackCache.reduce((s, f) => s + (Number(f.rating) || 0), 0) / allFeedbackCache.length;
+        avgEl.textContent = `Avg: ${avg.toFixed(2)} / 5 (${allFeedbackCache.length} total)`;
+      } else {
+        avgEl.textContent = '';
+      }
+    }
+
+    const items = activeFbFilter === 'with_notes'
+      ? withNotes
+      : (activeFbFilter === 'no_notes' ? noNotes : allFeedbackCache);
+
+    if (!items.length) {
+      feedbackList.innerHTML = '<div class="ga-card" style="text-align:center;color:#94a3b8;">No feedback in this filter yet.</div>';
+      return;
+    }
+
+    feedbackList.innerHTML = items.map(f => {
+      const stars = '&#9733;'.repeat(Math.max(1, Math.min(5, Number(f.rating) || 1)));
+      const noteText = (f.note || '').trim();
+      return `
+        <div class="ga-row" style="grid-template-columns: 1fr auto;">
+          <div class="ga-row-meta">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <span style="color:#fbbf24;font-size:1.1rem;letter-spacing:2px;">${stars}</span>
+              <strong style="color:#ffffff;">${escapeHtml(f.username || 'Guest')}</strong>
+              <span style="font-size:0.76rem;color:#6e7681;">${escapeHtml((f.created_at || '').slice(0, 16))}</span>
+            </div>
+            ${noteText ? `<p style="margin:4px 0 0;color:#d0d7de;font-size:0.86rem;">${escapeHtml(noteText)}</p>` : ''}
+          </div>
+          <div class="ga-row-actions">
+            <button type="button" class="ga-btn-danger" data-ga-del-fb="${escapeHtml(f.id)}">
+              <i class="fa-solid fa-trash-can"></i> Delete
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  document.querySelectorAll('[data-fb-filter]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeFbFilter = btn.getAttribute('data-fb-filter') || 'with_notes';
+      document.querySelectorAll('[data-fb-filter]').forEach(b => b.classList.toggle('active', b === btn));
+      renderFeedbackList();
+    });
+  });
+
   async function loadAdminDashboard() {
     try {
       const [spotsRes, lbRes, fbRes] = await Promise.all([
@@ -353,34 +425,9 @@ document.addEventListener('DOMContentLoaded', () => {
       const lbData = lbRes.ok ? await lbRes.json() : { allTime: [] };
       const fbData = fbRes.ok ? await fbRes.json() : { feedback: [] };
       const fbItems = fbData.feedback || [];
+      allFeedbackCache = fbItems;
       if (tabFbCount) tabFbCount.textContent = String(fbItems.length);
-
-      if (feedbackList) {
-        if (!fbItems.length) {
-          feedbackList.innerHTML = '<div class="ga-card" style="text-align:center;color:#94a3b8;">No player feedback received yet.</div>';
-        } else {
-          feedbackList.innerHTML = fbItems.map(f => {
-            const stars = '&#9733;'.repeat(Math.max(1, Math.min(5, Number(f.rating) || 1)));
-            return `
-              <div class="ga-row" style="grid-template-columns: 1fr auto;">
-                <div class="ga-row-meta">
-                  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-                    <span style="color:#fbbf24;font-size:1.1rem;letter-spacing:2px;">${stars}</span>
-                    <strong style="color:#ffffff;">${escapeHtml(f.username || 'Guest')}</strong>
-                    <span style="font-size:0.76rem;color:#6e7681;">${escapeHtml((f.created_at || '').slice(0, 16))}</span>
-                  </div>
-                  <p style="margin:4px 0 0;color:#d0d7de;font-size:0.86rem;">${escapeHtml(f.note || '(No note)')}</p>
-                </div>
-                <div class="ga-row-actions">
-                  <button type="button" class="ga-btn-danger" data-ga-del-fb="${escapeHtml(f.id)}">
-                    <i class="fa-solid fa-trash-can"></i> Delete
-                  </button>
-                </div>
-              </div>
-            `;
-          }).join('');
-        }
-      }
+      renderFeedbackList();
 
       const all = spotsData.spots || [];
       allSpotsCache = all;

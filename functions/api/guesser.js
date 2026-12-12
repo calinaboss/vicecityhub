@@ -281,7 +281,7 @@ export async function onRequest(context) {
           `SELECT id, username, rating, note, created_at
            FROM guesser_feedback
            ORDER BY created_at DESC
-           LIMIT 200`
+           LIMIT 5000`
         );
         return jsonResponse({ feedback: rows || [] }, 200, NO_STORE_HEADERS);
       }
