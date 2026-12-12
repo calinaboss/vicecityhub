@@ -12,7 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let roundLocked = false;
   let hintUsed = false;
   let currentUser = null;
-  let leaderboardData = { daily: [], allTime: [], contributors: [], dayKey: '' };
+  let leaderboardData = { daily: [], endless: [], allTime: [], contributors: [], dayKey: '' };
   let activeLbTab = 'daily';
 
   let mapZoom = 1;
@@ -1087,8 +1087,28 @@ document.addEventListener('DOMContentLoaded', () => {
           <td style="color:#c9d1d9;">${r.avgDistanceM >= 1000 ? (r.avgDistanceM / 1000).toFixed(2) + ' km' : r.avgDistanceM + ' m'}</td>
         </tr>
       `).join('');
+    } else if (activeLbTab === 'endless') {
+      lbHead.innerHTML = '<tr><th>#</th><th>Player</th><th>Best Endless</th><th>Rounds</th></tr>';
+      const rows = leaderboardData.endless || [];
+      if (!rows.length) {
+        lbBody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#8b949e;padding:20px;">No Endless runs recorded yet. Play Endless Mode to set the first record!</td></tr>';
+        return;
+      }
+      lbBody.innerHTML = rows.map((r, idx) => `
+        <tr>
+          <td style="font-weight:800;color:${idx === 0 ? '#fbbf24' : '#8b949e'};">#${idx + 1}</td>
+          <td>
+            <a class="geo-lb-user-link" href="/profile?u=${encodeURIComponent(r.username)}">
+              <img class="geo-lb-avatar" src="${escapeHtml(r.avatarUrl)}" alt="${escapeHtml(r.username)}" loading="lazy">
+              <span>@${escapeHtml(r.username)}</span>
+            </a>
+          </td>
+          <td style="font-weight:800;color:#34d399;">${Number(r.score).toLocaleString()} pts</td>
+          <td style="color:#c9d1d9;">${Number(r.rounds || 0)} rounds</td>
+        </tr>
+      `).join('');
     } else if (activeLbTab === 'alltime') {
-      lbHead.innerHTML = '<tr><th>#</th><th>Player</th><th>Best Daily</th><th>Games Played</th></tr>';
+      lbHead.innerHTML = '<tr><th>#</th><th>Player</th><th>Total Points</th><th>Rounds Played</th></tr>';
       const rows = leaderboardData.allTime || [];
       if (!rows.length) {
         lbBody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#8b949e;padding:20px;">No all-time scores recorded yet.</td></tr>';
@@ -1103,8 +1123,8 @@ document.addEventListener('DOMContentLoaded', () => {
               <span>@${escapeHtml(r.username)}</span>
             </a>
           </td>
-          <td style="font-weight:800;color:#34d399;">${Number(r.bestScore).toLocaleString()} pts</td>
-          <td style="color:#c9d1d9;">${r.gamesPlayed}</td>
+          <td style="font-weight:800;color:#34d399;">${Number(r.totalScore || r.bestScore || 0).toLocaleString()} pts</td>
+          <td style="color:#c9d1d9;">${Number(r.totalRounds || (r.gamesPlayed * 5) || 0).toLocaleString()} rounds</td>
         </tr>
       `).join('');
     } else {
@@ -1131,7 +1151,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   async function loadLeaderboard(forceRefresh = false) {
-    const cacheKey = 'vch_guesser_lb_v2';
+    const cacheKey = 'vch_guesser_lb_v3';
     if (!forceRefresh) {
       try {
         const raw = sessionStorage.getItem(cacheKey);

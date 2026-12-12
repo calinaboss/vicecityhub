@@ -196,18 +196,35 @@ export async function onRequest(context) {
           [dayKey]
         );
 
+        const { rows: endlessRows } = await runTursoSql(
+          env,
+          `WITH ranked AS (
+             SELECT s.user_id, s.username, s.score, s.rounds, s.avg_distance_m as avgDistanceM, s.avatar_url,
+                    ROW_NUMBER() OVER (PARTITION BY s.user_id ORDER BY s.score DESC, s.rounds DESC, s.avg_distance_m ASC, s.created_at ASC) as rn
+             FROM guesser_scores s
+             WHERE s.mode = 'endless' AND s.score > 0
+           )
+           SELECT r.username, r.score, r.rounds, r.avgDistanceM,
+                  COALESCE(u.avatar_url, r.avatar_url) as avatarUrl
+           FROM ranked r
+           LEFT JOIN users u ON u.id = r.user_id
+           WHERE r.rn = 1
+           ORDER BY r.score DESC, r.rounds DESC, r.avgDistanceM ASC
+           LIMIT 1000`
+        );
+
         const { rows: allTimeRows } = await runTursoSql(
           env,
           `SELECT s.username,
                   MAX(s.score) as bestScore,
                   SUM(s.score) as totalScore,
+                  SUM(s.rounds) as totalRounds,
                   COUNT(*) as gamesPlayed,
                   COALESCE(u.avatar_url, MAX(s.avatar_url)) as avatarUrl
            FROM guesser_scores s
            LEFT JOIN users u ON u.id = s.user_id
-           WHERE s.mode = 'daily'
            GROUP BY s.user_id, s.username
-           ORDER BY bestScore DESC, totalScore DESC
+           ORDER BY totalScore DESC, totalRounds DESC, bestScore DESC
            LIMIT 1000`
         );
 
@@ -238,10 +255,18 @@ export async function onRequest(context) {
             avgDistanceM: Number(r.avgDistanceM) || 0,
             avatarUrl: safeLbAvatar(r.avatarUrl)
           })),
+          endless: (endlessRows || []).map(r => ({
+            username: r.username,
+            score: Number(r.score) || 0,
+            rounds: Number(r.rounds) || 0,
+            avgDistanceM: Number(r.avgDistanceM) || 0,
+            avatarUrl: safeLbAvatar(r.avatarUrl)
+          })),
           allTime: (allTimeRows || []).map(r => ({
             username: r.username,
             bestScore: Number(r.bestScore) || 0,
             totalScore: Number(r.totalScore) || 0,
+            totalRounds: Number(r.totalRounds) || 0,
             gamesPlayed: Number(r.gamesPlayed) || 0,
             avatarUrl: safeLbAvatar(r.avatarUrl)
           })),
