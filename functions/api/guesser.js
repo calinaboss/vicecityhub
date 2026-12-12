@@ -241,9 +241,11 @@ export async function onRequest(context) {
            LIMIT 500`
         );
 
-        const safeLbAvatar = (u) => {
+        const safeLbAvatar = (u, username) => {
           const v = normalizeAvatar(u);
-          if (v.startsWith('data:') && v.length > 4000) return '/assets/brand/favicon-64x64.webp';
+          if (v.startsWith('data:')) {
+            return username ? `/api/avatar?u=${encodeURIComponent(username)}` : '/assets/brand/favicon-64x64.webp';
+          }
           return v;
         };
 
@@ -253,14 +255,14 @@ export async function onRequest(context) {
             username: r.username,
             score: Number(r.score) || 0,
             avgDistanceM: Number(r.avgDistanceM) || 0,
-            avatarUrl: safeLbAvatar(r.avatarUrl)
+            avatarUrl: safeLbAvatar(r.avatarUrl, r.username)
           })),
           endless: (endlessRows || []).map(r => ({
             username: r.username,
             score: Number(r.score) || 0,
             rounds: Number(r.rounds) || 0,
             avgDistanceM: Number(r.avgDistanceM) || 0,
-            avatarUrl: safeLbAvatar(r.avatarUrl)
+            avatarUrl: safeLbAvatar(r.avatarUrl, r.username)
           })),
           allTime: (allTimeRows || []).map(r => ({
             username: r.username,
@@ -268,12 +270,12 @@ export async function onRequest(context) {
             totalScore: Number(r.totalScore) || 0,
             totalRounds: Number(r.totalRounds) || 0,
             gamesPlayed: Number(r.gamesPlayed) || 0,
-            avatarUrl: safeLbAvatar(r.avatarUrl)
+            avatarUrl: safeLbAvatar(r.avatarUrl, r.username)
           })),
           contributors: (contributorRows || []).map(r => ({
             username: r.username,
             spotsCount: Number(r.spotsCount) || 0,
-            avatarUrl: safeLbAvatar(r.avatarUrl)
+            avatarUrl: safeLbAvatar(r.avatarUrl, r.username)
           }))
         }, 200, {
           ...SEC_HEADERS,

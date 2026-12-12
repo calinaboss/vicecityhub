@@ -1161,7 +1161,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   async function loadLeaderboard(forceRefresh = false) {
-    const cacheKey = 'vch_guesser_lb_v3';
+    const cacheKey = 'vch_guesser_lb_v4';
     if (!forceRefresh) {
       try {
         const raw = sessionStorage.getItem(cacheKey);
