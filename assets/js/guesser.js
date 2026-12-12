@@ -1079,7 +1079,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <td style="font-weight:800;color:${idx === 0 ? '#fbbf24' : '#8b949e'};">#${idx + 1}</td>
           <td>
             <a class="geo-lb-user-link" href="/profile?u=${encodeURIComponent(r.username)}">
-              <img class="geo-lb-avatar" src="${escapeHtml(r.avatarUrl)}" alt="${escapeHtml(r.username)}" loading="lazy">
+              <img class="geo-lb-avatar" src="${escapeHtml(r.avatarUrl)}" alt="${escapeHtml(r.username)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">
               <span>@${escapeHtml(r.username)}</span>
             </a>
           </td>
@@ -1099,7 +1099,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <td style="font-weight:800;color:${idx === 0 ? '#fbbf24' : '#8b949e'};">#${idx + 1}</td>
           <td>
             <a class="geo-lb-user-link" href="/profile?u=${encodeURIComponent(r.username)}">
-              <img class="geo-lb-avatar" src="${escapeHtml(r.avatarUrl)}" alt="${escapeHtml(r.username)}" loading="lazy">
+              <img class="geo-lb-avatar" src="${escapeHtml(r.avatarUrl)}" alt="${escapeHtml(r.username)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">
               <span>@${escapeHtml(r.username)}</span>
             </a>
           </td>
@@ -1119,7 +1119,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <td style="font-weight:800;color:${idx === 0 ? '#fbbf24' : '#8b949e'};">#${idx + 1}</td>
           <td>
             <a class="geo-lb-user-link" href="/profile?u=${encodeURIComponent(r.username)}">
-              <img class="geo-lb-avatar" src="${escapeHtml(r.avatarUrl)}" alt="${escapeHtml(r.username)}" loading="lazy">
+              <img class="geo-lb-avatar" src="${escapeHtml(r.avatarUrl)}" alt="${escapeHtml(r.username)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">
               <span>@${escapeHtml(r.username)}</span>
             </a>
           </td>
@@ -1139,7 +1139,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <td style="font-weight:800;color:${idx === 0 ? '#fbbf24' : '#8b949e'};">#${idx + 1}</td>
           <td>
             <a class="geo-lb-user-link" href="/profile?u=${encodeURIComponent(r.username)}">
-              <img class="geo-lb-avatar" src="${escapeHtml(r.avatarUrl)}" alt="${escapeHtml(r.username)}" loading="lazy">
+              <img class="geo-lb-avatar" src="${escapeHtml(r.avatarUrl)}" alt="${escapeHtml(r.username)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">
               <span>@${escapeHtml(r.username)}</span>
             </a>
           </td>
@@ -1148,6 +1148,16 @@ document.addEventListener('DOMContentLoaded', () => {
         </tr>
       `).join('');
     }
+  }
+
+  if (lbBody) {
+    lbBody.addEventListener('error', (e) => {
+      const img = e.target;
+      if (img && img.tagName === 'IMG' && !img.dataset.fbApplied) {
+        img.dataset.fbApplied = '1';
+        img.src = '/assets/brand/favicon-64x64.webp';
+      }
+    }, true);
   }
 
   async function loadLeaderboard(forceRefresh = false) {
