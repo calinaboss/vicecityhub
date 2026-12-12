@@ -1176,8 +1176,8 @@ document.addEventListener('DOMContentLoaded', () => {
       } catch (e) {}
     }
     try {
-      const bucket = forceRefresh ? `_r=${Date.now()}` : `_b=${Math.floor(Date.now() / 60000)}`;
-      const res = await fetch(`/api/guesser?action=leaderboard&${bucket}`, { cache: 'no-store' });
+      const lbUrl = forceRefresh ? `/api/guesser?action=leaderboard&_r=${Date.now()}` : '/api/guesser?action=leaderboard';
+      const res = await fetch(lbUrl, forceRefresh ? { cache: 'no-store' } : {});
       if (res.ok) {
         leaderboardData = await res.json();
         try {
@@ -1189,6 +1189,11 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   async function loadCurrentUser() {
+    let mayBeSignedIn = false;
+    try {
+      mayBeSignedIn = /(?:^|;\s*)vch_auth=1(?:;|$)/.test(document.cookie || '') || Boolean(localStorage.getItem('vicecityhub_user'));
+    } catch (e) {}
+    if (!mayBeSignedIn) return;
     try {
       const res = await fetch('/api/auth?action=me', { credentials: 'same-origin' });
       if (res.ok) {
@@ -1233,13 +1238,13 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     } catch (e) {}
 
-    const spotsCacheKey = 'vch_guesser_spots_v3';
+    const spotsCacheKey = 'vch_guesser_spots_v4';
     let apiSpots = null;
     try {
-      const raw = sessionStorage.getItem(spotsCacheKey);
+      const raw = localStorage.getItem(spotsCacheKey);
       if (raw) {
         const cached = JSON.parse(raw);
-        if (cached && cached.ts && Date.now() - cached.ts < 300000 && Array.isArray(cached.spots)) {
+        if (cached && cached.ts && Date.now() - cached.ts < 1800000 && Array.isArray(cached.spots)) {
           apiSpots = cached.spots;
         }
       }
@@ -1259,7 +1264,7 @@ document.addEventListener('DOMContentLoaded', () => {
           const apiData = await apiRes.json();
           const list = apiData.spots || [];
           try {
-            sessionStorage.setItem(spotsCacheKey, JSON.stringify({ ts: Date.now(), spots: list }));
+            localStorage.setItem(spotsCacheKey, JSON.stringify({ ts: Date.now(), spots: list }));
           } catch (e) {}
           list.forEach(s => {
             if (s && s.id && !seen.has(s.id)) {

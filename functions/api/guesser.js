@@ -177,7 +177,7 @@ export async function onRequest(context) {
         });
         return jsonResponse({ spots: normalized }, 200, {
           ...SEC_HEADERS,
-          'Cache-Control': 'public, max-age=120, s-maxage=300, stale-while-revalidate=600'
+          'Cache-Control': 'public, max-age=600, s-maxage=3600, stale-while-revalidate=7200'
         });
       }
 
@@ -279,7 +279,7 @@ export async function onRequest(context) {
           }))
         }, 200, {
           ...SEC_HEADERS,
-          'Cache-Control': 'public, max-age=30, s-maxage=60, stale-while-revalidate=60'
+          'Cache-Control': 'public, max-age=60, s-maxage=180, stale-while-revalidate=300'
         });
       }
 

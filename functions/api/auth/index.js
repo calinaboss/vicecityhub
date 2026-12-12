@@ -187,13 +187,10 @@ export async function onRequest(context) {
           [sessionId, userId, tokenHash, ipHash, expiresAt]
         );
 
-        return jsonResponse(
-          { ok: true, user: { id: userId, username, email, role } },
-          201,
-          {
-            'Set-Cookie': `vicecityhub_session=${rawToken}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000`
-          }
-        );
+        const signupHeaders = new Headers({ 'Content-Type': 'application/json' });
+        signupHeaders.append('Set-Cookie', `vicecityhub_session=${rawToken}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000`);
+        signupHeaders.append('Set-Cookie', 'vch_auth=1; Path=/; Secure; SameSite=Lax; Max-Age=2592000');
+        return new Response(JSON.stringify({ ok: true, user: { id: userId, username, email, role } }), { status: 201, headers: signupHeaders });
       }
 
       if (action === 'login') {
@@ -234,23 +231,20 @@ export async function onRequest(context) {
           [sessionId, user.id, tokenHash, ipHash, expiresAt]
         );
 
-        return jsonResponse(
-          {
-            ok: true,
-            user: {
-              id: user.id,
-              username: user.username,
-              email: user.email,
-              role: user.role,
-              avatar_url: user.avatar_url || '/assets/brand/favicon-192x192.png',
-              banner_color: user.banner_color || '#ff2a85'
-            }
-          },
-          200,
-          {
-            'Set-Cookie': `vicecityhub_session=${rawToken}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000`
+        const loginHeaders = new Headers({ 'Content-Type': 'application/json' });
+        loginHeaders.append('Set-Cookie', `vicecityhub_session=${rawToken}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000`);
+        loginHeaders.append('Set-Cookie', 'vch_auth=1; Path=/; Secure; SameSite=Lax; Max-Age=2592000');
+        return new Response(JSON.stringify({
+          ok: true,
+          user: {
+            id: user.id,
+            username: user.username,
+            email: user.email,
+            role: user.role,
+            avatar_url: user.avatar_url || '/assets/brand/favicon-192x192.png',
+            banner_color: user.banner_color || '#ff2a85'
           }
-        );
+        }), { status: 200, headers: loginHeaders });
       }
     }
 
@@ -262,13 +256,10 @@ export async function onRequest(context) {
           await runTursoSql(env, 'DELETE FROM sessions WHERE token_hash = ?', [tokenHash]);
         }
       } catch (e) {}
-      return jsonResponse(
-        { ok: true },
-        200,
-        {
-          'Set-Cookie': 'vicecityhub_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0'
-        }
-      );
+      const logoutHeaders = new Headers({ 'Content-Type': 'application/json' });
+      logoutHeaders.append('Set-Cookie', 'vicecityhub_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0');
+      logoutHeaders.append('Set-Cookie', 'vch_auth=; Path=/; Secure; SameSite=Lax; Max-Age=0');
+      return new Response(JSON.stringify({ ok: true }), { status: 200, headers: logoutHeaders });
     }
 
     return jsonResponse({ error: 'Method or action not allowed' }, 405);
