@@ -244,9 +244,15 @@ export async function onRequest(context) {
           .slice(0, 36);
 
         let avatarUrl = viewer.avatar_url || '';
-        if (typeof body.avatar_url === 'string' && body.avatar_url.trim()) {
+        const incomingAvatar = typeof body.avatar_url === 'string' ? body.avatar_url.trim() : '';
+        if (
+          incomingAvatar &&
+          incomingAvatar !== avatarUrl &&
+          incomingAvatar !== '/assets/brand/favicon-192x192.png' &&
+          incomingAvatar !== 'assets/brand/favicon-192x192.png'
+        ) {
           try {
-            avatarUrl = validateAndSanitizeAvatarDataUrl(body.avatar_url);
+            avatarUrl = validateAndSanitizeAvatarDataUrl(incomingAvatar);
           } catch (imgErr) {
             return jsonResponse({ error: imgErr.message || 'Invalid profile picture format.' }, 400);
           }

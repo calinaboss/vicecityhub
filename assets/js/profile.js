@@ -622,7 +622,7 @@ document.addEventListener('DOMContentLoaded', () => {
   async function saveProfileToServer(silentAvatarOnly = false) {
     if (!currentProfile) return;
     const payload = {
-      avatar_url: pendingAvatarDataUrl || currentProfile.avatar_url || '',
+      avatar_url: pendingAvatarDataUrl || '',
       banner_color: (bannerHexInput && bannerHexInput.value.trim()) || currentProfile.banner_color || '#ff2a85',
       bio: bioInput ? bioInput.value.trim() : (currentProfile.bio || ''),
       discord_handle: discordInput ? discordInput.value.trim() : (currentProfile.discord_handle || ''),
