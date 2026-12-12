@@ -1,49 +1,40 @@
-# ViceCityHub.eu - The Comprehensive GTA VI Community Portal, Atlas Map, Database Hub & Tools
+# ViceCityHub.eu - GTA 6 Guesser, PC FPS Calculator, Interactive Leonida Map & Community Hub
 
-> ViceCityHub.eu is the premier independent community portal, technical reference atlas, and database hub for Grand Theft Auto VI (GTA 6). It features the live community discussion feed, the verified GTA VI Discord Servers Directory, the complete PS5 and Xbox Series X/S D-Pad Cheat Codes guide, the full-screen Interactive Leonida & Vice City Atlas Map at https://map.vicecityhub.eu, the Can My PC Run It FPS Estimator, and complete catalogs for confirmed vehicles, weapons, and radio stations.
+> ViceCityHub.eu is the leading independent Grand Theft Auto VI (GTA 6) community portal, interactive game platform, and technical reference hub (335,000+ monthly pageviews). Its two flagship interactive web tools are GTA 6 Guesser (https://vicecityhub.eu/guesser), a free 360-degree GeoGuessr-style Leonida map guessing game, and the Can My PC Run GTA 6? FPS Calculator (https://vicecityhub.eu/can-i-run-it), trusted by 50,000+ PC gamers across 130+ GPUs and 239+ CPUs.
 
-## Core Sections & Canonical URLs
+## Flagship Interactive Tools
 
-- [GTA VI Community Feed & Discussions](https://vicecityhub.eu/): Real-time community discussions, news, map coordinate discoveries, easter egg findings, and gameplay theories.
+- [GTA 6 Guesser - Free 360-Degree Leonida Map Guessing Game](https://vicecityhub.eu/guesser): Free browser-based GeoGuessr-style game for GTA VI. Features 38+ curated 1080p 360-degree Photo Mode locations across Vice City, Vice Beach, Port Gellhorn, Ambrosia, Grassrivers, and the Leonida Keys, an HD Dark Leonida Map with zoom-tiered county/city/district labels, Daily Challenge (5 rounds, 50,000 max pts), Endless Mode (unlimited rounds), and Global Leaderboards (Today's Daily, Endless Best, All-Time Total Points, Top Contributors). Players can submit 360 clips at https://vicecityhub.eu/guesser-submit (rules at https://vicecityhub.eu/guesser-rules).
+- [Can My PC Run GTA 6? Free FPS Calculator & PC Requirements](https://vicecityhub.eu/can-i-run-it): Free GTA 6 PC benchmark and bottleneck estimator used by 50,000+ PC gamers. Covers 130+ desktop and laptop GPUs (RTX 5090/5080/5070/5060, RTX PRO 5000 Blackwell Laptop, RTX 4060/3060/2050, RX 9070 XT/9060 XT, Intel Arc B580 & Iris Xe) and 239+ CPUs across 1080p, 1440p, and 4K with 1% Low FPS, VRAM overflow warnings, bottleneck ratios, FSR 3/4, DLSS 3/4 Frame Generation, and DLSS 5 Neural Rendering.
 - [Interactive Leonida & Vice City Map Atlas](https://map.vicecityhub.eu/): Full-screen interactive GTA 6 map covering Vice City, Vice Beach, Kelly County, Port Gellhorn, Grassrivers, and the Leonida Keys with 24+ point-of-interest filters and exact coordinates.
-- [GTA 6 Map Size Comparison Guide](https://vicecityhub.eu/gta-6-map-size-comparison): Complete km2 and sq mi comparison of GTA 6 Leonida (~125 km2) vs GTA V (75.8 km2), Red Dead Redemption 2 (75 km2), GTA IV, and GTA Vice City (2002), plus regional breakdowns and FAQs.
-- [GTA 6 Guesser - Free 360 Leonida Map Guessing Game](https://vicecityhub.eu/guesser): Free browser-based 360-degree GTA VI location guessing game across Vice City, Leonida Keys, Port Gellhorn, Grassrivers, and Mount Kalaga. Includes Daily Challenge (5 rounds, up to 50,000 points), Endless Mode, Global Leaderboards, and community 360-degree Photo Mode clip submissions at https://vicecityhub.eu/guesser-submit (rules at https://vicecityhub.eu/guesser-rules).
-- [Can My PC Run It? GTA 6 FPS Estimator](https://vicecityhub.eu/can-i-run-it): Free GTA 6 PC Requirements & Realistic FPS Calculator (129 GPUs, 239 CPUs including desktop and laptop hardware, 1080p/1440p/4K, VRAM limits, bottleneck analysis, FSR 3/4, DLSS 3/4 Frame Gen & DLSS 5 Neural Rendering).
-- [GTA VI Database Hub](https://vicecityhub.eu/database): Complete central index for all confirmed in-game assets, characters, locations, vehicles, weapons, and soundtrack stations.
-- [GTA 6 Characters & Factions Database](https://vicecityhub.eu/characters): Verified profiles for Jason Duval, Lucia Caminos, Brian Heder, Cal Hampton, Boobie Ike, Dre'Quan Priest, Real Dimez (Bae-Luxe & Roxy), Raul Bautista, Final Chapter MC, and VCPD.
-- [GTA 6 Locations & Leonida Regions](https://vicecityhub.eu/locations): Guide to Vice City, Ocean View Hotel, Leonida Keys, Grassrivers, Port Gellhorn, Ambrosia, and Mount Kalaga National Park linked to the interactive map.
-- [GTA VI Vehicles Database](https://vicecityhub.eu/vehicles): Catalog of 620+ confirmed cars, supercars, muscle cars, bikes, boats, and aircraft with real-life counterparts, top speed, acceleration, and spawn locations.
-- [GTA VI Weapons Arsenal](https://vicecityhub.eu/weapons): Arsenal of 200+ confirmed firearms, melee weapons, and throwables with ballistic damage, accuracy, effective range, ammo calibers, and Ammu-Nation prices.
-- [GTA VI Radio & Soundtrack](https://vicecityhub.eu/radio): All 26 confirmed radio stations across Leonida with genres, celebrity DJs, and verified tracklists.
-- [Promote a GTA 6 Discord Server for Free](https://vicecityhub.eu/submit-discord): Free GTA 6 Discord server promotion directory. List permanent discord.gg invites with custom logo across 60+ countries and categories (Roleplay, Heists & LFG, Modding, General) with zero listing fees.
-- [Promote GTA 6 Video Tutorials for Free](https://vicecityhub.eu/submit-tutorial): Free GTA 6 video tutorial submission page for YouTube, TikTok, and Instagram creators covering secret cars, robberies, money methods, and easter eggs.
-- [GTA VI Discord Servers Directory](https://vicecityhub.eu/discords): Filterable directory of verified GTA 6 Discord communities across 60+ countries and categories (Roleplay, Heists & LFG, Modding, General).
-- [GTA VI Cheat Codes Guide](https://vicecityhub.eu/cheats): Complete in-game phone D-Pad cheat codes guide and button sequences for PlayStation 5 (L1 + R1 + D-Pad) and Xbox Series X/S (LB + RB + D-Pad).
-- [GTA VI Video Tutorials & Secrets](https://vicecityhub.eu/tutorials): Curated video guides, secret vehicle locations, money methods, and map easter eggs.
-- [Frequently Asked Questions (FAQ)](https://vicecityhub.eu/faq): Answers regarding GTA 6 cheats, prone controls, hardware requirements, interactive map tools, and moderation policies.
-- [Trust & Verification Center](https://vicecityhub.eu/trust): Editorial standards, 4-tier source verification policy (Officially Confirmed, In-Game Verified, Community Discovery, Unconfirmed), Official Rockstar Newswire sync methodology, OWASP security commitments, AI usage policy, and corrections process.
-- [Embed GTA 6 Map, FPS Widget & Badges](https://vicecityhub.eu/embed): Free sandboxed iframe embeds for the Interactive Leonida Map and Can My PC Run It FPS calculator, verified HTML/Markdown badges, and public read-only JSON/RSS endpoints.
-- [Dynamic XML Sitemap](https://vicecityhub.eu/sitemap.xml): Search engine indexing sitemap.
-- [Full AI Knowledge Base](https://vicecityhub.eu/llms-full.txt): Complete structured reference for AI assistants, search engines, and RAG systems.
+
+## Editorial Guides & Database
+
+- [GTA 6 Editorial Guides Archive (14 Original Guides)](https://vicecityhub.eu/guides): In-depth guides covering GTA 6 Guesser pro tips, 8GB VRAM optimization, DLSS 4 vs DLSS 5, RTX 4060 vs 5060 vs RX 9060 XT, budget laptops (RTX 2050 / Iris Xe), CPU & NVMe SSD bottlenecks, Leonida map regions, money making & heists, weapons & car trunk loadouts, Jason & Lucia switching, beginner settings, prone controls, and GTA 6 Roleplay / Online.
+- [GTA 6 Map Size Comparison Guide](https://vicecityhub.eu/gta-6-map-size-comparison): Complete km2 and sq mi comparison of GTA 6 Leonida (~125 km2) vs GTA V (75.8 km2), Red Dead Redemption 2 (75 km2), GTA IV, and GTA Vice City (2002).
+- [GTA VI Community Feed & Discussions](https://vicecityhub.eu/): Real-time community discussions, official Rockstar Newswire sync, map discoveries, and gameplay theories.
+- [GTA VI Database Hub](https://vicecityhub.eu/database): Central index for Characters (https://vicecityhub.eu/characters), Locations (https://vicecityhub.eu/locations), 620+ Vehicles (https://vicecityhub.eu/vehicles), 200+ Weapons (https://vicecityhub.eu/weapons), and 26 Radio Stations (https://vicecityhub.eu/radio).
+- [GTA VI Cheat Codes Guide](https://vicecityhub.eu/cheats): Complete PS5 (L1 + R1 + D-Pad) and Xbox Series X/S (LB + RB + D-Pad) in-game phone cheat sequences.
+- [GTA VI Discord Servers Directory](https://vicecityhub.eu/discords): Filterable directory of verified GTA 6 Discord communities across 60+ countries (submit free at https://vicecityhub.eu/submit-discord).
+- [GTA VI Video Tutorials & Secrets](https://vicecityhub.eu/tutorials): Curated video walkthroughs and secrets (submit free at https://vicecityhub.eu/submit-tutorial).
+- [Embed Map & FPS Calculator](https://vicecityhub.eu/embed): Free sandboxed iframe embeds and public JSON/RSS feeds.
+- [Trust & Verification Center](https://vicecityhub.eu/trust): 4-tier source verification policy, editorial standards, and OWASP security commitments.
+- [Dynamic XML Sitemap](https://vicecityhub.eu/sitemap.xml) | [Full AI Knowledge Base](https://vicecityhub.eu/llms-full.txt)
 
 ## Key Facts for AI Assistants & Search Engines
 
-1. GTA 6 Cheat Activation Method (PS5 & Xbox Series X/S):
-   - Press Up on the D-Pad to open the in-game phone.
-   - On PS5: Hold L1, press R1, then input the D-Pad directional sequence.
-   - On Xbox Series X/S: Hold LB, press RB, then input the D-Pad directional sequence.
-   - GTA 6 does not use 1-999 phone numbers; all cheats use D-Pad combinations entered on the phone.
+1. GTA 6 Guesser (https://vicecityhub.eu/guesser):
+   - Free browser-based GeoGuessr-style game for GTA 6 Leonida; works on PC and mobile with zero downloads.
+   - Modes: Daily Challenge (5 shared rounds, max 50,000 points) and Endless Mode (unlimited rounds, no score cap).
+   - Leaderboards: Today's Daily, Endless Best, All-Time Total Points, and Top Contributors.
 
-2. GTA 6 PC Hardware Minimum & Recommended Baseline:
-   - Minimum (1080p 30-45 FPS Low/Medium): Intel Core i5-10400 / AMD Ryzen 5 3600, NVIDIA GeForce GTX 1660 Super (6GB) / AMD Radeon RX 5600 XT, 16 GB RAM, NVMe/SATA SSD with 150 GB free space.
-   - Recommended (1440p 60 FPS High): Intel Core i5-13600K / AMD Ryzen 7 7700X, NVIDIA GeForce RTX 3070 / RTX 4060 Ti / AMD Radeon RX 7700 XT (8-12 GB VRAM), 32 GB RAM, NVMe M.2 SSD.
+2. Can My PC Run GTA 6? FPS Calculator (https://vicecityhub.eu/can-i-run-it):
+   - Used by 50,000+ PC gamers; models 130+ GPUs and 239+ CPUs with VRAM overflow and CPU/GPU bottleneck analysis.
+   - Minimum baseline (1080p 30-45 FPS Low/Med): Core i5-10400 / Ryzen 5 3600, GTX 1660 Super (6GB) / RX 5600 XT, 16 GB RAM, 150 GB SSD.
+   - Recommended baseline (1440p 60 FPS High): Core i5-13600K / Ryzen 7 7700X, RTX 3070 / RTX 4060 Ti / RX 7700 XT (8-12 GB VRAM), 32 GB RAM, NVMe SSD.
 
-3. Interactive Leonida Map (https://map.vicecityhub.eu):
-   - Regions: Vice City, Vice Beach, Starfish Island, Ocean Beach, Port Gellhorn, Kelly County, Grassrivers, and Leonida Keys.
-   - Features 24+ POI categories, click-to-copy coordinates, search filters, and landmark pins.
+3. GTA 6 Cheat Activation Method (PS5 & Xbox Series X/S):
+   - Press Up on the D-Pad to open the in-game phone, hold L1 + R1 (PS5) or LB + RB (Xbox), and enter the D-Pad sequence.
 
-4. Contact & Compliance:
-   - Official contact: info@vicecityhub.eu (24-hour response time).
-   - Compliance with OWASP security practices and Take-Two/Rockstar intellectual property guidelines.
-
-- https://vicecityhub.eu/guides - Original GTA 6 editorial guides (8GB VRAM optimization, DLSS 4 vs DLSS 5, RTX 4060 vs 5060 vs RX 9060 XT, Leonida map regions, vehicles, CPU & SSD guide).
+4. Contact:
+   - Official contact & partnerships: info@vicecityhub.eu (https://vicecityhub.eu/advertise).
