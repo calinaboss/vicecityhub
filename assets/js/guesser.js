@@ -179,6 +179,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const lbBody = document.getElementById('geo-lb-body');
   const lbHead = document.getElementById('geo-lb-head');
+  const lbMyRankEl = document.getElementById('geo-lb-my-rank');
   const contribCallout = document.getElementById('geo-contrib-callout');
   const lbTabs = document.querySelectorAll('[data-lb-tab]');
 
@@ -1062,91 +1063,145 @@ document.addEventListener('DOMContentLoaded', () => {
     return `GTA 6 Guesser ${modeLabel} - ${totalScore.toLocaleString()} / ${maxPts.toLocaleString()} pts in ${formatTimer(elapsedSec)}. Can you beat my score on Leonida? https://vicecityhub.eu/guesser`;
   }
 
+  function getActiveUsernameLower() {
+    if (currentUser && currentUser.username) return String(currentUser.username).toLowerCase();
+    try {
+      const cached = JSON.parse(localStorage.getItem('vicecityhub_user') || 'null');
+      if (cached && cached.username) return String(cached.username).toLowerCase();
+    } catch (e) {}
+    return '';
+  }
+
+  function renderMyRankBanner(rows, statFn) {
+    if (!lbMyRankEl) return;
+    const myU = getActiveUsernameLower();
+    if (!myU) {
+      lbMyRankEl.style.display = 'none';
+      return;
+    }
+    const idx = rows.findIndex(r => String(r.username || '').toLowerCase() === myU);
+    lbMyRankEl.style.display = 'flex';
+    if (idx === -1) {
+      lbMyRankEl.innerHTML = `<div class="geo-lb-my-rank-left"><i class="fa-solid fa-ranking-star" style="color:#ff5ca1;"></i><span>Your Rank: <span class="geo-lb-my-rank-num">Unranked</span></span><span style="color:#cbd5e1;font-weight:600;font-size:0.82rem;">Play this mode to get on the board!</span></div>`;
+      return;
+    }
+    const row = rows[idx];
+    const statText = statFn ? statFn(row) : '';
+    lbMyRankEl.innerHTML = `
+      <div class="geo-lb-my-rank-left">
+        <i class="fa-solid fa-ranking-star" style="color:#ff5ca1;"></i>
+        <span>Your Rank: <span class="geo-lb-my-rank-num">#${idx + 1}</span> <span style="color:#94a3b8;font-weight:600;">of ${rows.length.toLocaleString()}</span></span>
+        ${statText ? `<span style="color:#64748b;">&bull;</span><span class="geo-lb-my-rank-stat">${statText}</span>` : ''}
+      </div>
+      <button type="button" class="geo-lb-jump-btn" id="geo-lb-jump-me"><i class="fa-solid fa-crosshairs"></i> Find Me</button>
+    `;
+    const jumpBtn = document.getElementById('geo-lb-jump-me');
+    if (jumpBtn) {
+      jumpBtn.addEventListener('click', () => {
+        const meRow = document.getElementById('geo-lb-me-row');
+        if (meRow) meRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
+  }
+
   function renderLeaderboard() {
     if (!lbBody || !lbHead) return;
     if (contribCallout) {
       contribCallout.style.display = activeLbTab === 'contributors' ? 'flex' : 'none';
     }
+    const myU = getActiveUsernameLower();
     if (activeLbTab === 'daily') {
       lbHead.innerHTML = '<tr><th>#</th><th>Player</th><th>Daily Score</th><th>Avg Distance</th></tr>';
       const rows = leaderboardData.daily || [];
+      renderMyRankBanner(rows, r => `${Number(r.score).toLocaleString()} pts`);
       if (!rows.length) {
         lbBody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#8b949e;padding:20px;">No Daily scores yet today. Complete the 5-round Daily Challenge to claim #1!</td></tr>';
         return;
       }
-      lbBody.innerHTML = rows.map((r, idx) => `
-        <tr>
-          <td style="font-weight:800;color:${idx === 0 ? '#fbbf24' : '#8b949e'};">#${idx + 1}</td>
+      lbBody.innerHTML = rows.map((r, idx) => {
+        const isMe = myU && String(r.username || '').toLowerCase() === myU;
+        return `
+        <tr${isMe ? ' class="geo-lb-row-me" id="geo-lb-me-row"' : ''}>
+          <td style="font-weight:800;color:${isMe ? '#ff5ca1' : (idx === 0 ? '#fbbf24' : '#8b949e')};">#${idx + 1}</td>
           <td>
             <a class="geo-lb-user-link" href="/profile?u=${encodeURIComponent(r.username)}">
               <img class="geo-lb-avatar" src="${escapeHtml(r.avatarUrl)}" alt="${escapeHtml(r.username)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">
-              <span>@${escapeHtml(r.username)}</span>
+              <span>@${escapeHtml(r.username)}</span>${isMe ? '<span class="geo-lb-you-pill">YOU</span>' : ''}
             </a>
           </td>
           <td style="font-weight:800;color:#34d399;">${Number(r.score).toLocaleString()} pts</td>
           <td style="color:#c9d1d9;">${r.avgDistanceM >= 1000 ? (r.avgDistanceM / 1000).toFixed(2) + ' km' : r.avgDistanceM + ' m'}</td>
-        </tr>
-      `).join('');
+        </tr>`;
+      }).join('');
     } else if (activeLbTab === 'endless') {
       lbHead.innerHTML = '<tr><th>#</th><th>Player</th><th>Best Endless</th><th>Rounds</th></tr>';
       const rows = leaderboardData.endless || [];
+      renderMyRankBanner(rows, r => `${Number(r.score).toLocaleString()} pts (${Number(r.rounds || 0)} rounds)`);
       if (!rows.length) {
         lbBody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#8b949e;padding:20px;">No Endless runs recorded yet. Play Endless Mode to set the first record!</td></tr>';
         return;
       }
-      lbBody.innerHTML = rows.map((r, idx) => `
-        <tr>
-          <td style="font-weight:800;color:${idx === 0 ? '#fbbf24' : '#8b949e'};">#${idx + 1}</td>
+      lbBody.innerHTML = rows.map((r, idx) => {
+        const isMe = myU && String(r.username || '').toLowerCase() === myU;
+        return `
+        <tr${isMe ? ' class="geo-lb-row-me" id="geo-lb-me-row"' : ''}>
+          <td style="font-weight:800;color:${isMe ? '#ff5ca1' : (idx === 0 ? '#fbbf24' : '#8b949e')};">#${idx + 1}</td>
           <td>
             <a class="geo-lb-user-link" href="/profile?u=${encodeURIComponent(r.username)}">
               <img class="geo-lb-avatar" src="${escapeHtml(r.avatarUrl)}" alt="${escapeHtml(r.username)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">
-              <span>@${escapeHtml(r.username)}</span>
+              <span>@${escapeHtml(r.username)}</span>${isMe ? '<span class="geo-lb-you-pill">YOU</span>' : ''}
             </a>
           </td>
           <td style="font-weight:800;color:#34d399;">${Number(r.score).toLocaleString()} pts</td>
           <td style="color:#c9d1d9;">${Number(r.rounds || 0)} rounds</td>
-        </tr>
-      `).join('');
+        </tr>`;
+      }).join('');
     } else if (activeLbTab === 'alltime') {
       lbHead.innerHTML = '<tr><th>#</th><th>Player</th><th>Total Points</th><th>Rounds Played</th></tr>';
       const rows = leaderboardData.allTime || [];
+      renderMyRankBanner(rows, r => `${Number(r.totalScore || r.bestScore || 0).toLocaleString()} pts`);
       if (!rows.length) {
         lbBody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#8b949e;padding:20px;">No all-time scores recorded yet.</td></tr>';
         return;
       }
-      lbBody.innerHTML = rows.map((r, idx) => `
-        <tr>
-          <td style="font-weight:800;color:${idx === 0 ? '#fbbf24' : '#8b949e'};">#${idx + 1}</td>
+      lbBody.innerHTML = rows.map((r, idx) => {
+        const isMe = myU && String(r.username || '').toLowerCase() === myU;
+        return `
+        <tr${isMe ? ' class="geo-lb-row-me" id="geo-lb-me-row"' : ''}>
+          <td style="font-weight:800;color:${isMe ? '#ff5ca1' : (idx === 0 ? '#fbbf24' : '#8b949e')};">#${idx + 1}</td>
           <td>
             <a class="geo-lb-user-link" href="/profile?u=${encodeURIComponent(r.username)}">
               <img class="geo-lb-avatar" src="${escapeHtml(r.avatarUrl)}" alt="${escapeHtml(r.username)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">
-              <span>@${escapeHtml(r.username)}</span>
+              <span>@${escapeHtml(r.username)}</span>${isMe ? '<span class="geo-lb-you-pill">YOU</span>' : ''}
             </a>
           </td>
           <td style="font-weight:800;color:#34d399;">${Number(r.totalScore || r.bestScore || 0).toLocaleString()} pts</td>
           <td style="color:#c9d1d9;">${Number(r.totalRounds || (r.gamesPlayed * 5) || 0).toLocaleString()} rounds</td>
-        </tr>
-      `).join('');
+        </tr>`;
+      }).join('');
     } else {
       lbHead.innerHTML = '<tr><th>#</th><th>Contributor</th><th>Approved Spots</th><th>Profile</th></tr>';
       const rows = leaderboardData.contributors || [];
+      renderMyRankBanner(rows, r => `${r.spotsCount} spots`);
       if (!rows.length) {
         lbBody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#8b949e;padding:20px;">No community spots approved yet. Submit a GTA 6 screenshot to be featured!</td></tr>';
         return;
       }
-      lbBody.innerHTML = rows.map((r, idx) => `
-        <tr>
-          <td style="font-weight:800;color:${idx === 0 ? '#fbbf24' : '#8b949e'};">#${idx + 1}</td>
+      lbBody.innerHTML = rows.map((r, idx) => {
+        const isMe = myU && String(r.username || '').toLowerCase() === myU;
+        return `
+        <tr${isMe ? ' class="geo-lb-row-me" id="geo-lb-me-row"' : ''}>
+          <td style="font-weight:800;color:${isMe ? '#ff5ca1' : (idx === 0 ? '#fbbf24' : '#8b949e')};">#${idx + 1}</td>
           <td>
             <a class="geo-lb-user-link" href="/profile?u=${encodeURIComponent(r.username)}">
               <img class="geo-lb-avatar" src="${escapeHtml(r.avatarUrl)}" alt="${escapeHtml(r.username)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">
-              <span>@${escapeHtml(r.username)}</span>
+              <span>@${escapeHtml(r.username)}</span>${isMe ? '<span class="geo-lb-you-pill">YOU</span>' : ''}
             </a>
           </td>
           <td style="font-weight:800;color:#38bdf8;">${r.spotsCount} spots</td>
           <td><a href="/profile?u=${encodeURIComponent(r.username)}" style="color:#ff2a85;font-weight:700;text-decoration:none;">View Profile &rarr;</a></td>
-        </tr>
-      `).join('');
+        </tr>`;
+      }).join('');
     }
   }
 
@@ -1217,6 +1272,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const authPlayBtn = document.getElementById('geo-auth-play-now');
             if (authPlayBtn) authPlayBtn.addEventListener('click', () => startMode('daily'));
           }
+          renderLeaderboard();
         }
       }
     } catch (e) {}

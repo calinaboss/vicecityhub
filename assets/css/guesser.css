@@ -1940,6 +1940,82 @@ body.geo-playing #vch-promo-toast {
   border: 1px solid rgba(255, 255, 255, 0.16);
 }
 
+.geo-lb-my-rank {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  padding: 11px 16px;
+  border-radius: 12px;
+  background: linear-gradient(90deg, rgba(255, 42, 133, 0.22), rgba(255, 42, 133, 0.08));
+  border: 1px solid rgba(255, 42, 133, 0.5);
+  color: #ffffff;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.geo-lb-my-rank-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.geo-lb-my-rank-num {
+  color: #ff5ca1;
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.02rem;
+  font-weight: 900;
+}
+
+.geo-lb-my-rank-stat {
+  color: #34d399;
+  font-weight: 800;
+}
+
+.geo-lb-jump-btn {
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 42, 133, 0.65);
+  background: rgba(255, 42, 133, 0.25);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.geo-lb-jump-btn:hover {
+  background: #ff2a85;
+  transform: translateY(-1px);
+}
+
+.geo-lb-table tr.geo-lb-row-me {
+  background: linear-gradient(90deg, rgba(255, 42, 133, 0.28), rgba(255, 42, 133, 0.12)) !important;
+  box-shadow: inset 3px 0 0 #ff2a85;
+}
+
+.geo-lb-table tr.geo-lb-row-me td {
+  border-top: 1px solid rgba(255, 42, 133, 0.45);
+  border-bottom: 1px solid rgba(255, 42, 133, 0.45);
+}
+
+.geo-lb-you-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #ff2a85;
+  color: #ffffff;
+  font-size: 0.64rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
 .geo-feedback-box {
   margin-top: 24px;
   padding-top: 20px;
