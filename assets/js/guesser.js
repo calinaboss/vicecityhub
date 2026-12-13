@@ -289,7 +289,8 @@ document.addEventListener('DOMContentLoaded', () => {
     leafletMap.setMinZoom(minZ);
     if (resetToStart) {
       const center = L.latLng((LF_MIN_LAT + LF_MAX_LAT) / 2, (LF_MIN_LNG + LF_MAX_LNG) / 2);
-      const startZ = Math.min(2.0, minZ + 0.15);
+      const isMobileFs = window.innerWidth <= 768 && minimapDock && minimapDock.classList.contains('fullscreen');
+      const startZ = Math.min(2.2, minZ + (isMobileFs ? 0.35 : 0.15));
       leafletMap.setView(center, startZ, { animate: false });
     } else if (leafletMap.getZoom() < minZ) {
       leafletMap.setZoom(minZ, { animate: false });
@@ -1706,9 +1707,9 @@ document.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => {
       initLeafletMap();
       if (leafletMap) {
-        syncLeafletBoundsAndZoom(next && leafletMap.getZoom() <= getCoverMinZoom() + 0.1);
+        syncLeafletBoundsAndZoom(next && !currentGuess);
       }
-    }, 80);
+    }, 60);
   }
 
   if (btnMapFullscreen) btnMapFullscreen.addEventListener('click', () => toggleFullscreenMap());
