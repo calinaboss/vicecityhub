@@ -3021,6 +3021,7 @@ body.geo-playing #vch-promo-toast {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 12px;
   padding: 12px 14px;
   border-radius: 12px;
@@ -3040,15 +3041,16 @@ body.geo-playing #vch-promo-toast {
 .geo-mp-code-row {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-top: 2px;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
 }
 
 .geo-mp-code-val {
   font-family: 'Outfit', sans-serif;
-  font-size: 2rem;
+  font-size: 1.7rem;
   font-weight: 900;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.12em;
   color: #ffffff;
   text-shadow: 0 0 18px rgba(255, 42, 133, 0.45);
 }
@@ -3486,6 +3488,14 @@ body.geo-playing #vch-promo-toast {
   .geo-mp-scoreboard-card h3,
   .geo-mp-podium-card h3 {
     font-size: 1.3rem;
+  }
+  .geo-mp-code-val {
+    font-size: 1.38rem;
+    letter-spacing: 0.08em;
+  }
+  .geo-mp-meta-pills {
+    flex-direction: row;
+    align-items: center;
   }
   .geo-mp-podium-top3 {
     grid-template-columns: 1fr;

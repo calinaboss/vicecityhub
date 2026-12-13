@@ -655,10 +655,10 @@ export async function onRequest(context) {
 
         const { rows: existingPlayers } = await runTursoSql(
           env,
-          `SELECT id, user_id, display_name, kicked FROM guesser_room_players WHERE room_code = ?`,
+          `SELECT id, user_id, display_name, kicked, left_at FROM guesser_room_players WHERE room_code = ?`,
           [roomCode]
         );
-        const activeCount = (existingPlayers || []).filter(p => Number(p.kicked) === 0).length;
+        const activeCount = (existingPlayers || []).filter(p => Number(p.kicked) === 0 && Number(p.left_at || 0) === 0).length;
         if (activeCount >= MAX_PLAYERS_PER_ROOM) {
           return jsonResponse({ error: `Lobby is full (max ${MAX_PLAYERS_PER_ROOM} players).` }, 409, NO_STORE_HEADERS);
         }
@@ -676,6 +676,9 @@ export async function onRequest(context) {
           const prevSame = (existingPlayers || []).find(p => p.user_id && p.user_id === authUser.id);
           if (prevSame && Number(prevSame.kicked) === 1) {
             return jsonResponse({ error: 'You were removed from this lobby by the host.' }, 403, NO_STORE_HEADERS);
+          }
+          if (prevSame && Number(prevSame.left_at || 0) === 0) {
+            return jsonResponse({ error: 'Your account is already in this party lobby.' }, 409, NO_STORE_HEADERS);
           }
         } else {
           displayName = sanitizeDisplayName(body.displayName);
