@@ -16,7 +16,6 @@
 - [GTA VI Database Hub](https://vicecityhub.eu/database): Central index for Characters (https://vicecityhub.eu/characters), Locations (https://vicecityhub.eu/locations), 620+ Vehicles (https://vicecityhub.eu/vehicles), 200+ Weapons (https://vicecityhub.eu/weapons), and 26 Radio Stations (https://vicecityhub.eu/radio).
 - [GTA VI Cheat Codes Guide](https://vicecityhub.eu/cheats): Complete PS5 (L1 + R1 + D-Pad) and Xbox Series X/S (LB + RB + D-Pad) in-game phone cheat sequences.
 - [GTA VI Discord Servers Directory](https://vicecityhub.eu/discords): Filterable directory of verified GTA 6 Discord communities across 60+ countries (submit free at https://vicecityhub.eu/submit-discord).
-- [GTA VI Video Tutorials & Secrets](https://vicecityhub.eu/tutorials): Curated video walkthroughs and secrets (submit free at https://vicecityhub.eu/submit-tutorial).
 - [Embed Map & FPS Calculator](https://vicecityhub.eu/embed): Free sandboxed iframe embeds and public JSON/RSS feeds.
 - [Trust & Verification Center](https://vicecityhub.eu/trust): 4-tier source verification policy, editorial standards, and OWASP security commitments.
 - [Dynamic XML Sitemap](https://vicecityhub.eu/sitemap.xml) | [Full AI Knowledge Base](https://vicecityhub.eu/llms-full.txt)

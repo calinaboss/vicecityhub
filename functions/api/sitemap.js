@@ -52,12 +52,11 @@ export async function onRequest(context) {
     { loc: 'https://vicecityhub.eu/locations', lastmod: today, changefreq: 'weekly', priority: '0.96' },
     { loc: 'https://vicecityhub.eu/gta-6-map-size-comparison', lastmod: today, changefreq: 'weekly', priority: '0.96' },
     { loc: 'https://vicecityhub.eu/submit-discord', lastmod: today, changefreq: 'weekly', priority: '0.92' },
-    { loc: 'https://vicecityhub.eu/submit-tutorial', lastmod: today, changefreq: 'weekly', priority: '0.90' },
     { loc: 'https://vicecityhub.eu/discords', lastmod: today, changefreq: 'hourly', priority: '0.95' },
     { loc: 'https://vicecityhub.eu/cheats', lastmod: today, changefreq: 'daily', priority: '0.95' },
-    { loc: 'https://vicecityhub.eu/tutorials', lastmod: today, changefreq: 'daily', priority: '0.95' },
     { loc: 'https://vicecityhub.eu/faq', lastmod: today, changefreq: 'weekly', priority: '0.85' },
     { loc: 'https://vicecityhub.eu/about', lastmod: today, changefreq: 'monthly', priority: '0.70' },
+    { loc: 'https://vicecityhub.eu/advertise', lastmod: today, changefreq: 'monthly', priority: '0.75' },
     { loc: 'https://vicecityhub.eu/trust', lastmod: today, changefreq: 'monthly', priority: '0.80' },
     { loc: 'https://vicecityhub.eu/embed', lastmod: today, changefreq: 'monthly', priority: '0.88' },
     { loc: 'https://vicecityhub.eu/privacy', lastmod: today, changefreq: 'monthly', priority: '0.50' },
@@ -65,34 +64,6 @@ export async function onRequest(context) {
     { loc: 'https://vicecityhub.eu/cookies', lastmod: today, changefreq: 'monthly', priority: '0.45' },
     { loc: 'https://vicecityhub.eu/dsa', lastmod: today, changefreq: 'monthly', priority: '0.45' }
   ];
-
-  const seenUrls = new Set(urls.map(u => u.loc));
-
-  if (isTursoConfigured(env)) {
-    try {
-      const [postRes] = await runTursoPipeline(env, [
-        {
-          sql: "SELECT id, username, created_at FROM community_posts WHERE status = 'approved' ORDER BY created_at DESC LIMIT 100",
-          args: []
-        }
-      ]);
-
-      const posts = postRes?.rows || [];
-      for (const p of posts) {
-        const mod = (p.created_at || today).slice(0, 10);
-        const threadUrl = `https://vicecityhub.eu/d/${encodeURIComponent(p.id)}`;
-        if (!seenUrls.has(threadUrl)) {
-          seenUrls.add(threadUrl);
-          urls.push({
-            loc: threadUrl,
-            lastmod: mod,
-            changefreq: 'daily',
-            priority: '0.85'
-          });
-        }
-      }
-    } catch (e) {}
-  }
 
   const xmlItems = urls.map(u => {
     let videoXml = '';

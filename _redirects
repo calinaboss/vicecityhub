@@ -1,6 +1,10 @@
 /home       /                           301
 /clips      /                           301
 /clips.html /                           301
+/tutorials  /guides                     301
+/tutorials.html /guides                 301
+/submit-tutorial /guides                301
+/submit-tutorial.html /guides           301
 /vicecityhub.eu   /                     301
 /vicecityhub.eu/* /:splat               301
 /map        https://map.vicecityhub.eu  301

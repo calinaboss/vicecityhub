@@ -319,6 +319,7 @@ export async function onRequest(context) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${escapeHtml(postTitle)} &bull; GTA 6 Discussion &bull; ViceCityHub</title>
   <meta name="description" content="${escapeHtml(cleanExcerpt)}">
+  <meta name="robots" content="noindex, follow">
   <meta name="keywords" content="GTA Vice City, Rockstar Games, GTA VI, Grand Theft Auto VI, GTA Vice Online, GTA VI release date, GTAVI, new Grand Theft Auto, GTA 6, Vice City, Leonida, ${escapeHtml(postTitle)}, Grand Theft Auto, GTA 6 leaks, GTA 6 forum">
   <link rel="canonical" href="${postUrl}">
 
@@ -367,7 +368,6 @@ export async function onRequest(context) {
   <script type="application/ld+json">${safeJsonLd(breadcrumbsSchema)}</script>
 
   <script src="/assets/js/analytics.js?v=4.8" defer></script>
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3729233023466811" crossorigin="anonymous"></script>
 </head>
 <body>
 
@@ -434,16 +434,6 @@ export async function onRequest(context) {
           </button>
         </div>
       </article>
-
-      <div style="margin:20px 0;">
-        <ins class="adsbygoogle"
-             style="display:block; text-align:center;"
-             data-ad-layout="in-article"
-             data-ad-format="fluid"
-             data-ad-client="ca-pub-3729233023466811"
-             data-ad-slot="5633279556"></ins>
-        <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-      </div>
 
       <section class="post-card" style="padding:18px 20px;">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
