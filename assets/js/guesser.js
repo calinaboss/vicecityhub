@@ -2336,8 +2336,17 @@ document.addEventListener('DOMContentLoaded', () => {
     if (mpModal) mpModal.classList.add('open');
   }
 
+  function mpClearRoomUrlParam() {
+    try {
+      if (window.history && window.history.replaceState && window.location.search.includes('room=')) {
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+    } catch (e) {}
+  }
+
   function mpCloseModal() {
     if (mpModal) mpModal.classList.remove('open');
+    mpClearRoomUrlParam();
   }
 
   function mpRenderLobby(state) {
@@ -3171,7 +3180,10 @@ document.addEventListener('DOMContentLoaded', () => {
       const params = new URLSearchParams(window.location.search);
       const roomParam = (params.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
       if (roomParam.length >= 4) {
-        mpOpenModal('join', roomParam);
+        mpClearRoomUrlParam();
+        if (!mpIsRoomKicked(roomParam)) {
+          mpOpenModal('join', roomParam);
+        }
       }
     } catch (e) {}
   }
