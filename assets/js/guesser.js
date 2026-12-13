@@ -353,8 +353,11 @@ document.addEventListener('DOMContentLoaded', () => {
     leafletContainer.classList.toggle('geo-show-districts', z >= 2.25);
   }
 
+  let labelsAdded = false;
+
   function addLeonidaLabels() {
-    if (!leafletMap) return;
+    if (!leafletMap || labelsAdded) return;
+    labelsAdded = true;
     const addGroup = (list, cls) => {
       list.forEach(item => {
         L.marker([-item.y, item.x], {
@@ -371,7 +374,7 @@ document.addEventListener('DOMContentLoaded', () => {
     addGroup(LEONIDA_MAP_LABELS.counties, 'geo-map-lbl-county');
     addGroup(LEONIDA_MAP_LABELS.cities, 'geo-map-lbl-city');
     addGroup(LEONIDA_MAP_LABELS.districts, 'geo-map-lbl-district');
-    leafletMap.on('zoomend zoom', syncLabelTiers);
+    leafletMap.on('zoomend', syncLabelTiers);
     syncLabelTiers();
   }
 
@@ -407,7 +410,8 @@ document.addEventListener('DOMContentLoaded', () => {
       maxNativeZoom: 5,
       maxZoom: 7,
       noWrap: true,
-      keepBuffer: 8,
+      keepBuffer: isTouchDevice ? 2 : 5,
+      updateWhenIdle: isTouchDevice,
       updateWhenZooming: false,
       bounds: L.latLngBounds([-800, 160], [-160, 832])
     }).addTo(leafletMap);
@@ -446,7 +450,6 @@ document.addEventListener('DOMContentLoaded', () => {
   function resetMapView() {
     initLeafletMap();
     if (!leafletMap || !leafletBounds) return;
-    addLeonidaLabels();
     syncLeafletBoundsAndZoom(true);
   }
 
