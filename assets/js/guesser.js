@@ -2087,6 +2087,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const mpCodeInput = document.getElementById('geo-mp-code-input');
   const mpEntryErr = document.getElementById('geo-mp-entry-err');
   const mpLobbyCodeEl = document.getElementById('geo-mp-lobby-code');
+  const mpCopyCodeBtn = document.getElementById('geo-mp-copy-code');
   const mpLobbyRoundsEl = document.getElementById('geo-mp-lobby-rounds');
   const mpLobbyTimerEl = document.getElementById('geo-mp-lobby-timer');
   const mpInviteUrlEl = document.getElementById('geo-mp-invite-url');
@@ -2099,6 +2100,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const mpLobbyErr = document.getElementById('geo-mp-lobby-err');
   const mpWaitBanner = document.getElementById('geo-mp-wait-banner');
   const mpWaitText = document.getElementById('geo-mp-wait-text');
+  const mpVoteToast = document.getElementById('geo-mp-vote-toast');
   const mpRevealModal = document.getElementById('geo-mp-reveal-modal');
   const mpRevealKicker = document.getElementById('geo-mp-reveal-kicker');
   const mpRevealTimer = document.getElementById('geo-mp-reveal-timer');
@@ -2124,6 +2126,37 @@ document.addEventListener('DOMContentLoaded', () => {
   let mpLoadedRoundKey = '';
   let mpRevealedRoundKey = '';
   let mpLastRenderedPlayers = [];
+  let mpLastAnsweredCount = 0;
+  let mpVoteToastTimer = null;
+
+  function mpShowVoteToast(answered, total) {
+    if (!mpVoteToast || !total || answered <= 0) return;
+    mpVoteToast.textContent = `${answered}/${total} voted`;
+    mpVoteToast.classList.add('visible');
+    if (mpVoteToastTimer) clearTimeout(mpVoteToastTimer);
+    mpVoteToastTimer = setTimeout(() => {
+      if (mpVoteToast) mpVoteToast.classList.remove('visible');
+    }, 2600);
+  }
+
+  function mpMarkRoomKicked(code) {
+    try {
+      const list = JSON.parse(sessionStorage.getItem('vch_mp_kicked_codes') || '[]');
+      if (code && !list.includes(code)) {
+        list.push(code);
+        sessionStorage.setItem('vch_mp_kicked_codes', JSON.stringify(list));
+      }
+    } catch (e) {}
+  }
+
+  function mpIsRoomKicked(code) {
+    try {
+      const list = JSON.parse(sessionStorage.getItem('vch_mp_kicked_codes') || '[]');
+      return Boolean(code && list.includes(code));
+    } catch (e) {
+      return false;
+    }
+  }
 
   function mpStopTimers() {
     if (mpPollTimer) {
@@ -2255,6 +2288,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (mpLoadedRoundKey !== roundKey) {
       mpLoadedRoundKey = roundKey;
       mpRevealedRoundKey = '';
+      mpLastAnsweredCount = 0;
+      if (mpVoteToast) mpVoteToast.classList.remove('visible');
       currentGuess = null;
       roundLocked = Boolean(state.viewerHasGuessed);
       if (hudRound) hudRound.textContent = `${state.currentRound + 1} / ${state.totalRounds}`;
@@ -2280,6 +2315,13 @@ document.addEventListener('DOMContentLoaded', () => {
           : '<i class="fa-solid fa-location-dot"></i> Click Leonida Map to Place Pin';
       }
     }
+
+    const ansNow = Number(state.answeredCount) || 0;
+    const totNow = Number(state.totalPlayers) || 1;
+    if (ansNow > mpLastAnsweredCount && ansNow < totNow) {
+      mpShowVoteToast(ansNow, totNow);
+    }
+    mpLastAnsweredCount = ansNow;
 
     if (mpWaitBanner && mpWaitText) {
       if (state.viewerHasGuessed) {
@@ -2330,72 +2372,81 @@ document.addEventListener('DOMContentLoaded', () => {
     const players = (state.players || []).slice();
     const prevOrder = players.slice().sort((a, b) => (a.prevRank || a.rank) - (b.prevRank || b.rank));
 
-    const buildRowHtml = (p, usePrev) => {
+    const nodeMap = new Map();
+    mpScoreboardList.innerHTML = '';
+
+    prevOrder.forEach(p => {
       const isMe = p.id === mpPlayerId;
-      const rankNum = usePrev ? (p.prevRank || p.rank) : p.rank;
-      const scoreVal = usePrev ? p.prevScore : p.totalScore;
-      const move = (p.prevRank || p.rank) - p.rank;
-      let moveCls = '';
-      let deltaHtml = '';
-      if (!usePrev && move > 0) {
-        moveCls = ' mp-rank-up';
-        deltaHtml = `<span class="geo-mp-sb-delta up"><i class="fa-solid fa-arrow-up"></i>+${move}</span>`;
-      } else if (!usePrev && move < 0) {
-        moveCls = ' mp-rank-down';
-        deltaHtml = `<span class="geo-mp-sb-delta down"><i class="fa-solid fa-arrow-down"></i>${move}</span>`;
-      }
+      const startRank = p.prevRank || p.rank;
       const distTxt = p.roundDistM !== null && p.roundDistM !== undefined
         ? (p.roundDistM >= 1000 ? `${(p.roundDistM / 1000).toFixed(2)} km` : `${p.roundDistM} m`)
         : 'No guess';
-      return `
-        <div class="geo-mp-sb-row${isMe ? ' is-me' : ''}${moveCls}" data-mp-pid="${escapeHtml(p.id)}">
-          <div class="geo-mp-player-left">
-            <span class="geo-mp-sb-rank" style="color:${rankNum === 1 ? '#fbbf24' : '#94a3b8'};">#${rankNum}</span>
-            <img src="${escapeHtml(p.avatarUrl || '/assets/brand/favicon-64x64.webp')}" alt="" referrerpolicy="no-referrer">
-            <span class="geo-mp-player-name">${p.isGuest ? '' : '@'}${escapeHtml(p.displayName)}</span>
-            ${isMe ? '<span class="geo-lb-you-pill">YOU</span>' : ''}
-            ${deltaHtml}
-          </div>
-          <div class="geo-mp-sb-right">
-            <span class="geo-mp-sb-total" data-mp-score="${escapeHtml(p.id)}">${Number(scoreVal).toLocaleString()} pts</span>
-            <span class="geo-mp-sb-add">+${Number(p.roundScore || 0).toLocaleString()} (${escapeHtml(distTxt)})</span>
-          </div>
+      const row = document.createElement('div');
+      row.className = `geo-mp-sb-row${isMe ? ' is-me' : ''}`;
+      row.setAttribute('data-mp-pid', p.id);
+      row.innerHTML = `
+        <div class="geo-mp-player-left">
+          <span class="geo-mp-sb-rank" style="color:${startRank === 1 ? '#fbbf24' : '#94a3b8'};">#${startRank}</span>
+          <img src="${escapeHtml(p.avatarUrl || '/assets/brand/favicon-64x64.webp')}" alt="" referrerpolicy="no-referrer">
+          <span class="geo-mp-player-name">${p.isGuest ? '' : '@'}${escapeHtml(p.displayName)}</span>
+          ${isMe ? '<span class="geo-lb-you-pill">YOU</span>' : ''}
+          <span class="geo-mp-sb-delta-slot"></span>
+        </div>
+        <div class="geo-mp-sb-right">
+          <span class="geo-mp-sb-total">${Number(p.prevScore || 0).toLocaleString()} pts</span>
+          <span class="geo-mp-sb-add">+${Number(p.roundScore || 0).toLocaleString()} (${escapeHtml(distTxt)})</span>
         </div>
       `;
-    };
-
-    mpScoreboardList.innerHTML = prevOrder.map(p => buildRowHtml(p, true)).join('');
-
-    const firstRects = new Map();
-    mpScoreboardList.querySelectorAll('[data-mp-pid]').forEach(el => {
-      firstRects.set(el.getAttribute('data-mp-pid'), el.getBoundingClientRect().top);
+      mpScoreboardList.appendChild(row);
+      nodeMap.set(p.id, row);
     });
 
     setTimeout(() => {
       if (!mpScoreboardList) return;
-      mpScoreboardList.innerHTML = players.map(p => buildRowHtml(p, false)).join('');
-      const nodes = Array.from(mpScoreboardList.querySelectorAll('[data-mp-pid]'));
-      nodes.forEach(el => {
-        const pid = el.getAttribute('data-mp-pid');
-        const oldTop = firstRects.get(pid);
+      const firstTops = new Map();
+      nodeMap.forEach((el, pid) => {
+        firstTops.set(pid, el.getBoundingClientRect().top);
+      });
+
+      players.forEach(p => {
+        const el = nodeMap.get(p.id);
+        if (!el) return;
+        mpScoreboardList.appendChild(el);
+        const rankEl = el.querySelector('.geo-mp-sb-rank');
+        if (rankEl) {
+          rankEl.textContent = `#${p.rank}`;
+          rankEl.style.color = p.rank === 1 ? '#fbbf24' : '#94a3b8';
+        }
+        const move = (p.prevRank || p.rank) - p.rank;
+        const deltaSlot = el.querySelector('.geo-mp-sb-delta-slot');
+        if (move > 0) {
+          el.classList.add('mp-rank-up');
+          if (deltaSlot) deltaSlot.innerHTML = `<span class="geo-mp-sb-delta up"><i class="fa-solid fa-arrow-up"></i>+${move}</span>`;
+        } else if (move < 0) {
+          el.classList.add('mp-rank-down');
+          if (deltaSlot) deltaSlot.innerHTML = `<span class="geo-mp-sb-delta down"><i class="fa-solid fa-arrow-down"></i>${move}</span>`;
+        }
+        const scoreEl = el.querySelector('.geo-mp-sb-total');
+        if (scoreEl) mpAnimateScoreCount(scoreEl, Number(p.prevScore || 0), Number(p.totalScore || 0), 700);
+      });
+
+      nodeMap.forEach((el, pid) => {
+        const oldTop = firstTops.get(pid);
         const newTop = el.getBoundingClientRect().top;
         if (typeof oldTop === 'number' && Math.abs(oldTop - newTop) > 1) {
           el.style.transition = 'none';
           el.style.transform = `translateY(${oldTop - newTop}px)`;
         }
       });
+
       void mpScoreboardList.offsetHeight;
       requestAnimationFrame(() => {
-        nodes.forEach(el => {
-          el.style.transition = 'transform 680ms cubic-bezier(0.22, 1, 0.36, 1), background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease';
+        nodeMap.forEach(el => {
+          el.style.transition = 'transform 650ms cubic-bezier(0.22, 1, 0.36, 1), background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease';
           el.style.transform = 'translateY(0)';
         });
       });
-      players.forEach(p => {
-        const scoreEl = mpScoreboardList.querySelector(`[data-mp-score="${CSS.escape(p.id)}"]`);
-        if (scoreEl) mpAnimateScoreCount(scoreEl, p.prevScore, p.totalScore, 750);
-      });
-    }, 320);
+    }, 280);
   }
 
   function mpShowReveal(state) {
@@ -2531,13 +2582,22 @@ document.addEventListener('DOMContentLoaded', () => {
   function mpHandleState(state) {
     if (!state) return;
     if (state.kicked) {
+      const kickedCode = state.roomCode || mpRoomCode;
+      mpMarkRoomKicked(kickedCode);
       mpStopTimers();
       mpRoomCode = '';
       mpPlayerId = '';
       mpPlayerToken = '';
       mpState = null;
       mpSaveSession();
+      if (mpCodeInput) mpCodeInput.value = '';
+      try {
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+      } catch (e) {}
       if (mpWaitBanner) mpWaitBanner.style.display = 'none';
+      if (mpVoteToast) mpVoteToast.classList.remove('visible');
       if (mpRevealModal) mpRevealModal.classList.remove('open');
       if (mpPodiumModal) mpPodiumModal.classList.remove('open');
       backToMenu();
@@ -2703,6 +2763,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (mpEntryErr) mpEntryErr.textContent = 'Enter a valid 6-character party code.';
         return;
       }
+      if (mpIsRoomKicked(code)) {
+        if (mpEntryErr) mpEntryErr.textContent = 'You were removed from this lobby by the host.';
+        return;
+      }
       mpJoinBtn.disabled = true;
       try {
         const res = await fetch('/api/guesser-room?action=join', {
@@ -2726,6 +2790,19 @@ document.addEventListener('DOMContentLoaded', () => {
       } finally {
         mpJoinBtn.disabled = false;
       }
+    });
+  }
+
+  if (mpCopyCodeBtn && mpLobbyCodeEl) {
+    mpCopyCodeBtn.addEventListener('click', () => {
+      const code = (mpLobbyCodeEl.textContent || '').trim();
+      if (!code || code === '------') return;
+      navigator.clipboard.writeText(code).then(() => {
+        mpCopyCodeBtn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
+        setTimeout(() => {
+          mpCopyCodeBtn.innerHTML = '<i class="fa-regular fa-copy"></i> Copy Code';
+        }, 1600);
+      }).catch(() => {});
     });
   }
 

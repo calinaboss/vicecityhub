@@ -271,7 +271,7 @@ async function advanceRoomStateIfNeeded(env, room, players) {
          WHERE code = ? AND status = 'playing' AND current_round = ?`,
         [now, now, room.code, roundIdx]
       );
-      const changed = updated && (updated.rowsAffected > 0 || (updated.affected_row_count > 0));
+      const changed = updated && (updated.affectedRowCount > 0 || updated.rowsAffected > 0 || updated.affected_row_count > 0);
       if (changed) {
         const sortedBefore = activePlayers.slice().sort((a, b) => {
           const diff = Number(b.total_score) - Number(a.total_score);
