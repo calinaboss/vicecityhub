@@ -930,6 +930,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function submitGuess() {
     if (roundLocked || !currentGuess) return;
+    if (currentMode === 'multiplayer') {
+      mpSubmitGuess();
+      return;
+    }
     const spot = sessionSpots[roundIndex];
     if (!spot) return;
 
@@ -2066,8 +2070,853 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  const mpBtnOpen = document.getElementById('geo-btn-multiplayer');
+  const mpModal = document.getElementById('geo-mp-modal');
+  const mpCloseBtn = document.getElementById('geo-close-mp');
+  const mpEntryView = document.getElementById('geo-mp-entry');
+  const mpLobbyView = document.getElementById('geo-mp-lobby');
+  const mpIdentityBox = document.getElementById('geo-mp-identity-box');
+  const mpGuestWrap = document.getElementById('geo-mp-guest-wrap');
+  const mpGuestInput = document.getElementById('geo-mp-guest-name');
+  const mpTabCreate = document.getElementById('geo-mp-tab-create');
+  const mpTabJoin = document.getElementById('geo-mp-tab-join');
+  const mpPanelCreate = document.getElementById('geo-mp-panel-create');
+  const mpPanelJoin = document.getElementById('geo-mp-panel-join');
+  const mpCreateBtn = document.getElementById('geo-mp-create-btn');
+  const mpJoinBtn = document.getElementById('geo-mp-join-btn');
+  const mpCodeInput = document.getElementById('geo-mp-code-input');
+  const mpEntryErr = document.getElementById('geo-mp-entry-err');
+  const mpLobbyCodeEl = document.getElementById('geo-mp-lobby-code');
+  const mpLobbyRoundsEl = document.getElementById('geo-mp-lobby-rounds');
+  const mpLobbyTimerEl = document.getElementById('geo-mp-lobby-timer');
+  const mpInviteUrlEl = document.getElementById('geo-mp-invite-url');
+  const mpCopyInviteBtn = document.getElementById('geo-mp-copy-invite');
+  const mpPlayerCountEl = document.getElementById('geo-mp-player-count');
+  const mpLobbyStatusEl = document.getElementById('geo-mp-lobby-status');
+  const mpRosterEl = document.getElementById('geo-mp-roster');
+  const mpStartBtn = document.getElementById('geo-mp-start-btn');
+  const mpLeaveBtn = document.getElementById('geo-mp-leave-btn');
+  const mpLobbyErr = document.getElementById('geo-mp-lobby-err');
+  const mpWaitBanner = document.getElementById('geo-mp-wait-banner');
+  const mpWaitText = document.getElementById('geo-mp-wait-text');
+  const mpRevealModal = document.getElementById('geo-mp-reveal-modal');
+  const mpRevealKicker = document.getElementById('geo-mp-reveal-kicker');
+  const mpRevealTimer = document.getElementById('geo-mp-reveal-timer');
+  const mpScoreboardList = document.getElementById('geo-mp-scoreboard-list');
+  const mpNextBtn = document.getElementById('geo-mp-next-btn');
+  const mpPodiumModal = document.getElementById('geo-mp-podium-modal');
+  const mpPodiumClose = document.getElementById('geo-mp-podium-close');
+  const mpPodiumTop3 = document.getElementById('geo-mp-podium-top3');
+  const mpPodiumList = document.getElementById('geo-mp-podium-list');
+  const mpDownloadPngBtn = document.getElementById('geo-mp-download-png');
+  const mpShareXBtn = document.getElementById('geo-mp-share-x');
+  const mpCopyResultsBtn = document.getElementById('geo-mp-copy-results');
+  const mpRematchBtn = document.getElementById('geo-mp-rematch-btn');
+
+  let mpSelectedRounds = 5;
+  let mpSelectedSec = 60;
+  let mpRoomCode = '';
+  let mpPlayerId = '';
+  let mpPlayerToken = '';
+  let mpState = null;
+  let mpPollTimer = null;
+  let mpCountdownTimer = null;
+  let mpLoadedRoundKey = '';
+  let mpRevealedRoundKey = '';
+  let mpLastRenderedPlayers = [];
+
+  function mpStopTimers() {
+    if (mpPollTimer) {
+      clearTimeout(mpPollTimer);
+      mpPollTimer = null;
+    }
+    if (mpCountdownTimer) {
+      clearInterval(mpCountdownTimer);
+      mpCountdownTimer = null;
+    }
+  }
+
+  function mpSaveSession() {
+    try {
+      if (mpRoomCode && mpPlayerId && mpPlayerToken) {
+        sessionStorage.setItem('vch_mp_session', JSON.stringify({
+          roomCode: mpRoomCode,
+          playerId: mpPlayerId,
+          playerToken: mpPlayerToken
+        }));
+      } else {
+        sessionStorage.removeItem('vch_mp_session');
+      }
+    } catch (e) {}
+  }
+
+  function mpRefreshIdentityUi() {
+    if (!mpIdentityBox || !mpGuestWrap) return;
+    if (currentUser && currentUser.username) {
+      const av = currentUser.avatar_url && currentUser.avatar_url.startsWith('data:')
+        ? `/api/avatar?u=${encodeURIComponent(currentUser.username)}`
+        : (currentUser.avatar_url || '/assets/brand/favicon-64x64.webp');
+      mpIdentityBox.style.display = 'flex';
+      mpIdentityBox.innerHTML = `<img src="${escapeHtml(av)}" alt="" referrerpolicy="no-referrer"><span>Playing as <strong>@${escapeHtml(currentUser.username)}</strong> (Account + Avatar)</span>`;
+      mpGuestWrap.style.display = 'none';
+    } else {
+      mpIdentityBox.style.display = 'none';
+      mpGuestWrap.style.display = 'flex';
+    }
+  }
+
+  function mpSwitchTab(tab) {
+    const isJoin = tab === 'join';
+    if (mpTabCreate) {
+      mpTabCreate.classList.toggle('active', !isJoin);
+      mpTabCreate.setAttribute('aria-selected', String(!isJoin));
+    }
+    if (mpTabJoin) {
+      mpTabJoin.classList.toggle('active', isJoin);
+      mpTabJoin.setAttribute('aria-selected', String(isJoin));
+    }
+    if (mpPanelCreate) mpPanelCreate.style.display = isJoin ? 'none' : 'block';
+    if (mpPanelJoin) mpPanelJoin.style.display = isJoin ? 'block' : 'none';
+    if (mpEntryErr) mpEntryErr.textContent = '';
+  }
+
+  function mpOpenModal(preferTab) {
+    mpRefreshIdentityUi();
+    if (mpRoomCode && mpState && mpState.status === 'lobby') {
+      if (mpEntryView) mpEntryView.style.display = 'none';
+      if (mpLobbyView) mpLobbyView.style.display = 'block';
+    } else {
+      if (mpEntryView) mpEntryView.style.display = 'block';
+      if (mpLobbyView) mpLobbyView.style.display = 'none';
+      mpSwitchTab(preferTab || 'create');
+    }
+    if (mpModal) mpModal.classList.add('open');
+  }
+
+  function mpCloseModal() {
+    if (mpModal) mpModal.classList.remove('open');
+  }
+
+  function mpRenderLobby(state) {
+    if (!state) return;
+    if (mpEntryView) mpEntryView.style.display = 'none';
+    if (mpLobbyView) mpLobbyView.style.display = 'block';
+    if (mpModal) mpModal.classList.add('open');
+    if (mpLobbyCodeEl) mpLobbyCodeEl.textContent = state.roomCode;
+    if (mpLobbyRoundsEl) mpLobbyRoundsEl.textContent = `${state.totalRounds} Rounds`;
+    if (mpLobbyTimerEl) mpLobbyTimerEl.textContent = `${state.roundSeconds}s / round`;
+    const inviteUrl = `${window.location.origin}/guesser?room=${encodeURIComponent(state.roomCode)}`;
+    if (mpInviteUrlEl) mpInviteUrlEl.value = inviteUrl;
+    const players = state.players || [];
+    if (mpPlayerCountEl) mpPlayerCountEl.textContent = String(players.length);
+    const isHost = state.hostPlayerId === mpPlayerId;
+    if (mpLobbyStatusEl) {
+      mpLobbyStatusEl.textContent = isHost ? 'You are Host - press Start when ready' : 'Waiting for Host to start...';
+    }
+    if (mpStartBtn) {
+      mpStartBtn.style.display = isHost ? 'inline-flex' : 'none';
+    }
+    if (mpRosterEl) {
+      mpRosterEl.innerHTML = players.map(p => {
+        const isMe = p.id === mpPlayerId;
+        const canKick = isHost && !isMe;
+        return `
+          <div class="geo-mp-player-row${isMe ? ' is-me' : ''}">
+            <div class="geo-mp-player-left">
+              <img src="${escapeHtml(p.avatarUrl || '/assets/brand/favicon-64x64.webp')}" alt="" referrerpolicy="no-referrer">
+              <span class="geo-mp-player-name">${p.isGuest ? '' : '@'}${escapeHtml(p.displayName)}</span>
+              ${p.isHost ? '<span class="geo-mp-host-badge">Host</span>' : ''}
+              ${isMe ? '<span class="geo-lb-you-pill">YOU</span>' : ''}
+            </div>
+            ${canKick ? `<button type="button" class="geo-mp-kick-btn" data-mp-kick="${escapeHtml(p.id)}">Kick</button>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+  }
+
+  function mpStartRoundView(state) {
+    const spot = state.currentSpot;
+    if (!spot) return;
+    currentMode = 'multiplayer';
+    if (mpModal) mpModal.classList.remove('open');
+    if (mpRevealModal) mpRevealModal.classList.remove('open');
+    if (mpPodiumModal) mpPodiumModal.classList.remove('open');
+    if (landingEl) landingEl.style.display = 'none';
+    if (gameShellEl) gameShellEl.style.display = 'flex';
+    if (arenaEl) arenaEl.style.display = 'block';
+    if (summaryCardEl) summaryCardEl.classList.remove('visible');
+    document.body.classList.add('geo-playing');
+    if (btnSkipRound) btnSkipRound.style.display = 'none';
+    if (btnEndGame) btnEndGame.style.display = 'none';
+    if (hintBtn) hintBtn.style.display = 'none';
+
+    const roundKey = `${state.roomCode}_${state.currentRound}`;
+    if (mpLoadedRoundKey !== roundKey) {
+      mpLoadedRoundKey = roundKey;
+      mpRevealedRoundKey = '';
+      currentGuess = null;
+      roundLocked = Boolean(state.viewerHasGuessed);
+      if (hudRound) hudRound.textContent = `${state.currentRound + 1} / ${state.totalRounds}`;
+      const me = (state.players || []).find(p => p.id === mpPlayerId);
+      if (hudScore) hudScore.textContent = Number(me ? me.totalScore : 0).toLocaleString();
+      initStreetView(spot);
+      if (photoCredit) {
+        const u = spot.username || 'vicecityhub';
+        photoCredit.href = `/profile?u=${encodeURIComponent(u)}`;
+        photoCredit.innerHTML = `<i class="fa-solid fa-camera"></i> Photo by @${escapeHtml(spot.author || u)}`;
+      }
+      if (minimapDock) {
+        minimapDock.classList.remove('fullscreen', 'result-view');
+      }
+      clearMapPointers();
+      clearPinsAndLine();
+      resetMapView();
+      if (roundResultBox) roundResultBox.classList.remove('visible');
+      if (guessBtn) {
+        guessBtn.disabled = true;
+        guessBtn.innerHTML = roundLocked
+          ? '<i class="fa-solid fa-hourglass-half"></i> Waiting for Players...'
+          : '<i class="fa-solid fa-location-dot"></i> Click Leonida Map to Place Pin';
+      }
+    }
+
+    if (mpWaitBanner && mpWaitText) {
+      if (state.viewerHasGuessed) {
+        roundLocked = true;
+        mpWaitBanner.style.display = 'flex';
+        mpWaitText.textContent = `Pin locked! Waiting for players (${state.answeredCount}/${state.totalPlayers} answered) - ${state.remainingSec}s`;
+        if (guessBtn) {
+          guessBtn.disabled = true;
+          guessBtn.innerHTML = `<i class="fa-solid fa-hourglass-half"></i> Waiting (${state.answeredCount}/${state.totalPlayers})`;
+        }
+      } else {
+        mpWaitBanner.style.display = 'none';
+      }
+    }
+
+    if (mpCountdownTimer) clearInterval(mpCountdownTimer);
+    let localRem = Math.max(0, Number(state.remainingSec) || 0);
+    const paintTimer = () => {
+      if (hudTimer) hudTimer.textContent = formatTimer(localRem);
+      if (timerPillEl) timerPillEl.classList.toggle('is-warning', localRem <= 10);
+      if (state.viewerHasGuessed && mpWaitText) {
+        mpWaitText.textContent = `Pin locked! Waiting for players (${state.answeredCount}/${state.totalPlayers} answered) - ${localRem}s`;
+      }
+    };
+    paintTimer();
+    mpCountdownTimer = setInterval(() => {
+      if (localRem > 0) localRem -= 1;
+      paintTimer();
+    }, 1000);
+  }
+
+  function mpAnimateScoreCount(el, fromVal, toVal, durationMs) {
+    if (!el) return;
+    const start = performance.now();
+    const diff = toVal - fromVal;
+    const step = (now) => {
+      const t = Math.min(1, (now - start) / durationMs);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const val = Math.round(fromVal + diff * eased);
+      el.textContent = `${val.toLocaleString()} pts`;
+      if (t < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  function mpRenderAnimatedScoreboard(state) {
+    if (!mpScoreboardList) return;
+    const players = (state.players || []).slice();
+    const prevOrder = players.slice().sort((a, b) => (a.prevRank || a.rank) - (b.prevRank || b.rank));
+
+    const buildRowHtml = (p, usePrev) => {
+      const isMe = p.id === mpPlayerId;
+      const rankNum = usePrev ? (p.prevRank || p.rank) : p.rank;
+      const scoreVal = usePrev ? p.prevScore : p.totalScore;
+      const move = (p.prevRank || p.rank) - p.rank;
+      let moveCls = '';
+      let deltaHtml = '';
+      if (!usePrev && move > 0) {
+        moveCls = ' mp-rank-up';
+        deltaHtml = `<span class="geo-mp-sb-delta up"><i class="fa-solid fa-arrow-up"></i>+${move}</span>`;
+      } else if (!usePrev && move < 0) {
+        moveCls = ' mp-rank-down';
+        deltaHtml = `<span class="geo-mp-sb-delta down"><i class="fa-solid fa-arrow-down"></i>${move}</span>`;
+      }
+      const distTxt = p.roundDistM !== null && p.roundDistM !== undefined
+        ? (p.roundDistM >= 1000 ? `${(p.roundDistM / 1000).toFixed(2)} km` : `${p.roundDistM} m`)
+        : 'No guess';
+      return `
+        <div class="geo-mp-sb-row${isMe ? ' is-me' : ''}${moveCls}" data-mp-pid="${escapeHtml(p.id)}">
+          <div class="geo-mp-player-left">
+            <span class="geo-mp-sb-rank" style="color:${rankNum === 1 ? '#fbbf24' : '#94a3b8'};">#${rankNum}</span>
+            <img src="${escapeHtml(p.avatarUrl || '/assets/brand/favicon-64x64.webp')}" alt="" referrerpolicy="no-referrer">
+            <span class="geo-mp-player-name">${p.isGuest ? '' : '@'}${escapeHtml(p.displayName)}</span>
+            ${isMe ? '<span class="geo-lb-you-pill">YOU</span>' : ''}
+            ${deltaHtml}
+          </div>
+          <div class="geo-mp-sb-right">
+            <span class="geo-mp-sb-total" data-mp-score="${escapeHtml(p.id)}">${Number(scoreVal).toLocaleString()} pts</span>
+            <span class="geo-mp-sb-add">+${Number(p.roundScore || 0).toLocaleString()} (${escapeHtml(distTxt)})</span>
+          </div>
+        </div>
+      `;
+    };
+
+    mpScoreboardList.innerHTML = prevOrder.map(p => buildRowHtml(p, true)).join('');
+
+    const firstRects = new Map();
+    mpScoreboardList.querySelectorAll('[data-mp-pid]').forEach(el => {
+      firstRects.set(el.getAttribute('data-mp-pid'), el.getBoundingClientRect().top);
+    });
+
+    setTimeout(() => {
+      if (!mpScoreboardList) return;
+      mpScoreboardList.innerHTML = players.map(p => buildRowHtml(p, false)).join('');
+      const nodes = Array.from(mpScoreboardList.querySelectorAll('[data-mp-pid]'));
+      nodes.forEach(el => {
+        const pid = el.getAttribute('data-mp-pid');
+        const oldTop = firstRects.get(pid);
+        const newTop = el.getBoundingClientRect().top;
+        if (typeof oldTop === 'number' && Math.abs(oldTop - newTop) > 1) {
+          el.style.transition = 'none';
+          el.style.transform = `translateY(${oldTop - newTop}px)`;
+        }
+      });
+      void mpScoreboardList.offsetHeight;
+      requestAnimationFrame(() => {
+        nodes.forEach(el => {
+          el.style.transition = 'transform 680ms cubic-bezier(0.22, 1, 0.36, 1), background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease';
+          el.style.transform = 'translateY(0)';
+        });
+      });
+      players.forEach(p => {
+        const scoreEl = mpScoreboardList.querySelector(`[data-mp-score="${CSS.escape(p.id)}"]`);
+        if (scoreEl) mpAnimateScoreCount(scoreEl, p.prevScore, p.totalScore, 750);
+      });
+    }, 320);
+  }
+
+  function mpShowReveal(state) {
+    if (mpWaitBanner) mpWaitBanner.style.display = 'none';
+    if (mpCountdownTimer) clearInterval(mpCountdownTimer);
+    roundLocked = true;
+    const revKey = `${state.roomCode}_${state.currentRound}`;
+    if (mpRevealedRoundKey !== revKey) {
+      mpRevealedRoundKey = revKey;
+      const spot = state.currentSpot;
+      const me = (state.players || []).find(p => p.id === mpPlayerId);
+      if (spot && Number.isFinite(spot.x) && Number.isFinite(spot.y)) {
+        placeActualMarker(spot.x, spot.y);
+        if (me && Number.isFinite(me.guessX) && Number.isFinite(me.guessY)) {
+          placeGuessMarker(me.guessX, me.guessY);
+          drawLine(me.guessX, me.guessY, spot.x, spot.y);
+        }
+      }
+      if (hudScore && me) hudScore.textContent = Number(me.totalScore).toLocaleString();
+      if (mpRevealKicker) {
+        mpRevealKicker.textContent = `ROUND ${state.currentRound + 1} / ${state.totalRounds} COMPLETE`;
+      }
+      if (mpNextBtn) {
+        mpNextBtn.style.display = state.hostPlayerId === mpPlayerId ? 'inline-flex' : 'none';
+        mpNextBtn.textContent = (state.currentRound + 1 >= state.totalRounds) ? 'View Final Podium' : 'Next Round Now';
+      }
+      mpRenderAnimatedScoreboard(state);
+      if (mpRevealModal) mpRevealModal.classList.add('open');
+    }
+    if (mpRevealTimer) {
+      mpRevealTimer.textContent = (state.currentRound + 1 >= state.totalRounds)
+        ? `Final podium in ${state.revealRemainingSec}s`
+        : `Next round in ${state.revealRemainingSec}s`;
+    }
+  }
+
+  function mpShowPodium(state) {
+    if (mpWaitBanner) mpWaitBanner.style.display = 'none';
+    if (mpRevealModal) mpRevealModal.classList.remove('open');
+    if (mpCountdownTimer) clearInterval(mpCountdownTimer);
+    document.body.classList.remove('geo-playing');
+    const players = state.players || [];
+    mpLastRenderedPlayers = players;
+
+    if (mpPodiumTop3) {
+      const top3 = players.slice(0, 3);
+      const medals = ['1st Place', '2nd Place', '3rd Place'];
+      mpPodiumTop3.innerHTML = top3.map((p, i) => `
+        <div class="geo-mp-podium-slot p${i + 1}">
+          <span style="font-size:0.72rem;font-weight:900;text-transform:uppercase;color:${i === 0 ? '#fbbf24' : (i === 1 ? '#e2e8f0' : '#f59e0b')};">${medals[i]}</span>
+          <img src="${escapeHtml(p.avatarUrl || '/assets/brand/favicon-64x64.webp')}" alt="" referrerpolicy="no-referrer">
+          <strong style="color:#ffffff;font-size:0.9rem;">${p.isGuest ? '' : '@'}${escapeHtml(p.displayName)}</strong>
+          <span style="color:#34d399;font-weight:900;font-size:0.92rem;">${Number(p.totalScore).toLocaleString()} pts</span>
+        </div>
+      `).join('');
+    }
+    if (mpPodiumList) {
+      mpPodiumList.innerHTML = players.map(p => {
+        const isMe = p.id === mpPlayerId;
+        return `
+          <div class="geo-mp-sb-row${isMe ? ' is-me' : ''}">
+            <div class="geo-mp-player-left">
+              <span class="geo-mp-sb-rank" style="color:${p.rank === 1 ? '#fbbf24' : '#94a3b8'};">#${p.rank}</span>
+              <img src="${escapeHtml(p.avatarUrl || '/assets/brand/favicon-64x64.webp')}" alt="" referrerpolicy="no-referrer">
+              <span class="geo-mp-player-name">${p.isGuest ? '' : '@'}${escapeHtml(p.displayName)}</span>
+              ${isMe ? '<span class="geo-lb-you-pill">YOU</span>' : ''}
+            </div>
+            <span class="geo-mp-sb-total">${Number(p.totalScore).toLocaleString()} pts</span>
+          </div>
+        `;
+      }).join('');
+    }
+    if (mpRematchBtn) {
+      mpRematchBtn.style.display = state.hostPlayerId === mpPlayerId ? 'inline-flex' : 'none';
+    }
+    if (mpPodiumModal) mpPodiumModal.classList.add('open');
+  }
+
+  function mpDownloadResultPng() {
+    if (!mpState) return;
+    const players = (mpState.players || []).slice(0, 8);
+    const canvas = document.createElement('canvas');
+    canvas.width = 1200;
+    canvas.height = 675;
+    const ctx = canvas.getContext('2d');
+    const bg = ctx.createLinearGradient(0, 0, 1200, 675);
+    bg.addColorStop(0, '#0b111c');
+    bg.addColorStop(0.55, '#131826');
+    bg.addColorStop(1, '#1f0d22');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 1200, 675);
+
+    ctx.strokeStyle = 'rgba(255,42,133,0.45)';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(24, 24, 1152, 627);
+
+    ctx.fillStyle = '#ff5ca1';
+    ctx.font = '800 22px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText(`GTA 6 GUESSER MULTIPLAYER PARTY  |  ${mpState.totalRounds} ROUNDS  |  ${mpState.roundSeconds}S`, 64, 84);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 48px "Outfit", sans-serif';
+    ctx.fillText('FINAL STANDINGS', 64, 142);
+
+    players.forEach((p, idx) => {
+      const y = 186 + idx * 54;
+      ctx.fillStyle = idx === 0 ? 'rgba(251,191,36,0.18)' : (p.id === mpPlayerId ? 'rgba(255,42,133,0.22)' : 'rgba(255,255,255,0.05)');
+      ctx.fillRect(64, y, 1072, 44);
+      ctx.fillStyle = idx === 0 ? '#fbbf24' : '#94a3b8';
+      ctx.font = '900 24px "Outfit", sans-serif';
+      ctx.fillText(`#${p.rank}`, 84, y + 30);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 23px "Plus Jakarta Sans", sans-serif';
+      const label = `${p.isGuest ? '' : '@'}${p.displayName}${p.id === mpPlayerId ? ' (YOU)' : ''}`;
+      ctx.fillText(label.slice(0, 32), 156, y + 30);
+      ctx.fillStyle = '#34d399';
+      ctx.font = '900 24px "Outfit", sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(`${Number(p.totalScore).toLocaleString()} pts`, 1112, y + 30);
+      ctx.textAlign = 'left';
+    });
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '700 20px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('Play free at https://vicecityhub.eu/guesser', 64, 626);
+
+    const a = document.createElement('a');
+    a.download = `vicecityhub-guesser-${mpState.roomCode || 'party'}.png`;
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+  }
+
+  function mpHandleState(state) {
+    if (!state) return;
+    if (state.kicked) {
+      mpStopTimers();
+      mpRoomCode = '';
+      mpPlayerId = '';
+      mpPlayerToken = '';
+      mpState = null;
+      mpSaveSession();
+      if (mpWaitBanner) mpWaitBanner.style.display = 'none';
+      if (mpRevealModal) mpRevealModal.classList.remove('open');
+      if (mpPodiumModal) mpPodiumModal.classList.remove('open');
+      backToMenu();
+      mpOpenModal('join');
+      if (mpEntryErr) mpEntryErr.textContent = 'You were removed from the lobby by the host.';
+      return;
+    }
+    mpState = state;
+    if (state.status === 'lobby') {
+      if (mpRevealModal) mpRevealModal.classList.remove('open');
+      if (mpPodiumModal) mpPodiumModal.classList.remove('open');
+      if (mpWaitBanner) mpWaitBanner.style.display = 'none';
+      mpLoadedRoundKey = '';
+      mpRevealedRoundKey = '';
+      mpRenderLobby(state);
+    } else if (state.status === 'playing') {
+      mpStartRoundView(state);
+    } else if (state.status === 'reveal') {
+      mpShowReveal(state);
+    } else if (state.status === 'finished') {
+      mpShowPodium(state);
+    }
+    mpSchedulePoll();
+  }
+
+  function mpSchedulePoll() {
+    if (mpPollTimer) clearTimeout(mpPollTimer);
+    if (!mpRoomCode || !mpPlayerId || !mpPlayerToken) return;
+    let delay = 2500;
+    if (mpState && mpState.status === 'playing') {
+      delay = mpState.viewerHasGuessed ? 2200 : 3500;
+    } else if (mpState && mpState.status === 'reveal') {
+      delay = 1600;
+    } else if (mpState && mpState.status === 'finished') {
+      delay = 4000;
+    }
+    mpPollTimer = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/guesser-room?action=state&code=${encodeURIComponent(mpRoomCode)}&pid=${encodeURIComponent(mpPlayerId)}&pt=${encodeURIComponent(mpPlayerToken)}`, { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          mpHandleState(data);
+        } else if (res.status === 404) {
+          mpStopTimers();
+          mpRoomCode = '';
+          mpSaveSession();
+        } else {
+          mpSchedulePoll();
+        }
+      } catch (e) {
+        mpSchedulePoll();
+      }
+    }, delay);
+  }
+
+  async function mpSubmitGuess() {
+    if (!mpRoomCode || !mpPlayerId || !mpPlayerToken || !currentGuess || !mpState) return;
+    roundLocked = true;
+    if (guessBtn) {
+      guessBtn.disabled = true;
+      guessBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Locking In...';
+    }
+    try {
+      const res = await fetch('/api/guesser-room?action=guess', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          roomCode: mpRoomCode,
+          playerId: mpPlayerId,
+          playerToken: mpPlayerToken,
+          roundIndex: mpState.currentRound,
+          x: currentGuess.x,
+          y: currentGuess.y
+        })
+      });
+      const data = await res.json();
+      if (res.ok && data.state) {
+        mpHandleState(data.state);
+      } else {
+        roundLocked = false;
+        if (guessBtn) {
+          guessBtn.disabled = false;
+          guessBtn.innerHTML = '<i class="fa-solid fa-check"></i> Lock In Guess';
+        }
+      }
+    } catch (e) {
+      roundLocked = false;
+      if (guessBtn) {
+        guessBtn.disabled = false;
+        guessBtn.innerHTML = '<i class="fa-solid fa-check"></i> Lock In Guess';
+      }
+    }
+  }
+
+  document.querySelectorAll('[data-mp-rounds]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      mpSelectedRounds = Number(btn.getAttribute('data-mp-rounds')) === 10 ? 10 : 5;
+      document.querySelectorAll('[data-mp-rounds]').forEach(b => b.classList.toggle('active', b === btn));
+    });
+  });
+
+  document.querySelectorAll('[data-mp-sec]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      mpSelectedSec = Number(btn.getAttribute('data-mp-sec')) === 30 ? 30 : 60;
+      document.querySelectorAll('[data-mp-sec]').forEach(b => b.classList.toggle('active', b === btn));
+    });
+  });
+
+  if (mpTabCreate) mpTabCreate.addEventListener('click', () => mpSwitchTab('create'));
+  if (mpTabJoin) mpTabJoin.addEventListener('click', () => mpSwitchTab('join'));
+  if (mpBtnOpen) mpBtnOpen.addEventListener('click', () => mpOpenModal('create'));
+  if (mpCloseBtn) mpCloseBtn.addEventListener('click', mpCloseModal);
+
+  if (mpCreateBtn) {
+    mpCreateBtn.addEventListener('click', async () => {
+      if (mpEntryErr) mpEntryErr.textContent = '';
+      const guestName = mpGuestInput ? mpGuestInput.value.trim() : '';
+      if (!currentUser && guestName.length < 2) {
+        if (mpEntryErr) mpEntryErr.textContent = 'Enter a temporary nickname (at least 2 characters).';
+        return;
+      }
+      mpCreateBtn.disabled = true;
+      try {
+        const res = await fetch('/api/guesser-room?action=create', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            displayName: guestName,
+            totalRounds: mpSelectedRounds,
+            roundSeconds: mpSelectedSec
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          if (mpEntryErr) mpEntryErr.textContent = data.error || 'Could not create party.';
+        } else {
+          mpRoomCode = data.roomCode;
+          mpPlayerId = data.playerId;
+          mpPlayerToken = data.playerToken;
+          mpSaveSession();
+          mpHandleState(data.state);
+        }
+      } catch (e) {
+        if (mpEntryErr) mpEntryErr.textContent = 'Network error. Try again.';
+      } finally {
+        mpCreateBtn.disabled = false;
+      }
+    });
+  }
+
+  if (mpJoinBtn) {
+    mpJoinBtn.addEventListener('click', async () => {
+      if (mpEntryErr) mpEntryErr.textContent = '';
+      const guestName = mpGuestInput ? mpGuestInput.value.trim() : '';
+      const code = mpCodeInput ? mpCodeInput.value.trim().toUpperCase() : '';
+      if (!currentUser && guestName.length < 2) {
+        if (mpEntryErr) mpEntryErr.textContent = 'Enter a temporary nickname (at least 2 characters).';
+        return;
+      }
+      if (code.length < 4) {
+        if (mpEntryErr) mpEntryErr.textContent = 'Enter a valid 6-character party code.';
+        return;
+      }
+      mpJoinBtn.disabled = true;
+      try {
+        const res = await fetch('/api/guesser-room?action=join', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ roomCode: code, displayName: guestName })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          if (mpEntryErr) mpEntryErr.textContent = data.error || 'Could not join party.';
+        } else {
+          mpRoomCode = data.roomCode;
+          mpPlayerId = data.playerId;
+          mpPlayerToken = data.playerToken;
+          mpSaveSession();
+          mpHandleState(data.state);
+        }
+      } catch (e) {
+        if (mpEntryErr) mpEntryErr.textContent = 'Network error. Try again.';
+      } finally {
+        mpJoinBtn.disabled = false;
+      }
+    });
+  }
+
+  if (mpCopyInviteBtn && mpInviteUrlEl) {
+    mpCopyInviteBtn.addEventListener('click', () => {
+      navigator.clipboard.writeText(mpInviteUrlEl.value).then(() => {
+        mpCopyInviteBtn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
+        setTimeout(() => {
+          mpCopyInviteBtn.innerHTML = '<i class="fa-solid fa-link"></i> Copy Link';
+        }, 1800);
+      }).catch(() => {});
+    });
+  }
+
+  if (mpRosterEl) {
+    mpRosterEl.addEventListener('click', async (e) => {
+      const kickBtn = e.target.closest('[data-mp-kick]');
+      if (!kickBtn || !mpRoomCode) return;
+      const targetId = kickBtn.getAttribute('data-mp-kick');
+      kickBtn.disabled = true;
+      try {
+        const res = await fetch('/api/guesser-room?action=kick', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            roomCode: mpRoomCode,
+            playerId: mpPlayerId,
+            playerToken: mpPlayerToken,
+            targetPlayerId: targetId
+          })
+        });
+        const data = await res.json();
+        if (res.ok && data.state) mpHandleState(data.state);
+      } catch (err) {}
+    });
+  }
+
+  if (mpStartBtn) {
+    mpStartBtn.addEventListener('click', async () => {
+      if (!mpRoomCode) return;
+      mpStartBtn.disabled = true;
+      if (mpLobbyErr) mpLobbyErr.textContent = '';
+      try {
+        const res = await fetch('/api/guesser-room?action=start', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            roomCode: mpRoomCode,
+            playerId: mpPlayerId,
+            playerToken: mpPlayerToken
+          })
+        });
+        const data = await res.json();
+        if (res.ok && data.state) {
+          mpHandleState(data.state);
+        } else if (mpLobbyErr) {
+          mpLobbyErr.textContent = data.error || 'Could not start match.';
+        }
+      } catch (e) {
+        if (mpLobbyErr) mpLobbyErr.textContent = 'Network error.';
+      } finally {
+        mpStartBtn.disabled = false;
+      }
+    });
+  }
+
+  if (mpLeaveBtn) {
+    mpLeaveBtn.addEventListener('click', async () => {
+      const c = mpRoomCode;
+      const p = mpPlayerId;
+      const t = mpPlayerToken;
+      mpStopTimers();
+      mpRoomCode = '';
+      mpPlayerId = '';
+      mpPlayerToken = '';
+      mpState = null;
+      mpSaveSession();
+      mpCloseModal();
+      if (c && p && t) {
+        fetch('/api/guesser-room?action=leave', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ roomCode: c, playerId: p, playerToken: t })
+        }).catch(() => {});
+      }
+    });
+  }
+
+  if (mpNextBtn) {
+    mpNextBtn.addEventListener('click', async () => {
+      if (!mpRoomCode) return;
+      mpNextBtn.disabled = true;
+      try {
+        const res = await fetch('/api/guesser-room?action=next_round', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ roomCode: mpRoomCode, playerId: mpPlayerId, playerToken: mpPlayerToken })
+        });
+        const data = await res.json();
+        if (res.ok && data.state) mpHandleState(data.state);
+      } catch (e) {} finally {
+        mpNextBtn.disabled = false;
+      }
+    });
+  }
+
+  if (mpDownloadPngBtn) mpDownloadPngBtn.addEventListener('click', mpDownloadResultPng);
+
+  if (mpShareXBtn) {
+    mpShareXBtn.addEventListener('click', () => {
+      const winner = mpLastRenderedPlayers[0];
+      const me = mpLastRenderedPlayers.find(p => p.id === mpPlayerId);
+      const txt = `Just finished a ${mpState ? mpState.totalRounds : 5}-round GTA 6 Guesser Multiplayer Party on ViceCityHub!${me ? ` I placed #${me.rank} with ${Number(me.totalScore).toLocaleString()} pts.` : ''}${winner ? ` Winner: ${winner.displayName} (${Number(winner.totalScore).toLocaleString()} pts)` : ''} Play free: https://vicecityhub.eu/guesser`;
+      window.open(`https://x.com/intent/tweet?text=${encodeURIComponent(txt)}`, '_blank', 'noopener,noreferrer');
+    });
+  }
+
+  if (mpCopyResultsBtn) {
+    mpCopyResultsBtn.addEventListener('click', () => {
+      const lines = (mpLastRenderedPlayers || []).map(p => `#${p.rank} ${p.displayName} - ${Number(p.totalScore).toLocaleString()} pts`);
+      const text = `GTA 6 Guesser Party Results (${mpState ? mpState.totalRounds : 5} rounds):\n${lines.join('\n')}\nhttps://vicecityhub.eu/guesser`;
+      navigator.clipboard.writeText(text).then(() => {
+        mpCopyResultsBtn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
+        setTimeout(() => {
+          mpCopyResultsBtn.innerHTML = '<i class="fa-solid fa-copy"></i> Copy';
+        }, 1600);
+      }).catch(() => {});
+    });
+  }
+
+  if (mpRematchBtn) {
+    mpRematchBtn.addEventListener('click', async () => {
+      if (!mpRoomCode) return;
+      mpRematchBtn.disabled = true;
+      try {
+        const res = await fetch('/api/guesser-room?action=rematch', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ roomCode: mpRoomCode, playerId: mpPlayerId, playerToken: mpPlayerToken })
+        });
+        const data = await res.json();
+        if (res.ok && data.state) mpHandleState(data.state);
+      } catch (e) {} finally {
+        mpRematchBtn.disabled = false;
+      }
+    });
+  }
+
+  if (mpPodiumClose) {
+    mpPodiumClose.addEventListener('click', () => {
+      if (mpPodiumModal) mpPodiumModal.classList.remove('open');
+      mpStopTimers();
+      mpRoomCode = '';
+      mpPlayerId = '';
+      mpPlayerToken = '';
+      mpState = null;
+      mpSaveSession();
+      currentMode = 'daily';
+      if (btnSkipRound) btnSkipRound.style.display = '';
+      if (btnEndGame) btnEndGame.style.display = '';
+      if (hintBtn) hintBtn.style.display = '';
+      backToMenu();
+    });
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && mpModal && mpModal.classList.contains('open') && (!mpState || mpState.status === 'lobby')) {
+      mpCloseModal();
+    }
+  });
+
+  function mpCheckInviteParam() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const roomParam = (params.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+      if (roomParam.length >= 4) {
+        if (mpCodeInput) mpCodeInput.value = roomParam;
+        mpOpenModal('join');
+      }
+    } catch (e) {}
+  }
+
   loadCurrentUser().then(() => {
     loadAllSpots();
     loadLeaderboard();
+    mpRefreshIdentityUi();
+    mpCheckInviteParam();
   });
 });

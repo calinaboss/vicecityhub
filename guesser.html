@@ -42,7 +42,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer">
   <link rel="stylesheet" href="interactive-map/leaflet/leaflet.css">
   <link rel="stylesheet" href="assets/css/style.css?v=6.8">
-  <link rel="stylesheet" href="assets/css/guesser.css?v=2.8">
+  <link rel="stylesheet" href="assets/css/guesser.css?v=2.9">
 
   <script type="application/ld+json">
   {
@@ -56,13 +56,13 @@
         "image": "https://vicecityhub.eu/assets/brand/og-banner.jpg?v=5",
         "applicationCategory": "GameApplication",
         "genre": ["Geography", "Trivia", "Puzzle"],
-        "playMode": "SinglePlayer",
+        "playMode": ["SinglePlayer", "MultiPlayer"],
         "operatingSystem": "Web Browser",
         "inLanguage": "en",
         "datePublished": "2026-12-08",
-        "dateModified": "2026-12-12",
-        "description": "Play GTA 6 Guesser free online: explore 38+ real 1080p 360-degree GTA VI locations across Leonida, drop your pin on an HD dark Leonida map with county, city, and neighborhood zoom labels, and compete on Today's Daily (50,000 max), Endless Best, and All-Time Total leaderboards.",
-        "featureList": "1080p 360-degree GTA VI street-view clips, HD dark Leonida Leaflet map with zoom-tiered County/City/District labels, Daily Challenge (5 rounds, 50,000 max), Endless Mode (unlimited rounds), Global Leaderboards (Daily, Endless Best, All-Time Total, Top Contributors), Free PC and Mobile browser play, Community 360 clip submissions",
+        "dateModified": "2026-12-13",
+        "description": "Play GTA 6 Guesser free online solo or in Multiplayer Party Lobbies: explore 38+ real 1080p 360-degree GTA VI locations across Leonida, drop your pin on an HD dark Leonida map, and compete in Daily Challenge, Endless Mode, or private 5/10-round friend lobbies with live animated scoreboards.",
+        "featureList": "Multiplayer Party Lobbies with invite links (5 or 10 rounds, 30s or 60s timer, host kick/start controls, live animated rank-swap scoreboard, downloadable PNG match results), 1080p 360-degree GTA VI street-view clips, HD dark Leonida Leaflet map with zoom-tiered County/City/District labels, Daily Challenge (5 rounds, 50,000 max), Endless Mode (unlimited rounds), Global Leaderboards",
         "publisher": {
           "@type": "Organization",
           "name": "ViceCityHub",
@@ -193,8 +193,8 @@
             </button>
           </div>
           <div class="geo-coming-soon-row">
-            <button type="button" class="geo-btn-coming-soon" disabled aria-disabled="true">
-              <i class="fa-solid fa-users"></i> Multiplayer &bull; Coming Soon!
+            <button type="button" class="geo-btn-mp-hero" id="geo-btn-multiplayer">
+              <i class="fa-solid fa-users"></i> Multiplayer Party (Create / Join)
             </button>
           </div>
           <div class="geo-landing-links">
@@ -435,7 +435,7 @@
           <tbody>
             <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
               <td style="padding:10px 14px;font-weight:700;color:#ffffff;">Game Modes</td>
-              <td style="padding:10px 14px;">Daily Challenge (5 rounds, 50,000 max pts) &amp; Endless Mode (unlimited rounds, no score cap)</td>
+              <td style="padding:10px 14px;">Daily Challenge (5 rounds, 50,000 max pts), Endless Mode (unlimited rounds), and Live Multiplayer Party Lobbies (5 or 10 rounds, 30s/60s timer)</td>
             </tr>
             <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
               <td style="padding:10px 14px;font-weight:700;color:#ffffff;">Global Leaderboards</td>
@@ -468,7 +468,7 @@
         <article class="geo-seo-card">
           <h3><i class="fa-solid fa-trophy"></i> Daily Challenge, Endless &amp; Multiplayer</h3>
           <p>
-            Compete globally in the <strong>Daily Challenge</strong>, where every player around the world receives the exact same 5 Leonida locations each UTC day and locks their first run onto the official Daily Leaderboard. Prefer nonstop practice? Jump into <strong>Endless Mode</strong> with smart non-repeating spot tracking across sessions. Competitive <strong>Multiplayer</strong> duels and party lobbies are currently in development and coming soon.
+            Compete globally in the <strong>Daily Challenge</strong>, where every player around the world receives the exact same 5 Leonida locations each UTC day and locks their first run onto the official Daily Leaderboard. Prefer nonstop practice? Jump into <strong>Endless Mode</strong> with smart non-repeating spot tracking across sessions. Want to play with friends? Create a free <strong>Multiplayer Party Lobby</strong> (5 or 10 rounds, 30s or 60s timer), share your invite link, and watch the live animated scoreboard swap ranks after every round.
           </p>
         </article>
 
@@ -528,6 +528,147 @@
         <a href="mailto:info@vicecityhub.eu?subject=Advertising%20Inquiry%20-%20ViceCityHub" class="geo-auth-btn-secondary">
           Email info@vicecityhub.eu
         </a>
+      </div>
+    </div>
+  </div>
+
+  <div id="geo-mp-wait-banner" class="geo-mp-wait-banner" role="status" aria-live="polite" style="display:none;">
+    <i class="fa-solid fa-hourglass-half"></i>
+    <span id="geo-mp-wait-text">Pin locked! Waiting for other players...</span>
+  </div>
+
+  <div class="geo-modal-backdrop" id="geo-mp-modal" role="dialog" aria-modal="true" aria-labelledby="geo-mp-heading">
+    <div class="geo-modal geo-mp-modal-card">
+      <div class="geo-modal-head">
+        <h3 id="geo-mp-heading"><i class="fa-solid fa-users" style="color:#ff5ca1;margin-right:8px;"></i>Multiplayer Party</h3>
+        <button type="button" class="geo-modal-close" id="geo-close-mp" aria-label="Close Multiplayer">&times;</button>
+      </div>
+
+      <div id="geo-mp-entry">
+        <div id="geo-mp-identity-box" class="geo-mp-identity-box"></div>
+        <div id="geo-mp-guest-wrap" class="geo-mp-field">
+          <label for="geo-mp-guest-name" class="geo-mp-label">Temporary Guest Nickname (2-20 chars)</label>
+          <input type="text" id="geo-mp-guest-name" class="geo-mp-input" maxlength="20" placeholder="e.g. ViceDrift99" autocomplete="nickname">
+        </div>
+
+        <div class="geo-mp-tabs" role="tablist">
+          <button type="button" class="geo-mp-tab active" id="geo-mp-tab-create" role="tab" aria-selected="true">Create Party</button>
+          <button type="button" class="geo-mp-tab" id="geo-mp-tab-join" role="tab" aria-selected="false">Join by Code</button>
+        </div>
+
+        <div id="geo-mp-panel-create" class="geo-mp-panel">
+          <div class="geo-mp-opt-row">
+            <span class="geo-mp-label">Rounds</span>
+            <div class="geo-mp-seg">
+              <button type="button" class="geo-mp-seg-btn active" data-mp-rounds="5">5 Rounds</button>
+              <button type="button" class="geo-mp-seg-btn" data-mp-rounds="10">10 Rounds</button>
+            </div>
+          </div>
+          <div class="geo-mp-opt-row">
+            <span class="geo-mp-label">Time per Round</span>
+            <div class="geo-mp-seg">
+              <button type="button" class="geo-mp-seg-btn" data-mp-sec="30">30s (Blitz)</button>
+              <button type="button" class="geo-mp-seg-btn active" data-mp-sec="60">60s (Standard)</button>
+            </div>
+          </div>
+          <button type="button" class="geo-auth-btn-primary" id="geo-mp-create-btn" style="width:100%;border:none;cursor:pointer;font-family:inherit;margin-top:8px;">
+            <i class="fa-solid fa-plus"></i> Create Party Lobby
+          </button>
+        </div>
+
+        <div id="geo-mp-panel-join" class="geo-mp-panel" style="display:none;">
+          <div class="geo-mp-field">
+            <label for="geo-mp-code-input" class="geo-mp-label">Party Invite Code</label>
+            <input type="text" id="geo-mp-code-input" class="geo-mp-input" maxlength="8" placeholder="e.g. X7K9P2" style="text-transform:uppercase;letter-spacing:0.14em;font-weight:800;">
+          </div>
+          <button type="button" class="geo-auth-btn-primary" id="geo-mp-join-btn" style="width:100%;border:none;cursor:pointer;font-family:inherit;margin-top:8px;">
+            <i class="fa-solid fa-right-to-bracket"></i> Join Party Lobby
+          </button>
+        </div>
+
+        <div id="geo-mp-entry-err" class="geo-mp-err" role="alert"></div>
+      </div>
+
+      <div id="geo-mp-lobby" style="display:none;">
+        <div class="geo-mp-lobby-top">
+          <div>
+            <div class="geo-mp-code-label">Party Code</div>
+            <div class="geo-mp-code-val" id="geo-mp-lobby-code">------</div>
+          </div>
+          <div class="geo-mp-meta-pills">
+            <span class="geo-mp-pill" id="geo-mp-lobby-rounds">5 Rounds</span>
+            <span class="geo-mp-pill" id="geo-mp-lobby-timer">60s / round</span>
+          </div>
+        </div>
+
+        <div class="geo-mp-invite-row">
+          <input type="text" id="geo-mp-invite-url" class="geo-mp-input" readonly aria-label="Invite link">
+          <button type="button" class="geo-mp-copy-btn" id="geo-mp-copy-invite">
+            <i class="fa-solid fa-link"></i> Copy Link
+          </button>
+        </div>
+
+        <div class="geo-mp-roster-head">
+          <span>Players in Lobby (<strong id="geo-mp-player-count">0</strong>/12)</span>
+          <span id="geo-mp-lobby-status" style="color:#34d399;font-size:0.78rem;">Waiting for host...</span>
+        </div>
+        <div class="geo-mp-roster" id="geo-mp-roster"></div>
+
+        <div class="geo-mp-lobby-actions">
+          <button type="button" class="geo-auth-btn-primary" id="geo-mp-start-btn" style="flex:1;border:none;cursor:pointer;font-family:inherit;display:none;">
+            <i class="fa-solid fa-play"></i> Start Match
+          </button>
+          <button type="button" class="geo-btn-ghost-hero" id="geo-mp-leave-btn" style="height:44px;font-size:0.86rem;padding:0 18px;">
+            Leave
+          </button>
+        </div>
+        <div id="geo-mp-lobby-err" class="geo-mp-err" role="alert"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="geo-modal-backdrop" id="geo-mp-reveal-modal" role="dialog" aria-modal="true" aria-labelledby="geo-mp-reveal-title">
+    <div class="geo-modal geo-mp-scoreboard-card">
+      <div class="geo-mp-sb-head">
+        <div>
+          <div class="geo-mp-sb-kicker" id="geo-mp-reveal-kicker">ROUND 1 / 5 COMPLETE</div>
+          <h3 id="geo-mp-reveal-title">Live Standings</h3>
+        </div>
+        <span class="geo-mp-sb-timer" id="geo-mp-reveal-timer">Next round in 9s</span>
+      </div>
+      <div class="geo-mp-sb-list" id="geo-mp-scoreboard-list"></div>
+      <div class="geo-mp-sb-actions">
+        <button type="button" class="geo-auth-btn-primary" id="geo-mp-next-btn" style="border:none;cursor:pointer;font-family:inherit;display:none;">
+          Next Round Now &rarr;
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="geo-modal-backdrop" id="geo-mp-podium-modal" role="dialog" aria-modal="true" aria-labelledby="geo-mp-podium-title">
+    <div class="geo-modal geo-mp-podium-card">
+      <div class="geo-mp-sb-head">
+        <div>
+          <div class="geo-mp-sb-kicker">MATCH COMPLETE &bull; GTA 6 GUESSER PARTY</div>
+          <h3 id="geo-mp-podium-title">Final Standings</h3>
+        </div>
+        <button type="button" class="geo-modal-close" id="geo-mp-podium-close" aria-label="Close Final Standings">&times;</button>
+      </div>
+      <div class="geo-mp-podium-top3" id="geo-mp-podium-top3"></div>
+      <div class="geo-mp-sb-list" id="geo-mp-podium-list" style="max-height:240px;"></div>
+      <div class="geo-mp-podium-actions">
+        <button type="button" class="geo-auth-btn-primary" id="geo-mp-download-png" style="border:none;cursor:pointer;font-family:inherit;">
+          <i class="fa-solid fa-image"></i> Save Result Photo (PNG)
+        </button>
+        <button type="button" class="geo-btn-ghost-hero" id="geo-mp-share-x" style="height:44px;font-size:0.86rem;padding:0 16px;">
+          <i class="fa-brands fa-x-twitter"></i> Share on X
+        </button>
+        <button type="button" class="geo-btn-ghost-hero" id="geo-mp-copy-results" style="height:44px;font-size:0.86rem;padding:0 16px;">
+          <i class="fa-solid fa-copy"></i> Copy
+        </button>
+        <button type="button" class="geo-btn-ghost-hero" id="geo-mp-rematch-btn" style="height:44px;font-size:0.86rem;padding:0 16px;display:none;">
+          <i class="fa-solid fa-rotate-right"></i> Rematch
+        </button>
       </div>
     </div>
   </div>
@@ -644,6 +785,6 @@
 
   <script src="interactive-map/leaflet/leaflet.js" defer></script>
   <script src="assets/js/app.js?v=5.8" defer></script>
-  <script src="assets/js/guesser.js?v=3.5" defer></script>
+  <script src="assets/js/guesser.js?v=3.6" defer></script>
 </body>
 </html>
