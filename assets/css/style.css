@@ -5316,3 +5316,39 @@ button.tutorial-lazy-embed {
   cursor: pointer;
   display: block;
 }
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--accent-pink) !important;
+  outline-offset: 2px !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (max-width: 768px) {
+  #qc-cmp2-persistent-link,
+  .qc-cmp2-persistent-link,
+  .qc-cmp-persistent-link,
+  .qc-cmp2-container .qc-cmp2-persistent-link,
+  [class*="qc-cmp2-persistent-link"],
+  [id*="qc-cmp2-persistent-link"] {
+    bottom: 66px !important;
+    padding: 5px 10px !important;
+    font-size: 11px !important;
+    border-radius: 999px !important;
+    opacity: 0.88 !important;
+  }
+}
