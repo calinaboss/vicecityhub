@@ -2843,20 +2843,18 @@ body.geo-playing #vch-promo-toast {
   height: 46px;
   padding: 0 24px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 42, 133, 0.55);
-  background: linear-gradient(135deg, rgba(255, 42, 133, 0.22), rgba(56, 189, 248, 0.16));
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(22, 27, 34, 0.72);
   color: #ffffff;
   font-family: 'Outfit', sans-serif;
   font-size: 0.94rem;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
-  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+  transition: border-color 0.16s ease;
 }
 
 .geo-btn-mp-hero:hover {
-  transform: translateY(-2px);
   border-color: #ff2a85;
-  box-shadow: 0 10px 28px rgba(255, 42, 133, 0.32);
 }
 
 .geo-mp-wait-banner {
