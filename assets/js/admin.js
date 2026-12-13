@@ -1,7 +1,7 @@
 document.addEventListener('DOMContentLoaded', () => {
       const cachedUserStr = localStorage.getItem('vicecityhub_user');
       if (!cachedUserStr) {
-        window.location.replace('403.html');
+        window.location.replace('/hp');
         return;
       }
 
@@ -320,12 +320,12 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
           const res = await fetch('/api/admin', { credentials: 'same-origin' });
           if (res.status === 401 || res.status === 403) {
-            window.location.replace('403.html');
+            window.location.replace('/hp');
             return;
           }
           const data = await res.json();
           if (!res.ok || !data.ok || !data.admin) {
-            window.location.replace('403.html');
+            window.location.replace('/hp');
             return;
           }
           const guard = document.getElementById('admin-guard-style');
@@ -346,7 +346,7 @@ document.addEventListener('DOMContentLoaded', () => {
           renderAdminFeedPosts(data.adminFeedPosts || []);
           renderHoneypotLogs(data.honeypotLogs || []);
         } catch (err) {
-          window.location.replace('403.html');
+          window.location.replace('/hp');
         }
       }
 
