@@ -84,6 +84,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const preloadedBlobs = new Map();
   const preloadingUrls = new Set();
   const isInAppOrIOS = /iPad|iPhone|iPod|Twitter|X\/|FBAN|FBAV|Instagram|TikTok|BytedanceWebview/i.test(navigator.userAgent || '');
+  const isFirefox = /Firefox\//i.test(navigator.userAgent || '');
+  const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+  let vidLastSeekMs = 0;
+  let vidSeekStartMs = 0;
 
   function getSpotVideoUrl(spot) {
     if (!spot) return '';
@@ -1348,8 +1352,8 @@ document.addEventListener('DOMContentLoaded', () => {
       vidYaw = offset / span;
       return minT + offset;
     }
-    const minT = 0.04;
-    const maxT = Math.max(minT + 0.1, vidDuration - 0.08);
+    const minT = 0.02;
+    const maxT = Math.max(minT + 0.1, vidDuration - 0.04);
     const span = maxT - minT;
     let offset = (t - minT) % span;
     if (offset < 0) offset += span;
@@ -1369,11 +1373,19 @@ document.addEventListener('DOMContentLoaded', () => {
     ensureVideoLoop();
   }
 
-  function flushVideoSeek() {
+  function flushVideoSeek(forceNow) {
     if (!video360El || !vidDuration) return;
     vidTime = normalizeVidTime(vidTime);
-    if (!video360El.seeking && Math.abs(vidTime - vidAppliedTime) > 0.015) {
+    const now = performance.now();
+    const minInterval = isFirefox ? 32 : (isTouchDevice ? 22 : 16);
+    const stuckSeeking = video360El.seeking && vidSeekStartMs > 0 && (now - vidSeekStartMs > 220);
+    if (!forceNow && video360El.seeking && !stuckSeeking) return;
+    if (!forceNow && (now - vidLastSeekMs) < minInterval) return;
+    const diff = Math.abs(vidTime - vidAppliedTime);
+    if (forceNow || diff > 0.012) {
       vidAppliedTime = vidTime;
+      vidLastSeekMs = now;
+      vidSeekStartMs = now;
       video360El.currentTime = vidTime;
     }
   }
@@ -1387,9 +1399,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (video360El) {
     video360El.addEventListener('seeked', () => {
+      vidSeekStartMs = 0;
       revealStageVideo();
-      if (vidDuration && Math.abs(vidTime - vidAppliedTime) > 0.015) {
-        flushVideoSeek();
+      if (vidDuration && Math.abs(vidTime - vidAppliedTime) > 0.012) {
+        ensureVideoLoop();
       }
     });
     video360El.addEventListener('loadeddata', revealStageVideo);
@@ -1408,14 +1421,14 @@ document.addEventListener('DOMContentLoaded', () => {
       vidRaf = null;
       return;
     }
-    if (!vidDragging && Math.abs(vidVel) > 0.0008) {
+    if (!vidDragging && Math.abs(vidVel) > 0.0005) {
       vidTime = normalizeVidTime(vidTime + vidVel);
-      vidVel *= 0.88;
+      vidVel *= 0.90;
     } else if (!vidDragging) {
       vidVel = 0;
     }
-    flushVideoSeek();
-    if (vidDragging || Math.abs(vidVel) > 0.0008 || Math.abs(vidTime - vidAppliedTime) > 0.015) {
+    flushVideoSeek(false);
+    if (vidDragging || Math.abs(vidVel) > 0.0005 || Math.abs(vidTime - vidAppliedTime) > 0.012) {
       vidRaf = requestAnimationFrame(tickVideoLoop);
     } else {
       vidRaf = null;
@@ -1463,16 +1476,16 @@ document.addEventListener('DOMContentLoaded', () => {
         if (p && typeof p.then === 'function') {
           p.then(() => {
             video360El.pause();
-            flushVideoSeek();
+            flushVideoSeek(true);
             revealStageVideo();
           }).catch(() => {
             video360El.pause();
-            flushVideoSeek();
+            flushVideoSeek(true);
             revealStageVideo();
           });
         } else {
           video360El.pause();
-          flushVideoSeek();
+          flushVideoSeek(true);
           revealStageVideo();
         }
       };
@@ -1547,26 +1560,25 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       const w = videoWrapEl.clientWidth || 1000;
       const ringDur = vidDualRing ? (vidDuration * 0.5) : vidDuration;
-      const deltaT = -(dx / w) * ringDur * 0.9;
+      const sens = (e.pointerType === 'touch' || w < 768) ? 1.55 : 1.35;
+      const deltaT = -(dx / w) * ringDur * sens;
       vidTime = normalizeVidTime(vidTime + deltaT);
-      vidVel = deltaT * 0.7;
+      vidVel = vidVel * 0.45 + deltaT * 0.55;
       ensureVideoLoop();
     });
 
     const endVidDrag = (e) => {
-      if (!vidDragging || (e && e.pointerId !== vidPointerId)) return;
+      if (!vidDragging || (e && e.pointerId !== undefined && e.pointerId !== vidPointerId)) return;
       vidDragging = false;
       vidPointerId = null;
       videoWrapEl.classList.remove('dragging');
       ensureVideoLoop();
     };
 
-    video360El.addEventListener('seeked', () => {
-      if (Math.abs(vidTime - vidAppliedTime) > 0.005) ensureVideoLoop();
-    });
-
     videoWrapEl.addEventListener('pointerup', endVidDrag);
     videoWrapEl.addEventListener('pointercancel', endVidDrag);
+    videoWrapEl.addEventListener('lostpointercapture', endVidDrag);
+    window.addEventListener('blur', () => endVidDrag(null));
 
     videoWrapEl.addEventListener('wheel', (e) => {
       e.preventDefault();

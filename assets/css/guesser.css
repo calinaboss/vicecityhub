@@ -514,6 +514,9 @@ body.geo-playing #vch-promo-toast {
   display: block;
   pointer-events: none;
   transform-origin: center center;
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 .geo-pano-viewer {
