@@ -150,24 +150,6 @@ export async function onRequest(context) {
          LIMIT 50`
       ).catch(() => ({ rows: [] }));
 
-      const { rows: pendingTutorials } = await runTursoSql(
-        env,
-        `SELECT id, title, description, category, category_label, video_url, platform, thumbnail_url, embed_url, views_count, status, created_at
-         FROM tutorials
-         WHERE status = 'pending'
-         ORDER BY created_at DESC
-         LIMIT 60`
-      ).catch(() => ({ rows: [] }));
-
-      const { rows: approvedTutorials } = await runTursoSql(
-        env,
-        `SELECT id, title, description, category, category_label, video_url, platform, thumbnail_url, embed_url, views_count, status, created_at
-         FROM tutorials
-         WHERE status = 'approved'
-         ORDER BY created_at DESC
-         LIMIT 100`
-      ).catch(() => ({ rows: [] }));
-
       const { rows: adminFeedPosts } = await runTursoSql(
         env,
         `SELECT id, title, content, media_url, likes_count, created_at
@@ -196,9 +178,6 @@ export async function onRequest(context) {
         approvedDiscords: approvedDiscords || [],
         users: users || [],
         totalUsersCount: totalUsersCount || (users ? users.length : 0),
-        tutorials: (approvedTutorials || []).map(formatTutorialRow),
-        pendingTutorials: (pendingTutorials || []).map(formatTutorialRow),
-        approvedTutorials: (approvedTutorials || []).map(formatTutorialRow),
         tickets: (tickets || []).map(t => ({
           ...t,
           messages: ticketMessagesMap[t.id] || []

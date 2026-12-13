@@ -14,10 +14,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const allPostsList = document.getElementById('admin-all-posts-list');
       const usersList = document.getElementById('admin-users-list');
       const ticketsList = document.getElementById('admin-tickets-list');
-      const tutorialsList = document.getElementById('admin-tutorials-list');
       const honeypotList = document.getElementById('admin-honeypot-list');
       const btnClearHoneypot = document.getElementById('btn-clear-honeypot-logs');
-      const tutorialForm = document.getElementById('admin-tutorial-form');
       const userSearchInput = document.getElementById('admin-user-search');
 
       let cachedUsers = [];
@@ -40,22 +38,6 @@ document.addEventListener('DOMContentLoaded', () => {
           .replace(/>/g, '&gt;')
           .replace(/"/g, '&quot;')
           .replace(/'/g, '&#039;');
-      }
-
-      function resolveTutorialThumb(t) {
-        let thumb = (t.thumbnail_url || '').trim();
-        const platform = (t.platform || '').toLowerCase();
-        const vUrl = t.video_url || '';
-        if (platform === 'instagram') {
-          return '/assets/brand/instagram-fallback.webp';
-        }
-        if (!thumb || thumb === '/assets/brand/vicecityhub-og.jpg' || thumb === '/assets/brand/video-fallback-16x9.webp') {
-          if (platform === 'youtube') {
-            const ym = vUrl.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([a-zA-Z0-9_-]{11})/);
-            if (ym && ym[1]) return `https://img.youtube.com/vi/${ym[1]}/hqdefault.jpg`;
-          }
-        }
-        return thumb || '/assets/brand/video-fallback-16x9.webp';
       }
 
       tabButtons.forEach(btn => {
@@ -334,93 +316,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }).join('');
       }
 
-      function renderTutorials(pending = [], approved = []) {
-        const pendingCountEl = document.getElementById('count-pending-tutorials');
-        if (pendingCountEl) pendingCountEl.textContent = pending.length;
-        const approvedCountEl = document.getElementById('count-approved-tutorials');
-        if (approvedCountEl) approvedCountEl.textContent = approved.length;
-        const countEl = document.getElementById('count-all-tutorials');
-        if (countEl) countEl.textContent = pending.length > 0 ? `${pending.length} pending` : approved.length;
-
-        const pendingListEl = document.getElementById('admin-pending-tutorials-list');
-        if (pendingListEl) {
-          if (pending.length === 0) {
-            pendingListEl.innerHTML = `<div class="empty-feed-state" style="padding: 20px 0;"><p style="color: var(--text-muted); font-size: 0.85rem;">No tutorials waiting for moderator approval.</p></div>`;
-          } else {
-            pendingListEl.innerHTML = pending.map(t => `
-              <div class="admin-row-item">
-                <div style="display: flex; gap: 14px; align-items: center; width: 100%;">
-                  <div style="width: 100px; height: 60px; border-radius: 8px; overflow: hidden; background: #000; flex-shrink: 0; position: relative;">
-                    <img src="${escapeHtml(resolveTutorialThumb(t))}" alt="${escapeHtml(t.title)}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.src='/assets/brand/video-fallback-16x9.webp'">
-                    <div style="position: absolute; bottom: 3px; right: 4px; background: rgba(0,0,0,0.7); font-size: 0.65rem; padding: 1px 4px; border-radius: 4px; text-transform: uppercase;">
-                      ${escapeHtml(t.platform || 'video')}
-                    </div>
-                  </div>
-                  <div class="admin-row-info" style="flex: 1;">
-                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                      <span class="badge-pill mod"><i class="fa-solid fa-clock"></i> PENDING APPROVAL</span>
-                      <span class="badge-pill verified">${escapeHtml(t.category_label || t.category)}</span>
-                      <strong>${escapeHtml(t.title)}</strong>
-                    </div>
-                    <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">${escapeHtml(t.description)}</p>
-                    <div style="margin-top: 4px;">
-                      <a href="${escapeHtml(t.video_url)}" target="_blank" rel="noopener noreferrer" style="font-size: 0.76rem; color: var(--accent-cyan); text-decoration: none;">
-                        <i class="fa-solid fa-arrow-up-right-from-square"></i> Open Video Link
-                      </a>
-                    </div>
-                  </div>
-                </div>
-                <div class="admin-row-actions">
-                  <button type="button" class="btn-post-submit" style="height: 34px; padding: 0 12px; font-size: 0.78rem;" data-act="approve_tutorial" data-id="${escapeHtml(t.id)}">
-                    <i class="fa-solid fa-check"></i> Approve
-                  </button>
-                  <button type="button" class="btn-secondary" style="height: 34px; min-height: 34px; padding: 0 12px; font-size: 0.78rem; color: #fca5a5;" data-act="delete_tutorial" data-id="${escapeHtml(t.id)}" data-confirm="Reject and permanently delete this tutorial submission?">
-                    <i class="fa-solid fa-trash-can"></i> Reject
-                  </button>
-                </div>
-              </div>
-            `).join('');
-          }
-        }
-
-        if (tutorialsList) {
-          if (approved.length === 0) {
-            tutorialsList.innerHTML = `<div class="empty-feed-state" style="padding: 20px 0;"><p style="color: var(--text-muted); font-size: 0.85rem;">No published tutorials or easter eggs in directory.</p></div>`;
-          } else {
-            tutorialsList.innerHTML = approved.map(t => `
-              <div class="admin-row-item">
-                <div style="display: flex; gap: 14px; align-items: center; width: 100%;">
-                  <div style="width: 100px; height: 60px; border-radius: 8px; overflow: hidden; background: #000; flex-shrink: 0; position: relative;">
-                    <img src="${escapeHtml(resolveTutorialThumb(t))}" alt="${escapeHtml(t.title)}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.src='/assets/brand/video-fallback-16x9.webp'">
-                    <div style="position: absolute; bottom: 3px; right: 4px; background: rgba(0,0,0,0.7); font-size: 0.65rem; padding: 1px 4px; border-radius: 4px; text-transform: uppercase;">
-                      ${escapeHtml(t.platform || 'video')}
-                    </div>
-                  </div>
-                  <div class="admin-row-info" style="flex: 1;">
-                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                      <span class="badge-pill verified">${escapeHtml(t.category_label || t.category)}</span>
-                      <strong>${escapeHtml(t.title)}</strong>
-                      <span style="font-size: 0.76rem; color: var(--text-dim);"><i class="fa-solid fa-eye"></i> ${escapeHtml(t.views_count || 0)} views</span>
-                    </div>
-                    <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">${escapeHtml(t.description)}</p>
-                    <div style="margin-top: 4px;">
-                      <a href="${escapeHtml(t.video_url)}" target="_blank" rel="noopener noreferrer" style="font-size: 0.76rem; color: var(--accent-cyan); text-decoration: none;">
-                        <i class="fa-solid fa-arrow-up-right-from-square"></i> Open Video Link
-                      </a>
-                    </div>
-                  </div>
-                </div>
-                <div class="admin-row-actions">
-                  <button type="button" class="btn-secondary" style="height: 34px; min-height: 34px; padding: 0 12px; font-size: 0.78rem; color: #fca5a5;" data-act="delete_tutorial" data-id="${escapeHtml(t.id)}" data-confirm="Permanently delete this tutorial/easter egg video?">
-                    <i class="fa-solid fa-trash-can"></i> Delete
-                  </button>
-                </div>
-              </div>
-            `).join('');
-          }
-        }
-      }
-
       async function loadAdminData() {
         try {
           const res = await fetch('/api/admin', { credentials: 'same-origin' });
@@ -448,7 +343,6 @@ document.addEventListener('DOMContentLoaded', () => {
           renderUsersList();
           renderReports(data.reports || []);
           renderTickets(data.tickets || []);
-          renderTutorials(data.pendingTutorials || [], data.approvedTutorials || data.tutorials || []);
           renderAdminFeedPosts(data.adminFeedPosts || []);
           renderHoneypotLogs(data.honeypotLogs || []);
         } catch (err) {
@@ -758,64 +652,6 @@ document.addEventListener('DOMContentLoaded', () => {
           if (submitBtn) {
             submitBtn.disabled = false;
             submitBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Publish to Feed';
-          }
-        });
-      }
-
-      if (tutorialForm) {
-        tutorialForm.addEventListener('submit', async (e) => {
-          e.preventDefault();
-          const title = (document.getElementById('tut-title')?.value || '').trim();
-          const category = (document.getElementById('tut-category')?.value || 'easter_eggs').trim();
-          const video_url = (document.getElementById('tut-url')?.value || '').trim();
-          const thumbnail_url = (document.getElementById('tut-thumb')?.value || '').trim();
-          const description = (document.getElementById('tut-desc')?.value || '').trim();
-          const submitBtn = document.getElementById('btn-save-tut');
-
-          if (!title || !video_url || !description) {
-            showToast('Please fill all required fields');
-            return;
-          }
-
-          if (!/<(?:iframe|blockquote)[^>]*>/i.test(video_url)) {
-            showToast('ONLY EMBEDS (just search in the share or three dots buttons of the video and option with the embed and copy the code paste it here)');
-            return;
-          }
-
-          if (submitBtn) {
-            submitBtn.disabled = true;
-            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
-          }
-
-          try {
-            const res = await fetch('/api/tutorials', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              credentials: 'same-origin',
-              body: JSON.stringify({
-                action: 'create',
-                title,
-                category,
-                video_url,
-                thumbnail_url,
-                description
-              })
-            });
-            const data = await res.json();
-            if (!res.ok || !data.ok) {
-              showToast(data.error || 'Failed to publish tutorial');
-            } else {
-              showToast('Tutorial published successfully!');
-              tutorialForm.reset();
-              await loadAdminData();
-            }
-          } catch (err) {
-            showToast('Network error while saving tutorial');
-          } finally {
-            if (submitBtn) {
-              submitBtn.disabled = false;
-              submitBtn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Publish Video Tutorial';
-            }
           }
         });
       }
