@@ -177,6 +177,15 @@ export async function onRequest(context) {
          LIMIT 50`
       ).catch(() => ({ rows: [] }));
 
+      const { rows: honeypotLogs } = await runTursoSql(
+        env,
+        `SELECT id, event_type, ip_hash, details, created_at
+         FROM audit_logs
+         WHERE event_type LIKE 'HONEYPOT_%'
+         ORDER BY created_at DESC
+         LIMIT 100`
+      ).catch(() => ({ rows: [] }));
+
       return jsonResponse({
         ok: true,
         admin: { id: authUser.id, username: authUser.username, email: authUser.email },
@@ -194,7 +203,8 @@ export async function onRequest(context) {
           ...t,
           messages: ticketMessagesMap[t.id] || []
         })),
-        reports: reports || []
+        reports: reports || [],
+        honeypotLogs: honeypotLogs || []
       });
     }
 
@@ -237,6 +247,11 @@ export async function onRequest(context) {
           [newId, authUser ? authUser.id : 'admin', title, content, mediaUrl]
         );
         return jsonResponse({ ok: true, id: newId });
+      }
+
+      if (action === 'clear_honeypot_logs') {
+        await runTursoSql(env, "DELETE FROM audit_logs WHERE event_type LIKE 'HONEYPOT_%'");
+        return jsonResponse({ ok: true, action });
       }
 
       const targetId = sanitizePlainText(body.targetId, 64);

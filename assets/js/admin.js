@@ -15,6 +15,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const usersList = document.getElementById('admin-users-list');
       const ticketsList = document.getElementById('admin-tickets-list');
       const tutorialsList = document.getElementById('admin-tutorials-list');
+      const honeypotList = document.getElementById('admin-honeypot-list');
+      const btnClearHoneypot = document.getElementById('btn-clear-honeypot-logs');
       const tutorialForm = document.getElementById('admin-tutorial-form');
       const userSearchInput = document.getElementById('admin-user-search');
 
@@ -448,6 +450,7 @@ document.addEventListener('DOMContentLoaded', () => {
           renderTickets(data.tickets || []);
           renderTutorials(data.pendingTutorials || [], data.approvedTutorials || data.tutorials || []);
           renderAdminFeedPosts(data.adminFeedPosts || []);
+          renderHoneypotLogs(data.honeypotLogs || []);
         } catch (err) {
           window.location.replace('403.html');
         }
@@ -859,6 +862,44 @@ document.addEventListener('DOMContentLoaded', () => {
           runAdminAction(action, targetId, confirmMsg);
         }
       });
+
+      function renderHoneypotLogs(logs) {
+        const countEl = document.getElementById('count-honeypot-logs');
+        if (countEl) countEl.textContent = logs.length;
+        if (!honeypotList) return;
+        if (logs.length === 0) {
+          honeypotList.innerHTML = `<div class="empty-feed-state" style="padding: 24px 0;"><p style="color: var(--text-muted); font-size: 0.85rem;">No honeypot attempts recorded yet.</p></div>`;
+          return;
+        }
+        honeypotList.innerHTML = logs.map(item => {
+          let parsed = {};
+          try { parsed = JSON.parse(item.details || '{}'); } catch (e) {}
+          const badgeLabel = String(item.event_type || 'HONEYPOT').replace(/^HONEYPOT_/, '').replace(/_/g, ' ');
+          const identifier = parsed.identifier || item.details || '';
+          const country = parsed.country || 'XX';
+          const action = parsed.action || 'login';
+          const ua = parsed.ua || '';
+          const shortHash = (item.ip_hash || '').slice(0, 12);
+          return `
+            <div class="admin-row-item">
+              <div class="admin-row-info">
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                  <span class="badge-pill mod">${escapeHtml(badgeLabel)}</span>
+                  <strong>${escapeHtml(identifier)}</strong>
+                  <span style="font-size: 0.76rem; color: var(--text-dim);">${escapeHtml(action)} &bull; ${escapeHtml(country)} &bull; ip:${escapeHtml(shortHash)} &bull; ${escapeHtml((item.created_at || '').slice(0, 19))}</span>
+                </div>
+                ${ua ? `<p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; word-break: break-word;">${escapeHtml(ua)}</p>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      if (btnClearHoneypot) {
+        btnClearHoneypot.addEventListener('click', () => {
+          runAdminAction('clear_honeypot_logs', 'all', 'Clear all recorded honeypot logs?');
+        });
+      }
 
       if (userSearchInput) userSearchInput.addEventListener('input', renderUsersList);
       if (btnRefresh) btnRefresh.addEventListener('click', loadAdminData);

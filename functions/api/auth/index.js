@@ -79,6 +79,64 @@ function generateRandomToken() {
   return Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
+const ADMIN_TRAP_IDENTIFIERS = new Set([
+  'admin',
+  'administrator',
+  'root',
+  'sysadmin',
+  'superuser',
+  'wp-admin',
+  'webmaster',
+  'moderator',
+  'owner',
+  'staff'
+]);
+
+function isDomainTrap(val) {
+  if (typeof val !== 'string') return false;
+  const v = val.trim().toLowerCase();
+  return v.endsWith('@vicecityhub.eu') || v.endsWith('.vicecityhub.eu');
+}
+
+function isAdminUsernameTrap(val) {
+  if (typeof val !== 'string') return false;
+  const v = val.trim().toLowerCase();
+  return ADMIN_TRAP_IDENTIFIERS.has(v);
+}
+
+function isSqliPayload(val) {
+  if (typeof val !== 'string' || val.length < 3) return false;
+  const patterns = [
+    /(['"`])\s*(or|and)\s+(['"`]?\w+['"`]?\s*=\s*['"`]?\w+['"`]?|true\b|1\b)/i,
+    /\bunion\s+(all\s+)?select\b/i,
+    /;\s*(drop|delete|insert|update|select|alter|exec|execute)\b/i,
+    /\b(sleep|benchmark|pg_sleep)\s*\(/i,
+    /\bwaitfor\s+delay\b/i,
+    /\/\*[\s\S]*\*\//,
+    /(--|#)\s*$/,
+    /<\s*script\b/i
+  ];
+  return patterns.some(re => re.test(val));
+}
+
+function sanitizeLogText(val, maxLen = 120) {
+  if (typeof val !== 'string') return '';
+  return val.replace(/[\r\n\t\x00-\x1F\x7F]/g, ' ').trim().slice(0, maxLen);
+}
+
+async function logHoneypotEvent(env, request, ipHash, eventType, action, rawIdentifier) {
+  if (!isTursoConfigured(env)) return;
+  const country = sanitizeLogText(request.cf?.country || 'XX', 8);
+  const ua = sanitizeLogText(request.headers.get('User-Agent') || 'unknown', 120);
+  const identifier = sanitizeLogText(rawIdentifier || '', 120);
+  const details = JSON.stringify({ action, identifier, country, ua });
+  await runTursoSql(
+    env,
+    'INSERT INTO audit_logs (id, event_type, actor_id, ip_hash, details) VALUES (?, ?, NULL, ?, ?)',
+    [generateUuid(), eventType, ipHash, details]
+  ).catch(() => {});
+}
+
 export async function onRequest(context) {
   try {
     const { request, env } = context;
@@ -127,14 +185,64 @@ export async function onRequest(context) {
         return jsonResponse({ error: 'Invalid JSON payload' }, 400);
       }
 
-      const email = (body.email || '').trim().toLowerCase();
+      const rawEmail = typeof body.email === 'string' ? body.email.trim() : '';
+      const rawUsername = typeof body.username === 'string' ? body.username.trim() : '';
+      const email = rawEmail.toLowerCase();
       const password = body.password || '';
-      const username = (body.username || '').trim().replace(/[^\w-]/g, '').slice(0, 24);
+      const username = rawUsername.replace(/[^\w-]/g, '').slice(0, 24);
       const turnstileToken = body.cfTurnstileResponse || body['cf-turnstile-response'] || '';
 
       const turnstileCheck = await verifyTurnstileToken(env, turnstileToken, ip, '');
       if (!turnstileCheck.valid) {
         return jsonResponse({ error: turnstileCheck.error || 'Turnstile verification failed.' }, 403);
+      }
+
+      if (isSqliPayload(rawEmail) || isSqliPayload(rawUsername) || isSqliPayload(password)) {
+        await checkRateLimit(env, `auth_hp_${ipHash}`, 3, 900000);
+        await logHoneypotEvent(env, request, ipHash, 'HONEYPOT_SQLI_ATTEMPT', action, rawEmail || rawUsername || '[payload]');
+        return jsonResponse({ honeypot: true, redirect: '/hp', error: 'Access denied.' }, 403);
+      }
+
+      const domainTrapHit = isDomainTrap(email);
+      const adminTrapHit = isAdminUsernameTrap(email) || (action === 'register' && isAdminUsernameTrap(username));
+
+      if (action === 'register' && (domainTrapHit || adminTrapHit)) {
+        await checkRateLimit(env, `auth_hp_${ipHash}`, 3, 900000);
+        await logHoneypotEvent(
+          env,
+          request,
+          ipHash,
+          domainTrapHit ? 'HONEYPOT_DOMAIN_TRAP' : 'HONEYPOT_ADMIN_TRAP',
+          action,
+          rawEmail || rawUsername
+        );
+        return jsonResponse({ honeypot: true, redirect: '/hp', error: 'Access denied.' }, 403);
+      }
+
+      if (action === 'login' && (domainTrapHit || adminTrapHit)) {
+        let legitimateTrapUser = false;
+        if (isTursoConfigured(env) && typeof password === 'string' && password.length >= 8 && password.length <= 128) {
+          const { rows: trapRows } = await runTursoSql(
+            env,
+            'SELECT password_hash, is_banned FROM users WHERE LOWER(email) = ? OR LOWER(username) = LOWER(?) LIMIT 1',
+            [email, email]
+          ).catch(() => ({ rows: [] }));
+          if (trapRows.length > 0 && Number(trapRows[0].is_banned) !== 1 && typeof trapRows[0].password_hash === 'string' && !trapRows[0].password_hash.startsWith('oauth:')) {
+            legitimateTrapUser = await verifyPassword(password, trapRows[0].password_hash);
+          }
+        }
+        if (!legitimateTrapUser) {
+          await checkRateLimit(env, `auth_hp_${ipHash}`, 3, 900000);
+          await logHoneypotEvent(
+            env,
+            request,
+            ipHash,
+            domainTrapHit ? 'HONEYPOT_DOMAIN_TRAP' : 'HONEYPOT_ADMIN_TRAP',
+            action,
+            rawEmail
+          );
+          return jsonResponse({ honeypot: true, redirect: '/hp', error: 'Access denied.' }, 403);
+        }
       }
 
       if (action === 'register' && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 120)) {

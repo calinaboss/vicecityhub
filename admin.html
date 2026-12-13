@@ -105,6 +105,9 @@
       <button class="filter-chip" data-admin-tab="tutorials">
         <i class="fa-solid fa-play"></i> Tutorials &amp; Easter Eggs (<span id="count-all-tutorials">0</span>)
       </button>
+      <button class="filter-chip" data-admin-tab="honeypot">
+        <i class="fa-solid fa-bug"></i> Honeypot Logs (<span id="count-honeypot-logs">0</span>)
+      </button>
     </div>
 
     <section id="admin-tab-official" class="admin-tab-panel">
@@ -274,6 +277,18 @@
       </h2>
       <div id="admin-tutorials-list" class="admin-flat-list"></div>
     </section>
+
+    <section id="admin-tab-honeypot" class="admin-tab-panel" style="display: none;">
+      <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
+        <h2 class="settings-section-title" style="margin-bottom: 0;">
+          <i class="fa-solid fa-shield-halved" style="color: var(--accent-pink);"></i> Honeypot Security Logs (Hashed IP &amp; Attempted Traps)
+        </h2>
+        <button type="button" class="btn-secondary" id="btn-clear-honeypot-logs" style="height: 36px; padding: 0 14px; font-size: 0.8rem; color: #fca5a5;">
+          <i class="fa-solid fa-trash-can"></i> Clear Logs
+        </button>
+      </div>
+      <div id="admin-honeypot-list" class="admin-flat-list"></div>
+    </section>
   </main>
 
   <div class="toast-notification" id="toast-notification" role="status" aria-live="polite">
@@ -281,7 +296,7 @@
     <span id="toast-text">Action completed!</span>
   </div>
 
-  <script src="assets/js/admin.js?v=4.8"></script>
+  <script src="assets/js/admin.js?v=4.9"></script>
   <div class="mobile-drawer" id="mobile-drawer">
     <div class="drawer-panel">
       <div class="drawer-header">

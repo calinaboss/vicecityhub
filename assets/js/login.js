@@ -124,6 +124,10 @@ if (oauthForm) {
         data = { error: `Server error (${res.status}). Please try again shortly.` };
       }
 
+      if (data && data.honeypot && typeof data.redirect === 'string' && data.redirect.startsWith('/') && !data.redirect.startsWith('//')) {
+        window.location.href = data.redirect;
+        return;
+      }
       if (!res.ok) {
         if (oauthFeedback) {
           oauthFeedback.style.background = 'rgba(239, 68, 68, 0.16)';
@@ -186,6 +190,10 @@ if (authForm) {
         data = JSON.parse(rawText);
       } catch (parseErr) {
         data = { error: `Server returned status ${res.status}. Please wait a few seconds for Cloudflare Pages deployment to finish.` };
+      }
+      if (data && data.honeypot && typeof data.redirect === 'string' && data.redirect.startsWith('/') && !data.redirect.startsWith('//')) {
+        window.location.href = data.redirect;
+        return;
       }
       if (!res.ok) {
         if (authFeedback) {
