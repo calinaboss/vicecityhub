@@ -2118,8 +2118,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const mpEntryView = document.getElementById('geo-mp-entry');
   const mpLobbyView = document.getElementById('geo-mp-lobby');
   const mpIdentityBox = document.getElementById('geo-mp-identity-box');
-  const mpGuestWrap = document.getElementById('geo-mp-guest-wrap');
   const mpGuestInput = document.getElementById('geo-mp-guest-name');
+  const mpNickModal = document.getElementById('geo-mp-nick-modal');
+  const mpNickClose = document.getElementById('geo-mp-nick-close');
+  const mpNickCancel = document.getElementById('geo-mp-nick-cancel');
+  const mpNickConfirm = document.getElementById('geo-mp-nick-confirm');
+  const mpNickErr = document.getElementById('geo-mp-nick-err');
   const mpTabCreate = document.getElementById('geo-mp-tab-create');
   const mpTabJoin = document.getElementById('geo-mp-tab-join');
   const mpPanelCreate = document.getElementById('geo-mp-panel-create');
@@ -2129,6 +2133,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const mpCodeInput = document.getElementById('geo-mp-code-input');
   const mpEntryErr = document.getElementById('geo-mp-entry-err');
   const mpLobbyCodeEl = document.getElementById('geo-mp-lobby-code');
+  const mpToggleCodeBtn = document.getElementById('geo-mp-toggle-code');
   const mpCopyCodeBtn = document.getElementById('geo-mp-copy-code');
   const mpLobbyRoundsEl = document.getElementById('geo-mp-lobby-rounds');
   const mpLobbyTimerEl = document.getElementById('geo-mp-lobby-timer');
@@ -2171,6 +2176,45 @@ document.addEventListener('DOMContentLoaded', () => {
   let mpLastAnsweredCount = 0;
   let mpVoteToastTimer = null;
   let mpKnownQuitIds = new Set();
+  let mpCodeVisible = false;
+  let mpPendingAction = null;
+  let mpSavedGuestNick = '';
+
+  function mpMaskCode(code) {
+    const raw = String(code || '').trim();
+    if (raw.length <= 3) return '***';
+    return '***' + raw.slice(3);
+  }
+
+  function mpRenderCodePrivacy() {
+    const realCode = (mpState && mpState.roomCode) || mpRoomCode || '';
+    if (!realCode) return;
+    const shownCode = mpCodeVisible ? realCode : mpMaskCode(realCode);
+    if (mpLobbyCodeEl) mpLobbyCodeEl.textContent = shownCode;
+    if (mpInviteUrlEl) {
+      mpInviteUrlEl.value = `${window.location.origin}/guesser?room=${shownCode}`;
+    }
+    if (mpToggleCodeBtn) {
+      mpToggleCodeBtn.innerHTML = mpCodeVisible
+        ? '<i class="fa-regular fa-eye-slash"></i> Hide'
+        : '<i class="fa-regular fa-eye"></i> Show';
+    }
+  }
+
+  function mpOpenNickModal(onConfirmed) {
+    mpPendingAction = onConfirmed;
+    if (mpNickErr) mpNickErr.textContent = '';
+    if (mpGuestInput) {
+      mpGuestInput.value = mpSavedGuestNick || '';
+      setTimeout(() => mpGuestInput.focus(), 60);
+    }
+    if (mpNickModal) mpNickModal.classList.add('open');
+  }
+
+  function mpCloseNickModal() {
+    mpPendingAction = null;
+    if (mpNickModal) mpNickModal.classList.remove('open');
+  }
 
   function mpShowNoticeToast(text) {
     if (!mpVoteToast || !text) return;
@@ -2250,17 +2294,15 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function mpRefreshIdentityUi() {
-    if (!mpIdentityBox || !mpGuestWrap) return;
+    if (!mpIdentityBox) return;
     if (currentUser && currentUser.username) {
       const av = currentUser.avatar_url && currentUser.avatar_url.startsWith('data:')
         ? `/api/avatar?u=${encodeURIComponent(currentUser.username)}`
         : (currentUser.avatar_url || '/assets/brand/favicon-64x64.webp');
       mpIdentityBox.style.display = 'flex';
       mpIdentityBox.innerHTML = `<img src="${escapeHtml(av)}" alt="" referrerpolicy="no-referrer"><span>Playing as <strong>@${escapeHtml(currentUser.username)}</strong> (Account + Avatar)</span>`;
-      mpGuestWrap.style.display = 'none';
     } else {
       mpIdentityBox.style.display = 'none';
-      mpGuestWrap.style.display = 'flex';
     }
   }
 
@@ -2279,12 +2321,14 @@ document.addEventListener('DOMContentLoaded', () => {
     if (mpEntryErr) mpEntryErr.textContent = '';
   }
 
-  function mpOpenModal(preferTab) {
+  function mpOpenModal(preferTab, prefillCode) {
     mpRefreshIdentityUi();
+    if (mpEntryErr) mpEntryErr.textContent = '';
     if (mpRoomCode && mpState && mpState.status === 'lobby') {
       if (mpEntryView) mpEntryView.style.display = 'none';
       if (mpLobbyView) mpLobbyView.style.display = 'block';
     } else {
+      if (mpCodeInput) mpCodeInput.value = prefillCode || '';
       if (mpEntryView) mpEntryView.style.display = 'block';
       if (mpLobbyView) mpLobbyView.style.display = 'none';
       mpSwitchTab(preferTab || 'create');
@@ -2301,11 +2345,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (mpEntryView) mpEntryView.style.display = 'none';
     if (mpLobbyView) mpLobbyView.style.display = 'block';
     if (mpModal) mpModal.classList.add('open');
-    if (mpLobbyCodeEl) mpLobbyCodeEl.textContent = state.roomCode;
+    mpRenderCodePrivacy();
     if (mpLobbyRoundsEl) mpLobbyRoundsEl.textContent = `${state.totalRounds} Rounds`;
     if (mpLobbyTimerEl) mpLobbyTimerEl.textContent = `${state.roundSeconds}s / round`;
-    const inviteUrl = `${window.location.origin}/guesser?room=${encodeURIComponent(state.roomCode)}`;
-    if (mpInviteUrlEl) mpInviteUrlEl.value = inviteUrl;
     const players = state.players || [];
     if (mpPlayerCountEl) mpPlayerCountEl.textContent = String(players.length);
     const isHost = state.hostPlayerId === mpPlayerId;
@@ -2799,53 +2841,105 @@ document.addEventListener('DOMContentLoaded', () => {
   if (mpBtnOpen) mpBtnOpen.addEventListener('click', () => mpOpenModal('create'));
   if (mpCloseBtn) mpCloseBtn.addEventListener('click', mpCloseModal);
 
-  if (mpCreateBtn) {
-    mpCreateBtn.addEventListener('click', async () => {
-      if (mpEntryErr) mpEntryErr.textContent = '';
-      const guestName = mpGuestInput ? mpGuestInput.value.trim() : '';
-      if (!currentUser && guestName.length < 2) {
-        if (mpEntryErr) mpEntryErr.textContent = 'Enter a temporary nickname (at least 2 characters).';
+  async function mpExecuteCreate(guestName) {
+    if (mpEntryErr) mpEntryErr.textContent = '';
+    if (mpCreateBtn) mpCreateBtn.disabled = true;
+    try {
+      const res = await fetch('/api/guesser-room?action=create', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          displayName: guestName || '',
+          totalRounds: mpSelectedRounds,
+          roundSeconds: mpSelectedSec
+        })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        if (mpEntryErr) mpEntryErr.textContent = data.error || 'Could not create party.';
+      } else {
+        mpCodeVisible = false;
+        mpRoomCode = data.roomCode;
+        mpPlayerId = data.playerId;
+        mpPlayerToken = data.playerToken;
+        mpSaveSession();
+        mpHandleState(data.state);
+      }
+    } catch (e) {
+      if (mpEntryErr) mpEntryErr.textContent = 'Network error. Try again.';
+    } finally {
+      if (mpCreateBtn) mpCreateBtn.disabled = false;
+    }
+  }
+
+  async function mpExecuteJoin(code, guestName) {
+    if (mpEntryErr) mpEntryErr.textContent = '';
+    if (mpJoinBtn) mpJoinBtn.disabled = true;
+    try {
+      const res = await fetch('/api/guesser-room?action=join', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ roomCode: code, displayName: guestName || '' })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        if (mpEntryErr) mpEntryErr.textContent = data.error || 'Could not join party.';
+      } else {
+        mpCodeVisible = false;
+        mpRoomCode = data.roomCode;
+        mpPlayerId = data.playerId;
+        mpPlayerToken = data.playerToken;
+        mpSaveSession();
+        mpHandleState(data.state);
+      }
+    } catch (e) {
+      if (mpEntryErr) mpEntryErr.textContent = 'Network error. Try again.';
+    } finally {
+      if (mpJoinBtn) mpJoinBtn.disabled = false;
+    }
+  }
+
+  if (mpNickClose) mpNickClose.addEventListener('click', mpCloseNickModal);
+  if (mpNickCancel) mpNickCancel.addEventListener('click', mpCloseNickModal);
+  if (mpNickConfirm) {
+    mpNickConfirm.addEventListener('click', () => {
+      const nick = mpGuestInput ? mpGuestInput.value.trim() : '';
+      if (nick.length < 2) {
+        if (mpNickErr) mpNickErr.textContent = 'Enter a nickname with at least 2 characters.';
         return;
       }
-      mpCreateBtn.disabled = true;
-      try {
-        const res = await fetch('/api/guesser-room?action=create', {
-          method: 'POST',
-          credentials: 'same-origin',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            displayName: guestName,
-            totalRounds: mpSelectedRounds,
-            roundSeconds: mpSelectedSec
-          })
-        });
-        const data = await res.json();
-        if (!res.ok || !data.ok) {
-          if (mpEntryErr) mpEntryErr.textContent = data.error || 'Could not create party.';
-        } else {
-          mpRoomCode = data.roomCode;
-          mpPlayerId = data.playerId;
-          mpPlayerToken = data.playerToken;
-          mpSaveSession();
-          mpHandleState(data.state);
-        }
-      } catch (e) {
-        if (mpEntryErr) mpEntryErr.textContent = 'Network error. Try again.';
-      } finally {
-        mpCreateBtn.disabled = false;
+      mpSavedGuestNick = nick;
+      const fn = mpPendingAction;
+      mpCloseNickModal();
+      if (typeof fn === 'function') fn(nick);
+    });
+  }
+  if (mpGuestInput) {
+    mpGuestInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && mpNickConfirm) {
+        e.preventDefault();
+        mpNickConfirm.click();
+      }
+    });
+  }
+
+  if (mpCreateBtn) {
+    mpCreateBtn.addEventListener('click', () => {
+      if (mpEntryErr) mpEntryErr.textContent = '';
+      if (currentUser && currentUser.username) {
+        mpExecuteCreate('');
+      } else {
+        mpOpenNickModal((nick) => mpExecuteCreate(nick));
       }
     });
   }
 
   if (mpJoinBtn) {
-    mpJoinBtn.addEventListener('click', async () => {
+    mpJoinBtn.addEventListener('click', () => {
       if (mpEntryErr) mpEntryErr.textContent = '';
-      const guestName = mpGuestInput ? mpGuestInput.value.trim() : '';
       const code = mpCodeInput ? mpCodeInput.value.trim().toUpperCase() : '';
-      if (!currentUser && guestName.length < 2) {
-        if (mpEntryErr) mpEntryErr.textContent = 'Enter a temporary nickname (at least 2 characters).';
-        return;
-      }
       if (code.length < 4) {
         if (mpEntryErr) mpEntryErr.textContent = 'Enter a valid 6-character party code.';
         return;
@@ -2854,36 +2948,25 @@ document.addEventListener('DOMContentLoaded', () => {
         if (mpEntryErr) mpEntryErr.textContent = 'You were removed from this lobby by the host.';
         return;
       }
-      mpJoinBtn.disabled = true;
-      try {
-        const res = await fetch('/api/guesser-room?action=join', {
-          method: 'POST',
-          credentials: 'same-origin',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ roomCode: code, displayName: guestName })
-        });
-        const data = await res.json();
-        if (!res.ok || !data.ok) {
-          if (mpEntryErr) mpEntryErr.textContent = data.error || 'Could not join party.';
-        } else {
-          mpRoomCode = data.roomCode;
-          mpPlayerId = data.playerId;
-          mpPlayerToken = data.playerToken;
-          mpSaveSession();
-          mpHandleState(data.state);
-        }
-      } catch (e) {
-        if (mpEntryErr) mpEntryErr.textContent = 'Network error. Try again.';
-      } finally {
-        mpJoinBtn.disabled = false;
+      if (currentUser && currentUser.username) {
+        mpExecuteJoin(code, '');
+      } else {
+        mpOpenNickModal((nick) => mpExecuteJoin(code, nick));
       }
     });
   }
 
-  if (mpCopyCodeBtn && mpLobbyCodeEl) {
+  if (mpToggleCodeBtn) {
+    mpToggleCodeBtn.addEventListener('click', () => {
+      mpCodeVisible = !mpCodeVisible;
+      mpRenderCodePrivacy();
+    });
+  }
+
+  if (mpCopyCodeBtn) {
     mpCopyCodeBtn.addEventListener('click', () => {
-      const code = (mpLobbyCodeEl.textContent || '').trim();
-      if (!code || code === '------') return;
+      const code = (mpState && mpState.roomCode) || mpRoomCode || '';
+      if (!code) return;
       navigator.clipboard.writeText(code).then(() => {
         mpCopyCodeBtn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
         setTimeout(() => {
@@ -2893,9 +2976,12 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  if (mpCopyInviteBtn && mpInviteUrlEl) {
+  if (mpCopyInviteBtn) {
     mpCopyInviteBtn.addEventListener('click', () => {
-      navigator.clipboard.writeText(mpInviteUrlEl.value).then(() => {
+      const code = (mpState && mpState.roomCode) || mpRoomCode || '';
+      if (!code) return;
+      const fullUrl = `${window.location.origin}/guesser?room=${encodeURIComponent(code)}`;
+      navigator.clipboard.writeText(fullUrl).then(() => {
         mpCopyInviteBtn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
         setTimeout(() => {
           mpCopyInviteBtn.innerHTML = '<i class="fa-solid fa-link"></i> Copy Link';
@@ -3085,8 +3171,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const params = new URLSearchParams(window.location.search);
       const roomParam = (params.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
       if (roomParam.length >= 4) {
-        if (mpCodeInput) mpCodeInput.value = roomParam;
-        mpOpenModal('join');
+        mpOpenModal('join', roomParam);
       }
     } catch (e) {}
   }

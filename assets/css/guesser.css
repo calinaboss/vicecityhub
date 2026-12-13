@@ -2857,35 +2857,33 @@ body.geo-playing #vch-promo-toast {
 .geo-mp-scoreboard-card,
 .geo-mp-podium-card {
   position: relative;
-  width: min(94vw, 760px);
-  max-width: 760px;
+  width: min(94vw, 680px);
+  max-width: 680px;
   margin: 0 auto;
-  padding: 30px 32px;
-  border-radius: 22px;
-  background: linear-gradient(160deg, #131926 0%, #0d111a 58%, #1d0e22 100%);
-  border: 1px solid rgba(255, 42, 133, 0.36);
-  box-shadow: 0 28px 85px rgba(0, 0, 0, 0.88), 0 0 54px rgba(255, 42, 133, 0.16);
+  padding: 26px 28px;
+  border-radius: 18px;
+  background: #161b22;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.78);
   overflow-x: hidden;
-  animation: mpModalPop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: mpModalPop 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.geo-mp-modal-card::before,
-.geo-mp-scoreboard-card::before,
-.geo-mp-podium-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: linear-gradient(90deg, #ff2a85, #c084fc, #00d2ff);
+.geo-mp-nick-card {
+  width: min(92vw, 460px);
+  max-width: 460px;
+  padding: 24px 26px;
+  border-radius: 18px;
+  background: #161b22;
+  border: 1px solid rgba(255, 42, 133, 0.45);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85);
 }
 
 .geo-mp-modal-card .geo-modal-head h3,
 .geo-mp-scoreboard-card h3,
 .geo-mp-podium-card h3 {
   font-family: 'Outfit', sans-serif;
-  font-size: 1.6rem;
+  font-size: 1.48rem;
   font-weight: 900;
   letter-spacing: -0.01em;
   color: #ffffff;
@@ -2949,22 +2947,29 @@ body.geo-playing #vch-promo-toast {
 }
 
 .geo-mp-tabs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
 }
 
 .geo-mp-tab {
-  height: 38px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  height: 44px;
+  padding: 0 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
   background: rgba(255, 255, 255, 0.04);
-  color: #94a3b8;
+  color: #cbd5e1;
   font-family: inherit;
-  font-size: 0.86rem;
+  font-size: 0.92rem;
   font-weight: 800;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
 }
 
 .geo-mp-tab.active {
