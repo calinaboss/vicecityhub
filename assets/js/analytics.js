@@ -113,7 +113,13 @@
   }
 
   window.vchInitAds = initAdSenseUnits;
-  window.vchOpenConsentSettings = function () {};
+  window.vchOpenConsentSettings = function () {
+    if (typeof window.__tcfapi === 'function') {
+      try {
+        window.__tcfapi('displayConsentUi', 2, function () {});
+      } catch (e) {}
+    }
+  };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initAdSenseUnits);
