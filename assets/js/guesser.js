@@ -2151,6 +2151,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const mpRevealModal = document.getElementById('geo-mp-reveal-modal');
   const mpRevealKicker = document.getElementById('geo-mp-reveal-kicker');
   const mpRevealTimer = document.getElementById('geo-mp-reveal-timer');
+  const mpRevealMapEl = document.getElementById('geo-mp-reveal-map');
   const mpScoreboardList = document.getElementById('geo-mp-scoreboard-list');
   const mpNextBtn = document.getElementById('geo-mp-next-btn');
   const mpPodiumModal = document.getElementById('geo-mp-podium-modal');
@@ -2179,6 +2180,92 @@ document.addEventListener('DOMContentLoaded', () => {
   let mpCodeVisible = false;
   let mpPendingAction = null;
   let mpSavedGuestNick = '';
+  let mpRevealLeaflet = null;
+  let mpRevealLayerGroup = null;
+
+  function mpRenderRevealMap(state) {
+    if (!mpRevealMapEl || typeof window.L === 'undefined') return;
+    const spot = state.currentSpot;
+    if (!spot || !Number.isFinite(spot.x) || !Number.isFinite(spot.y)) return;
+
+    if (!mpRevealLeaflet) {
+      const bounds = L.latLngBounds([LF_MIN_LAT, LF_MIN_LNG], [LF_MAX_LAT, LF_MAX_LNG]);
+      mpRevealLeaflet = L.map(mpRevealMapEl, {
+        crs: L.CRS.Simple,
+        preferCanvas: true,
+        minZoom: 0.2,
+        maxZoom: 6,
+        zoomSnap: 0.25,
+        fadeAnimation: false,
+        zoomControl: false,
+        attributionControl: false,
+        maxBounds: bounds,
+        maxBoundsViscosity: 1.0
+      });
+      L.tileLayer('https://fbritoferreira.github.io/gta6/tiles/night/{z}/{z},{y},{x}.webp', {
+        tileSize: 256,
+        minZoom: -1,
+        minNativeZoom: 0,
+        maxNativeZoom: 5,
+        maxZoom: 6,
+        noWrap: true,
+        bounds: L.latLngBounds([-800, 160], [-160, 832])
+      }).addTo(mpRevealLeaflet);
+      mpRevealLayerGroup = L.layerGroup().addTo(mpRevealLeaflet);
+    }
+
+    mpRevealLayerGroup.clearLayers();
+    const actualLL = pctToLatLng(Number(spot.x), Number(spot.y));
+    const fitPts = [actualLL];
+
+    const actualIcon = L.divIcon({
+      className: 'geo-lf-pin-icon',
+      html: '<div style="width:28px;height:28px;border-radius:50%;background:#10b981;border:3px solid #ffffff;box-shadow:0 0 18px rgba(16,185,129,0.95);display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;"><i class="fa-solid fa-flag-checkered"></i></div>',
+      iconSize: [28, 28],
+      iconAnchor: [14, 14]
+    });
+    L.marker(actualLL, { icon: actualIcon, zIndexOffset: 500 })
+      .bindTooltip('Actual Location', { direction: 'top', offset: [0, -14] })
+      .addTo(mpRevealLayerGroup);
+
+    (state.players || []).forEach(p => {
+      if (!Number.isFinite(p.guessX) || !Number.isFinite(p.guessY)) return;
+      const gLL = pctToLatLng(Number(p.guessX), Number(p.guessY));
+      fitPts.push(gLL);
+      const isMe = p.id === mpPlayerId;
+      L.polyline([gLL, actualLL], {
+        color: isMe ? '#ff2a85' : '#94a3b8',
+        weight: isMe ? 2.4 : 1.5,
+        opacity: isMe ? 0.92 : 0.6,
+        dashArray: '5 5'
+      }).addTo(mpRevealLayerGroup);
+
+      const borderCol = isMe ? '#ff2a85' : '#ffffff';
+      const av = escapeHtml(p.avatarUrl || '/assets/brand/favicon-64x64.webp');
+      const pIcon = L.divIcon({
+        className: 'geo-lf-pin-icon',
+        html: `<div style="width:26px;height:26px;border-radius:50%;overflow:hidden;border:2px solid ${borderCol};box-shadow:0 2px 10px rgba(0,0,0,0.85);background:#0d1117;"><img src="${av}" alt="" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;display:block;"></div>`,
+        iconSize: [26, 26],
+        iconAnchor: [13, 13]
+      });
+      const distTxt = p.roundDistM !== null && p.roundDistM !== undefined
+        ? (p.roundDistM >= 1000 ? `${(p.roundDistM / 1000).toFixed(2)} km` : `${p.roundDistM} m`)
+        : '';
+      L.marker(gLL, { icon: pIcon, zIndexOffset: isMe ? 400 : 200 })
+        .bindTooltip(`${p.displayName}${distTxt ? ' (' + distTxt + ')' : ''}`, { direction: 'top', offset: [0, -12] })
+        .addTo(mpRevealLayerGroup);
+    });
+
+    setTimeout(() => {
+      if (!mpRevealLeaflet) return;
+      mpRevealLeaflet.invalidateSize({ animate: false });
+      if (fitPts.length > 1) {
+        mpRevealLeaflet.fitBounds(L.latLngBounds(fitPts), { padding: [36, 36], maxZoom: 3.5, animate: false });
+      } else {
+        mpRevealLeaflet.setView(actualLL, 2.5, { animate: false });
+      }
+    }, 60);
+  }
 
   function mpMaskCode(code) {
     const raw = String(code || '').trim();
@@ -2604,6 +2691,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       mpRenderAnimatedScoreboard(state);
       if (mpRevealModal) mpRevealModal.classList.add('open');
+      mpRenderRevealMap(state);
     }
     if (mpRevealTimer) {
       mpRevealTimer.textContent = (state.currentRound + 1 >= state.totalRounds)

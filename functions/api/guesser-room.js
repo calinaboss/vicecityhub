@@ -13,7 +13,7 @@ import {
 
 const MAP_SCALE_METERS = 10000;
 const MAX_PLAYERS_PER_ROOM = 12;
-const REVEAL_DURATION_MS = 9500;
+const REVEAL_DURATION_MS = 12000;
 const ROOM_TTL_MS = 2 * 60 * 60 * 1000;
 
 const ALLOWED_ORIGINS = new Set([
