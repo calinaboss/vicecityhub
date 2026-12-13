@@ -1623,6 +1623,20 @@ document.addEventListener('DOMContentLoaded', () => {
   if (btnViewZoomIn) btnViewZoomIn.addEventListener('click', () => applyViewZoom(vidZoom * 1.3));
   if (btnViewZoomOut) btnViewZoomOut.addEventListener('click', () => applyViewZoom(vidZoom / 1.3));
 
+  window.addEventListener('pagehide', () => {
+    if (!mpRoomCode || !mpPlayerId || !mpPlayerToken) return;
+    try {
+      const payload = JSON.stringify({
+        roomCode: mpRoomCode,
+        playerId: mpPlayerId,
+        playerToken: mpPlayerToken
+      });
+      if (navigator.sendBeacon) {
+        navigator.sendBeacon('/api/guesser-room?action=leave', new Blob([payload], { type: 'application/json' }));
+      }
+    } catch (e) {}
+  });
+
   document.addEventListener('keydown', (e) => {
     if (!vidDuration || !videoWrapEl || videoWrapEl.style.display === 'none') return;
     if (e.key === 'ArrowLeft') {
@@ -1716,6 +1730,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (btnViewZoomIn) btnViewZoomIn.addEventListener('click', () => applyViewZoom(vidZoom * 1.3));
   if (btnViewZoomOut) btnViewZoomOut.addEventListener('click', () => applyViewZoom(vidZoom / 1.3));
+
+  window.addEventListener('pagehide', () => {
+    if (!mpRoomCode || !mpPlayerId || !mpPlayerToken) return;
+    try {
+      const payload = JSON.stringify({
+        roomCode: mpRoomCode,
+        playerId: mpPlayerId,
+        playerToken: mpPlayerToken
+      });
+      if (navigator.sendBeacon) {
+        navigator.sendBeacon('/api/guesser-room?action=leave', new Blob([payload], { type: 'application/json' }));
+      }
+    } catch (e) {}
+  });
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && minimapDock && minimapDock.classList.contains('fullscreen')) {
@@ -1833,6 +1861,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (btnViewZoomIn) btnViewZoomIn.addEventListener('click', () => applyViewZoom(vidZoom * 1.3));
   if (btnViewZoomOut) btnViewZoomOut.addEventListener('click', () => applyViewZoom(vidZoom / 1.3));
+
+  window.addEventListener('pagehide', () => {
+    if (!mpRoomCode || !mpPlayerId || !mpPlayerToken) return;
+    try {
+      const payload = JSON.stringify({
+        roomCode: mpRoomCode,
+        playerId: mpPlayerId,
+        playerToken: mpPlayerToken
+      });
+      if (navigator.sendBeacon) {
+        navigator.sendBeacon('/api/guesser-room?action=leave', new Blob([payload], { type: 'application/json' }));
+      }
+    } catch (e) {}
+  });
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && sponsorModal && sponsorModal.classList.contains('active')) {
@@ -2128,15 +2170,39 @@ document.addEventListener('DOMContentLoaded', () => {
   let mpLastRenderedPlayers = [];
   let mpLastAnsweredCount = 0;
   let mpVoteToastTimer = null;
+  let mpKnownQuitIds = new Set();
 
-  function mpShowVoteToast(answered, total) {
-    if (!mpVoteToast || !total || answered <= 0) return;
-    mpVoteToast.textContent = `${answered}/${total} voted`;
+  function mpShowNoticeToast(text) {
+    if (!mpVoteToast || !text) return;
+    mpVoteToast.textContent = text;
     mpVoteToast.classList.add('visible');
     if (mpVoteToastTimer) clearTimeout(mpVoteToastTimer);
     mpVoteToastTimer = setTimeout(() => {
       if (mpVoteToast) mpVoteToast.classList.remove('visible');
-    }, 2600);
+    }, 2800);
+  }
+
+  function mpShowVoteToast(answered, total) {
+    if (!total || answered <= 0) return;
+    mpShowNoticeToast(`${answered}/${total} voted`);
+  }
+
+  function mpBuildQuitSectionHtml(quitPlayers) {
+    if (!Array.isArray(quitPlayers) || !quitPlayers.length) return '';
+    const rows = quitPlayers.map(p => `
+      <div class="geo-mp-sb-row is-quit">
+        <div class="geo-mp-player-left">
+          <span class="geo-mp-sb-rank" style="color:#64748b;">-</span>
+          <img src="${escapeHtml(p.avatarUrl || '/assets/brand/favicon-64x64.webp')}" alt="" referrerpolicy="no-referrer">
+          <span class="geo-mp-player-name">${p.isGuest ? '' : '@'}${escapeHtml(p.displayName)}</span>
+          <span class="geo-mp-quit-badge">Quit</span>
+        </div>
+        <div class="geo-mp-sb-right">
+          <span class="geo-mp-sb-total" style="color:#cbd5e1;">${Number(p.totalScore || 0).toLocaleString()} pts</span>
+        </div>
+      </div>
+    `).join('');
+    return `<div class="geo-mp-quit-header">Players Quit</div>${rows}`;
   }
 
   function mpMarkRoomKicked(code) {
@@ -2401,6 +2467,14 @@ document.addEventListener('DOMContentLoaded', () => {
       nodeMap.set(p.id, row);
     });
 
+    const quitHtml = mpBuildQuitSectionHtml(state.quitPlayers);
+    let quitWrap = null;
+    if (quitHtml) {
+      quitWrap = document.createElement('div');
+      quitWrap.innerHTML = quitHtml;
+      mpScoreboardList.appendChild(quitWrap);
+    }
+
     setTimeout(() => {
       if (!mpScoreboardList) return;
       const firstTops = new Map();
@@ -2411,7 +2485,11 @@ document.addEventListener('DOMContentLoaded', () => {
       players.forEach(p => {
         const el = nodeMap.get(p.id);
         if (!el) return;
-        mpScoreboardList.appendChild(el);
+        if (quitWrap) {
+          mpScoreboardList.insertBefore(el, quitWrap);
+        } else {
+          mpScoreboardList.appendChild(el);
+        }
         const rankEl = el.querySelector('.geo-mp-sb-rank');
         if (rankEl) {
           rankEl.textContent = `#${p.rank}`;
@@ -2517,7 +2595,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <span class="geo-mp-sb-total">${Number(p.totalScore).toLocaleString()} pts</span>
           </div>
         `;
-      }).join('');
+      }).join('') + mpBuildQuitSectionHtml(state.quitPlayers);
     }
     if (mpRematchBtn) {
       mpRematchBtn.style.display = state.hostPlayerId === mpPlayerId ? 'inline-flex' : 'none';
@@ -2606,7 +2684,16 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
     mpState = state;
+    if (Array.isArray(state.quitPlayers)) {
+      state.quitPlayers.forEach(qp => {
+        if (qp && qp.id && !mpKnownQuitIds.has(qp.id)) {
+          mpKnownQuitIds.add(qp.id);
+          mpShowNoticeToast(`${qp.isGuest ? '' : '@'}${qp.displayName} left the game`);
+        }
+      });
+    }
     if (state.status === 'lobby') {
+      mpKnownQuitIds = new Set();
       if (mpRevealModal) mpRevealModal.classList.remove('open');
       if (mpPodiumModal) mpPodiumModal.classList.remove('open');
       if (mpWaitBanner) mpWaitBanner.style.display = 'none';
@@ -2972,6 +3059,20 @@ document.addEventListener('DOMContentLoaded', () => {
       backToMenu();
     });
   }
+
+  window.addEventListener('pagehide', () => {
+    if (!mpRoomCode || !mpPlayerId || !mpPlayerToken) return;
+    try {
+      const payload = JSON.stringify({
+        roomCode: mpRoomCode,
+        playerId: mpPlayerId,
+        playerToken: mpPlayerToken
+      });
+      if (navigator.sendBeacon) {
+        navigator.sendBeacon('/api/guesser-room?action=leave', new Blob([payload], { type: 'application/json' }));
+      }
+    } catch (e) {}
+  });
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && mpModal && mpModal.classList.contains('open') && (!mpState || mpState.status === 'lobby')) {

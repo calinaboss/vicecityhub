@@ -152,7 +152,9 @@ async function ensureRoomSchema(env) {
       prev_score INTEGER NOT NULL DEFAULT 0,
       prev_rank INTEGER NOT NULL DEFAULT 0,
       kicked INTEGER NOT NULL DEFAULT 0,
-      joined_at INTEGER NOT NULL
+      joined_at INTEGER NOT NULL,
+      last_seen_at INTEGER NOT NULL DEFAULT 0,
+      left_at INTEGER NOT NULL DEFAULT 0
     )`
   );
   await runTursoSql(
@@ -169,6 +171,12 @@ async function ensureRoomSchema(env) {
       submitted_at INTEGER NOT NULL
     )`
   );
+  try {
+    await runTursoSql(env, `ALTER TABLE guesser_room_players ADD COLUMN last_seen_at INTEGER NOT NULL DEFAULT 0`);
+  } catch (e) {}
+  try {
+    await runTursoSql(env, `ALTER TABLE guesser_room_players ADD COLUMN left_at INTEGER NOT NULL DEFAULT 0`);
+  } catch (e) {}
   try {
     await runTursoSql(env, `CREATE INDEX IF NOT EXISTS idx_groom_players_code ON guesser_room_players(room_code, kicked, joined_at)`);
     await runTursoSql(env, `CREATE INDEX IF NOT EXISTS idx_groom_guesses_round ON guesser_room_guesses(room_code, round_index)`);
@@ -247,7 +255,25 @@ async function cleanupExpiredRooms(env) {
 
 async function advanceRoomStateIfNeeded(env, room, players) {
   const now = Date.now();
-  const activePlayers = players.filter(p => Number(p.kicked) === 0);
+  const staleCutoff = now - 15000;
+  for (const p of players) {
+    if (Number(p.kicked) === 0 && Number(p.left_at || 0) === 0) {
+      const seen = Number(p.last_seen_at || 0) || Number(p.joined_at || 0);
+      if (seen > 0 && seen < staleCutoff) {
+        p.left_at = now;
+        await runTursoSql(env, `UPDATE guesser_room_players SET left_at = ? WHERE id = ?`, [now, p.id]);
+      }
+    }
+  }
+
+  const activePlayers = players.filter(p => Number(p.kicked) === 0 && Number(p.left_at || 0) === 0);
+
+  if (activePlayers.length > 0 && !activePlayers.some(p => p.id === room.host_player_id)) {
+    const newHost = activePlayers[0];
+    room.host_player_id = newHost.id;
+    await runTursoSql(env, `UPDATE guesser_rooms SET host_player_id = ?, updated_at = ? WHERE code = ?`, [newHost.id, now, room.code]);
+    await runTursoSql(env, `UPDATE guesser_room_players SET is_host = CASE WHEN id = ? THEN 1 ELSE 0 END WHERE room_code = ?`, [newHost.id, room.code]);
+  }
 
   if (room.status === 'playing') {
     const roundIdx = Number(room.current_round) || 0;
@@ -334,12 +360,20 @@ async function buildRoomPayload(env, code, viewerPlayerId) {
 
   const { rows: initialPlayers } = await runTursoSql(
     env,
-    `SELECT id, display_name, avatar_url, is_guest, is_host, total_score, prev_score, prev_rank, kicked, joined_at
+    `SELECT id, display_name, avatar_url, is_guest, is_host, total_score, prev_score, prev_rank, kicked, joined_at, last_seen_at, left_at
      FROM guesser_room_players
      WHERE room_code = ?
      ORDER BY joined_at ASC`,
     [code]
   );
+
+  if (viewerPlayerId) {
+    const vp = (initialPlayers || []).find(p => p.id === viewerPlayerId);
+    if (vp && Number(vp.kicked) === 0 && Number(vp.left_at || 0) === 0) {
+      vp.last_seen_at = Date.now();
+      await runTursoSql(env, `UPDATE guesser_room_players SET last_seen_at = ? WHERE id = ?`, [vp.last_seen_at, viewerPlayerId]);
+    }
+  }
 
   await advanceRoomStateIfNeeded(env, room, initialPlayers || []);
 
@@ -348,7 +382,7 @@ async function buildRoomPayload(env, code, viewerPlayerId) {
 
   const { rows: freshPlayers } = await runTursoSql(
     env,
-    `SELECT id, display_name, avatar_url, is_guest, is_host, total_score, prev_score, prev_rank, kicked, joined_at
+    `SELECT id, display_name, avatar_url, is_guest, is_host, total_score, prev_score, prev_rank, kicked, joined_at, last_seen_at, left_at
      FROM guesser_room_players
      WHERE room_code = ?
      ORDER BY joined_at ASC`,
@@ -360,7 +394,8 @@ async function buildRoomPayload(env, code, viewerPlayerId) {
     return { kicked: true, roomCode: code };
   }
 
-  const activePlayers = (freshPlayers || []).filter(p => Number(p.kicked) === 0);
+  const activePlayers = (freshPlayers || []).filter(p => Number(p.kicked) === 0 && Number(p.left_at || 0) === 0);
+  const quitPlayersRaw = (freshPlayers || []).filter(p => Number(p.kicked) === 0 && Number(p.left_at || 0) > 0);
   const roundIdx = Number(liveRoom.current_round) || 0;
   const totalRounds = Number(liveRoom.total_rounds) || 5;
   const roundSeconds = Number(liveRoom.round_seconds) || 60;
@@ -441,6 +476,18 @@ async function buildRoomPayload(env, code, viewerPlayerId) {
     return out;
   });
 
+  const quitPlayersOut = quitPlayersRaw
+    .slice()
+    .sort((a, b) => Number(b.total_score) - Number(a.total_score))
+    .map(p => ({
+      id: p.id,
+      displayName: p.display_name,
+      avatarUrl: p.avatar_url,
+      isGuest: Number(p.is_guest) === 1,
+      totalScore: Number(p.total_score) || 0,
+      leftAt: Number(p.left_at) || 0
+    }));
+
   return {
     kicked: false,
     roomCode: liveRoom.code,
@@ -456,6 +503,7 @@ async function buildRoomPayload(env, code, viewerPlayerId) {
     viewerHasGuessed,
     currentSpot,
     players: playersOut,
+    quitPlayers: quitPlayersOut,
     serverNow: now
   };
 }
@@ -576,9 +624,9 @@ export async function onRequest(context) {
 
         await runTursoSql(
           env,
-          `INSERT INTO guesser_room_players (id, room_code, token_hash, user_id, display_name, avatar_url, is_guest, is_host, total_score, prev_score, prev_rank, kicked, joined_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, 1, 0, 0, 1, 0, ?)`,
-          [playerId, roomCode, tokenHash, userId, displayName, avatarUrl, isGuest, now]
+          `INSERT INTO guesser_room_players (id, room_code, token_hash, user_id, display_name, avatar_url, is_guest, is_host, total_score, prev_score, prev_rank, kicked, joined_at, last_seen_at, left_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, 1, 0, 0, 1, 0, ?, ?, 0)`,
+          [playerId, roomCode, tokenHash, userId, displayName, avatarUrl, isGuest, now, now]
         );
 
         const state = await buildRoomPayload(env, roomCode, playerId);
@@ -642,9 +690,9 @@ export async function onRequest(context) {
 
         await runTursoSql(
           env,
-          `INSERT INTO guesser_room_players (id, room_code, token_hash, user_id, display_name, avatar_url, is_guest, is_host, total_score, prev_score, prev_rank, kicked, joined_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, 0, 0, 0, ?, 0, ?)`,
-          [playerId, roomCode, tokenHash, userId, displayName, avatarUrl, isGuest, activeCount + 1, now]
+          `INSERT INTO guesser_room_players (id, room_code, token_hash, user_id, display_name, avatar_url, is_guest, is_host, total_score, prev_score, prev_rank, kicked, joined_at, last_seen_at, left_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, 0, 0, 0, ?, 0, ?, ?, 0)`,
+          [playerId, roomCode, tokenHash, userId, displayName, avatarUrl, isGuest, activeCount + 1, now, now]
         );
         await runTursoSql(env, `UPDATE guesser_rooms SET updated_at = ? WHERE code = ?`, [now, roomCode]);
 
@@ -706,10 +754,11 @@ export async function onRequest(context) {
         const actualRounds = picked.length;
 
         await runTursoSql(env, `DELETE FROM guesser_room_guesses WHERE room_code = ?`, [roomCode]);
+        await runTursoSql(env, `DELETE FROM guesser_room_players WHERE room_code = ? AND left_at > 0`, [roomCode]);
         await runTursoSql(
           env,
-          `UPDATE guesser_room_players SET total_score = 0, prev_score = 0, prev_rank = 1 WHERE room_code = ? AND kicked = 0`,
-          [roomCode]
+          `UPDATE guesser_room_players SET total_score = 0, prev_score = 0, prev_rank = 1, last_seen_at = ? WHERE room_code = ? AND kicked = 0`,
+          [now, roomCode]
         );
         await runTursoSql(
           env,
@@ -790,10 +839,11 @@ export async function onRequest(context) {
           return jsonResponse({ error: 'Only the host can start a rematch.' }, 403, NO_STORE_HEADERS);
         }
         await runTursoSql(env, `DELETE FROM guesser_room_guesses WHERE room_code = ?`, [roomCode]);
+        await runTursoSql(env, `DELETE FROM guesser_room_players WHERE room_code = ? AND left_at > 0`, [roomCode]);
         await runTursoSql(
           env,
-          `UPDATE guesser_room_players SET total_score = 0, prev_score = 0, prev_rank = 1 WHERE room_code = ? AND kicked = 0`,
-          [roomCode]
+          `UPDATE guesser_room_players SET total_score = 0, prev_score = 0, prev_rank = 1, last_seen_at = ? WHERE room_code = ? AND kicked = 0`,
+          [now, roomCode]
         );
         await runTursoSql(
           env,
@@ -805,17 +855,21 @@ export async function onRequest(context) {
       }
 
       if (action === 'leave') {
-        await runTursoSql(env, `DELETE FROM guesser_room_players WHERE id = ? AND room_code = ?`, [verified.id, roomCode]);
+        if (room.status === 'lobby') {
+          await runTursoSql(env, `DELETE FROM guesser_room_players WHERE id = ? AND room_code = ?`, [verified.id, roomCode]);
+        } else {
+          await runTursoSql(env, `UPDATE guesser_room_players SET left_at = ? WHERE id = ? AND room_code = ?`, [now, verified.id, roomCode]);
+        }
         if (isHost) {
           const { rows: rem } = await runTursoSql(
             env,
-            `SELECT id FROM guesser_room_players WHERE room_code = ? AND kicked = 0 ORDER BY joined_at ASC LIMIT 1`,
+            `SELECT id FROM guesser_room_players WHERE room_code = ? AND kicked = 0 AND left_at = 0 ORDER BY joined_at ASC LIMIT 1`,
             [roomCode]
           );
           if (rem && rem.length) {
             await runTursoSql(env, `UPDATE guesser_rooms SET host_player_id = ?, updated_at = ? WHERE code = ?`, [rem[0].id, now, roomCode]);
-            await runTursoSql(env, `UPDATE guesser_room_players SET is_host = 1 WHERE id = ?`, [rem[0].id]);
-          } else {
+            await runTursoSql(env, `UPDATE guesser_room_players SET is_host = CASE WHEN id = ? THEN 1 ELSE 0 END WHERE room_code = ?`, [rem[0].id, roomCode]);
+          } else if (room.status === 'lobby') {
             await runTursoSql(env, `DELETE FROM guesser_room_guesses WHERE room_code = ?`, [roomCode]);
             await runTursoSql(env, `DELETE FROM guesser_rooms WHERE code = ?`, [roomCode]);
           }
