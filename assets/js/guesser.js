@@ -1294,7 +1294,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const merged = [];
     const seen = new Set();
     try {
-      const staticRes = await fetch('assets/data/guesser.json?v=3.0');
+      const staticRes = await fetch('assets/data/guesser.json?v=3.1');
       if (staticRes.ok) {
         const staticData = await staticRes.json();
         (staticData.spots || []).forEach(s => {
