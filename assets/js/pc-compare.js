@@ -203,6 +203,15 @@
     if (els.bSummary) els.bSummary.textContent = `${els.bRam.value}GB / ${stMap[els.bStorage.value] || 'NVMe'}`;
   }
 
+  function setFpsDisplay(el, fpsVal) {
+    if (!el) return;
+    el.textContent = '';
+    el.appendChild(document.createTextNode(String(fpsVal)));
+    const unit = document.createElement('span');
+    unit.textContent = 'FPS';
+    el.appendChild(unit);
+  }
+
   function renderComparison() {
     if (!hardwareData.gpus.length || !hardwareData.cpus.length) return;
     updateSummaryLabels();
@@ -213,8 +222,8 @@
 
     if (els.aName) els.aName.textContent = bA.label;
     if (els.bName) els.bName.textContent = bB.label;
-    if (els.aFps) els.aFps.innerHTML = `${resA.fps}<span>FPS</span>`;
-    if (els.bFps) els.bFps.innerHTML = `${resB.fps}<span>FPS</span>`;
+    setFpsDisplay(els.aFps, resA.fps);
+    setFpsDisplay(els.bFps, resB.fps);
 
     const maxFps = Math.max(resA.fps, resB.fps, 60);
     if (els.aBar) els.aBar.style.width = `${Math.min(100, Math.round((resA.fps / maxFps) * 100))}%`;
@@ -383,9 +392,14 @@
         u.searchParams.set('mode', activeMode);
         try {
           await navigator.clipboard.writeText(u.toString());
-          const orig = els.copyBtn.innerHTML;
-          els.copyBtn.innerHTML = '<i class="fa-solid fa-check"></i> Link Copied!';
-          setTimeout(() => { els.copyBtn.innerHTML = orig; }, 1800);
+          els.copyBtn.textContent = 'Link Copied!';
+          setTimeout(() => {
+            els.copyBtn.textContent = '';
+            const ic = document.createElement('i');
+            ic.className = 'fa-solid fa-link';
+            els.copyBtn.appendChild(ic);
+            els.copyBtn.appendChild(document.createTextNode(' Copy Share Link'));
+          }, 1800);
         } catch (e) {}
       });
     }
@@ -406,10 +420,12 @@
       populateSelect(els.bGpu, hardwareData.gpus, bGpuId);
       populateSelect(els.bCpu, hardwareData.cpus, bCpuId);
 
-      if (p.get('aram')) els.aRam.value = p.get('aram');
-      if (p.get('astorage')) els.aStorage.value = p.get('astorage');
-      if (p.get('bram')) els.bRam.value = p.get('bram');
-      if (p.get('bstorage')) els.bStorage.value = p.get('bstorage');
+      const validRam = ['8', '16', '32', '64'];
+      const validStorage = ['nvme', 'sata', 'hdd'];
+      if (validRam.includes(p.get('aram'))) els.aRam.value = p.get('aram');
+      if (validStorage.includes(p.get('astorage'))) els.aStorage.value = p.get('astorage');
+      if (validRam.includes(p.get('bram'))) els.bRam.value = p.get('bram');
+      if (validStorage.includes(p.get('bstorage'))) els.bStorage.value = p.get('bstorage');
 
       const qRes = p.get('res');
       if (qRes && ['1080p', '1440p', '4k'].includes(qRes)) {

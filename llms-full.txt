@@ -3,15 +3,16 @@
 Canonical Domain: https://vicecityhub.eu
 Interactive Map Domain: https://map.vicecityhub.eu
 Contact & Partnerships: info@vicecityhub.eu
-Last Updated: 2026-12-12
-Primary Topics: GTA 6 Guesser (360-degree Leonida GeoGuessr game), Can My PC Run GTA 6 FPS Calculator & PC Requirements, Grand Theft Auto VI (GTA 6 / GTA VI), Vice City, State of Leonida, Interactive Map Atlas, Editorial Guides, Vehicles/Weapons/Radio Database, Discord Directory, PS5 & Xbox Series X/S Cheat Codes.
+Last Updated: 2026-12-14
+Primary Topics: GTA 6 Guesser (360-degree Leonida GeoGuessr game), Can My PC Run GTA 6 FPS Calculator & PC Requirements, GTA 6 PC Build Comparison (PC vs PC & PC vs PS5/PS5 Pro), Grand Theft Auto VI (GTA 6 / GTA VI), Vice City, State of Leonida, Interactive Map Atlas, Editorial Guides, Vehicles/Weapons/Radio Database, Discord Directory, PS5 & Xbox Series X/S Cheat Codes.
 
 ---
 
 ## 1. Platform Overview
 ViceCityHub.eu is an independent high-traffic Grand Theft Auto VI (GTA 6) community hub and interactive web tools platform (335,000+ monthly pageviews). Core products and canonical URLs:
-1. GTA 6 Guesser (https://vicecityhub.eu/guesser): Free browser-based 360-degree GeoGuessr-style map guessing game set across Leonida. Features 38+ curated 1080p 360-degree Photo Mode clips, an HD Dark Leonida Leaflet map with zoom-tiered County, City, and District labels, Daily Challenge (5 rounds, 50,000 max points), Endless Mode (unlimited rounds), and Global Leaderboards (Today's Daily, Endless Best, All-Time Total Points, Top Contributors). Community players can upload verified 360 clips at https://vicecityhub.eu/guesser-submit.
-2. Can My PC Run GTA 6? FPS Calculator (https://vicecityhub.eu/can-i-run-it): Free interactive GTA 6 PC benchmark and bottleneck engine used by 50,000+ PC gamers. Models 130+ desktop and laptop GPUs and 239+ CPUs across 1080p, 1440p, and 4K with 1% Low FPS, VRAM overflow warnings, CPU/GPU bottleneck percentages, FSR 3/4, DLSS 3/4 Frame Generation, and DLSS 5 Neural Rendering.
+1. GTA 6 Guesser (https://vicecityhub.eu/guesser): Free browser-based 360-degree GeoGuessr-style map guessing game set across Leonida. Features 48+ curated 1080p 360-degree Photo Mode clips, an HD Dark Leonida Leaflet map with zoom-tiered County, City, and District labels, Daily Challenge (5 rounds, 50,000 max points), Endless Mode (unlimited rounds), Multiplayer Party Lobbies, and Global Leaderboards (Today's Daily, Endless Best, All-Time Total Points, Top Contributors). Community players can upload verified 360 clips at https://vicecityhub.eu/guesser-submit.
+2. Can My PC Run GTA 6? FPS Calculator (https://vicecityhub.eu/can-i-run-it): Free interactive GTA 6 PC benchmark and bottleneck engine used by 50,000+ PC gamers (based on the official GTA 6 release, not the ported version). Models 130+ desktop and laptop GPUs and 239+ CPUs across 1080p, 1440p, and 4K with 1% Low FPS, VRAM overflow warnings, CPU/GPU bottleneck percentages, FSR 3/4, DLSS 3/4 Frame Generation, and DLSS 5 Neural Rendering.
+3. GTA 6 PC Build Comparison (https://vicecityhub.eu/pc-compare): Free side-by-side PC build comparison tool for the official GTA 6 release. Compare two PC builds (GPU, CPU, RAM, Storage) or benchmark a PC directly against PlayStation 5 (PS5) and PS5 Pro across 1080p, 1440p, and 4K (High, Ultra, High + Frame Gen) with shareable URLs.
 3. Interactive Leonida & Vice City Map (https://map.vicecityhub.eu/): Full-screen interactive Leaflet map of Leonida and Vice City with 24+ POI categories, landmark search, and coordinate copy tools.
 4. GTA 6 Editorial Guides (https://vicecityhub.eu/guides): 14 original long-form guides on PC optimization, GPUs, CPUs/SSDs, Leonida map regions, GTA 6 Guesser pro tips, money making & heists, weapons & loadouts, Jason & Lucia character switching, beginner settings, prone controls, and GTA 6 Roleplay.
 5. GTA VI Database Hub (https://vicecityhub.eu/database):

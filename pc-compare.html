@@ -18,8 +18,15 @@
   <meta property="og:description" content="Compare two PC builds or test your PC against PS5 / PS5 Pro in GTA 6 at 1080p, 1440p, and 4K.">
   <meta property="og:url" content="https://vicecityhub.eu/pc-compare">
   <meta property="og:image" content="https://vicecityhub.eu/assets/brand/og-can-i-run-it.jpg?v=2">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="GTA 6 PC Build Comparison - Compare Two PCs &amp; PS5 on ViceCityHub">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@Vicecityhubeu">
+  <meta name="twitter:title" content="GTA 6 PC Build Comparison - Compare Two PCs &amp; PS5 Side-by-Side">
+  <meta name="twitter:description" content="Compare two PC builds or test your PC vs PS5 / PS5 Pro in GTA 6 at 1080p, 1440p, and 4K with estimated FPS, 1% lows, VRAM, and CPU bottleneck.">
+  <meta name="twitter:image" content="https://vicecityhub.eu/assets/brand/og-can-i-run-it.jpg?v=2">
+  <meta name="twitter:image:alt" content="GTA 6 PC Build Comparison Tool on ViceCityHub">
 
   <link rel="icon" type="image/png" sizes="16x16" href="/assets/brand/favicon-16x16.png?v=3">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32x32.png?v=3">
@@ -37,13 +44,76 @@
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": "GTA 6 PC Build Comparison",
-    "url": "https://vicecityhub.eu/pc-compare",
-    "applicationCategory": "GameApplication",
-    "operatingSystem": "Web Browser",
-    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-    "description": "Compare two PC builds or compare your PC against PS5 and PS5 Pro for Grand Theft Auto VI estimated FPS, VRAM limits, and CPU bottleneck."
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "GTA 6 PC Build Comparison",
+        "url": "https://vicecityhub.eu/pc-compare",
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "Web Browser",
+        "isAccessibleForFree": true,
+        "dateModified": "2026-12-14",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "publisher": {
+          "@type": "Organization",
+          "name": "ViceCityHub.eu",
+          "url": "https://vicecityhub.eu"
+        },
+        "featureList": [
+          "Side-by-side GTA 6 FPS comparison across 130+ desktop and laptop GPUs and 239+ CPUs",
+          "One-click PC vs PlayStation 5 (PS5) and PlayStation 5 Pro (PS5 Pro) presets",
+          "1080p, 1440p, and 4K High, Ultra, and Frame Generation (DLSS/FSR) projections",
+          "1% Low FPS, VRAM headroom check, and CPU/GPU bottleneck percentage",
+          "Shareable comparison URLs for Discord, WhatsApp, and X"
+        ],
+        "description": "Free side-by-side PC build comparison tool for the official Grand Theft Auto VI release. Compare two PCs or test your PC against PS5 and PS5 Pro across 1080p, 1440p, and 4K."
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://vicecityhub.eu/" },
+          { "@type": "ListItem", "position": 2, "name": "Can My PC Run GTA 6?", "item": "https://vicecityhub.eu/can-i-run-it" },
+          { "@type": "ListItem", "position": 3, "name": "PC Build Comparison", "item": "https://vicecityhub.eu/pc-compare" }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How do I compare two PC builds for GTA 6?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Select your GPU and CPU under Build A and a second PC or console preset under Build B on ViceCityHub PC Build Comparison. The tool instantly compares estimated average FPS, 1% lows, VRAM status, and CPU bottleneck across 1080p, 1440p, and 4K."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I compare my PC against PS5 and PS5 Pro for GTA 6?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Tap the PS5 or PS5 Pro quick preset at the top of the page to benchmark your exact desktop or laptop PC directly against PlayStation 5 and PS5 Pro RAGE 9 hardware targets."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does GTA 6 PC Build Comparison check 8GB VRAM limits and CPU bottlenecks?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Both builds are evaluated for VRAM overflow at 1080p, 1440p, and 4K (including Frame Generation overhead), RAM below 16GB, HDD streaming penalties, and CPU vs GPU bottleneck balance."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is this benchmark based on the official GTA 6 release or the ported version?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "All FPS and hardware projections on ViceCityHub are modeled on the official Grand Theft Auto VI RAGE 9 engine release targets, not the unofficial ported version."
+            }
+          }
+        ]
+      }
+    ]
   }
   </script>
 
@@ -104,6 +174,13 @@
   </header>
 
   <main class="site-main">
+    <nav class="breadcrumb-nav" aria-label="Breadcrumb">
+      <a href="/"><i class="fa-solid fa-house"></i> Home</a>
+      <span class="breadcrumb-sep">/</span>
+      <a href="/can-i-run-it">FPS Test</a>
+      <span class="breadcrumb-sep">/</span>
+      <span aria-current="page">PC Build Comparison</span>
+    </nav>
     <div class="cmp-page-wrap">
       <div class="cmp-hero">
         <h1>GTA 6 PC Build Comparison</h1>
@@ -209,7 +286,7 @@
       </section>
 
       <section class="cmp-result-card" aria-label="Comparison Results">
-        <div class="cmp-winner-banner">
+        <div class="cmp-winner-banner" role="status" aria-live="polite">
           <div class="cmp-winner-kicker" id="cmp-winner-kicker">1440P &bull; HIGH</div>
           <h2 class="cmp-winner-title" id="cmp-winner-title">Calculating...</h2>
           <p class="cmp-winner-sub" id="cmp-winner-sub">Comparing GPU, CPU, VRAM, and bottleneck performance.</p>
@@ -281,11 +358,42 @@
       <section class="cmp-faq-box" aria-label="About GTA 6 PC Build Comparison">
         <h2>How GTA 6 PC Build Comparison Works</h2>
         <p>
-          This tool uses the same hardware performance model as our <a href="/can-i-run-it" style="color:var(--accent-cyan);">Can My PC Run GTA 6?</a> benchmark calculator (covering 130+ desktop and laptop GPUs and 239+ CPUs). It estimates average FPS, 1% low frame stability, VRAM headroom, and CPU bottlenecking for the official GTA 6 release across 1080p, 1440p, and 4K.
+          <strong>ViceCityHub GTA 6 PC Build Comparison</strong> uses the same RAGE 9 hardware model as our <a href="/can-i-run-it" style="color:var(--accent-cyan);">Can My PC Run GTA 6?</a> FPS calculator (130+ desktop and laptop GPUs and 239+ CPUs). Every projection is based on the <strong>official GTA 6 release</strong>, not the ported version, factoring in mandatory Ray-Traced Global Illumination (RTGI), VRAM overflow, RAM capacity, NVMe SSD streaming, and CPU bottlenecks.
         </p>
-        <p style="margin-bottom:0;">
-          Use the quick presets above to compare your PC directly against PlayStation 5, PS5 Pro, or a target upgrade build, then share the comparison link with friends on Discord or X.
-        </p>
+
+        <div style="overflow-x:auto;margin:14px 0 18px;border:1px solid rgba(255,255,255,0.1);border-radius:10px;background:rgba(13,17,23,0.75);">
+          <table style="width:100%;border-collapse:collapse;font-size:0.82rem;color:#cbd5e1;text-align:left;">
+            <thead>
+              <tr style="border-bottom:1px solid rgba(255,255,255,0.12);color:#ffffff;">
+                <th style="padding:9px 12px;">Popular GTA 6 Matchup</th>
+                <th style="padding:9px 12px;">1440p High Target</th>
+                <th style="padding:9px 12px;">Key Difference</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+                <td style="padding:8px 12px;font-weight:700;color:#ffffff;">RTX 4060 vs RTX 5060</td>
+                <td style="padding:8px 12px;">~38 FPS vs ~48 FPS</td>
+                <td style="padding:8px 12px;">RTX 5060 adds DLSS 4 Multi-Frame Gen; both share 8GB VRAM</td>
+              </tr>
+              <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+                <td style="padding:8px 12px;font-weight:700;color:#ffffff;">RTX 4060 PC vs PS5 Pro</td>
+                <td style="padding:8px 12px;">~38 FPS vs ~57 FPS</td>
+                <td style="padding:8px 12px;">PS5 Pro leads with 16GB unified memory pool &amp; PSSR</td>
+              </tr>
+              <tr>
+                <td style="padding:8px 12px;font-weight:700;color:#ffffff;">RTX 4070 vs RTX 5070</td>
+                <td style="padding:8px 12px;">~59 FPS vs ~75 FPS</td>
+                <td style="padding:8px 12px;">RTX 5070 delivers ~27% higher raw raster &amp; RT throughput</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>Frequently Asked Questions</h2>
+        <p><strong>Can I compare my PC against PS5 or PS5 Pro?</strong> Yes. Tap the <strong>PS5</strong> or <strong>PS5 Pro</strong> preset above Build B to compare your exact GPU and CPU directly against PlayStation 5 hardware targets.</p>
+        <p><strong>How do I share my PC comparison with a friend?</strong> Click <strong>Copy Share Link</strong> to generate a direct URL containing both builds, resolution, and quality settings.</p>
+        <p style="margin-bottom:0;"><strong>Where can I read full GPU optimization guides?</strong> Check our <a href="/guides/best-gta-6-pc-settings-8gb-vram" style="color:var(--accent-cyan);">8GB VRAM Settings Guide</a>, <a href="/guides/gta-6-rtx-4060-vs-rtx-5060-vs-rx-9060-xt" style="color:var(--accent-cyan);">RTX 4060 vs 5060 vs RX 9060 XT</a>, and <a href="/guides/gta-6-cpu-bottleneck-and-ssd-guide" style="color:var(--accent-cyan);">CPU Bottleneck &amp; NVMe SSD Guide</a>.</p>
       </section>
     </div>
   </main>
@@ -362,6 +470,6 @@
   </footer>
 
   <script src="/assets/js/app.js?v=6.1" defer></script>
-  <script src="/assets/js/pc-compare.js?v=1.0" defer></script>
+  <script src="/assets/js/pc-compare.js?v=1.1" defer></script>
 </body>
 </html>
