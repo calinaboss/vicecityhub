@@ -2291,7 +2291,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    cheatsGrid.innerHTML = filtered.map((c, idx) => {
+    cheatsGrid.innerHTML = filtered.map(c => {
       const hasSequence = Array.isArray(c.sequence) && c.sequence.length > 0;
       const plainCode = hasSequence ? c.sequence.join(', ') : '';
       const dpadBadgesHtml = hasSequence
@@ -2306,10 +2306,6 @@ document.addEventListener('DOMContentLoaded', () => {
         ? `<button class="cheat-copy-btn btn-copy-cheat" data-code="${escapeHtml(plainCode)}" title="Copy D-Pad Sequence">
             <i class="fa-solid fa-copy"></i> <span>Copy</span>
           </button>`
-        : '';
-
-      const midAdHtml = (idx === 4 || idx === 12)
-        ? `<div class="vch-ad-wrap" style="grid-column:1/-1;margin:8px auto;" aria-label="Advertisement"><span class="vch-ad-label">Advertisement</span><div class="vch-ad-slot" data-vch-ad="responsive"></div></div>`
         : '';
 
       return `
@@ -2332,7 +2328,6 @@ document.addEventListener('DOMContentLoaded', () => {
             ${copyBtnHtml}
           </div>
         </div>
-        ${midAdHtml}
       `;
     }).join('');
   }

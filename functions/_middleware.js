@@ -7,9 +7,7 @@ const ALLOWED_ORIGINS = [
   'https://map.vicecityhub.eu'
 ];
 
-const STRICT_CSP = "default-src 'self'; script-src 'self' https://bauval.org https://*.bauval.org https://*.highperformanceformat.com https://*.profitablecpmrate.com https://*.topcreativeformat.com https://*.effectivegatecpm.com https://cmp.inmobi.com https://*.inmobi.com https://cdnjs.cloudflare.com https://www.googletagmanager.com https://challenges.cloudflare.com https://pagead2.googlesyndication.com https://tpc.googlesyndication.com https://static.cloudflareinsights.com https://ep2.adtrafficquality.google; style-src 'self' 'unsafe-inline' https://bauval.org https://*.bauval.org https://cmp.inmobi.com https://*.inmobi.com https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://*.tiktokcdn.com https://*.tiktokcdn-eu.com https://*.tiktok.com https://*.googlevideo.com; connect-src 'self' data: blob: https://bauval.org https://*.bauval.org https://*.highperformanceformat.com https://*.profitablecpmrate.com https://*.topcreativeformat.com https://*.effectivegatecpm.com https://cmp.inmobi.com https://*.inmobi.com https://challenges.cloudflare.com https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://*.googletagmanager.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://stats.g.doubleclick.net https://www.google.com https://ep1.adtrafficquality.google https://cloudflareinsights.com; worker-src 'self' blob:; frame-src 'self' https:; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://accounts.google.com; upgrade-insecure-requests;";
-
-const AD_FRAME_CSP = "default-src 'self' https:; script-src 'self' https: 'unsafe-inline' 'unsafe-eval'; style-src 'self' https: 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https:; frame-src 'self' https:; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; upgrade-insecure-requests;";
+const STRICT_CSP = "default-src 'self'; script-src 'self' https://cmp.inmobi.com https://*.inmobi.com https://cdnjs.cloudflare.com https://www.googletagmanager.com https://challenges.cloudflare.com https://pagead2.googlesyndication.com https://tpc.googlesyndication.com https://static.cloudflareinsights.com https://ep2.adtrafficquality.google; style-src 'self' 'unsafe-inline' https://cmp.inmobi.com https://*.inmobi.com https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https://cmp.inmobi.com https://*.inmobi.com https://www.google-analytics.com https://*.google-analytics.com https://*.googletagmanager.com https://pagead2.googlesyndication.com https://tpc.googlesyndication.com https://ep1.adtrafficquality.google https://*.doubleclick.net https://*.google.com https://*.googleusercontent.com https://fbritoferreira.github.io https://images.unsplash.com https://i.pravatar.cc https://ui-avatars.com https://raw.githubusercontent.com https://*.tile.openstreetmap.org https://*.githubusercontent.com https://img.youtube.com https://*.ytimg.com https://*.tiktokcdn.com https://*.tiktokcdn-eu.com https://*.tiktok.com https://*.cdninstagram.com https://*.fbcdn.net https://*.instagram.com https://instagram.com; media-src 'self' data: blob: https://*.tiktokcdn.com https://*.tiktokcdn-eu.com https://*.tiktok.com https://*.googlevideo.com; connect-src 'self' data: blob: https://cmp.inmobi.com https://*.inmobi.com https://challenges.cloudflare.com https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://*.googletagmanager.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://stats.g.doubleclick.net https://www.google.com https://ep1.adtrafficquality.google https://cloudflareinsights.com; worker-src 'self' blob:; frame-src 'self' https://cmp.inmobi.com https://*.inmobi.com https://map.vicecityhub.eu https://challenges.cloudflare.com https://www.googletagmanager.com https://googleads.g.doubleclick.net https://pagead2.googlesyndication.com https://tpc.googlesyndication.com https://ep2.adtrafficquality.google https://www.google.com https://www.tiktok.com https://*.tiktok.com https://www.youtube.com https://www.youtube-nocookie.com https://*.instagram.com https://instagram.com; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://accounts.google.com; upgrade-insecure-requests;";
 
 const STRICT_PERMISSIONS = 'camera=(),microphone=(),geolocation=(),payment=(),usb=(),autoplay=*,accelerometer=*,gyroscope=*,magnetometer=(),fullscreen=*';
 
@@ -118,17 +116,11 @@ export async function onRequest(context) {
   newHeaders.set('X-DNS-Prefetch-Control', 'on');
   newHeaders.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   newHeaders.set('Permissions-Policy', STRICT_PERMISSIONS);
-  const isAdFrame = normPath === '/ad-frame' || normPath === '/ad-frame.html';
   if (!reqUrl.pathname.startsWith('/api/media')) {
-    const cspValue = isAdFrame
-      ? AD_FRAME_CSP
-      : (isEmbeddableWidget
-          ? STRICT_CSP.replace("frame-ancestors 'self';", "frame-ancestors https:;")
-          : STRICT_CSP);
+    const cspValue = isEmbeddableWidget
+      ? STRICT_CSP.replace("frame-ancestors 'self';", "frame-ancestors https:;")
+      : STRICT_CSP;
     newHeaders.set('Content-Security-Policy', cspValue);
-  }
-  if (isAdFrame) {
-    newHeaders.set('X-Robots-Tag', 'noindex, nofollow');
   }
 
   if (reqUrl.pathname.startsWith('/api/')) {
