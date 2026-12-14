@@ -8,6 +8,20 @@
 
   const NATIVE_ID = 'container-910a55685e20fa72d78b0cafc73b8320';
   const NATIVE_SRC = 'https://bauval.org/21/910a55685e20fa72d78b0cafc73b8320';
+  const SMARTLINK_URL = 'https://asiafilm.org/4/1e80c8af3eff0ccbaabb847e120f040e';
+  const SMARTLINK_KEY = 'vch_sl_last_ts';
+  const SMARTLINK_COOLDOWN_MS = 12 * 60 * 60 * 1000;
+  const SMARTLINK_TRIGGERS = '#btn-calculate, #geo-btn-multiplayer, #geo-play-again';
+
+  function triggerSmartlinkIfAllowed() {
+    try {
+      const now = Date.now();
+      const last = Number(localStorage.getItem(SMARTLINK_KEY) || '0');
+      if (last && (now - last) < SMARTLINK_COOLDOWN_MS) return;
+      localStorage.setItem(SMARTLINK_KEY, String(now));
+      window.open(SMARTLINK_URL, '_blank', 'noopener,noreferrer');
+    } catch (e) {}
+  }
 
   function isVisible(el) {
     if (!el || !el.isConnected) return false;
@@ -80,6 +94,11 @@
 
   function initAds() {
     scanSlots();
+    document.addEventListener('click', (e) => {
+      if (e.target && e.target.closest && e.target.closest(SMARTLINK_TRIGGERS)) {
+        triggerSmartlinkIfAllowed();
+      }
+    });
     if ('MutationObserver' in window) {
       let timer = null;
       const mo = new MutationObserver(() => {
