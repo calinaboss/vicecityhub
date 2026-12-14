@@ -223,6 +223,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (!gpu || !cpu) return;
 
+    const cmpLink = document.getElementById('btn-compare-build');
+    if (cmpLink) {
+      const cmpParams = new URLSearchParams({
+        agpu: gpu.id,
+        acpu: cpu.id,
+        aram: String(ramSelect ? ramSelect.value : '16'),
+        astorage: String(storageSelect ? storageSelect.value : 'nvme')
+      });
+      cmpLink.href = '/pc-compare?' + cmpParams.toString();
+    }
+
     const ramGb = ramSelect ? parseInt(ramSelect.value, 10) : 32;
     const storage = storageSelect ? storageSelect.value : 'nvme';
     const resolution = resSelect ? resSelect.value : '1440p';
