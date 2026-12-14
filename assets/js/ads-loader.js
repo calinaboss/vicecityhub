@@ -47,7 +47,7 @@
     el.style.width = dim.width + 'px';
     el.style.height = dim.height + 'px';
     const iframe = document.createElement('iframe');
-    iframe.src = '/ad-frame.html?slot=' + encodeURIComponent(slotName);
+    iframe.src = '/ad-frame?slot=' + encodeURIComponent(slotName);
     iframe.width = String(dim.width);
     iframe.height = String(dim.height);
     iframe.setAttribute('scrolling', 'no');
