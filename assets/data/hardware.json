@@ -412,7 +412,7 @@
     },
     {
       "id": "rtx-5050",
-      "name": "NVIDIA GeForce RTX 5050",
+      "name": "NVIDIA GeForce RTX 5050 (Desktop)",
       "vendor": "NVIDIA",
       "score": 94,
       "vram": 8,
