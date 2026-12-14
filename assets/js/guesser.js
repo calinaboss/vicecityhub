@@ -2451,11 +2451,21 @@ document.addEventListener('DOMContentLoaded', () => {
     const players = state.players || [];
     if (mpPlayerCountEl) mpPlayerCountEl.textContent = String(players.length);
     const isHost = state.hostPlayerId === mpPlayerId;
+    const canStart = isHost && players.length >= 2;
     if (mpLobbyStatusEl) {
-      mpLobbyStatusEl.textContent = isHost ? 'You are Host - press Start when ready' : 'Waiting for Host to start...';
+      if (!isHost) {
+        mpLobbyStatusEl.textContent = 'Waiting for Host to start...';
+      } else if (players.length < 2) {
+        mpLobbyStatusEl.textContent = 'Invite at least 1 friend to start (min. 2 players)';
+      } else {
+        mpLobbyStatusEl.textContent = 'You are Host - press Start when ready';
+      }
     }
     if (mpStartBtn) {
       mpStartBtn.style.display = isHost ? 'inline-flex' : 'none';
+      mpStartBtn.disabled = !canStart;
+      mpStartBtn.style.opacity = canStart ? '' : '0.45';
+      mpStartBtn.style.cursor = canStart ? 'pointer' : 'not-allowed';
     }
     if (mpRosterEl) {
       mpRosterEl.innerHTML = players.map(p => {
@@ -3140,7 +3150,11 @@ document.addEventListener('DOMContentLoaded', () => {
       } catch (e) {
         if (mpLobbyErr) mpLobbyErr.textContent = 'Network error.';
       } finally {
-        mpStartBtn.disabled = false;
+        const activePlayers = mpState && Array.isArray(mpState.players) ? mpState.players.length : 0;
+        const canStillStart = activePlayers >= 2;
+        mpStartBtn.disabled = !canStillStart;
+        mpStartBtn.style.opacity = canStillStart ? '' : '0.45';
+        mpStartBtn.style.cursor = canStillStart ? 'pointer' : 'not-allowed';
       }
     });
   }

@@ -746,6 +746,15 @@ export async function onRequest(context) {
         if (room.status !== 'lobby') {
           return jsonResponse({ error: 'Match already started.' }, 409, NO_STORE_HEADERS);
         }
+        const { rows: activeRows } = await runTursoSql(
+          env,
+          `SELECT COUNT(*) AS cnt FROM guesser_room_players WHERE room_code = ? AND kicked = 0 AND left_at = 0`,
+          [roomCode]
+        );
+        const activeCount = Number(activeRows && activeRows[0] ? activeRows[0].cnt : 0);
+        if (activeCount < 2) {
+          return jsonResponse({ error: 'You need at least 2 players in the lobby to start.' }, 400, NO_STORE_HEADERS);
+        }
         const totalRounds = Number(body.totalRounds) === 10 ? 10 : (Number(body.totalRounds) === 5 ? 5 : Number(room.total_rounds) || 5);
         const roundSeconds = Number(body.roundSeconds) === 30 ? 30 : (Number(body.roundSeconds) === 60 ? 60 : Number(room.round_seconds) || 60);
 
