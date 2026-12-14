@@ -14,13 +14,17 @@
   const SMARTLINK_COOLDOWN_MS = 12 * 60 * 60 * 1000;
   const SMARTLINK_TRIGGERS = '#btn-calculate, #geo-btn-multiplayer, #geo-play-again';
 
-  function triggerSmartlinkIfAllowed() {
+  const SMARTLINK2_URL = 'https://asiafilm.org/4/afb326eacde3392cc6bdfdb5a6f360c7';
+  const SMARTLINK2_KEY = 'vch_sl2_last_ts';
+  const SMARTLINK2_TRIGGERS = 'a[href^="/d/"], a[href*="discussion"], .post-title, .btn-comment, .post-card-link, a[href^="/guides/"], [data-cheat-cat], [data-platform]';
+
+  function triggerSmartlink(url, storageKey) {
     try {
       const now = Date.now();
-      const last = Number(localStorage.getItem(SMARTLINK_KEY) || '0');
+      const last = Number(localStorage.getItem(storageKey) || '0');
       if (last && (now - last) < SMARTLINK_COOLDOWN_MS) return;
-      localStorage.setItem(SMARTLINK_KEY, String(now));
-      window.open(SMARTLINK_URL, '_blank', 'noopener,noreferrer');
+      localStorage.setItem(storageKey, String(now));
+      window.open(url, '_blank', 'noopener,noreferrer');
     } catch (e) {}
   }
 
@@ -108,8 +112,11 @@
     scanSlots();
     setTimeout(mountSocialBar, 2500);
     document.addEventListener('click', (e) => {
-      if (e.target && e.target.closest && e.target.closest(SMARTLINK_TRIGGERS)) {
-        triggerSmartlinkIfAllowed();
+      if (!e.target || !e.target.closest) return;
+      if (e.target.closest(SMARTLINK_TRIGGERS)) {
+        triggerSmartlink(SMARTLINK_URL, SMARTLINK_KEY);
+      } else if (e.target.closest(SMARTLINK2_TRIGGERS)) {
+        triggerSmartlink(SMARTLINK2_URL, SMARTLINK2_KEY);
       }
     });
     if ('MutationObserver' in window) {
