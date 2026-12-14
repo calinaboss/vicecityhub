@@ -8,6 +8,7 @@
 
   const NATIVE_ID = 'container-910a55685e20fa72d78b0cafc73b8320';
   const NATIVE_SRC = 'https://bauval.org/21/910a55685e20fa72d78b0cafc73b8320';
+  const SOCIAL_BAR_SRC = 'https://bauval.org/14/5c8cdeaefa0d5af2e4b42b39563f5abf';
   const SMARTLINK_URL = 'https://asiafilm.org/4/1e80c8af3eff0ccbaabb847e120f040e';
   const SMARTLINK_KEY = 'vch_sl_last_ts';
   const SMARTLINK_COOLDOWN_MS = 12 * 60 * 60 * 1000;
@@ -92,8 +93,20 @@
     });
   }
 
+  function mountSocialBar() {
+    if (window.__vchSocialBarLoaded) return;
+    if (document.body && document.body.classList.contains('geo-playing')) return;
+    window.__vchSocialBarLoaded = true;
+    const s = document.createElement('script');
+    s.async = true;
+    s.setAttribute('data-cfasync', 'false');
+    s.src = SOCIAL_BAR_SRC;
+    document.body.appendChild(s);
+  }
+
   function initAds() {
     scanSlots();
+    setTimeout(mountSocialBar, 2500);
     document.addEventListener('click', (e) => {
       if (e.target && e.target.closest && e.target.closest(SMARTLINK_TRIGGERS)) {
         triggerSmartlinkIfAllowed();
