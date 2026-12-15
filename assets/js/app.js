@@ -2833,7 +2833,7 @@ document.addEventListener('DOMContentLoaded', () => {
     backdrop.innerHTML = ''
       + '<div class="vch-gw-modal">'
       + '  <button type="button" class="vch-gw-close" id="vch-gw-close" aria-label="Close">&times;</button>'
-      + '  <div class="vch-gw-kicker">SPONSORED BY MEDAL.TV</div>'
+      + '  <img src="/assets/brand/medal/medal-logotype-white.svg" alt="Medal.tv" style="height:20px;width:auto;display:block;margin:0 auto 10px;opacity:0.9;">'
       + '  <div class="vch-gw-prize">$150</div>'
       + '  <h2 class="vch-gw-title" id="vch-gw-title">GTA EDIT &amp; CLIPS GIVEAWAY</h2>'
       + '  <p class="vch-gw-sub">1st: $75 &bull; 2nd: $50 &bull; 3rd: $25 + 1 Month Medal Premium</p>'
