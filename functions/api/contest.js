@@ -34,6 +34,7 @@ async function ensureContestTable(env) {
   const cols = [
     `ALTER TABLE contest_entries ADD COLUMN user_id TEXT`,
     `ALTER TABLE contest_entries ADD COLUMN full_name TEXT DEFAULT ''`,
+    `ALTER TABLE contest_entries ADD COLUMN medal_username TEXT DEFAULT ''`,
     `ALTER TABLE contest_entries ADD COLUMN contact_info TEXT DEFAULT ''`,
     `ALTER TABLE contest_entries ADD COLUMN category TEXT DEFAULT 'GTA 6 Funny Clip'`,
     `ALTER TABLE contest_entries ADD COLUMN video_url TEXT DEFAULT ''`,
@@ -102,6 +103,7 @@ export async function onRequest(context) {
     }
 
     const fullName = sanitizePlainText(body.fullName || '', 80);
+    const medalUsername = sanitizePlainText(body.medalUsername || '', 48);
     const contactInfo = sanitizePlainText(body.contactInfo || '', 120);
     const category = ['GTA Clips', 'GTA Edit'].includes(body.category) ? body.category : 'GTA Clips';
     const platform = ['PC', 'PS5', 'Xbox', 'Mobile'].includes(body.platform) ? body.platform : 'PC';
@@ -110,6 +112,9 @@ export async function onRequest(context) {
 
     if (fullName.length < 2) {
       return jsonResponse({ error: 'Please enter your name.' }, 400);
+    }
+    if (medalUsername.length < 2) {
+      return jsonResponse({ error: 'Please enter the Medal.tv username you signed up with.' }, 400);
     }
     if (contactInfo.length < 3) {
       return jsonResponse({ error: 'Please provide a contact method (Email, Discord, or Phone).' }, 400);
@@ -138,9 +143,9 @@ export async function onRequest(context) {
     const id = generateUuid();
     await runTursoSql(
       env,
-      `INSERT INTO contest_entries (id, user_id, username, full_name, contact_info, category, medal_url, video_url, platform, status, ip_hash)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)`,
-      [id, authUser.id, authUser.username, fullName, contactInfo, category, medalUrl, videoUrl, platform, ipHash]
+      `INSERT INTO contest_entries (id, user_id, username, full_name, medal_username, contact_info, category, medal_url, video_url, platform, status, ip_hash)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)`,
+      [id, authUser.id, authUser.username, fullName, medalUsername, contactInfo, category, medalUrl, videoUrl, platform, ipHash]
     );
 
     return jsonResponse({ ok: true, id }, 201);

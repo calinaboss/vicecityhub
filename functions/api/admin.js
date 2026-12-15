@@ -175,8 +175,9 @@ export async function onRequest(context) {
       const contestAlterCols = [
         `ALTER TABLE contest_entries ADD COLUMN user_id TEXT`,
         `ALTER TABLE contest_entries ADD COLUMN full_name TEXT DEFAULT ''`,
+        `ALTER TABLE contest_entries ADD COLUMN medal_username TEXT DEFAULT ''`,
         `ALTER TABLE contest_entries ADD COLUMN contact_info TEXT DEFAULT ''`,
-        `ALTER TABLE contest_entries ADD COLUMN category TEXT DEFAULT 'GTA 6 Funny Clip'`,
+        `ALTER TABLE contest_entries ADD COLUMN category TEXT DEFAULT 'GTA Clips'`,
         `ALTER TABLE contest_entries ADD COLUMN video_url TEXT DEFAULT ''`,
         `ALTER TABLE contest_entries ADD COLUMN status TEXT NOT NULL DEFAULT 'pending'`
       ];
@@ -186,9 +187,10 @@ export async function onRequest(context) {
 
       const { rows: contestEntries } = await runTursoSql(
         env,
-        `SELECT id, user_id, username, COALESCE(full_name, '') AS full_name, COALESCE(contact_info, '') AS contact_info,
-                COALESCE(category, 'GTA Edit') AS category, COALESCE(medal_url, '') AS medal_url,
-                COALESCE(video_url, '') AS video_url, platform, COALESCE(status, 'pending') AS status, created_at
+        `SELECT id, user_id, username, COALESCE(full_name, '') AS full_name, COALESCE(medal_username, '') AS medal_username,
+                COALESCE(contact_info, '') AS contact_info, COALESCE(category, 'GTA Edit') AS category,
+                COALESCE(medal_url, '') AS medal_url, COALESCE(video_url, '') AS video_url,
+                platform, COALESCE(status, 'pending') AS status, created_at
          FROM contest_entries
          ORDER BY CASE COALESCE(status, 'pending') WHEN 'winner' THEN 0 WHEN 'shortlisted' THEN 1 ELSE 2 END, created_at DESC
          LIMIT 200`

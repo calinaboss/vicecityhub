@@ -784,7 +784,8 @@ document.addEventListener('DOMContentLoaded', () => {
                   ${item.full_name ? `<span style="font-size: 0.8rem; color: #e2e8f0;">(${escapeHtml(item.full_name)})</span>` : ''}
                   <span style="font-size: 0.76rem; color: var(--text-dim);">${escapeHtml((item.created_at || '').slice(0, 19))}</span>
                 </div>
-                ${item.contact_info ? `<div style="margin-top: 5px; font-size: 0.8rem; color: #cbd5e1;"><strong>Contact:</strong> ${escapeHtml(item.contact_info)}</div>` : ''}
+                ${item.medal_username ? `<div style="margin-top: 5px; font-size: 0.8rem; color: #4ade80;"><strong>Medal.tv Username:</strong> ${escapeHtml(item.medal_username)}</div>` : ''}
+                ${item.contact_info ? `<div style="margin-top: 4px; font-size: 0.8rem; color: #cbd5e1;"><strong>Contact:</strong> ${escapeHtml(item.contact_info)}</div>` : ''}
                 ${medalHref ? `<div style="margin-top: 4px;"><a href="${escapeHtml(medalHref)}" target="_blank" rel="noopener noreferrer" style="font-size: 0.82rem; color: var(--accent-cyan); word-break: break-all;">Medal Link: ${escapeHtml(medalHref)}</a></div>` : ''}
                 ${videoSrc ? `<div style="margin-top: 8px;"><video src="${escapeHtml(videoSrc)}" controls preload="metadata" style="max-width: 340px; width: 100%; border-radius: 8px; background: #000; border: 1px solid rgba(255,255,255,0.12);"></video><div style="margin-top: 4px;"><a href="${escapeHtml(videoSrc)}" download="contest-clip.mp4" style="font-size: 0.76rem; color: #4ade80;">Download Original MP4</a></div></div>` : ''}
               </div>
@@ -804,11 +805,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (btnExportContestCsv) {
         btnExportContestCsv.addEventListener('click', () => {
-          const rows = [['Account', 'Name', 'Contact', 'Category', 'Platform', 'Status', 'Medal URL', 'Video URL', 'Submitted At']];
+          const rows = [['Account', 'Name', 'Medal Username', 'Contact', 'Category', 'Platform', 'Status', 'Medal URL', 'Video URL', 'Submitted At']];
           cachedContestEntries.forEach(e => {
             rows.push([
               e.username || '',
               e.full_name || '',
+              e.medal_username || '',
               e.contact_info || '',
               e.category || '',
               e.platform || 'PC',

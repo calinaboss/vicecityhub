@@ -167,8 +167,9 @@
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const fullName = (document.getElementById('gw-full-name')?.value || '').trim();
+      const medalUsername = (document.getElementById('gw-medal-username')?.value || '').trim();
       const contactInfo = (document.getElementById('gw-contact')?.value || '').trim();
-      const category = document.getElementById('gw-category')?.value || 'GTA 6 Funny Clip';
+      const category = document.getElementById('gw-category')?.value || 'GTA Clips';
       const platform = document.getElementById('gw-platform')?.value || 'PC';
       const medalUrl = (document.getElementById('gw-medal-url')?.value || '').trim();
       const hp = (document.getElementById('gw-hp-field')?.value || '').trim();
@@ -195,6 +196,7 @@
           credentials: 'same-origin',
           body: JSON.stringify({
             fullName,
+            medalUsername,
             contactInfo,
             category,
             platform,
