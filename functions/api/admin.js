@@ -172,11 +172,16 @@ export async function onRequest(context) {
          LIMIT 100`
       ).catch(() => ({ rows: [] }));
 
+      await runTursoSql(
+        env,
+        `ALTER TABLE contest_entries ADD COLUMN status TEXT NOT NULL DEFAULT 'pending'`
+      ).catch(() => {});
+
       const { rows: contestEntries } = await runTursoSql(
         env,
-        `SELECT id, username, medal_url, platform, created_at
+        `SELECT id, username, medal_url, platform, COALESCE(status, 'pending') AS status, created_at
          FROM contest_entries
-         ORDER BY created_at DESC
+         ORDER BY CASE COALESCE(status, 'pending') WHEN 'winner' THEN 0 WHEN 'shortlisted' THEN 1 ELSE 2 END, created_at DESC
          LIMIT 200`
       ).catch(() => ({ rows: [] }));
 
@@ -313,6 +318,12 @@ export async function onRequest(context) {
         await runTursoSql(env, 'DELETE FROM support_tickets WHERE id = ?', [targetId]);
       } else if (action === 'delete_contest_entry') {
         await runTursoSql(env, 'DELETE FROM contest_entries WHERE id = ?', [targetId]);
+      } else if (action === 'shortlist_contest_entry') {
+        await runTursoSql(env, "UPDATE contest_entries SET status = 'shortlisted' WHERE id = ?", [targetId]);
+      } else if (action === 'winner_contest_entry') {
+        await runTursoSql(env, "UPDATE contest_entries SET status = 'winner' WHERE id = ?", [targetId]);
+      } else if (action === 'reset_contest_entry') {
+        await runTursoSql(env, "UPDATE contest_entries SET status = 'pending' WHERE id = ?", [targetId]);
       } else {
         return jsonResponse({ error: 'Unsupported moderation action' }, 400);
       }

@@ -2851,6 +2851,7 @@ document.addEventListener('DOMContentLoaded', () => {
       + '  <div class="vch-gw-submit-box">'
       + '    <div class="vch-gw-submit-title">Or Submit Your Medal Edit Directly Here</div>'
       + '    <form class="vch-gw-form" id="vch-gw-form">'
+      + '      <input type="text" id="vch-gw-hp" class="vch-gw-hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">'
       + '      <div class="vch-gw-form-row">'
       + '        <input type="text" id="vch-gw-user" class="vch-gw-input" placeholder="Your Discord username (e.g. player123)" maxlength="48" required>'
       + '        <select id="vch-gw-platform" class="vch-gw-input" aria-label="Platform"><option value="PC">PC</option><option value="PS5">PS5</option><option value="Xbox">Xbox</option><option value="Mobile">Mobile</option></select>'
@@ -2895,6 +2896,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const username = (document.getElementById('vch-gw-user')?.value || '').trim();
         const platform = document.getElementById('vch-gw-platform')?.value || 'PC';
         const medalUrl = (document.getElementById('vch-gw-url')?.value || '').trim();
+        const websiteUrl = (document.getElementById('vch-gw-hp')?.value || '').trim();
         if (msgEl) {
           msgEl.style.color = '#93c5fd';
           msgEl.textContent = 'Submitting entry...';
@@ -2904,7 +2906,7 @@ document.addEventListener('DOMContentLoaded', () => {
           const res = await fetch('/api/contest', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ username, platform, medalUrl })
+            body: JSON.stringify({ username, platform, medalUrl, website_url: websiteUrl })
           });
           const data = await res.json().catch(() => ({}));
           if (!res.ok || !data.ok) {

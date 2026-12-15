@@ -16,7 +16,10 @@ document.addEventListener('DOMContentLoaded', () => {
       const ticketsList = document.getElementById('admin-tickets-list');
       const honeypotList = document.getElementById('admin-honeypot-list');
       const contestList = document.getElementById('admin-contest-list');
+      const contestFilterSelect = document.getElementById('admin-contest-filter');
+      const btnExportContestCsv = document.getElementById('btn-export-contest-csv');
       const btnClearHoneypot = document.getElementById('btn-clear-honeypot-logs');
+      let cachedContestEntries = [];
       const userSearchInput = document.getElementById('admin-user-search');
 
       let cachedUsers = [];
@@ -733,33 +736,81 @@ document.addEventListener('DOMContentLoaded', () => {
         }).join('');
       }
 
+      function safeMedalHref(url) {
+        try {
+          const u = new URL(String(url || ''));
+          if (u.protocol === 'https:' && (u.hostname === 'medal.tv' || u.hostname === 'www.medal.tv')) {
+            return u.toString();
+          }
+        } catch (e) {}
+        return '#';
+      }
+
       function renderContestEntries(entries) {
+        if (Array.isArray(entries)) cachedContestEntries = entries;
         const countEl = document.getElementById('count-contest-entries');
-        if (countEl) countEl.textContent = entries.length;
+        if (countEl) countEl.textContent = cachedContestEntries.length;
         if (!contestList) return;
-        if (entries.length === 0) {
-          contestList.innerHTML = `<div class="empty-feed-state" style="padding: 24px 0;"><p style="color: var(--text-muted); font-size: 0.85rem;">No contest submissions yet.</p></div>`;
+        const filterVal = contestFilterSelect ? contestFilterSelect.value : 'all';
+        const list = filterVal === 'all'
+          ? cachedContestEntries
+          : cachedContestEntries.filter(item => (item.status || 'pending') === filterVal);
+        if (list.length === 0) {
+          contestList.innerHTML = `<div class="empty-feed-state" style="padding: 24px 0;"><p style="color: var(--text-muted); font-size: 0.85rem;">No contest submissions in this view.</p></div>`;
           return;
         }
-        contestList.innerHTML = entries.map(item => `
-          <div class="admin-row-item">
-            <div class="admin-row-info">
-              <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                <span class="badge-pill verified">${escapeHtml(item.platform || 'PC')}</span>
-                <strong>${escapeHtml(item.username)}</strong>
-                <span style="font-size: 0.76rem; color: var(--text-dim);">${escapeHtml((item.created_at || '').slice(0, 19))}</span>
+        contestList.innerHTML = list.map(item => {
+          const st = item.status || 'pending';
+          const statusBadge = st === 'winner'
+            ? '<span class="badge-pill" style="background:rgba(250,204,21,0.16);color:#facc15;border:1px solid rgba(250,204,21,0.4);">WINNER</span>'
+            : (st === 'shortlisted'
+              ? '<span class="badge-pill" style="background:rgba(56,189,248,0.16);color:#38bdf8;border:1px solid rgba(56,189,248,0.4);">SHORTLISTED</span>'
+              : '<span class="badge-pill">PENDING</span>');
+          const href = safeMedalHref(item.medal_url);
+          return `
+            <div class="admin-row-item">
+              <div class="admin-row-info">
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                  ${statusBadge}
+                  <span class="badge-pill verified">${escapeHtml(item.platform || 'PC')}</span>
+                  <strong>${escapeHtml(item.username)}</strong>
+                  <span style="font-size: 0.76rem; color: var(--text-dim);">${escapeHtml((item.created_at || '').slice(0, 19))}</span>
+                </div>
+                <div style="margin-top: 4px;">
+                  <a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" style="font-size: 0.82rem; color: var(--accent-cyan); word-break: break-all;">${escapeHtml(item.medal_url)}</a>
+                </div>
               </div>
-              <div style="margin-top: 4px;">
-                <a href="${escapeHtml(item.medal_url)}" target="_blank" rel="noopener noreferrer" style="font-size: 0.82rem; color: var(--accent-cyan); word-break: break-all;">${escapeHtml(item.medal_url)}</a>
+              <div class="admin-row-actions">
+                ${st !== 'shortlisted' ? `<button type="button" class="btn-secondary" style="height: 34px; min-height: 34px; padding: 0 10px; font-size: 0.76rem; color: #38bdf8;" data-act="shortlist_contest_entry" data-id="${escapeHtml(item.id)}">Shortlist</button>` : ''}
+                ${st !== 'winner' ? `<button type="button" class="btn-secondary" style="height: 34px; min-height: 34px; padding: 0 10px; font-size: 0.76rem; color: #facc15;" data-act="winner_contest_entry" data-id="${escapeHtml(item.id)}">Winner</button>` : `<button type="button" class="btn-secondary" style="height: 34px; min-height: 34px; padding: 0 10px; font-size: 0.76rem;" data-act="reset_contest_entry" data-id="${escapeHtml(item.id)}">Reset</button>`}
+                <button type="button" class="btn-secondary" style="height: 34px; min-height: 34px; padding: 0 10px; font-size: 0.76rem; color: #fca5a5;" data-act="delete_contest_entry" data-id="${escapeHtml(item.id)}" data-confirm="Delete this contest entry?">Delete</button>
               </div>
             </div>
-            <div class="admin-row-actions">
-              <button type="button" class="btn-secondary" style="height: 34px; min-height: 34px; padding: 0 12px; font-size: 0.78rem; color: #fca5a5;" data-act="delete_contest_entry" data-id="${escapeHtml(item.id)}" data-confirm="Delete this contest entry?">
-                <i class="fa-solid fa-trash-can"></i> Delete
-              </button>
-            </div>
-          </div>
-        `).join('');
+          `;
+        }).join('');
+      }
+
+      if (contestFilterSelect) {
+        contestFilterSelect.addEventListener('change', () => renderContestEntries());
+      }
+
+      if (btnExportContestCsv) {
+        btnExportContestCsv.addEventListener('click', () => {
+          const rows = [['Username', 'Platform', 'Status', 'Medal URL', 'Submitted At']];
+          cachedContestEntries.forEach(e => {
+            rows.push([e.username || '', e.platform || 'PC', e.status || 'pending', e.medal_url || '', e.created_at || '']);
+          });
+          const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+          const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'vicecityhub-medal-contest-entries.csv';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+        });
       }
 
       if (btnClearHoneypot) {

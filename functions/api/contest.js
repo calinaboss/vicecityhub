@@ -20,9 +20,14 @@ async function ensureContestTable(env) {
       username TEXT NOT NULL,
       medal_url TEXT NOT NULL,
       platform TEXT DEFAULT 'PC',
+      status TEXT NOT NULL DEFAULT 'pending',
       ip_hash TEXT NOT NULL,
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     )`
+  ).catch(() => {});
+  await runTursoSql(
+    env,
+    `ALTER TABLE contest_entries ADD COLUMN status TEXT NOT NULL DEFAULT 'pending'`
   ).catch(() => {});
   contestTableReady = true;
 }
@@ -30,12 +35,15 @@ async function ensureContestTable(env) {
 function isValidMedalUrl(raw) {
   if (typeof raw !== 'string') return false;
   const trimmed = raw.trim();
-  if (trimmed.length < 15 || trimmed.length > 300) return false;
+  if (trimmed.length < 18 || trimmed.length > 300) return false;
   try {
     const u = new URL(trimmed);
     if (u.protocol !== 'https:') return false;
+    if (u.username || u.password) return false;
     const h = u.hostname.toLowerCase();
-    return h === 'medal.tv' || h === 'www.medal.tv' || h.endsWith('.medal.tv');
+    if (h !== 'medal.tv' && h !== 'www.medal.tv') return false;
+    if (!u.pathname || u.pathname.length < 2) return false;
+    return true;
   } catch (e) {
     return false;
   }
@@ -66,6 +74,10 @@ export async function onRequest(context) {
       return jsonResponse({ error: 'Invalid JSON body' }, 400);
     }
 
+    if (typeof body.website_url === 'string' && body.website_url.trim().length > 0) {
+      return jsonResponse({ ok: true, id: generateUuid() }, 201);
+    }
+
     const username = sanitizePlainText(body.username || '', 48);
     const medalUrl = (typeof body.medalUrl === 'string' ? body.medalUrl : '').trim();
     const platform = ['PC', 'PS5', 'Xbox', 'Mobile'].includes(body.platform) ? body.platform : 'PC';
@@ -77,10 +89,19 @@ export async function onRequest(context) {
       return jsonResponse({ error: 'Please paste a valid https://medal.tv/... clip link.' }, 400);
     }
 
+    const { rows: dup } = await runTursoSql(
+      env,
+      `SELECT id FROM contest_entries WHERE LOWER(medal_url) = LOWER(?) LIMIT 1`,
+      [medalUrl]
+    ).catch(() => ({ rows: [] }));
+    if (dup && dup.length > 0) {
+      return jsonResponse({ error: 'This Medal clip link has already been submitted.' }, 409);
+    }
+
     const id = generateUuid();
     await runTursoSql(
       env,
-      `INSERT INTO contest_entries (id, username, medal_url, platform, ip_hash) VALUES (?, ?, ?, ?, ?)`,
+      `INSERT INTO contest_entries (id, username, medal_url, platform, status, ip_hash) VALUES (?, ?, ?, ?, 'pending', ?)`,
       [id, username, medalUrl, platform, ipHash]
     );
 
