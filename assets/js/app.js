@@ -2819,10 +2819,8 @@ document.addEventListener('DOMContentLoaded', () => {
     ticker.setAttribute('role', 'button');
     ticker.setAttribute('tabindex', '0');
     ticker.setAttribute('aria-label', 'Open $150 GTA Edit Giveaway details');
-    ticker.innerHTML = '<div class="vch-gw-track">'
-      + '<span><span class="vch-gw-money">$150 GTA EDIT GIVEAWAY</span> SPONSORED BY MEDAL.TV &bull; SIGN UP VIA OUR LINK &amp; SUBMIT YOUR BEST GTA EDIT (MAX 1:20) &bull; <span class="vch-gw-accent">CLICK TO ENTER &rarr;</span></span>'
-      + '<span><span class="vch-gw-money">$150 PRIZE POOL</span> (1ST $75 &bull; 2ND $50 &bull; 3RD $25 + MEDAL PREMIUM) &bull; SUBMIT ON SITE OR DM @t1ron ON DISCORD &bull; <span class="vch-gw-accent">ENTER NOW &rarr;</span></span>'
-      + '</div>';
+    const tickerItem = '<span><span class="vch-gw-money">$150 GTA EDIT &amp; CLIPS GIVEAWAY</span> SPONSORED BY MEDAL.TV &bull; 1ST $75 &bull; 2ND $50 &bull; 3RD $25 + 1 MONTH MEDAL PREMIUM &bull; MAX 1:20 &bull; <span class="vch-gw-accent">ENTER NOW &rarr;</span></span>';
+    ticker.innerHTML = '<div class="vch-gw-track">' + tickerItem + tickerItem + tickerItem + tickerItem + '</div>';
     document.body.prepend(ticker);
     document.body.classList.add('has-vch-gw-bar');
 
@@ -2837,11 +2835,11 @@ document.addEventListener('DOMContentLoaded', () => {
       + '  <button type="button" class="vch-gw-close" id="vch-gw-close" aria-label="Close">&times;</button>'
       + '  <div class="vch-gw-kicker">SPONSORED BY MEDAL.TV</div>'
       + '  <div class="vch-gw-prize">$150</div>'
-      + '  <h2 class="vch-gw-title" id="vch-gw-title">GTA EDIT &amp; FUNNY CLIPS GIVEAWAY</h2>'
-      + '  <p class="vch-gw-sub">1st: $75 &bull; 2nd: $50 &bull; 3rd: $25 + Medal Premium</p>'
+      + '  <h2 class="vch-gw-title" id="vch-gw-title">GTA EDIT &amp; CLIPS GIVEAWAY</h2>'
+      + '  <p class="vch-gw-sub">1st: $75 &bull; 2nd: $50 &bull; 3rd: $25 + 1 Month Medal Premium</p>'
       + '  <div class="vch-gw-steps">'
       + '    <div class="vch-gw-step"><span class="vch-gw-step-num">1</span><div><strong>REQUIRED:</strong> Sign up or download Medal.tv <strong>through our official link below</strong>.</div></div>'
-      + '    <div class="vch-gw-step"><span class="vch-gw-step-num">2</span><div>Upload your best <strong>GTA edit or GTA 6 funny clip</strong> (max 1 min 20 sec, lossless MP4 or Medal link) on our Giveaway page or DM <strong>@t1ron</strong> on Discord.</div></div>'
+      + '    <div class="vch-gw-step"><span class="vch-gw-step-num">2</span><div>Upload your best <strong>GTA edit or clip</strong> (max 1 min 20 sec, lossless MP4 or Medal link) on our Giveaway page or DM <strong>@t1ron</strong> on Discord.</div></div>'
       + '  </div>'
       + '  <div class="vch-gw-actions">'
       + '    <a href="' + MEDAL_REF + '" target="_blank" rel="noopener noreferrer sponsored" class="vch-gw-btn-medal"><i class="fa-solid fa-trophy"></i> 1. Sign Up / Download Medal (Required)</a>'

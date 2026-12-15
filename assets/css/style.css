@@ -5390,8 +5390,9 @@ body.geo-playing .vch-gw-ticker {
   align-items: center;
   gap: 44px;
   white-space: nowrap;
-  padding-left: 100%;
-  animation: vchGwScroll 26s linear infinite;
+  padding-left: 0;
+  width: max-content;
+  animation: vchGwScroll 30s linear infinite;
   font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: 0.76rem;
   font-weight: 700;
@@ -5415,7 +5416,7 @@ body.geo-playing .vch-gw-ticker {
 
 @keyframes vchGwScroll {
   0% { transform: translateX(0); }
-  100% { transform: translateX(-100%); }
+  100% { transform: translateX(-50%); }
 }
 
 .vch-gw-backdrop {

@@ -103,7 +103,7 @@ export async function onRequest(context) {
 
     const fullName = sanitizePlainText(body.fullName || '', 80);
     const contactInfo = sanitizePlainText(body.contactInfo || '', 120);
-    const category = ['GTA 6 Funny Clip', 'GTA Edit'].includes(body.category) ? body.category : 'GTA 6 Funny Clip';
+    const category = ['GTA Clips', 'GTA Edit'].includes(body.category) ? body.category : 'GTA Clips';
     const platform = ['PC', 'PS5', 'Xbox', 'Mobile'].includes(body.platform) ? body.platform : 'PC';
     const medalUrl = (typeof body.medalUrl === 'string' ? body.medalUrl : '').trim();
     const videoUrl = (typeof body.videoUrl === 'string' ? body.videoUrl : '').trim();
