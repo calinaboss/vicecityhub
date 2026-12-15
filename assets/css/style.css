@@ -5388,16 +5388,17 @@ body.geo-playing .vch-gw-ticker {
 .vch-gw-track {
   display: inline-flex;
   align-items: center;
-  gap: 44px;
+  gap: 56px;
   white-space: nowrap;
   padding-left: 0;
   width: max-content;
-  animation: vchGwScroll 30s linear infinite;
+  will-change: transform;
+  animation: vchGwScroll 22s linear infinite !important;
   font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   font-weight: 700;
-  letter-spacing: 0.02em;
-  color: #cbd5e1;
+  letter-spacing: 0.03em;
+  color: #e2e8f0;
 }
 
 .vch-gw-ticker:hover .vch-gw-track {

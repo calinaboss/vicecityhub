@@ -2819,8 +2819,8 @@ document.addEventListener('DOMContentLoaded', () => {
     ticker.setAttribute('role', 'button');
     ticker.setAttribute('tabindex', '0');
     ticker.setAttribute('aria-label', 'Open $150 GTA Edit Giveaway details');
-    const tickerItem = '<span><span class="vch-gw-money">$150 GTA EDIT &amp; CLIPS GIVEAWAY</span> SPONSORED BY MEDAL.TV &bull; 1ST $75 &bull; 2ND $50 &bull; 3RD $25 + 1 MONTH MEDAL PREMIUM &bull; MAX 1:20 &bull; <span class="vch-gw-accent">ENTER NOW &rarr;</span></span>';
-    ticker.innerHTML = '<div class="vch-gw-track">' + tickerItem + tickerItem + tickerItem + tickerItem + '</div>';
+    const tickerItem = '<span><span class="vch-gw-money">$150 GIVEAWAY</span> + 1 MONTH SUBSCRIPTION &bull; SPONSORED BY <span class="vch-gw-accent">MEDAL.TV</span></span>';
+    ticker.innerHTML = '<div class="vch-gw-track">' + tickerItem + tickerItem + tickerItem + tickerItem + tickerItem + tickerItem + '</div>';
     document.body.prepend(ticker);
     document.body.classList.add('has-vch-gw-bar');
 
