@@ -15,6 +15,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const usersList = document.getElementById('admin-users-list');
       const ticketsList = document.getElementById('admin-tickets-list');
       const honeypotList = document.getElementById('admin-honeypot-list');
+      const contestList = document.getElementById('admin-contest-list');
       const btnClearHoneypot = document.getElementById('btn-clear-honeypot-logs');
       const userSearchInput = document.getElementById('admin-user-search');
 
@@ -345,6 +346,7 @@ document.addEventListener('DOMContentLoaded', () => {
           renderTickets(data.tickets || []);
           renderAdminFeedPosts(data.adminFeedPosts || []);
           renderHoneypotLogs(data.honeypotLogs || []);
+          renderContestEntries(data.contestEntries || []);
         } catch (err) {
           window.location.replace('/hp');
         }
@@ -729,6 +731,35 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
           `;
         }).join('');
+      }
+
+      function renderContestEntries(entries) {
+        const countEl = document.getElementById('count-contest-entries');
+        if (countEl) countEl.textContent = entries.length;
+        if (!contestList) return;
+        if (entries.length === 0) {
+          contestList.innerHTML = `<div class="empty-feed-state" style="padding: 24px 0;"><p style="color: var(--text-muted); font-size: 0.85rem;">No contest submissions yet.</p></div>`;
+          return;
+        }
+        contestList.innerHTML = entries.map(item => `
+          <div class="admin-row-item">
+            <div class="admin-row-info">
+              <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <span class="badge-pill verified">${escapeHtml(item.platform || 'PC')}</span>
+                <strong>${escapeHtml(item.username)}</strong>
+                <span style="font-size: 0.76rem; color: var(--text-dim);">${escapeHtml((item.created_at || '').slice(0, 19))}</span>
+              </div>
+              <div style="margin-top: 4px;">
+                <a href="${escapeHtml(item.medal_url)}" target="_blank" rel="noopener noreferrer" style="font-size: 0.82rem; color: var(--accent-cyan); word-break: break-all;">${escapeHtml(item.medal_url)}</a>
+              </div>
+            </div>
+            <div class="admin-row-actions">
+              <button type="button" class="btn-secondary" style="height: 34px; min-height: 34px; padding: 0 12px; font-size: 0.78rem; color: #fca5a5;" data-act="delete_contest_entry" data-id="${escapeHtml(item.id)}" data-confirm="Delete this contest entry?">
+                <i class="fa-solid fa-trash-can"></i> Delete
+              </button>
+            </div>
+          </div>
+        `).join('');
       }
 
       if (btnClearHoneypot) {

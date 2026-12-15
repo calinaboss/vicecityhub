@@ -172,6 +172,14 @@ export async function onRequest(context) {
          LIMIT 100`
       ).catch(() => ({ rows: [] }));
 
+      const { rows: contestEntries } = await runTursoSql(
+        env,
+        `SELECT id, username, medal_url, platform, created_at
+         FROM contest_entries
+         ORDER BY created_at DESC
+         LIMIT 200`
+      ).catch(() => ({ rows: [] }));
+
       return jsonResponse({
         ok: true,
         admin: { id: authUser.id, username: authUser.username, email: authUser.email },
@@ -187,7 +195,8 @@ export async function onRequest(context) {
           messages: ticketMessagesMap[t.id] || []
         })),
         reports: reports || [],
-        honeypotLogs: honeypotLogs || []
+        honeypotLogs: honeypotLogs || [],
+        contestEntries: contestEntries || []
       });
     }
 
@@ -302,6 +311,8 @@ export async function onRequest(context) {
       } else if (action === 'close_ticket') {
         await runTursoSql(env, 'DELETE FROM ticket_messages WHERE ticket_id = ?', [targetId]).catch(() => {});
         await runTursoSql(env, 'DELETE FROM support_tickets WHERE id = ?', [targetId]);
+      } else if (action === 'delete_contest_entry') {
+        await runTursoSql(env, 'DELETE FROM contest_entries WHERE id = ?', [targetId]);
       } else {
         return jsonResponse({ error: 'Unsupported moderation action' }, 400);
       }

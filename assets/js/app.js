@@ -2801,3 +2801,150 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
 });
+
+(function initMedalGiveaway() {
+  const MEDAL_REF = 'https://ref.medal.tv/vice-city-hub';
+  const DISCORD_URL = 'https://discord.gg/Dtgqh9EC7F';
+  const DISMISS_KEY = 'vch_medal_gw_seen_v1';
+  const DISMISS_MS = 24 * 60 * 60 * 1000;
+
+  function mountGiveaway() {
+    const p = (window.location.pathname || '/').toLowerCase();
+    if (/\/(admin|guesser-admin|login|hp|403|404|embed|privacy|terms|cookies|dsa)/.test(p)) return;
+    if (document.getElementById('vch-gw-ticker')) return;
+
+    const ticker = document.createElement('div');
+    ticker.id = 'vch-gw-ticker';
+    ticker.className = 'vch-gw-ticker';
+    ticker.setAttribute('role', 'button');
+    ticker.setAttribute('tabindex', '0');
+    ticker.setAttribute('aria-label', 'Open $150 GTA Edit Giveaway details');
+    ticker.innerHTML = '<div class="vch-gw-track">'
+      + '<span><span class="vch-gw-money">$150 GTA EDIT GIVEAWAY</span> SPONSORED BY MEDAL.TV &bull; SIGN UP VIA OUR LINK &amp; SUBMIT YOUR BEST GTA EDIT (MAX 1:20) &bull; <span class="vch-gw-accent">CLICK TO ENTER &rarr;</span></span>'
+      + '<span><span class="vch-gw-money">$150 PRIZE POOL</span> (1ST $75 &bull; 2ND $50 &bull; 3RD $25 + MEDAL PREMIUM) &bull; SUBMIT ON SITE OR DM @t1ron ON DISCORD &bull; <span class="vch-gw-accent">ENTER NOW &rarr;</span></span>'
+      + '</div>';
+    document.body.prepend(ticker);
+    document.body.classList.add('has-vch-gw-bar');
+
+    const backdrop = document.createElement('div');
+    backdrop.id = 'vch-gw-backdrop';
+    backdrop.className = 'vch-gw-backdrop';
+    backdrop.setAttribute('role', 'dialog');
+    backdrop.setAttribute('aria-modal', 'true');
+    backdrop.setAttribute('aria-labelledby', 'vch-gw-title');
+    backdrop.innerHTML = ''
+      + '<div class="vch-gw-modal">'
+      + '  <button type="button" class="vch-gw-close" id="vch-gw-close" aria-label="Close">&times;</button>'
+      + '  <div class="vch-gw-kicker">SPONSORED BY MEDAL.TV</div>'
+      + '  <div class="vch-gw-prize">$150</div>'
+      + '  <h2 class="vch-gw-title" id="vch-gw-title">GTA EDIT GIVEAWAY</h2>'
+      + '  <p class="vch-gw-sub">1st: $75 &bull; 2nd: $50 &bull; 3rd: $25 + Medal Premium Subs</p>'
+      + '  <div class="vch-gw-steps">'
+      + '    <div class="vch-gw-step"><span class="vch-gw-step-num">1</span><div><strong>REQUIRED:</strong> Sign up, create an account, or download the Medal app <strong>through our official link below</strong> (mandatory to qualify).</div></div>'
+      + '    <div class="vch-gw-step"><span class="vch-gw-step-num">2</span><div>Post your best <strong>GTA edit</strong> on Medal (GTA 5, GTA Online, FiveM, or GTA 6 &mdash; <strong>max 1 minute 20 seconds</strong>).</div></div>'
+      + '    <div class="vch-gw-step"><span class="vch-gw-step-num">3</span><div>Submit your Medal clip link <strong>directly below on ViceCityHub</strong> OR send it via DM to <strong>@t1ron</strong> on our Discord server.</div></div>'
+      + '  </div>'
+      + '  <div class="vch-gw-actions">'
+      + '    <a href="' + MEDAL_REF + '" target="_blank" rel="noopener noreferrer sponsored" class="vch-gw-btn-medal"><i class="fa-solid fa-trophy"></i> 1. Sign Up / Download Medal (Required)</a>'
+      + '    <a href="' + DISCORD_URL + '" target="_blank" rel="noopener noreferrer" class="vch-gw-btn-discord"><i class="fa-brands fa-discord"></i> Join Our Discord Server (DM @t1ron)</a>'
+      + '  </div>'
+      + '  <div class="vch-gw-submit-box">'
+      + '    <div class="vch-gw-submit-title">Or Submit Your Medal Edit Directly Here</div>'
+      + '    <form class="vch-gw-form" id="vch-gw-form">'
+      + '      <div class="vch-gw-form-row">'
+      + '        <input type="text" id="vch-gw-user" class="vch-gw-input" placeholder="Your Discord username (e.g. player123)" maxlength="48" required>'
+      + '        <select id="vch-gw-platform" class="vch-gw-input" aria-label="Platform"><option value="PC">PC</option><option value="PS5">PS5</option><option value="Xbox">Xbox</option><option value="Mobile">Mobile</option></select>'
+      + '      </div>'
+      + '      <input type="url" id="vch-gw-url" class="vch-gw-input" placeholder="Paste your Medal clip link (https://medal.tv/...)" maxlength="300" required>'
+      + '      <button type="submit" class="vch-gw-btn-submit" id="vch-gw-submit-btn">Submit My GTA Edit ($150 Entry)</button>'
+      + '      <div class="vch-gw-msg" id="vch-gw-msg"></div>'
+      + '    </form>'
+      + '  </div>'
+      + '</div>';
+    document.body.appendChild(backdrop);
+
+    function openModal() {
+      backdrop.classList.add('open');
+    }
+
+    function closeModal() {
+      backdrop.classList.remove('open');
+      try { localStorage.setItem(DISMISS_KEY, String(Date.now())); } catch (e) {}
+    }
+
+    ticker.addEventListener('click', openModal);
+    ticker.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openModal();
+      }
+    });
+
+    const closeBtn = document.getElementById('vch-gw-close');
+    if (closeBtn) closeBtn.addEventListener('click', closeModal);
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) closeModal();
+    });
+
+    const form = document.getElementById('vch-gw-form');
+    const msgEl = document.getElementById('vch-gw-msg');
+    const submitBtn = document.getElementById('vch-gw-submit-btn');
+    if (form) {
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const username = (document.getElementById('vch-gw-user')?.value || '').trim();
+        const platform = document.getElementById('vch-gw-platform')?.value || 'PC';
+        const medalUrl = (document.getElementById('vch-gw-url')?.value || '').trim();
+        if (msgEl) {
+          msgEl.style.color = '#93c5fd';
+          msgEl.textContent = 'Submitting entry...';
+        }
+        if (submitBtn) submitBtn.disabled = true;
+        try {
+          const res = await fetch('/api/contest', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, platform, medalUrl })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok) {
+            if (msgEl) {
+              msgEl.style.color = '#fca5a5';
+              msgEl.textContent = data.error || 'Could not submit entry.';
+            }
+          } else {
+            if (msgEl) {
+              msgEl.style.color = '#4ade80';
+              msgEl.textContent = 'Entry submitted! Make sure you signed up through our Medal link.';
+            }
+            form.reset();
+          }
+        } catch (err) {
+          if (msgEl) {
+            msgEl.style.color = '#fca5a5';
+            msgEl.textContent = 'Network error. Try again or DM @t1ron on Discord.';
+          }
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
+        }
+      });
+    }
+
+    try {
+      const lastSeen = Number(localStorage.getItem(DISMISS_KEY) || '0');
+      if (!lastSeen || (Date.now() - lastSeen) > DISMISS_MS) {
+        setTimeout(() => {
+          if (!document.body.classList.contains('geo-playing')) {
+            openModal();
+          }
+        }, 700);
+      }
+    } catch (e) {}
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mountGiveaway);
+  } else {
+    mountGiveaway();
+  }
+})();
