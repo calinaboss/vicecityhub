@@ -1,0 +1,357 @@
+(function () {
+  const TRANSLATIONS = {
+    en: {
+      switchBtn: 'Switch language to English',
+      heroTitle: 'GTA Edit & Clips Giveaway',
+      heroSub: '1st Place: $75 • 2nd Place: $50 • 3rd Place: $25 + 1 Month Medal Premium',
+      heroMeta: 'Open to PC, PS5, Xbox & Mobile players • Max clip length: 1 minute 20 seconds',
+      step1Label: 'STEP 1 • REQUIRED TO QUALIFY',
+      step1Title: 'Sign Up on Medal.tv Through Our Link',
+      step1Desc: 'You must sign up, create an account, or download the Medal app through our official link below so Medal.tv can verify your entry for the $150 prize pool.',
+      btnMedal: 'Sign Up / Download Medal (Required)',
+      btnDiscord: 'Join Our Discord Server (DM @t1ron)',
+      step2Label: 'STEP 2 • SUBMIT YOUR ENTRY',
+      step2Title: 'Upload Original MP4 or Medal Link',
+      step2Desc: 'Upload your original MP4 with zero quality loss (max 45 MB, max 1:20) or paste your Medal link below. You can also DM your clip to @t1ron on Discord.',
+      authGateText: 'ViceCityHub account required. Log in or sign up free to upload your clip and contact details.',
+      btnSignupFree: 'Sign Up Free',
+      btnLogin: 'Log In',
+      lblName: 'Your Name',
+      phName: 'e.g. Alex Carter',
+      lblMedalUser: 'Your Medal.tv Username (Required)',
+      phMedalUser: 'Exact username created on Medal.tv',
+      lblContact: 'Contact (Email, Discord, or Phone)',
+      phContact: 'Email, @discord, or phone number so we can send your prize',
+      lblCategory: 'Category',
+      optClips: 'GTA Clips (GTA 6 / GTA 5 / Online)',
+      optEdit: 'GTA Edit (GTA 5 / Online / FiveM / GTA 6)',
+      lblPlatform: 'Platform',
+      lblUpload: 'Upload MP4 Video (Original Quality, Zero Compression)',
+      btnChooseMp4: 'Choose MP4 Video',
+      fileHint: 'No MP4 selected (max 45 MB • max 1 minute 20 seconds)',
+      lblMedalLink: 'Medal.tv Clip Link (Optional if MP4 uploaded)',
+      btnSubmit: 'Submit Entry to $150 Giveaway',
+      rulesLabel: 'CONTEST RULES & FAQ',
+      rulesTitle: 'How Winners Are Verified',
+      r1Title: 'Mandatory Medal.tv Sign Up',
+      r1Desc: 'You must sign up on Medal.tv through https://ref.medal.tv/vice-city-hub. Medal.tv verifies all winning usernames before sending prizes.',
+      r2Title: 'Eligible GTA Edits & Clips',
+      r2Desc: 'Submit any GTA 6, GTA 5, GTA Online, or FiveM edit or clip with a maximum length of 1 minute 20 seconds.',
+      r3Title: '$150 Prize Pool + Premium',
+      r3Desc: '1st place wins $75, 2nd place wins $50, and 3rd place wins $25, plus 1 Month Medal Premium subscriptions.',
+      r4Title: 'Original Quality & Contact',
+      r4Desc: 'MP4 files are stored without re-encoding. Provide your email, Discord, or phone number so we can reach you if you win.',
+      cfLabel: 'FINAL CHECK BEFORE SUBMITTING',
+      cfTitle: 'Are you sure everything is correct?',
+      cfSub: 'Please verify these 3 requirements so your $150 entry is not disqualified:',
+      cf1: 'Did you sign up, create your account, or download Medal through our official link (ref.medal.tv/vice-city-hub)?',
+      cf2: 'Are your Name and Medal.tv Username correct?',
+      cf3: 'Are you sure we can contact you here if you win?',
+      cfYes: 'Yes, Everything Is Correct — Submit',
+      cfNo: 'Go Back & Edit'
+    },
+    es: {
+      switchBtn: 'Switch language to English',
+      heroTitle: 'Sorteo de $150 en Edits y Clips de GTA',
+      heroSub: '1.º: $75 • 2.º: $50 • 3.º: $25 + 1 Mes de Medal Premium',
+      heroMeta: 'Abierto a PC, PS5, Xbox y Móvil • Duración máxima del clip: 1 minuto y 20 segundos',
+      step1Label: 'PASO 1 • OBLIGATORIO PARA PARTICIPAR',
+      step1Title: 'Regístrate en Medal.tv desde Nuestro Enlace',
+      step1Desc: 'Debes registrarte, crear una cuenta o descargar la app de Medal desde nuestro enlace oficial abajo para que Medal.tv verifique tu participación en el premio de $150.',
+      btnMedal: 'Registrarse / Descargar Medal (Obligatorio)',
+      btnDiscord: 'Únete a Nuestro Discord (DM a @t1ron)',
+      step2Label: 'PASO 2 • ENVÍA TU CLIP',
+      step2Title: 'Sube tu MP4 Original o Enlace de Medal',
+      step2Desc: 'Sube tu video MP4 original sin pérdida de calidad (máx. 45 MB, máx. 1:20) o pega tu enlace de Medal abajo. También puedes enviar tu clip por DM a @t1ron en Discord.',
+      authGateText: 'Se requiere una cuenta de ViceCityHub. Inicia sesión o regístrate gratis para subir tu clip y tus datos de contacto.',
+      btnSignupFree: 'Registrarse Gratis',
+      btnLogin: 'Iniciar Sesión',
+      lblName: 'Tu Nombre',
+      phName: 'ej. Alex Carter',
+      lblMedalUser: 'Tu Usuario de Medal.tv (Obligatorio)',
+      phMedalUser: 'Usuario exacto creado en Medal.tv',
+      lblContact: 'Contacto (Email, Discord o Teléfono)',
+      phContact: 'Email, @discord o número de teléfono para enviarte el premio',
+      lblCategory: 'Categoría',
+      optClips: 'Clips de GTA (GTA 6 / GTA 5 / Online)',
+      optEdit: 'Edit de GTA (GTA 5 / Online / FiveM / GTA 6)',
+      lblPlatform: 'Plataforma',
+      lblUpload: 'Subir Video MP4 (Calidad Original, Sin Compresión)',
+      btnChooseMp4: 'Elegir Video MP4',
+      fileHint: 'Ningún MP4 seleccionado (máx. 45 MB • máx. 1 minuto y 20 segundos)',
+      lblMedalLink: 'Enlace del Clip en Medal.tv (Opcional si subes MP4)',
+      btnSubmit: 'Enviar Participación al Sorteo de $150',
+      rulesLabel: 'REGLAS DEL CONCURSO Y PREGUNTAS',
+      rulesTitle: 'Cómo se Verifican los Ganadores',
+      r1Title: 'Registro Obligatorio en Medal.tv',
+      r1Desc: 'Debes registrarte en Medal.tv a través de https://ref.medal.tv/vice-city-hub. Medal.tv verifica los usuarios ganadores antes de enviar los premios.',
+      r2Title: 'Edits y Clips de GTA Válidos',
+      r2Desc: 'Envía cualquier edit o clip de GTA 6, GTA 5, GTA Online o FiveM con una duración máxima de 1 minuto y 20 segundos.',
+      r3Title: 'Premio de $150 + Premium',
+      r3Desc: '1.º lugar gana $75, 2.º lugar $50 y 3.º lugar $25, además de suscripciones de 1 Mes de Medal Premium.',
+      r4Title: 'Calidad Original y Contacto',
+      r4Desc: 'Los archivos MP4 se guardan sin recomprimir. Indica tu email, Discord o teléfono para contactarte si ganas.',
+      cfLabel: 'COMPROBACIÓN FINAL ANTES DE ENVIAR',
+      cfTitle: '¿Estás seguro de que todo es correcto?',
+      cfSub: 'Por favor verifica estos 3 requisitos para que tu participación no sea descalificada:',
+      cf1: '¿Te registraste, creaste tu cuenta o descargaste Medal usando nuestro enlace oficial (ref.medal.tv/vice-city-hub)?',
+      cf2: '¿Tu Nombre y Usuario de Medal.tv están escritos correctamente?',
+      cf3: '¿Seguro que podemos contactarte aquí si ganas?',
+      cfYes: 'Sí, Todo es Correcto — Enviar',
+      cfNo: 'Volver y Editar'
+    },
+    it: {
+      switchBtn: 'Switch language to English',
+      heroTitle: 'Giveaway $150 Edit & Clip GTA',
+      heroSub: '1° Posto: $75 • 2° Posto: $50 • 3° Posto: $25 + 1 Mese Medal Premium',
+      heroMeta: 'Aperto a PC, PS5, Xbox e Mobile • Durata massima clip: 1 minuto e 20 secondi',
+      step1Label: 'STEP 1 • OBBLIGATORIO PER PARTECIPARE',
+      step1Title: 'Registrati su Medal.tv dal Nostro Link',
+      step1Desc: 'Devi registrarti, creare un account o scaricare l\'app Medal tramite il nostro link ufficiale qui sotto cosi Medal.tv puo verificare la tua partecipazione al montepremi da $150.',
+      btnMedal: 'Registrati / Scarica Medal (Obbligatorio)',
+      btnDiscord: 'Entra nel Nostro Discord (DM @t1ron)',
+      step2Label: 'STEP 2 • INVIA LA TUA CLIP',
+      step2Title: 'Carica MP4 Originale o Link Medal',
+      step2Desc: 'Carica il tuo video MP4 originale senza perdita di qualita (max 45 MB, max 1:20) oppure incolla il tuo link Medal qui sotto. Puoi anche inviarla in DM a @t1ron su Discord.',
+      authGateText: 'Account ViceCityHub richiesto. Accedi o registrati gratis per caricare la tua clip e i tuoi contatti.',
+      btnSignupFree: 'Registrati Gratis',
+      btnLogin: 'Accedi',
+      lblName: 'Il Tuo Nome',
+      phName: 'es. Marco Rossi',
+      lblMedalUser: 'Il Tuo Username Medal.tv (Obbligatorio)',
+      phMedalUser: 'Username esatto creato su Medal.tv',
+      lblContact: 'Contatto (Email, Discord o Telefono)',
+      phContact: 'Email, @discord o numero di telefono per ricevere il premio',
+      lblCategory: 'Categoria',
+      optClips: 'GTA Clips (GTA 6 / GTA 5 / Online)',
+      optEdit: 'GTA Edit (GTA 5 / Online / FiveM / GTA 6)',
+      lblPlatform: 'Piattaforma',
+      lblUpload: 'Carica Video MP4 (Qualita Originale, Zero Compressione)',
+      btnChooseMp4: 'Scegli Video MP4',
+      fileHint: 'Nessun MP4 selezionato (max 45 MB • max 1 minuto e 20 secondi)',
+      lblMedalLink: 'Link Clip Medal.tv (Opzionale se carichi MP4)',
+      btnSubmit: 'Invia Clip al Giveaway da $150',
+      rulesLabel: 'REGOLAMENTO E FAQ',
+      rulesTitle: 'Come Vengono Verificati i Vincitori',
+      r1Title: 'Registrazione Medal.tv Obbligatoria',
+      r1Desc: 'Devi registrarti su Medal.tv tramite https://ref.medal.tv/vice-city-hub. Medal.tv verifica tutti gli username vincitori prima di inviare i premi.',
+      r2Title: 'Edit e Clip GTA Valide',
+      r2Desc: 'Invia qualsiasi edit o clip di GTA 6, GTA 5, GTA Online o FiveM della durata massima di 1 minuto e 20 secondi.',
+      r3Title: 'Montepremi $150 + Premium',
+      r3Desc: '1° posto $75, 2° posto $50, 3° posto $25, piu abbonamenti da 1 Mese di Medal Premium.',
+      r4Title: 'Qualita Originale e Contatto',
+      r4Desc: 'I file MP4 sono salvati senza ricompressione. Inserisci email, Discord o telefono per essere ricontattato se vinci.',
+      cfLabel: 'CONTROLLO FINALE PRIMA DELL\'INVIO',
+      cfTitle: 'Sei sicuro che sia tutto corretto?',
+      cfSub: 'Controlla questi 3 punti per evitare di essere squalificato:',
+      cf1: 'Hai fatto l\'accesso, creato l\'account o scaricato Medal dal nostro link ufficiale (ref.medal.tv/vice-city-hub)?',
+      cf2: 'Il tuo Nome e il tuo Username Medal.tv sono corretti?',
+      cf3: 'Sei sicuro che possiamo ricontattarti su questo contatto se vinci?',
+      cfYes: 'Si, e Tutto Corretto — Invia',
+      cfNo: 'Torna Indietro e Modifica'
+    },
+    de: {
+      switchBtn: 'Switch language to English',
+      heroTitle: '$150 GTA Edit & Clips Gewinnspiel',
+      heroSub: '1. Platz: $75 • 2. Platz: $50 • 3. Platz: $25 + 1 Monat Medal Premium',
+      heroMeta: 'Für PC, PS5, Xbox & Mobile • Maximale Cliplänge: 1 Minute 20 Sekunden',
+      step1Label: 'SCHRITT 1 • PFLICHT ZUR TEILNAHME',
+      step1Title: 'Über Unseren Link bei Medal.tv Registrieren',
+      step1Desc: 'Du musst dich über unseren offiziellen Link unten bei Medal.tv registrieren oder die App herunterladen, damit Medal.tv deine Teilnahme am $150 Preispool verifizieren kann.',
+      btnMedal: 'Bei Medal Registrieren / Herunterladen (Pflicht)',
+      btnDiscord: 'Tritt Unserem Discord Bei (DM @t1ron)',
+      step2Label: 'SCHRITT 2 • CLIP EINREICHEN',
+      step2Title: 'Original MP4 oder Medal Link Hochladen',
+      step2Desc: 'Lade deine Original-MP4 ohne Qualitätsverlust hoch (max. 45 MB, max. 1:20) oder füge unten deinen Medal-Link ein. Alternativ sende deinen Clip per DM an @t1ron auf Discord.',
+      authGateText: 'ViceCityHub-Konto erforderlich. Melde dich an oder registriere dich kostenlos, um deinen Clip einzureichen.',
+      btnSignupFree: 'Kostenlos Registrieren',
+      btnLogin: 'Anmelden',
+      lblName: 'Dein Name',
+      phName: 'z.B. Alex Carter',
+      lblMedalUser: 'Dein Medal.tv Benutzername (Pflicht)',
+      phMedalUser: 'Exakter Benutzername auf Medal.tv',
+      lblContact: 'Kontakt (E-Mail, Discord oder Telefon)',
+      phContact: 'E-Mail, @discord oder Telefonnummer für den Gewinn',
+      lblCategory: 'Kategorie',
+      optClips: 'GTA Clips (GTA 6 / GTA 5 / Online)',
+      optEdit: 'GTA Edit (GTA 5 / Online / FiveM / GTA 6)',
+      lblPlatform: 'Plattform',
+      lblUpload: 'MP4 Video Hochladen (Originalqualität, Keine Kompression)',
+      btnChooseMp4: 'MP4 Video Auswählen',
+      fileHint: 'Keine MP4 ausgewählt (max. 45 MB • max. 1 Minute 20 Sekunden)',
+      lblMedalLink: 'Medal.tv Clip Link (Optional bei MP4 Upload)',
+      btnSubmit: 'Clip zum $150 Gewinnspiel Einreichen',
+      rulesLabel: 'TEILNAHMEBEDINGUNGEN & FAQ',
+      rulesTitle: 'So Werden Gewinner Verifiziert',
+      r1Title: 'Pflicht-Registrierung bei Medal.tv',
+      r1Desc: 'Du musst dich über https://ref.medal.tv/vice-city-hub bei Medal.tv anmelden. Medal.tv prüft alle Gewinner-Benutzernamen vor der Auszahlung.',
+      r2Title: 'Zugelassene GTA Edits & Clips',
+      r2Desc: 'Reiche beliebige GTA 6, GTA 5, GTA Online oder FiveM Edits/Clips bis maximal 1 Minute 20 Sekunden ein.',
+      r3Title: '$150 Preispool + Premium',
+      r3Desc: '1. Platz $75, 2. Platz $50, 3. Platz $25 plus 1 Monat Medal Premium Abos.',
+      r4Title: 'Originalqualität & Kontakt',
+      r4Desc: 'MP4-Dateien werden ohne Qualitätsverlust gespeichert. Gib E-Mail, Discord oder Telefon an, damit wir dich erreichen können.',
+      cfLabel: 'LETZTE PRÜFUNG VOR DEM ABSENDEN',
+      cfTitle: 'Bist du sicher, dass alles stimmt?',
+      cfSub: 'Bitte prüfe diese 3 Punkte, damit dein Beitrag gültig ist:',
+      cf1: 'Hast du dich über unseren offiziellen Link (ref.medal.tv/vice-city-hub) bei Medal registriert oder die App heruntergeladen?',
+      cf2: 'Sind dein Name und Medal.tv Benutzername korrekt?',
+      cf3: 'Können wir dich im Gewinnfall sicher über diesen Kontakt erreichen?',
+      cfYes: 'Ja, Alles Stimmt — Absenden',
+      cfNo: 'Zurück & Bearbeiten'
+    },
+    fr: {
+      switchBtn: 'Switch language to English',
+      heroTitle: 'Concours $150 Edits & Clips GTA',
+      heroSub: '1er : $75 • 2e : $50 • 3e : $25 + 1 Mois Medal Premium',
+      heroMeta: 'Ouvert sur PC, PS5, Xbox et Mobile • Durée max : 1 minute 20 secondes',
+      step1Label: 'ÉTAPE 1 • OBLIGATOIRE POUR PARTICIPER',
+      step1Title: 'Inscris-toi sur Medal.tv via Notre Lien',
+      step1Desc: 'Tu dois créer un compte ou télécharger l\'application Medal via notre lien officiel ci-dessous pour que Medal.tv valide ta participation aux $150.',
+      btnMedal: 'S\'inscrire / Télécharger Medal (Obligatoire)',
+      btnDiscord: 'Rejoindre Notre Discord (DM @t1ron)',
+      step2Label: 'ÉTAPE 2 • ENVOYER TON CLIP',
+      step2Title: 'Importer un MP4 Original ou Lien Medal',
+      step2Desc: 'Importe ta vidéo MP4 originale sans perte de qualité (max 45 Mo, max 1:20) ou colle ton lien Medal ci-dessous. Tu peux aussi l\'envoyer en DM à @t1ron sur Discord.',
+      authGateText: 'Compte ViceCityHub requis. Connecte-toi ou inscris-toi gratuitement pour envoyer ton clip et tes coordonnées.',
+      btnSignupFree: 'Inscription Gratuite',
+      btnLogin: 'Connexion',
+      lblName: 'Ton Nom',
+      phName: 'ex. Alex Carter',
+      lblMedalUser: 'Ton Pseudo Medal.tv (Obligatoire)',
+      phMedalUser: 'Pseudo exact créé sur Medal.tv',
+      lblContact: 'Contact (Email, Discord ou Téléphone)',
+      phContact: 'Email, @discord ou numéro de téléphone pour recevoir ton prix',
+      lblCategory: 'Catégorie',
+      optClips: 'Clips GTA (GTA 6 / GTA 5 / Online)',
+      optEdit: 'Edit GTA (GTA 5 / Online / FiveM / GTA 6)',
+      lblPlatform: 'Plateforme',
+      lblUpload: 'Importer Vidéo MP4 (Qualité Originale, Sans Compression)',
+      btnChooseMp4: 'Choisir une Vidéo MP4',
+      fileHint: 'Aucun MP4 sélectionné (max 45 Mo • max 1 minute 20 secondes)',
+      lblMedalLink: 'Lien du Clip Medal.tv (Optionnel si MP4 importé)',
+      btnSubmit: 'Envoyer ma Participation ($150)',
+      rulesLabel: 'RÈGLES DU CONCOURS ET FAQ',
+      rulesTitle: 'Comment les Gagnants Sont Vérifiés',
+      r1Title: 'Inscription Medal.tv Obligatoire',
+      r1Desc: 'Tu dois t\'inscrire sur Medal.tv via https://ref.medal.tv/vice-city-hub. Medal.tv vérifie tous les pseudos gagnants avant l\'envoi des prix.',
+      r2Title: 'Edits et Clips GTA Éligibles',
+      r2Desc: 'Envoie tout edit ou clip GTA 6, GTA 5, GTA Online ou FiveM d\'une durée maximale de 1 minute 20 secondes.',
+      r3Title: 'Cagnotte de $150 + Premium',
+      r3Desc: '1er : $75, 2e : $50, 3e : $25 plus 1 Mois d\'abonnement Medal Premium.',
+      r4Title: 'Qualité Originale et Contact',
+      r4Desc: 'Les fichiers MP4 sont conservés sans recompression. Indique un email, Discord ou numéro valide pour te contacter si tu gagnes.',
+      cfLabel: 'VÉRIFICATION FINALE AVANT ENVOI',
+      cfTitle: 'Es-tu sûr que tout est correct ?',
+      cfSub: 'Vérifie ces 3 points pour ne pas être disqualifié :',
+      cf1: 'T\'es-tu inscrit ou as-tu téléchargé Medal via notre lien officiel (ref.medal.tv/vice-city-hub) ?',
+      cf2: 'Ton Nom et ton Pseudo Medal.tv sont-ils exacts ?',
+      cf3: 'Pouvons-nous bien te contacter ici si tu gagnes ?',
+      cfYes: 'Oui, Tout Est Correct — Envoyer',
+      cfNo: 'Retour & Modifier'
+    },
+    zh: {
+      switchBtn: 'Switch language to English',
+      heroTitle: '$150 GTA 剪辑与精彩片段大赛',
+      heroSub: '第一名：$75 • 第二名：$50 • 第三名：$25 + 1个月 Medal Premium 会员',
+      heroMeta: '支持 PC、PS5、Xbox 与手机玩家 • 视频最长 1 分 20 秒',
+      step1Label: '第 1 步 • 参与必备条件',
+      step1Title: '通过我们的官方链接注册 Medal.tv',
+      step1Desc: '你必须通过下方我们的官方链接注册账号或下载 Medal 应用，以便 Medal.tv 核验你的 $150 奖金参赛资格。',
+      btnMedal: '注册 / 下载 Medal（必须完成）',
+      btnDiscord: '加入我们的 Discord（私信 @t1ron）',
+      step2Label: '第 2 步 • 提交你的作品',
+      step2Title: '上传原画质 MP4 或填写 Medal 链接',
+      step2Desc: '上传无损原画质 MP4 视频（最大 45 MB，最长 1:20）或在下方粘贴 Medal 链接，也可以在 Discord 私信发送给 @t1ron。',
+      authGateText: '需要 ViceCityHub 账号。请登录或免费注册后上传视频并填写联系方式。',
+      btnSignupFree: '免费注册',
+      btnLogin: '登录',
+      lblName: '你的名字',
+      phName: '例如：Alex Carter',
+      lblMedalUser: '你的 Medal.tv 用户名（必填）',
+      phMedalUser: '在 Medal.tv 注册的准确用户名',
+      lblContact: '联系方式（邮箱、Discord 或电话）',
+      phContact: '邮箱、@discord 或电话号码，方便获奖后联系发奖',
+      lblCategory: '作品分类',
+      optClips: 'GTA 精彩片段（GTA 6 / GTA 5 / Online）',
+      optEdit: 'GTA 剪辑作品（GTA 5 / Online / FiveM / GTA 6）',
+      lblPlatform: '游玩平台',
+      lblUpload: '上传 MP4 视频（无损原画质，不压缩）',
+      btnChooseMp4: '选择 MP4 视频',
+      fileHint: '未选择 MP4 文件（最大 45 MB • 最长 1 分 20 秒）',
+      lblMedalLink: 'Medal.tv 视频链接（如已上传 MP4 则选填）',
+      btnSubmit: '提交作品参与 $150 抽奖',
+      rulesLabel: '比赛规则与常见问题',
+      rulesTitle: '获奖者核验方式',
+      r1Title: '必须通过官方链接注册 Medal.tv',
+      r1Desc: '必须通过 https://ref.medal.tv/vice-city-hub 注册 Medal.tv。发奖前 Medal.tv 将核验所有获奖用户名。',
+      r2Title: '参赛作品要求',
+      r2Desc: '提交任意 GTA 6、GTA 5、GTA Online 或 FiveM 剪辑或精彩片段，时长不超过 1 分 20 秒。',
+      r3Title: '$150 奖金池 + 会员奖励',
+      r3Desc: '第一名 $75、第二名 $50、第三名 $25，另赠 1 个月 Medal Premium 会员。',
+      r4Title: '无损画质与领奖联系',
+      r4Desc: 'MP4 文件将以原画质保存。请填写有效邮箱、Discord 或电话以确保获奖后能联系到你。',
+      cfLabel: '提交前最终确认',
+      cfTitle: '确认所有信息都填写正确吗？',
+      cfSub: '请确认以下 3 项条件，避免失去 $150 领奖资格：',
+      cf1: '你是否已通过我们的官方链接（ref.medal.tv/vice-city-hub）注册或下载了 Medal？',
+      cf2: '你的名字和 Medal.tv 用户名是否填写准确？',
+      cf3: '获奖后我们确定能通过此联系方式找到你吗？',
+      cfYes: '是的，全部正确 — 立即提交',
+      cfNo: '返回修改'
+    }
+  };
+
+  function detectLang() {
+    const list = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || 'en'];
+    for (const raw of list) {
+      const code = String(raw || '').toLowerCase().slice(0, 2);
+      if (TRANSLATIONS[code]) return code;
+    }
+    return 'en';
+  }
+
+  let detectedLang = detectLang();
+  let currentLang = detectedLang;
+
+  function applyLang(lang) {
+    const dict = TRANSLATIONS[lang] || TRANSLATIONS.en;
+    currentLang = lang;
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      const key = el.getAttribute('data-i18n');
+      if (dict[key]) el.textContent = dict[key];
+    });
+    document.querySelectorAll('[data-i18n-ph]').forEach((el) => {
+      const key = el.getAttribute('data-i18n-ph');
+      if (dict[key]) el.setAttribute('placeholder', dict[key]);
+    });
+    const bar = document.getElementById('gw-lang-bar');
+    const btn = document.getElementById('gw-lang-switch');
+    if (bar && btn) {
+      if (detectedLang === 'en') {
+        bar.style.display = 'none';
+      } else {
+        bar.style.display = 'flex';
+        btn.textContent = currentLang === 'en'
+          ? 'Switch back to ' + detectedLang.toUpperCase()
+          : 'Switch language to English';
+      }
+    }
+  }
+
+  function init() {
+    const btn = document.getElementById('gw-lang-switch');
+    if (btn) {
+      btn.addEventListener('click', () => {
+        applyLang(currentLang === 'en' ? detectedLang : 'en');
+      });
+    }
+    applyLang(detectedLang);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
