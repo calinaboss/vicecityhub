@@ -743,7 +743,12 @@ document.addEventListener('DOMContentLoaded', () => {
             return u.toString();
           }
         } catch (e) {}
-        return '#';
+        return '';
+      }
+
+      function safeLocalVideoUrl(url) {
+        const v = String(url || '').trim();
+        return /^\/api\/media\?id=[0-9a-fA-F-]{20,40}$/.test(v) ? v : '';
       }
 
       function renderContestEntries(entries) {
@@ -766,19 +771,22 @@ document.addEventListener('DOMContentLoaded', () => {
             : (st === 'shortlisted'
               ? '<span class="badge-pill" style="background:rgba(56,189,248,0.16);color:#38bdf8;border:1px solid rgba(56,189,248,0.4);">SHORTLISTED</span>'
               : '<span class="badge-pill">PENDING</span>');
-          const href = safeMedalHref(item.medal_url);
+          const medalHref = safeMedalHref(item.medal_url);
+          const videoSrc = safeLocalVideoUrl(item.video_url);
           return `
-            <div class="admin-row-item">
-              <div class="admin-row-info">
+            <div class="admin-row-item" style="align-items: flex-start;">
+              <div class="admin-row-info" style="flex: 1;">
                 <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                   ${statusBadge}
+                  <span class="badge-pill mod">${escapeHtml(item.category || 'GTA Edit')}</span>
                   <span class="badge-pill verified">${escapeHtml(item.platform || 'PC')}</span>
-                  <strong>${escapeHtml(item.username)}</strong>
+                  <strong>@${escapeHtml(item.username)}</strong>
+                  ${item.full_name ? `<span style="font-size: 0.8rem; color: #e2e8f0;">(${escapeHtml(item.full_name)})</span>` : ''}
                   <span style="font-size: 0.76rem; color: var(--text-dim);">${escapeHtml((item.created_at || '').slice(0, 19))}</span>
                 </div>
-                <div style="margin-top: 4px;">
-                  <a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" style="font-size: 0.82rem; color: var(--accent-cyan); word-break: break-all;">${escapeHtml(item.medal_url)}</a>
-                </div>
+                ${item.contact_info ? `<div style="margin-top: 5px; font-size: 0.8rem; color: #cbd5e1;"><strong>Contact:</strong> ${escapeHtml(item.contact_info)}</div>` : ''}
+                ${medalHref ? `<div style="margin-top: 4px;"><a href="${escapeHtml(medalHref)}" target="_blank" rel="noopener noreferrer" style="font-size: 0.82rem; color: var(--accent-cyan); word-break: break-all;">Medal Link: ${escapeHtml(medalHref)}</a></div>` : ''}
+                ${videoSrc ? `<div style="margin-top: 8px;"><video src="${escapeHtml(videoSrc)}" controls preload="metadata" style="max-width: 340px; width: 100%; border-radius: 8px; background: #000; border: 1px solid rgba(255,255,255,0.12);"></video><div style="margin-top: 4px;"><a href="${escapeHtml(videoSrc)}" download="contest-clip.mp4" style="font-size: 0.76rem; color: #4ade80;">Download Original MP4</a></div></div>` : ''}
               </div>
               <div class="admin-row-actions">
                 ${st !== 'shortlisted' ? `<button type="button" class="btn-secondary" style="height: 34px; min-height: 34px; padding: 0 10px; font-size: 0.76rem; color: #38bdf8;" data-act="shortlist_contest_entry" data-id="${escapeHtml(item.id)}">Shortlist</button>` : ''}
@@ -796,9 +804,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (btnExportContestCsv) {
         btnExportContestCsv.addEventListener('click', () => {
-          const rows = [['Username', 'Platform', 'Status', 'Medal URL', 'Submitted At']];
+          const rows = [['Account', 'Name', 'Contact', 'Category', 'Platform', 'Status', 'Medal URL', 'Video URL', 'Submitted At']];
           cachedContestEntries.forEach(e => {
-            rows.push([e.username || '', e.platform || 'PC', e.status || 'pending', e.medal_url || '', e.created_at || '']);
+            rows.push([
+              e.username || '',
+              e.full_name || '',
+              e.contact_info || '',
+              e.category || '',
+              e.platform || 'PC',
+              e.status || 'pending',
+              e.medal_url || '',
+              e.video_url ? (window.location.origin + e.video_url) : '',
+              e.created_at || ''
+            ]);
           });
           const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
           const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });

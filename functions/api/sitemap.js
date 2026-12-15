@@ -45,6 +45,7 @@ export async function onRequest(context) {
     { loc: 'https://vicecityhub.eu/guides/leonida-map-regions-guide', lastmod: today, changefreq: 'weekly', priority: '0.92' },
     { loc: 'https://vicecityhub.eu/can-i-run-it', lastmod: today, changefreq: 'weekly', priority: '0.95' },
     { loc: 'https://vicecityhub.eu/pc-compare', lastmod: today, changefreq: 'weekly', priority: '0.95' },
+    { loc: 'https://vicecityhub.eu/giveaway', lastmod: today, changefreq: 'daily', priority: '0.95' },
     { loc: 'https://vicecityhub.eu/database', lastmod: today, changefreq: 'daily', priority: '0.97' },
     { loc: 'https://vicecityhub.eu/vehicles', lastmod: today, changefreq: 'daily', priority: '0.96' },
     { loc: 'https://vicecityhub.eu/weapons', lastmod: today, changefreq: 'daily', priority: '0.96' },

@@ -23,7 +23,7 @@ const ALLOWED_ORIGINS = new Set([
   'https://www.vicecityhub.eu'
 ]);
 
-const MAX_MEDIA_BYTES = 15 * 1024 * 1024;
+const MAX_MEDIA_BYTES = 45 * 1024 * 1024;
 
 function verifyMagicBytes(mime, b64Chunk) {
   let binStr;

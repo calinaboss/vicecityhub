@@ -2810,7 +2810,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function mountGiveaway() {
     const p = (window.location.pathname || '/').toLowerCase();
-    if (/\/(admin|guesser-admin|login|hp|403|404|embed|privacy|terms|cookies|dsa)/.test(p)) return;
+    if (/\/(admin|guesser-admin|login|hp|403|404|embed|privacy|terms|cookies|dsa|giveaway)/.test(p)) return;
     if (document.getElementById('vch-gw-ticker')) return;
 
     const ticker = document.createElement('div');
@@ -2837,29 +2837,16 @@ document.addEventListener('DOMContentLoaded', () => {
       + '  <button type="button" class="vch-gw-close" id="vch-gw-close" aria-label="Close">&times;</button>'
       + '  <div class="vch-gw-kicker">SPONSORED BY MEDAL.TV</div>'
       + '  <div class="vch-gw-prize">$150</div>'
-      + '  <h2 class="vch-gw-title" id="vch-gw-title">GTA EDIT GIVEAWAY</h2>'
-      + '  <p class="vch-gw-sub">1st: $75 &bull; 2nd: $50 &bull; 3rd: $25 + Medal Premium Subs</p>'
+      + '  <h2 class="vch-gw-title" id="vch-gw-title">GTA EDIT &amp; FUNNY CLIPS GIVEAWAY</h2>'
+      + '  <p class="vch-gw-sub">1st: $75 &bull; 2nd: $50 &bull; 3rd: $25 + Medal Premium</p>'
       + '  <div class="vch-gw-steps">'
-      + '    <div class="vch-gw-step"><span class="vch-gw-step-num">1</span><div><strong>REQUIRED:</strong> Sign up, create an account, or download the Medal app <strong>through our official link below</strong> (mandatory to qualify).</div></div>'
-      + '    <div class="vch-gw-step"><span class="vch-gw-step-num">2</span><div>Post your best <strong>GTA edit</strong> on Medal (GTA 5, GTA Online, FiveM, or GTA 6 &mdash; <strong>max 1 minute 20 seconds</strong>).</div></div>'
-      + '    <div class="vch-gw-step"><span class="vch-gw-step-num">3</span><div>Submit your Medal clip link <strong>directly below on ViceCityHub</strong> OR send it via DM to <strong>@t1ron</strong> on our Discord server.</div></div>'
+      + '    <div class="vch-gw-step"><span class="vch-gw-step-num">1</span><div><strong>REQUIRED:</strong> Sign up or download Medal.tv <strong>through our official link below</strong>.</div></div>'
+      + '    <div class="vch-gw-step"><span class="vch-gw-step-num">2</span><div>Upload your best <strong>GTA edit or GTA 6 funny clip</strong> (max 1 min 20 sec, lossless MP4 or Medal link) on our Giveaway page or DM <strong>@t1ron</strong> on Discord.</div></div>'
       + '  </div>'
       + '  <div class="vch-gw-actions">'
       + '    <a href="' + MEDAL_REF + '" target="_blank" rel="noopener noreferrer sponsored" class="vch-gw-btn-medal"><i class="fa-solid fa-trophy"></i> 1. Sign Up / Download Medal (Required)</a>'
+      + '    <a href="/giveaway" class="vch-gw-btn-submit" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;text-decoration:none;"><i class="fa-solid fa-upload"></i> 2. Submit MP4 Clip / Link on Site</a>'
       + '    <a href="' + DISCORD_URL + '" target="_blank" rel="noopener noreferrer" class="vch-gw-btn-discord"><i class="fa-brands fa-discord"></i> Join Our Discord Server (DM @t1ron)</a>'
-      + '  </div>'
-      + '  <div class="vch-gw-submit-box">'
-      + '    <div class="vch-gw-submit-title">Or Submit Your Medal Edit Directly Here</div>'
-      + '    <form class="vch-gw-form" id="vch-gw-form">'
-      + '      <input type="text" id="vch-gw-hp" class="vch-gw-hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">'
-      + '      <div class="vch-gw-form-row">'
-      + '        <input type="text" id="vch-gw-user" class="vch-gw-input" placeholder="Your Discord username (e.g. player123)" maxlength="48" required>'
-      + '        <select id="vch-gw-platform" class="vch-gw-input" aria-label="Platform"><option value="PC">PC</option><option value="PS5">PS5</option><option value="Xbox">Xbox</option><option value="Mobile">Mobile</option></select>'
-      + '      </div>'
-      + '      <input type="url" id="vch-gw-url" class="vch-gw-input" placeholder="Paste your Medal clip link (https://medal.tv/...)" maxlength="300" required>'
-      + '      <button type="submit" class="vch-gw-btn-submit" id="vch-gw-submit-btn">Submit My GTA Edit ($150 Entry)</button>'
-      + '      <div class="vch-gw-msg" id="vch-gw-msg"></div>'
-      + '    </form>'
       + '  </div>'
       + '</div>';
     document.body.appendChild(backdrop);

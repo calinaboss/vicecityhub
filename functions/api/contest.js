@@ -6,6 +6,7 @@ import {
   isTursoConfigured,
   runTursoSql,
   checkRateLimit,
+  getAuthenticatedUser,
   sanitizePlainText
 } from './_turso.js';
 
@@ -17,18 +18,30 @@ async function ensureContestTable(env) {
     env,
     `CREATE TABLE IF NOT EXISTS contest_entries (
       id TEXT PRIMARY KEY,
+      user_id TEXT,
       username TEXT NOT NULL,
-      medal_url TEXT NOT NULL,
+      full_name TEXT DEFAULT '',
+      contact_info TEXT DEFAULT '',
+      category TEXT DEFAULT 'GTA 6 Funny Clip',
+      medal_url TEXT DEFAULT '',
+      video_url TEXT DEFAULT '',
       platform TEXT DEFAULT 'PC',
       status TEXT NOT NULL DEFAULT 'pending',
       ip_hash TEXT NOT NULL,
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     )`
   ).catch(() => {});
-  await runTursoSql(
-    env,
+  const cols = [
+    `ALTER TABLE contest_entries ADD COLUMN user_id TEXT`,
+    `ALTER TABLE contest_entries ADD COLUMN full_name TEXT DEFAULT ''`,
+    `ALTER TABLE contest_entries ADD COLUMN contact_info TEXT DEFAULT ''`,
+    `ALTER TABLE contest_entries ADD COLUMN category TEXT DEFAULT 'GTA 6 Funny Clip'`,
+    `ALTER TABLE contest_entries ADD COLUMN video_url TEXT DEFAULT ''`,
     `ALTER TABLE contest_entries ADD COLUMN status TEXT NOT NULL DEFAULT 'pending'`
-  ).catch(() => {});
+  ];
+  for (const sql of cols) {
+    await runTursoSql(env, sql).catch(() => {});
+  }
   contestTableReady = true;
 }
 
@@ -49,6 +62,11 @@ function isValidMedalUrl(raw) {
   }
 }
 
+function isValidLocalMediaUrl(raw) {
+  if (typeof raw !== 'string') return false;
+  return /^\/api\/media\?id=[0-9a-fA-F-]{20,40}$/.test(raw.trim());
+}
+
 export async function onRequest(context) {
   try {
     const { request, env } = context;
@@ -60,9 +78,14 @@ export async function onRequest(context) {
     }
     await ensureContestTable(env);
 
+    const authUser = await getAuthenticatedUser(request, env);
+    if (!authUser) {
+      return jsonResponse({ error: 'You must be logged in to a ViceCityHub account to submit.' }, 401);
+    }
+
     const ip = getClientIp(request);
     const ipHash = await sha256Hex(ip);
-    const allowed = await checkRateLimit(env, `contest_submit_${ipHash}`, 5, 3600000);
+    const allowed = await checkRateLimit(env, `contest_submit_${authUser.id}_${ipHash}`, 5, 3600000);
     if (!allowed) {
       return jsonResponse({ error: 'Too many submissions. Please wait before submitting again.' }, 429);
     }
@@ -78,31 +101,46 @@ export async function onRequest(context) {
       return jsonResponse({ ok: true, id: generateUuid() }, 201);
     }
 
-    const username = sanitizePlainText(body.username || '', 48);
-    const medalUrl = (typeof body.medalUrl === 'string' ? body.medalUrl : '').trim();
+    const fullName = sanitizePlainText(body.fullName || '', 80);
+    const contactInfo = sanitizePlainText(body.contactInfo || '', 120);
+    const category = ['GTA 6 Funny Clip', 'GTA Edit'].includes(body.category) ? body.category : 'GTA 6 Funny Clip';
     const platform = ['PC', 'PS5', 'Xbox', 'Mobile'].includes(body.platform) ? body.platform : 'PC';
+    const medalUrl = (typeof body.medalUrl === 'string' ? body.medalUrl : '').trim();
+    const videoUrl = (typeof body.videoUrl === 'string' ? body.videoUrl : '').trim();
 
-    if (username.length < 2) {
-      return jsonResponse({ error: 'Please enter your Discord username or gamer tag.' }, 400);
+    if (fullName.length < 2) {
+      return jsonResponse({ error: 'Please enter your name.' }, 400);
     }
-    if (!isValidMedalUrl(medalUrl)) {
-      return jsonResponse({ error: 'Please paste a valid https://medal.tv/... clip link.' }, 400);
+    if (contactInfo.length < 3) {
+      return jsonResponse({ error: 'Please provide a contact method (Email, Discord, or Phone).' }, 400);
+    }
+    if (!medalUrl && !videoUrl) {
+      return jsonResponse({ error: 'Please upload an MP4 video or paste a valid Medal.tv clip link.' }, 400);
+    }
+    if (medalUrl && !isValidMedalUrl(medalUrl)) {
+      return jsonResponse({ error: 'Invalid Medal link. Must start with https://medal.tv/...' }, 400);
+    }
+    if (videoUrl && !isValidLocalMediaUrl(videoUrl)) {
+      return jsonResponse({ error: 'Invalid uploaded video reference.' }, 400);
     }
 
-    const { rows: dup } = await runTursoSql(
-      env,
-      `SELECT id FROM contest_entries WHERE LOWER(medal_url) = LOWER(?) LIMIT 1`,
-      [medalUrl]
-    ).catch(() => ({ rows: [] }));
-    if (dup && dup.length > 0) {
-      return jsonResponse({ error: 'This Medal clip link has already been submitted.' }, 409);
+    if (medalUrl) {
+      const { rows: dup } = await runTursoSql(
+        env,
+        `SELECT id FROM contest_entries WHERE LOWER(medal_url) = LOWER(?) LIMIT 1`,
+        [medalUrl]
+      ).catch(() => ({ rows: [] }));
+      if (dup && dup.length > 0) {
+        return jsonResponse({ error: 'This Medal clip link has already been submitted.' }, 409);
+      }
     }
 
     const id = generateUuid();
     await runTursoSql(
       env,
-      `INSERT INTO contest_entries (id, username, medal_url, platform, status, ip_hash) VALUES (?, ?, ?, ?, 'pending', ?)`,
-      [id, username, medalUrl, platform, ipHash]
+      `INSERT INTO contest_entries (id, user_id, username, full_name, contact_info, category, medal_url, video_url, platform, status, ip_hash)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)`,
+      [id, authUser.id, authUser.username, fullName, contactInfo, category, medalUrl, videoUrl, platform, ipHash]
     );
 
     return jsonResponse({ ok: true, id }, 201);
