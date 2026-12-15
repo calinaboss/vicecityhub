@@ -15,8 +15,16 @@
   const progressText = document.getElementById('gw-progress-text');
   const statusMsg = document.getElementById('gw-status-msg');
   const submitBtn = document.getElementById('gw-submit-btn');
+  const confirmModal = document.getElementById('gw-confirm-modal');
+  const confirmClose = document.getElementById('gw-confirm-close');
+  const confirmYes = document.getElementById('gw-confirm-yes');
+  const confirmNo = document.getElementById('gw-confirm-no');
+  const cfName = document.getElementById('gw-cf-name');
+  const cfMedal = document.getElementById('gw-cf-medal');
+  const cfContact = document.getElementById('gw-cf-contact');
 
   let selectedFile = null;
+  let pendingPayload = null;
 
   function setStatus(text, color) {
     if (!statusMsg) return;
@@ -163,8 +171,77 @@
     });
   }
 
+  async function executeSubmission(payload) {
+    if (!payload) return;
+    if (submitBtn) submitBtn.disabled = true;
+    setStatus('Preparing submission...', '#93c5fd');
+
+    try {
+      let videoUrl = '';
+      if (selectedFile) {
+        setStatus('Uploading MP4 in original quality (do not close this tab)...', '#93c5fd');
+        videoUrl = await uploadLosslessMp4(selectedFile);
+      }
+
+      setStatus('Saving contest entry...', '#93c5fd');
+      const res = await fetch('/api/contest', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({
+          fullName: payload.fullName,
+          medalUsername: payload.medalUsername,
+          contactInfo: payload.contactInfo,
+          category: payload.category,
+          platform: payload.platform,
+          medalUrl: payload.medalUrl,
+          videoUrl,
+          website_url: payload.hp
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) {
+        setStatus(data.error || 'Could not submit entry.', '#fca5a5');
+      } else {
+        setStatus('Entry submitted successfully! Good luck in the $150 Giveaway.', '#4ade80');
+        form.reset();
+        selectedFile = null;
+        if (fileNameEl) fileNameEl.textContent = 'No MP4 selected';
+        if (previewVideo) {
+          previewVideo.style.display = 'none';
+          previewVideo.removeAttribute('src');
+        }
+        if (progressWrap) progressWrap.style.display = 'none';
+      }
+    } catch (err) {
+      setStatus(err && err.message ? err.message : 'Network error during upload.', '#fca5a5');
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+      pendingPayload = null;
+    }
+  }
+
+  function closeConfirmModal() {
+    if (confirmModal) confirmModal.classList.remove('open');
+  }
+
+  if (confirmClose) confirmClose.addEventListener('click', closeConfirmModal);
+  if (confirmNo) confirmNo.addEventListener('click', closeConfirmModal);
+  if (confirmModal) {
+    confirmModal.addEventListener('click', (e) => {
+      if (e.target === confirmModal) closeConfirmModal();
+    });
+  }
+  if (confirmYes) {
+    confirmYes.addEventListener('click', () => {
+      const payload = pendingPayload;
+      closeConfirmModal();
+      executeSubmission(payload);
+    });
+  }
+
   if (form) {
-    form.addEventListener('submit', async (e) => {
+    form.addEventListener('submit', (e) => {
       e.preventDefault();
       const fullName = (document.getElementById('gw-full-name')?.value || '').trim();
       const medalUsername = (document.getElementById('gw-medal-username')?.value || '').trim();
@@ -179,50 +256,14 @@
         return;
       }
 
-      if (submitBtn) submitBtn.disabled = true;
-      setStatus('Preparing submission...', '#93c5fd');
-
-      try {
-        let videoUrl = '';
-        if (selectedFile) {
-          setStatus('Uploading MP4 in original quality (do not close this tab)...', '#93c5fd');
-          videoUrl = await uploadLosslessMp4(selectedFile);
-        }
-
-        setStatus('Saving contest entry...', '#93c5fd');
-        const res = await fetch('/api/contest', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'same-origin',
-          body: JSON.stringify({
-            fullName,
-            medalUsername,
-            contactInfo,
-            category,
-            platform,
-            medalUrl,
-            videoUrl,
-            website_url: hp
-          })
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || !data.ok) {
-          setStatus(data.error || 'Could not submit entry.', '#fca5a5');
-        } else {
-          setStatus('Entry submitted successfully! Good luck in the $150 Giveaway.', '#4ade80');
-          form.reset();
-          selectedFile = null;
-          if (fileNameEl) fileNameEl.textContent = 'No MP4 selected';
-          if (previewVideo) {
-            previewVideo.style.display = 'none';
-            previewVideo.removeAttribute('src');
-          }
-          if (progressWrap) progressWrap.style.display = 'none';
-        }
-      } catch (err) {
-        setStatus(err && err.message ? err.message : 'Network error during upload.', '#fca5a5');
-      } finally {
-        if (submitBtn) submitBtn.disabled = false;
+      pendingPayload = { fullName, medalUsername, contactInfo, category, platform, medalUrl, hp };
+      if (cfName) cfName.textContent = fullName;
+      if (cfMedal) cfMedal.textContent = medalUsername;
+      if (cfContact) cfContact.textContent = contactInfo;
+      if (confirmModal) {
+        confirmModal.classList.add('open');
+      } else {
+        executeSubmission(pendingPayload);
       }
     });
   }
