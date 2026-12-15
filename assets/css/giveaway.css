@@ -62,8 +62,18 @@
   color: #cbd5e1;
   font-weight: 600;
   margin: 0 auto 12px;
-  max-width: 680px;
+  max-width: 720px;
   line-height: 1.6;
+}
+
+.gw-hero-cta-note {
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(1rem, 2vw, 1.18rem);
+  color: #4ade80;
+  font-weight: 800;
+  margin: 0 auto 12px;
+  max-width: 600px;
+  line-height: 1.4;
 }
 
 .gw-hero-meta {

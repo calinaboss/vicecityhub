@@ -3,7 +3,8 @@
     en: {
       switchBtn: 'Switch language to English',
       heroTitle: 'GTA Edit & Clips Giveaway',
-      heroSub: '1st Place: $75 • 2nd Place: $50 • 3rd Place: $25 + 1 Month Medal Premium',
+      heroSub: 'Send a GTA (any GTA) edit or the funniest clip you\'ve recorded in GTA 6 • 1st: $75 • 2nd: $50 • 3rd: $25 + 1 Month Medal Premium',
+      heroFollow: 'Follow these instructions to participate!',
       heroMeta: 'Open to PC, PS5, Xbox & Mobile players • Max clip length: 1 minute 20 seconds',
       step1Label: 'STEP 1 • REQUIRED TO QUALIFY',
       step1Title: 'Sign Up on Medal.tv Through Our Link',
@@ -53,7 +54,8 @@
     es: {
       switchBtn: 'Switch language to English',
       heroTitle: 'Sorteo de $150 en Edits y Clips de GTA',
-      heroSub: '1.º: $75 • 2.º: $50 • 3.º: $25 + 1 Mes de Medal Premium',
+      heroSub: 'Envía un edit de GTA (cualquier GTA) o el clip más gracioso que hayas grabado en GTA 6 • 1.º: $75 • 2.º: $50 • 3.º: $25 + 1 Mes de Medal Premium',
+      heroFollow: '¡Sigue estas instrucciones para participar!',
       heroMeta: 'Abierto a PC, PS5, Xbox y Móvil • Duración máxima del clip: 1 minuto y 20 segundos',
       step1Label: 'PASO 1 • OBLIGATORIO PARA PARTICIPAR',
       step1Title: 'Regístrate en Medal.tv desde Nuestro Enlace',
@@ -103,7 +105,8 @@
     it: {
       switchBtn: 'Switch language to English',
       heroTitle: 'Giveaway $150 Edit & Clip GTA',
-      heroSub: '1° Posto: $75 • 2° Posto: $50 • 3° Posto: $25 + 1 Mese Medal Premium',
+      heroSub: 'Invia un edit di GTA (qualsiasi GTA) o la clip piu divertente che hai registrato su GTA 6 • 1°: $75 • 2°: $50 • 3°: $25 + 1 Mese Medal Premium',
+      heroFollow: 'Segui queste istruzioni per partecipare!',
       heroMeta: 'Aperto a PC, PS5, Xbox e Mobile • Durata massima clip: 1 minuto e 20 secondi',
       step1Label: 'STEP 1 • OBBLIGATORIO PER PARTECIPARE',
       step1Title: 'Registrati su Medal.tv dal Nostro Link',
@@ -153,7 +156,8 @@
     de: {
       switchBtn: 'Switch language to English',
       heroTitle: '$150 GTA Edit & Clips Gewinnspiel',
-      heroSub: '1. Platz: $75 • 2. Platz: $50 • 3. Platz: $25 + 1 Monat Medal Premium',
+      heroSub: 'Sende ein GTA-Edit (jedes GTA) oder den lustigsten Clip aus GTA 6 • 1.: $75 • 2.: $50 • 3.: $25 + 1 Monat Medal Premium',
+      heroFollow: 'Folge diesen Anweisungen, um teilzunehmen!',
       heroMeta: 'Für PC, PS5, Xbox & Mobile • Maximale Cliplänge: 1 Minute 20 Sekunden',
       step1Label: 'SCHRITT 1 • PFLICHT ZUR TEILNAHME',
       step1Title: 'Über Unseren Link bei Medal.tv Registrieren',
@@ -203,7 +207,8 @@
     fr: {
       switchBtn: 'Switch language to English',
       heroTitle: 'Concours $150 Edits & Clips GTA',
-      heroSub: '1er : $75 • 2e : $50 • 3e : $25 + 1 Mois Medal Premium',
+      heroSub: 'Envoie un edit GTA (n\'importe quel GTA) ou le clip le plus drôle enregistré sur GTA 6 • 1er : $75 • 2e : $50 • 3e : $25 + 1 Mois Medal Premium',
+      heroFollow: 'Suis ces instructions pour participer !',
       heroMeta: 'Ouvert sur PC, PS5, Xbox et Mobile • Durée max : 1 minute 20 secondes',
       step1Label: 'ÉTAPE 1 • OBLIGATOIRE POUR PARTICIPER',
       step1Title: 'Inscris-toi sur Medal.tv via Notre Lien',
@@ -253,7 +258,8 @@
     zh: {
       switchBtn: 'Switch language to English',
       heroTitle: '$150 GTA 剪辑与精彩片段大赛',
-      heroSub: '第一名：$75 • 第二名：$50 • 第三名：$25 + 1个月 Medal Premium 会员',
+      heroSub: '提交任意 GTA 剪辑作品或你在 GTA 6 中录制的最搞笑片段 • 第一名：$75 • 第二名：$50 • 第三名：$25 + 1个月 Medal Premium',
+      heroFollow: '按照以下步骤即可参与！',
       heroMeta: '支持 PC、PS5、Xbox 与手机玩家 • 视频最长 1 分 20 秒',
       step1Label: '第 1 步 • 参与必备条件',
       step1Title: '通过我们的官方链接注册 Medal.tv',
