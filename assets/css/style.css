@@ -5476,25 +5476,51 @@ body.has-vch-gw-bar .site-header {
 .rn-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 0;
+  max-height: 440px;
+  overflow-y: auto;
+  padding-right: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+}
+
+.rn-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.rn-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.rn-list::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+}
+
+.rn-list::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.35);
 }
 
 .rn-card {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 18px 20px;
-  border-radius: 14px;
-  background: #161b22;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  gap: 6px;
+  padding: 15px 4px;
+  border-radius: 0;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   text-decoration: none;
   color: inherit;
-  transition: border-color 0.16s ease, background 0.16s ease;
+  transition: opacity 0.16s ease;
 }
 
-.rn-card:hover {
-  border-color: rgba(251, 191, 36, 0.45);
-  background: #1b212a;
+.rn-card:last-child {
+  border-bottom: none;
+}
+
+.rn-card:hover .rn-title {
+  color: #ff5ca1;
 }
 
 .rn-meta {
@@ -5574,9 +5600,13 @@ body.has-vch-gw-bar .site-header {
     margin: 6px auto 26px;
   }
 
+  .rn-list {
+    max-height: 380px;
+    padding-right: 6px;
+  }
+
   .rn-card {
-    padding: 15px 16px;
-    border-radius: 12px;
+    padding: 13px 2px;
   }
 
   .rn-title {
