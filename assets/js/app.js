@@ -502,10 +502,43 @@ document.addEventListener('DOMContentLoaded', () => {
     tag.textContent = JSON.stringify(schema);
   }
 
+  function renderRockstarCard(post) {
+    const rawLink = typeof post.source_url === 'string' ? post.source_url.trim() : '';
+    const href = /^https:\/\/(www\.rockstargames\.com|news\.google\.com)\//i.test(rawLink)
+      ? rawLink
+      : 'https://www.rockstargames.com/newswire';
+    const dateLabel = escapeHtml(post.time || 'Official Update');
+    const title = escapeHtml(post.title || 'Rockstar Games Newswire Update');
+    const summary = escapeHtml(post.text || 'Official announcement published on Rockstar Games Newswire.');
+    return `
+      <a class="rn-card" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">
+        <div class="rn-meta">
+          <span class="rn-source"><i class="fa-solid fa-star"></i> Rockstar Newswire</span>
+          <span>${dateLabel}</span>
+        </div>
+        <h2 class="rn-title">${title}</h2>
+        <p class="rn-desc">${summary}</p>
+        <span class="rn-cta">Read Official Article <i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+      </a>
+    `;
+  }
+
   function renderFeed() {
     renderTrendingFeed();
     injectDynamicPostsSchema(posts);
     if (!feedContainer) return;
+
+    if (feedContainer.dataset.mode === 'rockstar-only') {
+      const rockstarOnly = posts.filter(post =>
+        post.category === 'official' || String(post.id || '').startsWith('rockstar_')
+      );
+      if (rockstarOnly.length === 0) {
+        return;
+      }
+      feedContainer.innerHTML = rockstarOnly.map(post => renderRockstarCard(post)).join('');
+      return;
+    }
+
     const query = (searchInput?.value || '').toLowerCase().trim();
     let rockstarInAllCount = 0;
     const filtered = posts.filter(post => {

@@ -48,7 +48,7 @@
   </noscript>
   <link rel="preload" as="image" href="assets/brand/logo.webp" type="image/webp">
   <link rel="preload" as="fetch" href="/api/posts" crossorigin="use-credentials">
-  <link rel="stylesheet" href="assets/css/style.css?v=7.8">
+  <link rel="stylesheet" href="/assets/css/style.css?v=7.9">
   <link rel="canonical" href="https://vicecityhub.eu/">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
@@ -80,7 +80,6 @@
       <a href="/discords" class="left-rail-link"><i class="fa-brands fa-discord"></i><span>Discords</span></a>
       <a href="https://map.vicecityhub.eu" class="left-rail-link"><i class="fa-solid fa-map-location-dot"></i><span>Interactive Map</span></a>
     </nav>
-    <a href="/post" class="left-rail-post-btn"><i class="fa-solid fa-plus"></i><span>Post</span></a>
     <div class="left-rail-footer">
       <a href="/login" class="left-rail-auth-link"><i class="fa-regular fa-user"></i><span>Account / Log in</span></a>
     </div>
@@ -106,9 +105,6 @@
       <div class="nav-divider" aria-hidden="true"></div>
 
       <div class="header-nav-right">
-        <a href="/post" class="btn-post" aria-label="New Post">
-          <i class="fa-solid fa-plus"></i> New Post
-        </a>
         <a href="/login" class="nav-auth-link">Log in</a>
         <a href="/login?tab=signup" class="nav-auth-link">Sign in</a>
         <button class="mobile-menu-btn" id="mobile-menu-toggle" aria-label="Open Navigation">
@@ -118,157 +114,52 @@
     </div>
   </header>
 
-  <section class="hero-center-section" aria-label="Hero Search">
+  <section class="hero-center-section" aria-label="ViceCityHub Hero">
     <picture>
-      <source srcset="assets/brand/logo.webp" type="image/webp">
-      <img src="assets/brand/logo.webp" alt="ViceCityHub" class="hero-center-logo" width="175" height="80" fetchpriority="high">
+      <source srcset="/assets/brand/logo.webp" type="image/webp">
+      <img src="/assets/brand/logo.webp" alt="ViceCityHub" class="hero-center-logo" width="175" height="80" fetchpriority="high">
     </picture>
     <h1 class="hero-subtitle">Grand Theft Auto VI Community Hub &bull; Vice City &amp; Leonida Portal</h1>
 
-    <div class="hero-search-wrapper">
-      <div class="search-box">
-        <i class="fa-solid fa-magnifying-glass search-icon"></i>
-        <input type="text" id="search-input" class="search-input" placeholder="Search in the hub..." autocomplete="off">
-        <button class="search-submit-btn" id="search-btn">Search</button>
-      </div>
+    <div class="home-quick-grid" aria-label="Quick Links">
+      <a href="/giveaway" class="home-quick-card is-giveaway">
+        <i class="fa-solid fa-trophy"></i>
+        <span>$150 Giveaway</span>
+      </a>
+      <a href="/guesser" class="home-quick-card">
+        <i class="fa-solid fa-earth-americas"></i>
+        <span>GTA 6 Guesser</span>
+      </a>
+      <a href="https://map.vicecityhub.eu" class="home-quick-card">
+        <i class="fa-solid fa-map-location-dot"></i>
+        <span>Interactive Map</span>
+      </a>
+      <a href="/can-i-run-it" class="home-quick-card">
+        <i class="fa-solid fa-microchip"></i>
+        <span>FPS Test</span>
+      </a>
     </div>
   </section>
 
   <main class="site-main">
 
-    <div class="filter-bar" role="tablist" aria-label="Filter discussions by category">
-      <button class="filter-chip active" data-category="all" role="tab">
-        All
-      </button>
-      <button class="filter-chip" data-category="admin_feed" role="tab">
-        <i class="fa-solid fa-camera"></i> Feed
-      </button>
-      <button class="filter-chip" data-category="discussions" role="tab">
-        Discussions
-      </button>
-      <button class="filter-chip" data-category="leaks" role="tab">
-        Map
-      </button>
-      <button class="filter-chip" data-category="official" role="tab">
-        <i class="fa-solid fa-star"></i> Official Rockstar
-      </button>
-    </div>
-
-    <div class="content-grid">
-
-      <section class="feed-wrapper" aria-label="Community Feed">
-        <div class="feed-container" id="community-feed">
-          <article class="feed-card" data-post-id="init-1">
-            <div class="card-header">
-              <div class="avatar" style="background: linear-gradient(135deg, #ff2a85, #d81b60); color: #fff; font-weight: 700; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">V</div>
-              <div class="user-info">
-                <div class="user-row"><span class="author-name">ViceCityHub Staff</span> <span class="badge-pill verified">OFFICIAL</span></div>
-                <div class="meta-row">@vicecityhub &bull; Verified Community News</div>
-              </div>
-            </div>
-            <div class="card-body">
-              <span class="category-badge official" style="display: inline-block; margin-bottom: 6px;">Official News</span>
-              <h2 class="post-title" style="font-size: 1.15rem; font-weight: 700; color: #fff; margin-bottom: 8px;">Rockstar Games Confirms Leonida Map Scale &amp; Next-Gen Tech Details</h2>
-              <p class="post-text" style="color: var(--text-muted); font-size: 0.88rem; line-height: 1.55;">Grand Theft Auto VI evolves the open world with the state of Leonida, bringing Vice City, Vice Beach, Kelly County, and Grassrivers alive with volumetric atmospheric systems, dense civilian AI routines, and fully accessible interiors across commercial districts and neon coastal clubs.</p>
-            </div>
-            <div class="card-actions">
-              <div class="stats-group">
-                <span class="stat-btn"><i class="fa-solid fa-heart" style="color: var(--accent-pink);"></i> 42</span>
-                <span class="stat-btn"><i class="fa-solid fa-comment"></i> 18</span>
-              </div>
-            </div>
-          </article>
-
-          <article class="feed-card" data-post-id="init-2">
-            <div class="card-header">
-              <div class="avatar" style="background: linear-gradient(135deg, #00f0ff, #0284c7); color: #000; font-weight: 700; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">M</div>
-              <div class="user-info">
-                <div class="user-row"><span class="author-name">LeonidaExplorer</span> <span class="badge-pill verified">RESEARCH</span></div>
-                <div class="meta-row">@leonida_intel &bull; Cartography &amp; POIs</div>
-              </div>
-            </div>
-            <div class="card-body">
-              <span class="category-badge leaks" style="display: inline-block; margin-bottom: 6px;">Map &amp; Atlas</span>
-              <h2 class="post-title" style="font-size: 1.15rem; font-weight: 700; color: #fff; margin-bottom: 8px;">Full Interactive Leonida Map Coordinates &amp; Secret Underwater Reefs</h2>
-              <p class="post-text" style="color: var(--text-muted); font-size: 0.88rem; line-height: 1.55;">Check our full-screen interactive map atlas to pinpoint all 24+ POI categories, hidden smuggler landing strips in Grassrivers swamp, and submerged wreckage in the southern Leonida Keys with exact GPS grid coordinates.</p>
-            </div>
-            <div class="card-actions">
-              <div class="stats-group">
-                <span class="stat-btn"><i class="fa-solid fa-heart" style="color: var(--accent-pink);"></i> 38</span>
-                <span class="stat-btn"><i class="fa-solid fa-comment"></i> 14</span>
-              </div>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <aside class="sidebar-wrapper" aria-label="Sidebar">
-
-        <div class="widget-card">
-          <div class="widget-header">
-            <h2 class="widget-title">
-              <i class="fa-solid fa-fire" style="color: var(--accent-pink);"></i> Trending Feed
-            </h2>
+    <section class="rn-section" aria-label="Official Rockstar Games News">
+      <div class="rn-head">
+        <h2 class="rn-heading"><i class="fa-solid fa-star"></i> Official Rockstar News</h2>
+        <span class="rn-badge">Live Newswire</span>
+      </div>
+      <div class="rn-list" id="community-feed" data-mode="rockstar-only">
+        <a class="rn-card" href="https://www.rockstargames.com/newswire" target="_blank" rel="noopener noreferrer">
+          <div class="rn-meta">
+            <span class="rn-source"><i class="fa-solid fa-star"></i> Rockstar Newswire</span>
+            <span>Official Feed</span>
           </div>
-          <div id="trending-feed-list" class="trending-list">
-            <div class="trending-item">
-              <span class="trending-rank">#1</span>
-              <div class="trending-info">
-                <span class="trending-title">PS5 &amp; Xbox D-Pad Cheats Guide</span>
-                <small>61 Verified Sequences</small>
-              </div>
-            </div>
-            <div class="trending-item">
-              <span class="trending-rank">#2</span>
-              <div class="trending-info">
-                <span class="trending-title">Secret Grotti Cheetah Supercar</span>
-                <small>Vice Beach Underground Garage</small>
-              </div>
-            </div>
-            <div class="trending-item">
-              <span class="trending-rank">#3</span>
-              <div class="trending-info">
-                <span class="trending-title">GTA 6 Roleplay (RP) Discords</span>
-                <small>60+ Countries Directory</small>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="widget-card">
-          <div class="widget-header">
-            <h2 class="widget-title">
-              <i class="fa-brands fa-discord" style="color: var(--color-discord);"></i> GTA VI Discords
-            </h2>
-          </div>
-          <p style="font-size: 0.82rem; color: var(--text-muted); line-height: 1.45; margin-bottom: 12px;">
-            Join dedicated communities for Roleplay, Heists, and share your GTA VI Discord server.
-          </p>
-          <div style="display: flex; flex-direction: column; gap: 8px;">
-            <a href="https://discord.gg/Dtgqh9EC7F" target="_blank" rel="noopener noreferrer nofollow" class="btn-discord" style="width: 100%; justify-content: center;">
-              <i class="fa-brands fa-discord"></i> Join Official Discord
-            </a>
-            <a href="/discords" class="btn-secondary" style="width: 100%; justify-content: center; font-size: 0.82rem;">
-              Explore Server Directory
-            </a>
-            <a href="/submit-discord" class="btn-secondary" style="width: 100%; justify-content: center; font-size: 0.82rem;">
-              <i class="fa-solid fa-plus"></i> Share Your Server
-            </a>
-          </div>
-        </div>
-
-        <div class="adsense-slot adsense-sidebar" role="region" aria-label="Sponsored Space">
-          <ins class="adsbygoogle"
-               style="display:block"
-               data-ad-client="ca-pub-3729233023466811"
-               data-ad-slot="9620626026"
-               data-ad-format="auto"
-               data-full-width-responsive="true"></ins>
-        </div>
-
-      </aside>
-
-    </div>
+          <h2 class="rn-title">Grand Theft Auto VI &amp; Rockstar Games Official Newswire</h2>
+          <p class="rn-desc">Loading the latest official announcements and updates directly from Rockstar Games Newswire...</p>
+          <span class="rn-cta">Read Official Article <i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+        </a>
+      </div>
+    </section>
 
     <section class="site-tools-strip" aria-label="Other Tools and Features">
       <div class="tools-strip-header">
@@ -485,6 +376,6 @@
     </div>
   </footer>
 
-  <script src="assets/js/app.js?v=6.8" defer></script>
+  <script src="/assets/js/app.js?v=6.9" defer></script>
 </body>
 </html>
