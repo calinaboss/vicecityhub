@@ -47,7 +47,8 @@ export async function onRequest(context) {
   }
 
   const secFetchSite = request.headers.get('Sec-Fetch-Site') || '';
-  if (['POST', 'PUT', 'DELETE', 'PATCH'].includes(request.method)) {
+  const isDiscordWebhook = reqUrl.pathname === '/api/discord-bot';
+  if (!isDiscordWebhook && ['POST', 'PUT', 'DELETE', 'PATCH'].includes(request.method)) {
     if ((origin && !isAllowedOrigin) || (secFetchSite === 'cross-site' && !isAllowedOrigin)) {
       return new Response(JSON.stringify({ error: 'Forbidden cross-origin request' }), {
         status: 403,
