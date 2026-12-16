@@ -251,8 +251,8 @@
       const medalUrl = (document.getElementById('gw-medal-url')?.value || '').trim();
       const hp = (document.getElementById('gw-hp-field')?.value || '').trim();
 
-      if (!selectedFile && !medalUrl) {
-        setStatus('Please upload an MP4 video OR paste your Medal.tv clip link.', '#fca5a5');
+      if (!medalUrl || !/^https:\/\/(www\.)?medal\.tv\/.+/i.test(medalUrl)) {
+        setStatus('You must import/post your edit or clip on Medal.tv first and paste your https://medal.tv/... link.', '#fca5a5');
         return;
       }
 

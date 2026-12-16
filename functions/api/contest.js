@@ -119,11 +119,8 @@ export async function onRequest(context) {
     if (contactInfo.length < 3) {
       return jsonResponse({ error: 'Please provide a contact method (Email, Discord, or Phone).' }, 400);
     }
-    if (!medalUrl && !videoUrl) {
-      return jsonResponse({ error: 'Please upload an MP4 video or paste a valid Medal.tv clip link.' }, 400);
-    }
-    if (medalUrl && !isValidMedalUrl(medalUrl)) {
-      return jsonResponse({ error: 'Invalid Medal link. Must start with https://medal.tv/...' }, 400);
+    if (!medalUrl || !isValidMedalUrl(medalUrl)) {
+      return jsonResponse({ error: 'You must import/post your edit or clip on Medal.tv and paste a valid https://medal.tv/... link.' }, 400);
     }
     if (videoUrl && !isValidLocalMediaUrl(videoUrl)) {
       return jsonResponse({ error: 'Invalid uploaded video reference.' }, 400);

@@ -172,9 +172,9 @@
 
       <section class="gw-section gw-section-center" aria-labelledby="gw-step1-title">
         <span class="gw-step-label" data-i18n="step1Label">STEP 1 &bull; REQUIRED TO QUALIFY</span>
-        <h2 class="gw-section-title" id="gw-step1-title" data-i18n="step1Title">Sign Up on Medal.tv Through Our Link</h2>
+        <h2 class="gw-section-title" id="gw-step1-title" data-i18n="step1Title">Sign Up on Medal &amp; Import Your Edit / Clip</h2>
         <p class="gw-section-desc" data-i18n="step1Desc">
-          You must sign up, create an account, or download the Medal app through our official link below so Medal.tv can verify your entry for the $150 prize pool.
+          You must sign up or download the Medal app through our official link below, then import or post your GTA edit or clip on Medal.tv to get your Medal link and qualify for the $150 prize pool.
         </p>
         <div class="gw-visual-wrap">
           <img src="/assets/brand/medal/medal-app-home.webp" alt="Medal.tv clipping app preview for ViceCityHub $150 Giveaway" class="gw-visual-img" width="960" height="540">
@@ -192,9 +192,9 @@
 
       <section class="gw-section gw-section-center" aria-labelledby="gw-step2-title">
         <span class="gw-step-label" data-i18n="step2Label">STEP 2 &bull; SUBMIT YOUR ENTRY</span>
-        <h2 class="gw-section-title" id="gw-step2-title" data-i18n="step2Title">Upload Original MP4 or Medal Link</h2>
+        <h2 class="gw-section-title" id="gw-step2-title" data-i18n="step2Title">Paste Your Medal.tv Clip Link (Required)</h2>
         <p class="gw-section-desc" data-i18n="step2Desc">
-          Upload your original MP4 with zero quality loss (max 45 MB, max 1:20) or paste your Medal link below. You can also DM your clip to @t1ron on Discord.
+          After importing and posting your edit or clip on Medal.tv (max 1:20), paste your Medal link below. You can also optionally upload the original MP4 backup or DM your Medal link to @t1ron on Discord.
         </p>
 
         <div class="gw-form-container">
@@ -247,7 +247,12 @@
               </div>
 
               <div class="gw-field">
-                <label data-i18n="lblUpload">Upload MP4 Video (Original Quality, Zero Compression)</label>
+                <label for="gw-medal-url" data-i18n="lblMedalLink">Medal.tv Clip / Edit Link (Required)</label>
+                <input type="url" id="gw-medal-url" class="gw-input" placeholder="https://medal.tv/games/..." maxlength="300" required>
+              </div>
+
+              <div class="gw-field">
+                <label data-i18n="lblUpload">Upload Original MP4 Backup (Optional, Zero Compression)</label>
                 <div class="gw-upload-area">
                   <input type="file" id="gw-video-file" accept="video/mp4" style="display: none;">
                   <label for="gw-video-file" class="gw-btn-ghost" style="display: inline-flex; cursor: pointer;">
@@ -260,11 +265,6 @@
                   </div>
                   <video id="gw-preview-video" class="gw-preview-video" controls></video>
                 </div>
-              </div>
-
-              <div class="gw-field">
-                <label for="gw-medal-url" data-i18n="lblMedalLink">Medal.tv Clip Link (Optional if MP4 uploaded)</label>
-                <input type="url" id="gw-medal-url" class="gw-input" placeholder="https://medal.tv/games/..." maxlength="300">
               </div>
 
               <button type="submit" id="gw-submit-btn" class="gw-btn-primary" style="width: 100%;">
@@ -281,8 +281,8 @@
         <h2 class="gw-section-title" id="gw-rules-title" data-i18n="rulesTitle">How Winners Are Verified</h2>
         <div class="gw-rules-grid">
           <div class="gw-rule-item">
-            <h3 data-i18n="r1Title">Mandatory Medal.tv Sign Up</h3>
-            <p data-i18n="r1Desc">You must sign up on Medal.tv through https://ref.medal.tv/vice-city-hub. Medal.tv verifies all winning usernames before sending prizes.</p>
+            <h3 data-i18n="r1Title">Mandatory Medal.tv Sign Up &amp; Clip Import</h3>
+            <p data-i18n="r1Desc">You must sign up on Medal.tv through https://ref.medal.tv/vice-city-hub and import/post your edit or clip on Medal.tv. Medal.tv verifies all winning accounts before sending prizes.</p>
           </div>
           <div class="gw-rule-item">
             <h3 data-i18n="r2Title">Eligible GTA Edits &amp; Clips</h3>
@@ -378,7 +378,7 @@
       <div class="gw-confirm-list">
         <div class="gw-confirm-item">
           <i class="fa-solid fa-circle-check"></i>
-          <div><span data-i18n="cf1">Did you sign up, create your account, or download Medal through our official link (ref.medal.tv/vice-city-hub)?</span></div>
+          <div><span data-i18n="cf1">Did you sign up through our official link (ref.medal.tv/vice-city-hub) AND import/post your edit or clip on Medal.tv?</span></div>
         </div>
         <div class="gw-confirm-item">
           <i class="fa-solid fa-circle-check"></i>
@@ -397,7 +397,7 @@
   </div>
 
   <script src="/assets/js/app.js?v=6.8" defer></script>
-  <script src="/assets/js/giveaway-i18n.js?v=1.1" defer></script>
-  <script src="/assets/js/giveaway.js?v=1.2" defer></script>
+  <script src="/assets/js/giveaway-i18n.js?v=1.2" defer></script>
+  <script src="/assets/js/giveaway.js?v=1.3" defer></script>
 </body>
 </html>
