@@ -530,7 +530,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (feedContainer.dataset.mode === 'rockstar-only') {
       const rockstarOnly = posts.filter(post =>
-        post.category === 'official' || String(post.id || '').startsWith('rockstar_')
+        String(post.id || '').startsWith('rockstar_')
       );
       if (rockstarOnly.length === 0) {
         return;
