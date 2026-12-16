@@ -194,7 +194,7 @@ document.addEventListener('DOMContentLoaded', () => {
       doubleClickZoom: false
     });
 
-    L.tileLayer('https://fbritoferreira.github.io/gta6/tiles/night/{z}/{z},{y},{x}.webp', {
+    L.tileLayer('https://gta6.fbritoferreira.com/tiles/night/{z}/{z},{y},{x}.webp', {
       tileSize: 256,
       minZoom: -1,
       minNativeZoom: 0,
