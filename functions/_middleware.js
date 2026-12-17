@@ -97,13 +97,20 @@ export async function onRequest(context) {
     }
   }
 
-  const response = (reqUrl.pathname === '/sitemap.xml')
-    ? await serveDynamicSitemap(context)
-    : await context.next();
+  const isDiscordActivityRoot = (reqUrl.pathname === '/' || reqUrl.pathname === '/index.html') && reqUrl.searchParams.has('frame_id');
+  const isDiscordActivity = isDiscordActivityRoot || normPath === '/discord-activity' || normPath === '/discord-activity.html';
+
+  let response;
+  if (reqUrl.pathname === '/sitemap.xml') {
+    response = await serveDynamicSitemap(context);
+  } else if (isDiscordActivityRoot && context.env && context.env.ASSETS) {
+    response = await context.env.ASSETS.fetch(new Request(new URL('/discord-activity.html', reqUrl.origin), request));
+  } else {
+    response = await context.next();
+  }
   const newHeaders = new Headers(response.headers);
 
   const isEmbeddableWidget = reqUrl.pathname === '/can-i-run-it.html' && reqUrl.searchParams.get('embed') === '1';
-  const isDiscordActivity = normPath === '/discord-activity' || normPath === '/discord-activity.html';
 
   newHeaders.set('X-Content-Type-Options', 'nosniff');
   newHeaders.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
