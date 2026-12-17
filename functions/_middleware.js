@@ -103,10 +103,11 @@ export async function onRequest(context) {
   const newHeaders = new Headers(response.headers);
 
   const isEmbeddableWidget = reqUrl.pathname === '/can-i-run-it.html' && reqUrl.searchParams.get('embed') === '1';
+  const isDiscordActivity = normPath === '/discord-activity' || normPath === '/discord-activity.html';
 
   newHeaders.set('X-Content-Type-Options', 'nosniff');
   newHeaders.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
-  if (!isEmbeddableWidget) {
+  if (!isEmbeddableWidget && !isDiscordActivity) {
     newHeaders.set('X-Frame-Options', 'SAMEORIGIN');
   } else {
     newHeaders.delete('X-Frame-Options');
@@ -118,9 +119,15 @@ export async function onRequest(context) {
   newHeaders.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   newHeaders.set('Permissions-Policy', STRICT_PERMISSIONS);
   if (!reqUrl.pathname.startsWith('/api/media')) {
-    const cspValue = isEmbeddableWidget
-      ? STRICT_CSP.replace("frame-ancestors 'self';", "frame-ancestors https:;")
-      : STRICT_CSP;
+    let cspValue = STRICT_CSP;
+    if (isEmbeddableWidget) {
+      cspValue = STRICT_CSP.replace("frame-ancestors 'self';", "frame-ancestors https:;");
+    } else if (isDiscordActivity) {
+      cspValue = STRICT_CSP.replace(
+        "frame-ancestors 'self';",
+        "frame-ancestors 'self' https://discord.com https://*.discord.com https://*.discordsays.com;"
+      );
+    }
     newHeaders.set('Content-Security-Policy', cspValue);
   }
 

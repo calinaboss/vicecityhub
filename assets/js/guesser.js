@@ -403,7 +403,7 @@ document.addEventListener('DOMContentLoaded', () => {
       doubleClickZoom: false
     });
 
-    L.tileLayer('https://gta6.fbritoferreira.com/tiles/night/{z}/{z},{y},{x}.webp', {
+    L.tileLayer(window.VCH_DISCORD_ACTIVITY ? '/api/map-tile?p=night/{z}/{z},{y},{x}.webp' : 'https://gta6.fbritoferreira.com/tiles/night/{z}/{z},{y},{x}.webp', {
       tileSize: 256,
       minZoom: -1,
       minNativeZoom: 0,
@@ -2206,7 +2206,7 @@ document.addEventListener('DOMContentLoaded', () => {
         maxBounds: bounds,
         maxBoundsViscosity: 1.0
       });
-      L.tileLayer('https://gta6.fbritoferreira.com/tiles/night/{z}/{z},{y},{x}.webp', {
+      L.tileLayer(window.VCH_DISCORD_ACTIVITY ? '/api/map-tile?p=night/{z}/{z},{y},{x}.webp' : 'https://gta6.fbritoferreira.com/tiles/night/{z}/{z},{y},{x}.webp', {
         tileSize: 256,
         minZoom: -1,
         minNativeZoom: 0,

@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en" data-discord-app-id="1582857713245880551">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>VIGuesser - GTA 6 360° Activity</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0d1117">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/brand/favicon-192x192.png">
+  <link rel="stylesheet" href="/assets/css/style.css?v=8.0">
+  <link rel="stylesheet" href="/interactive-map/leaflet/leaflet.css">
+  <link rel="stylesheet" href="/assets/css/guesser.css?v=4.6">
+  <style>
+    html, body {
+      background: #0d1117;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+    body.discord-activity-mode {
+      padding-top: 0 !important;
+      padding-left: 0 !important;
+    }
+    body.discord-activity-mode .site-main {
+      padding-top: 12px !important;
+      max-width: 100%;
+    }
+    .vch-gw-ticker,
+    .vch-gw-modal-backdrop,
+    .geo-giveaway-callout {
+      display: none !important;
+    }
+  </style>
+  <script src="/assets/js/discord-activity.js?v=1.0"></script>
+</head>
+<body class="discord-activity-mode">
+  <main class="site-main">
+    <section class="geo-landing" id="geo-landing">
+      <div class="geo-landing-inner">
+        <div class="geo-landing-copy">
+          <div style="display:inline-flex;align-items:center;gap:8px;margin:0 0 10px;color:#4ade80;font-size:1.02rem;font-weight:800;letter-spacing:-0.01em;text-shadow:0 0 16px rgba(74,222,128,0.35);">Over 60,000 people played!</div>
+          <h1>GTA 6 GUESSER</h1>
+          <div class="geo-landing-subtitle">Explore Leonida in 360&deg;</div>
+          <p>Play the free GTA 6 360&deg; map guessing game. Look around real Leonida streets, drop your pin on the map, and score up to 10,000 points per round.</p>
+          <div class="geo-landing-cta-row">
+            <button type="button" class="geo-btn-play-hero" id="geo-btn-daily">
+              <i class="fa-solid fa-play"></i> Play Now! (Daily)
+            </button>
+            <button type="button" class="geo-btn-ghost-hero" id="geo-btn-endless">
+              <i class="fa-solid fa-infinity"></i> Endless Mode
+            </button>
+          </div>
+          <div class="geo-coming-soon-row">
+            <button type="button" class="geo-btn-mp-hero" id="geo-btn-multiplayer">
+              <i class="fa-solid fa-users"></i> Multiplayer Party (Create / Join)
+            </button>
+          </div>
+          <div class="geo-landing-links">
+            <a href="/guesser-submit">Submit a 360&deg; Clip</a>
+            <a href="/guesser-rules">How Leaderboard &amp; Contributors Work</a>
+          </div>
+        </div>
+
+        <div class="geo-auth-box" id="geo-auth-box">
+          <h2>Join the Leaderboard</h2>
+          <p>Sign up or sign in to save your Daily scores and link your public ViceCityHub profile.</p>
+          <div class="geo-auth-stack">
+            <a href="/login?tab=signup" class="geo-auth-btn-primary">
+              <i class="fa-solid fa-user-plus"></i> Sign Up Free
+            </a>
+            <a href="/login" class="geo-auth-btn-secondary">
+              <i class="fa-solid fa-right-to-bracket"></i> Sign In
+            </a>
+          </div>
+          <div class="geo-auth-note">Playing as Guest is unranked. Account required for leaderboard.</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="geo-shell" id="geo-game-shell" style="display: none;">
+      <section class="geo-end-screen" id="geo-summary-card">
+        <div class="geo-end-box">
+          <div style="font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.12em; color: #ff5ca1; font-weight: 800;" id="geo-summary-label">Game Complete</div>
+          <div class="geo-summary-score" id="geo-summary-score">0 <span>/ 50,000</span></div>
+          <div class="geo-summary-meta-line" id="geo-summary-meta-line">Time: 00:00</div>
+          <div class="geo-summary-breakdown" id="geo-summary-breakdown"></div>
+          <p id="geo-summary-auth-note" style="color: var(--text-muted); font-size: 0.9rem; margin: 10px 0 22px;"></p>
+          <div class="geo-summary-actions">
+            <button type="button" class="geo-btn-play-hero" id="geo-play-again" style="height:46px;font-size:0.94rem;padding:0 24px;">
+              Play Again
+            </button>
+            <button type="button" class="geo-btn-ghost-hero" id="geo-share-x" style="height:46px;font-size:0.9rem;padding:0 20px;">
+              <i class="fa-brands fa-x-twitter"></i> Share on X
+            </button>
+            <button type="button" class="geo-btn-ghost-hero" id="geo-share-copy" style="height:46px;font-size:0.9rem;padding:0 20px;">
+              Copy Score
+            </button>
+            <button type="button" class="geo-btn-ghost-hero" id="geo-open-feedback" style="height:46px;font-size:0.9rem;padding:0 20px;">
+              <i class="fa-solid fa-star" style="color:#fbbf24;"></i> Rate Game
+            </button>
+            <button type="button" class="geo-btn-ghost-hero" id="geo-back-menu" style="height:46px;font-size:0.9rem;padding:0 20px;">
+              Back to Menu
+            </button>
+          </div>
+        </div>
+
+        <div class="geo-sponsor-grid">
+          <a href="/giveaway" class="geo-sponsor-square" style="text-decoration:none;border-color:rgba(74,222,128,0.4);">
+            <span class="geo-sponsor-tag" style="color:#4ade80;">$150 Prize Pool &bull; Medal.tv</span>
+            <strong>$150 GTA Clip Contest</strong>
+            <span>Submit your best GTA edit or clip + win $150 &amp; 1 Month Medal Premium.</span>
+            <span class="geo-sponsor-cta" style="color:#4ade80;">Enter Giveaway &rarr;</span>
+          </a>
+          <button type="button" class="geo-sponsor-square" data-open-sponsor="true">
+            <span class="geo-sponsor-tag">Partner Spot</span>
+            <strong>This Can Be Your Business's Ad!</strong>
+            <span>Promote your brand, shop, gaming gear, app or Discord community.</span>
+            <span class="geo-sponsor-cta">Get Featured &rarr;</span>
+          </button>
+        </div>
+      </section>
+
+      <div class="geo-intro-overlay" id="geo-intro-overlay" aria-live="polite">
+        <div class="geo-intro-inner">
+          <div class="geo-intro-kicker" id="geo-intro-kicker">ENDLESS MODE</div>
+          <div class="geo-intro-title" id="geo-intro-title">Guess all the locations you want!</div>
+          <div class="geo-intro-count" id="geo-intro-count">3</div>
+        </div>
+      </div>
+
+      <div class="geo-out-overlay" id="geo-out-overlay" aria-live="polite">
+        <div class="geo-out-box">
+          <div class="geo-out-kicker">ENDLESS MODE COMPLETE</div>
+          <h2>Sorry, we ran out of levels :(</h2>
+          <p>You explored every 360&deg; Leonida spot currently live in GTA 6 Guesser.</p>
+          <div class="geo-out-actions">
+            <a href="/guesser-submit" class="geo-btn-play-hero" style="height:48px;font-size:0.95rem;padding:0 26px;text-decoration:none;">
+              Click here to contribute more places
+            </a>
+            <button type="button" class="geo-btn-ghost-hero" id="geo-out-continue" style="height:48px;font-size:0.92rem;padding:0 22px;">
+              View Final Score (5s)
+            </button>
+          </div>
+          <a href="/guesser-rules" class="geo-out-rules-link">How contributing &amp; Top Contributors work &rarr;</a>
+        </div>
+      </div>
+
+      <section class="geo-fullscreen-stage" id="geo-arena">
+        <div class="geo-hud-stack">
+          <div class="geo-hud-floating" aria-label="Game Status">
+            <div class="geo-hud-chip"><span>Round</span><strong id="geo-hud-round">1 / 5</strong></div>
+            <div class="geo-hud-chip"><span>Score</span><strong id="geo-hud-score">0</strong></div>
+            <button type="button" class="geo-hud-skip-btn" id="geo-skip-round">Skip</button>
+            <button type="button" class="geo-hud-end-btn" id="geo-end-game">End Game</button>
+          </div>
+          <div class="geo-timer-pill" id="geo-timer-pill" aria-label="Round Time Remaining">
+            <i class="fa-regular fa-clock"></i>
+            <strong id="geo-hud-timer">03:00</strong>
+          </div>
+        </div>
+
+        <div class="geo-round-flash" id="geo-round-flash" aria-live="polite">
+          <div class="geo-round-flash-pts" id="geo-round-flash-pts">+0</div>
+          <div class="geo-round-flash-dist" id="geo-round-flash-dist"></div>
+        </div>
+
+        <div id="geo-video-wrap" class="geo-video-wrap" style="display:none;">
+          <video id="geo-video-360" class="geo-video-360" muted playsinline webkit-playsinline="true" disablepictureinpicture preload="none"></video>
+          <div id="geo-stage-loader" class="geo-stage-loader" aria-hidden="true">
+            <div class="geo-stage-spinner"></div>
+          </div>
+        </div>
+        <div id="geo-pano-viewer" class="geo-pano-viewer"></div>
+        <img id="geo-single-img" class="geo-single-img" src="" alt="GTA 6 Location" style="display:none;">
+
+        <div class="geo-view-zoom-ctrl" aria-label="Camera Zoom Controls">
+          <button type="button" class="geo-view-zoom-btn" id="geo-view-zoom-in" title="Zoom In View" aria-label="Zoom In View"><i class="fa-solid fa-plus"></i></button>
+          <button type="button" class="geo-view-zoom-btn" id="geo-view-zoom-out" title="Zoom Out View" aria-label="Zoom Out View"><i class="fa-solid fa-minus"></i></button>
+        </div>
+
+        <div class="geo-bottom-left-bar">
+          <div class="geo-pill-row">
+            <a id="geo-photo-credit" class="geo-pill" href="/profile?u=vicecityhub">
+              <i class="fa-solid fa-camera"></i> @vicecityhub
+            </a>
+            <a href="/guesser-rules" target="_blank" rel="noopener" class="geo-pill">
+              Want to contribute clips?
+            </a>
+            <a href="/giveaway" class="geo-sponsor-pill" style="text-decoration:none;border-color:rgba(74,222,128,0.45);">
+              <span style="color:#4ade80;">$150 Contest</span> &bull; GTA Clip Contest Prize Pool &rarr;
+            </a>
+          </div>
+        </div>
+
+        <button type="button" class="geo-mobile-map-fab" id="geo-mobile-map-btn" aria-label="Open Leonida Map">
+          <i class="fa-solid fa-map-location-dot"></i> Map
+        </button>
+
+        <div class="geo-minimap-dock" id="geo-minimap-dock">
+          <div class="geo-map-float-tools">
+            <button type="button" class="geo-btn-back-photo" id="geo-back-to-photo"><i class="fa-solid fa-xmark"></i> Close</button>
+            <div class="geo-map-controls">
+              <button type="button" class="geo-map-ctrl-btn" id="geo-map-pin-size" title="Pin Map Size" aria-label="Pin Map Size"><i class="fa-solid fa-thumbtack"></i></button>
+              <button type="button" class="geo-map-ctrl-btn" id="geo-map-fullscreen" title="Fullscreen Map" aria-label="Fullscreen Map"><i class="fa-solid fa-expand"></i></button>
+              <button type="button" class="geo-map-ctrl-btn" id="geo-zoom-in" aria-label="Zoom In"><i class="fa-solid fa-plus"></i></button>
+              <button type="button" class="geo-map-ctrl-btn" id="geo-zoom-out" aria-label="Zoom Out"><i class="fa-solid fa-minus"></i></button>
+              <button type="button" class="geo-map-ctrl-btn" id="geo-zoom-reset" aria-label="Reset Zoom"><i class="fa-solid fa-arrows-rotate"></i></button>
+            </div>
+          </div>
+
+          <div class="geo-map-viewport" id="geo-map-viewport">
+            <div id="geo-leaflet-map" class="geo-leaflet-map"></div>
+          </div>
+
+          <div class="geo-map-actions">
+            <div class="geo-round-result" id="geo-round-result">
+              <div class="geo-result-top">
+                <span id="geo-result-meta"></span>
+                <span class="geo-result-score" id="geo-result-score">+0 pts</span>
+              </div>
+            </div>
+            <button type="button" class="geo-btn-guess" id="geo-btn-guess" disabled>
+              <i class="fa-solid fa-location-dot"></i> Place Pin on Map
+            </button>
+            <a href="/giveaway" class="geo-map-sponsor-bar" style="text-decoration:none;">
+              <span style="color:#4ade80;">$150</span> GTA Clip Contest Prize Pool (Medal.tv) &rarr;
+            </a>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="geo-leaderboard-section" aria-label="Global Leaderboard">
+      <div class="geo-lb-header">
+        <h2><i class="fa-solid fa-ranking-star" style="color: #fbbf24;"></i> Global Leaderboard</h2>
+        <p class="geo-lb-sub">Signed-in players only. <a href="/guesser-rules" style="color:#c9d1d9;text-decoration:underline;">How scoring &amp; contributors work</a></p>
+        <div class="geo-mode-tabs">
+          <button type="button" class="geo-mode-btn active" data-lb-tab="daily">Today's Daily</button>
+          <button type="button" class="geo-mode-btn" data-lb-tab="endless">Endless Best</button>
+          <button type="button" class="geo-mode-btn" data-lb-tab="alltime">All-Time Total</button>
+          <button type="button" class="geo-mode-btn" data-lb-tab="contributors">Top Contributors</button>
+        </div>
+      </div>
+      <div id="geo-contrib-callout" class="geo-contrib-callout" style="display: none;">
+        <span>Want to contribute 360&deg; clips and earn +1 rank per approved spot?</span>
+        <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;">
+          <a href="/guesser-submit">Submit a 360&deg; Clip &rarr;</a>
+          <a href="/guesser-rules" style="color:#94a3b8;">5-step guide</a>
+        </div>
+      </div>
+      <div id="geo-lb-my-rank" class="geo-lb-my-rank" style="display: none;"></div>
+      <div class="geo-lb-scroll-wrap">
+        <table class="geo-lb-table">
+          <thead id="geo-lb-head"></thead>
+          <tbody id="geo-lb-body">
+            <tr><td colspan="4" style="text-align:center;color:#8b949e;padding:18px;">Loading leaderboard...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="geo-sponsor-grid" style="margin-top: 28px;">
+        <button type="button" class="geo-sponsor-square" data-open-sponsor="true">
+          <span class="geo-sponsor-tag">Ad Slot</span>
+          <strong>This Can Be Your Business's Ad!</strong>
+          <span>Put your brand in front of high-intent GTA 6 players every day.</span>
+          <span class="geo-sponsor-cta">Advertise Here &rarr;</span>
+        </button>
+        <button type="button" class="geo-sponsor-square" data-open-sponsor="true">
+          <span class="geo-sponsor-tag">Partner Spot</span>
+          <strong>This Can Be Your Business's Ad!</strong>
+          <span>Ideal for gaming brands, hardware shops, apps, VPNs and creators.</span>
+          <span class="geo-sponsor-cta">Get Featured &rarr;</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="geo-seo-section" aria-label="About GTA 6 Guesser">
+      <div class="geo-seo-header">
+        <h2>What Is GTA 6 Guesser?</h2>
+        <p>
+          <strong>GTA 6 Guesser</strong> is a free, browser-based 360-degree GeoGuessr-style map exploration game built for Grand Theft Auto VI players on ViceCityHub. Every round drops you directly into an authentic 1080p in-game street view somewhere across the state of Leonida. Spin the camera smoothly in 360 degrees, zoom in on road signs, skylines, billboards, coastlines, or landmarks, and drop your pin as close as possible on the HD dark Leonida map with progressive county, city, and district labels.
+        </p>
+      </div>
+
+      <div style="overflow-x:auto;margin:0 0 24px;border:1px solid rgba(255,255,255,0.1);border-radius:12px;background:rgba(13,17,23,0.75);">
+        <table style="width:100%;border-collapse:collapse;font-size:0.86rem;color:#c9d1d9;text-align:left;">
+          <thead>
+            <tr style="border-bottom:1px solid rgba(255,255,255,0.12);color:#ffffff;">
+              <th style="padding:11px 14px;">Feature</th>
+              <th style="padding:11px 14px;">Details</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+              <td style="padding:10px 14px;font-weight:700;color:#ffffff;">Game Modes</td>
+              <td style="padding:10px 14px;">Daily Challenge (5 rounds, 50,000 max pts), Endless Mode (unlimited rounds), and Live Multiplayer Party Lobbies (5 or 10 rounds, 30s/60s timer)</td>
+            </tr>
+            <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+              <td style="padding:10px 14px;font-weight:700;color:#ffffff;">Global Leaderboards</td>
+              <td style="padding:10px 14px;">Today's Daily, Endless Best, All-Time Total Points, and Top Contributors</td>
+            </tr>
+            <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+              <td style="padding:10px 14px;font-weight:700;color:#ffffff;">Map &amp; Regions</td>
+              <td style="padding:10px 14px;">HD Dark Leonida Map covering Vice City, Vice Beach, Port Gellhorn, Ambrosia, Grassrivers, and Leonida Keys</td>
+            </tr>
+            <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+              <td style="padding:10px 14px;font-weight:700;color:#ffffff;">View Quality</td>
+              <td style="padding:10px 14px;">38+ curated 1080p 360-degree Photo Mode locations with zoom controls (+ / -)</td>
+            </tr>
+            <tr>
+              <td style="padding:10px 14px;font-weight:700;color:#ffffff;">Price &amp; Platform</td>
+              <td style="padding:10px 14px;">100% Free in any PC or mobile web browser (no download required)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="geo-seo-grid">
+        <article class="geo-seo-card">
+          <h3><i class="fa-solid fa-bullseye"></i> How Scoring &amp; Accuracy Work</h3>
+          <p>
+            Every round awards up to <strong>10,000 points</strong> based on how close your guessed pin is to the actual coordinates in Leonida. A pinpoint guess earns the full 10,000 points, while distant guesses scale smoothly down to a minimum of +1 point so every round counts. In the 5-round Daily Challenge, the maximum possible score is <strong>50,000 points</strong>, tracked alongside your live completion timer.
+          </p>
+        </article>
+
+        <article class="geo-seo-card">
+          <h3><i class="fa-solid fa-trophy"></i> Daily Challenge, Endless &amp; Multiplayer</h3>
+          <p>
+            Compete globally in the <strong>Daily Challenge</strong>, where every player around the world receives the exact same 5 Leonida locations each UTC day and locks their first run onto the official Daily Leaderboard. Prefer nonstop practice? Jump into <strong>Endless Mode</strong> with smart non-repeating spot tracking across sessions. Want to play with friends? Create a free <strong>Multiplayer Party Lobby</strong> (5 or 10 rounds, 30s or 60s timer), share your invite link, and watch the live animated scoreboard swap ranks after every round.
+          </p>
+        </article>
+
+        <article class="geo-seo-card">
+          <h3><i class="fa-solid fa-map-location-dot"></i> Explore Every Region of Leonida</h3>
+          <p>
+            From the neon beachfronts of <strong>Vice Beach</strong> and downtown <strong>Vice City</strong> highways to the bridges of the <strong>Leonida Keys</strong>, the wetlands of the <strong>Grassrivers</strong>, industrial corridors in <strong>Port Gellhorn</strong>, <strong>Ambrosia</strong>, and the northern ridges of <strong>Mount Kalaga</strong>, every 360-degree spot tests your real map knowledge of GTA VI without relying on HUD markers or minimap icons.
+          </p>
+        </article>
+
+        <article class="geo-seo-card">
+          <h3><i class="fa-solid fa-video"></i> Community 360&deg; Clips &amp; Top Contributors</h3>
+          <p>
+            GTA 6 Guesser grows every day thanks to signed-in ViceCityHub community members. Record a clean 5-7 second 360-degree Photo Mode clip with the HUD hidden, attach a screenshot of the in-game pause map showing the exact location, and upload both on our <a href="/guesser-submit">Submit a 360&deg; Clip</a> page. Every approved spot credits your profile on-screen and adds <strong>+1 point</strong> to the Top Contributors Leaderboard.
+          </p>
+        </article>
+      </div>
+
+      <div class="geo-seo-faq">
+        <h3>Frequently Asked Questions</h3>
+        <div class="geo-faq-list">
+          <div class="geo-faq-item">
+            <h4>Is GTA 6 Guesser free to play on PC and mobile?</h4>
+            <p>Yes. GTA 6 Guesser runs directly in any modern desktop or mobile browser with zero downloads. Desktop players get hover-to-expand minimap controls and keyboard rotation, while mobile players get touch-friendly 360-degree panning and a dedicated Map toggle.</p>
+          </div>
+          <div class="geo-faq-item">
+            <h4>Do I need an account to appear on the Global Leaderboard?</h4>
+            <p>You can play as a Guest anytime, but a free ViceCityHub account is required to save Daily Challenge runs to Today's Daily and All-Time Best leaderboards, link your public gamer profile, or submit 360-degree locations.</p>
+          </div>
+          <div class="geo-faq-item">
+            <h4>How does GTA 6 Guesser connect with other ViceCityHub tools?</h4>
+            <p>You can study landmarks anytime on our <a href="https://map.vicecityhub.eu" target="_blank" rel="noopener noreferrer">Interactive Leonida Map</a>, benchmark your hardware with the <a href="/can-i-run-it">Can My PC Run GTA 6? FPS Calculator</a>, or join squads in our <a href="/discords">GTA VI Discord Servers Directory</a>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="/interactive-map/leaflet/leaflet.js" defer></script>
+  <script src="/assets/js/guesser.js?v=4.6" defer></script>
+</body>
+</html>

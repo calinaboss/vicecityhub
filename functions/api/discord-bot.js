@@ -789,31 +789,10 @@ export async function onRequest(context) {
         return await handleLeaderboard(env, interaction, getUtcDayKey(), scope);
       }
 
-      if (cmdName === 'daily' || cmdName === 'guesser') {
+      if (cmdName === 'daily' || cmdName === 'guesser' || cmdName === 'play') {
         const blocked = await checkChannelGate(env, interaction);
         if (blocked) return blocked;
-        const dayKey = getUtcDayKey();
-        const spot = getDailySpot(dayKey);
-        if (!spot) {
-          return discordJson({
-            type: 4,
-            data: { content: 'No Guesser spots available right now.', flags: EPHEMERAL_FLAG }
-          });
-        }
-        return discordJson(buildDailyMessage(dayKey, spot));
-      }
-
-      if (cmdName === 'play') {
-        const blocked = await checkChannelGate(env, interaction);
-        if (blocked) return blocked;
-        const spot = getRandomSpot();
-        if (!spot) {
-          return discordJson({
-            type: 4,
-            data: { content: 'No Guesser spots available right now.', flags: EPHEMERAL_FLAG }
-          });
-        }
-        return discordJson(buildPlayMessage(spot));
+        return discordJson({ type: 12 });
       }
 
       return discordJson({
