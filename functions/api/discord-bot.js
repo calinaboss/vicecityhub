@@ -2,6 +2,7 @@ import {
   generateUuid,
   isTursoConfigured,
   runTursoSql,
+  runTursoPipeline,
   checkRateLimit,
   sanitizePlainText
 } from './_turso.js';
@@ -16,38 +17,45 @@ const MAP_SCALE_METERS = 10000;
 const EPHEMERAL_FLAG = 64;
 
 let discordTablesReady = false;
+const channelLockCache = new Map();
+
+function withTimeout(promise, ms, fallback) {
+  return Promise.race([
+    promise,
+    new Promise(resolve => setTimeout(() => resolve(fallback), ms))
+  ]);
+}
 
 async function ensureDiscordTables(env) {
   if (discordTablesReady || !isTursoConfigured(env)) return;
-  await runTursoSql(
-    env,
-    `CREATE TABLE IF NOT EXISTS discord_guesser_scores (
-      id TEXT PRIMARY KEY,
-      guild_id TEXT NOT NULL,
-      user_id TEXT NOT NULL,
-      username TEXT NOT NULL,
-      day_key TEXT NOT NULL,
-      guessed_cell TEXT NOT NULL,
-      actual_cell TEXT NOT NULL,
-      score INTEGER NOT NULL,
-      dist_meters INTEGER NOT NULL,
-      created_at TEXT NOT NULL DEFAULT (datetime('now')),
-      UNIQUE(user_id, day_key)
-    )`
-  ).catch(() => {});
-  await runTursoSql(
-    env,
-    `CREATE INDEX IF NOT EXISTS idx_discord_guesser_lb ON discord_guesser_scores(guild_id, day_key, score DESC)`
-  ).catch(() => {});
-  await runTursoSql(
-    env,
-    `CREATE TABLE IF NOT EXISTS discord_guesser_settings (
-      guild_id TEXT PRIMARY KEY,
-      channel_id TEXT NOT NULL DEFAULT '',
-      updated_by TEXT NOT NULL DEFAULT '',
-      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
-    )`
-  ).catch(() => {});
+  await runTursoPipeline(env, [
+    {
+      sql: `CREATE TABLE IF NOT EXISTS discord_guesser_scores (
+        id TEXT PRIMARY KEY,
+        guild_id TEXT NOT NULL,
+        user_id TEXT NOT NULL,
+        username TEXT NOT NULL,
+        day_key TEXT NOT NULL,
+        guessed_cell TEXT NOT NULL,
+        actual_cell TEXT NOT NULL,
+        score INTEGER NOT NULL,
+        dist_meters INTEGER NOT NULL,
+        created_at TEXT NOT NULL DEFAULT (datetime('now')),
+        UNIQUE(user_id, day_key)
+      )`
+    },
+    {
+      sql: `CREATE INDEX IF NOT EXISTS idx_discord_guesser_lb ON discord_guesser_scores(guild_id, day_key, score DESC)`
+    },
+    {
+      sql: `CREATE TABLE IF NOT EXISTS discord_guesser_settings (
+        guild_id TEXT PRIMARY KEY,
+        channel_id TEXT NOT NULL DEFAULT '',
+        updated_by TEXT NOT NULL DEFAULT '',
+        updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+      )`
+    }
+  ]).catch(() => {});
   discordTablesReady = true;
 }
 
@@ -87,19 +95,18 @@ async function verifyDiscordSignature(request, rawBody, publicKeyHex) {
     return false;
   }
 
-  try {
-    const key = await crypto.subtle.importKey(
-      'raw',
-      keyBytes,
-      { name: 'Ed25519' },
-      false,
-      ['verify']
-    );
-    const msg = new TextEncoder().encode(timestamp + rawBody);
-    return await crypto.subtle.verify('Ed25519', key, sigBytes, msg);
-  } catch (e) {
-    return false;
+  const msg = new TextEncoder().encode(timestamp + rawBody);
+  const algos = [
+    { name: 'Ed25519' },
+    { name: 'NODE-ED25519', namedCurve: 'NODE-ED25519' }
+  ];
+  for (const algo of algos) {
+    try {
+      const key = await crypto.subtle.importKey('raw', keyBytes, algo, false, ['verify']);
+      return await crypto.subtle.verify(algo.name, key, sigBytes, msg);
+    } catch (e) {}
   }
+  return false;
 }
 
 function getUtcDayKey() {
@@ -206,13 +213,23 @@ function getOptionValue(options, name) {
 
 async function getLockedChannel(env, guildId) {
   if (!isTursoConfigured(env) || !guildId || guildId === 'dm') return '';
-  await ensureDiscordTables(env);
-  const { rows } = await runTursoSql(
-    env,
-    `SELECT channel_id FROM discord_guesser_settings WHERE guild_id = ? LIMIT 1`,
-    [guildId]
-  ).catch(() => ({ rows: [] }));
-  return rows && rows[0] && rows[0].channel_id ? String(rows[0].channel_id) : '';
+  const cached = channelLockCache.get(guildId);
+  if (cached && cached.exp > Date.now()) return cached.channelId;
+  const result = await withTimeout(
+    (async () => {
+      await ensureDiscordTables(env);
+      const { rows } = await runTursoSql(
+        env,
+        `SELECT channel_id FROM discord_guesser_settings WHERE guild_id = ? LIMIT 1`,
+        [guildId]
+      ).catch(() => ({ rows: [] }));
+      return rows && rows[0] && rows[0].channel_id ? String(rows[0].channel_id) : '';
+    })(),
+    1200,
+    ''
+  );
+  channelLockCache.set(guildId, { channelId: result, exp: Date.now() + 60000 });
+  return result;
 }
 
 function rowSelectOptions() {
@@ -375,6 +392,7 @@ async function handleSetup(env, interaction) {
        ON CONFLICT(guild_id) DO UPDATE SET channel_id = '', updated_by = excluded.updated_by, updated_at = datetime('now')`,
       [guildId, userId]
     ).catch(() => {});
+    channelLockCache.set(guildId, { channelId: '', exp: Date.now() + 60000 });
     return discordJson({
       type: 4,
       data: {
@@ -395,6 +413,7 @@ async function handleSetup(env, interaction) {
      ON CONFLICT(guild_id) DO UPDATE SET channel_id = excluded.channel_id, updated_by = excluded.updated_by, updated_at = datetime('now')`,
     [guildId, chosenChannel, userId]
   ).catch(() => {});
+  channelLockCache.set(guildId, { channelId: chosenChannel, exp: Date.now() + 60000 });
 
   return discordJson({
     type: 4,
@@ -715,121 +734,132 @@ async function checkChannelGate(env, interaction) {
 }
 
 export async function onRequest(context) {
-  const { request, env } = context;
-  if (request.method !== 'POST') {
-    return discordJson({ error: 'Method not allowed' }, 405);
-  }
-
-  const rawBody = await request.text();
-  const isValid = await verifyDiscordSignature(request, rawBody, env.DISCORD_PUBLIC_KEY);
-  if (!isValid) {
-    return new Response('Invalid request signature', { status: 401 });
-  }
-
-  let interaction;
   try {
-    interaction = JSON.parse(rawBody);
-  } catch (e) {
-    return discordJson({ error: 'Invalid JSON' }, 400);
-  }
+    const { request, env } = context;
+    if (request.method !== 'POST') {
+      return discordJson({ error: 'Method not allowed' }, 405);
+    }
 
-  if (interaction.type === 1) {
-    return discordJson({ type: 1 });
-  }
+    const rawBody = await request.text();
+    const isValid = await verifyDiscordSignature(request, rawBody, env.DISCORD_PUBLIC_KEY);
+    if (!isValid) {
+      return new Response('Invalid request signature', { status: 401 });
+    }
 
-  const { id: userId, guildId } = extractContext(interaction);
-  if (isTursoConfigured(env) && userId) {
-    const allowed = await checkRateLimit(env, `viguesser_${guildId}_${userId}`, 25, 60000, false);
-    if (!allowed) {
+    let interaction;
+    try {
+      interaction = JSON.parse(rawBody);
+    } catch (e) {
+      return discordJson({ error: 'Invalid JSON' }, 400);
+    }
+
+    if (interaction.type === 1) {
+      return discordJson({ type: 1 });
+    }
+
+    const { id: userId, guildId } = extractContext(interaction);
+    if (isTursoConfigured(env) && userId) {
+      const allowed = await withTimeout(
+        checkRateLimit(env, `viguesser_${guildId}_${userId}`, 25, 60000, false),
+        500,
+        true
+      );
+      if (!allowed) {
+        return discordJson({
+          type: 4,
+          data: { content: 'Slow down a bit and try again in a few seconds.', flags: EPHEMERAL_FLAG }
+        });
+      }
+    }
+
+    if (interaction.type === 2) {
+      const cmdName = interaction.data && interaction.data.name;
+      const opts = interaction.data && interaction.data.options;
+
+      if (cmdName === 'help') {
+        return discordJson(buildHelpMessage());
+      }
+
+      if (cmdName === 'setup') {
+        return await handleSetup(env, interaction);
+      }
+
+      if (cmdName === 'leaderboard') {
+        const scope = getOptionValue(opts, 'scope') === 'alltime' ? 'alltime' : 'daily';
+        return await handleLeaderboard(env, interaction, getUtcDayKey(), scope);
+      }
+
+      if (cmdName === 'daily' || cmdName === 'guesser') {
+        const blocked = await checkChannelGate(env, interaction);
+        if (blocked) return blocked;
+        const dayKey = getUtcDayKey();
+        const spot = getDailySpot(dayKey);
+        if (!spot) {
+          return discordJson({
+            type: 4,
+            data: { content: 'No Guesser spots available right now.', flags: EPHEMERAL_FLAG }
+          });
+        }
+        return discordJson(buildDailyMessage(dayKey, spot));
+      }
+
+      if (cmdName === 'play') {
+        const blocked = await checkChannelGate(env, interaction);
+        if (blocked) return blocked;
+        const spot = getRandomSpot();
+        if (!spot) {
+          return discordJson({
+            type: 4,
+            data: { content: 'No Guesser spots available right now.', flags: EPHEMERAL_FLAG }
+          });
+        }
+        return discordJson(buildPlayMessage(spot));
+      }
+
       return discordJson({
         type: 4,
-        data: { content: 'Slow down a bit and try again in a few seconds.', flags: EPHEMERAL_FLAG }
+        data: { content: 'Unknown command. Try `/daily`, `/play`, or `/help`.', flags: EPHEMERAL_FLAG }
       });
     }
-  }
 
-  if (interaction.type === 2) {
-    const cmdName = interaction.data && interaction.data.name;
-    const opts = interaction.data && interaction.data.options;
+    if (interaction.type === 3) {
+      const customId = String((interaction.data && interaction.data.custom_id) || '');
+      const parts = customId.split(':');
+      const action = parts[0];
 
-    if (cmdName === 'help') {
-      return discordJson(buildHelpMessage());
-    }
-
-    if (cmdName === 'setup') {
-      return handleSetup(env, interaction);
-    }
-
-    if (cmdName === 'leaderboard') {
-      const scope = getOptionValue(opts, 'scope') === 'alltime' ? 'alltime' : 'daily';
-      return handleLeaderboard(env, interaction, getUtcDayKey(), scope);
-    }
-
-    if (cmdName === 'daily' || cmdName === 'guesser') {
-      const blocked = await checkChannelGate(env, interaction);
-      if (blocked) return blocked;
-      const dayKey = getUtcDayKey();
-      const spot = getDailySpot(dayKey);
-      if (!spot) {
-        return discordJson({
-          type: 4,
-          data: { content: 'No Guesser spots available right now.', flags: EPHEMERAL_FLAG }
-        });
+      if (action === 'vg_play_new') {
+        const spot = getRandomSpot();
+        if (!spot) return discordJson({ type: 4, data: { content: 'No spots available.', flags: EPHEMERAL_FLAG } });
+        return discordJson(buildPlayMessage(spot));
       }
-      return discordJson(buildDailyMessage(dayKey, spot));
-    }
-
-    if (cmdName === 'play') {
-      const blocked = await checkChannelGate(env, interaction);
-      if (blocked) return blocked;
-      const spot = getRandomSpot();
-      if (!spot) {
-        return discordJson({
-          type: 4,
-          data: { content: 'No Guesser spots available right now.', flags: EPHEMERAL_FLAG }
-        });
+      if (action === 'vg_prow' && parts[1] !== undefined) {
+        return handlePlayRowSelect(interaction, parts[1]);
       }
-      return discordJson(buildPlayMessage(spot));
+      if (action === 'vg_pcell' && parts[1] !== undefined && parts[2]) {
+        return handlePlayCellGuess(parts[1], parts[2]);
+      }
+
+      const dayKey = /^\d{4}-\d{2}-\d{2}$/.test(parts[1] || '') ? parts[1] : getUtcDayKey();
+      if (action === 'vg_row') {
+        return await handleRowSelect(env, interaction, dayKey);
+      }
+      if (action === 'vg_cell' && parts[2]) {
+        return await handleCellGuess(env, interaction, dayKey, parts[2]);
+      }
+      if (action === 'vg_lb') {
+        const scope = parts[2] === 'alltime' ? 'alltime' : 'daily';
+        return await handleLeaderboard(env, interaction, dayKey, scope);
+      }
     }
 
     return discordJson({
       type: 4,
-      data: { content: 'Unknown command. Try `/daily`, `/play`, or `/help`.', flags: EPHEMERAL_FLAG }
+      data: { content: 'Unsupported interaction.', flags: EPHEMERAL_FLAG }
+    });
+  } catch (err) {
+    return discordJson({
+      type: 4,
+      data: { content: 'Temporary error handling your command. Please try again.', flags: EPHEMERAL_FLAG }
     });
   }
-
-  if (interaction.type === 3) {
-    const customId = String((interaction.data && interaction.data.custom_id) || '');
-    const parts = customId.split(':');
-    const action = parts[0];
-
-    if (action === 'vg_play_new') {
-      const spot = getRandomSpot();
-      if (!spot) return discordJson({ type: 4, data: { content: 'No spots available.', flags: EPHEMERAL_FLAG } });
-      return discordJson(buildPlayMessage(spot));
-    }
-    if (action === 'vg_prow' && parts[1] !== undefined) {
-      return handlePlayRowSelect(interaction, parts[1]);
-    }
-    if (action === 'vg_pcell' && parts[1] !== undefined && parts[2]) {
-      return handlePlayCellGuess(parts[1], parts[2]);
-    }
-
-    const dayKey = /^\d{4}-\d{2}-\d{2}$/.test(parts[1] || '') ? parts[1] : getUtcDayKey();
-    if (action === 'vg_row') {
-      return handleRowSelect(env, interaction, dayKey);
-    }
-    if (action === 'vg_cell' && parts[2]) {
-      return handleCellGuess(env, interaction, dayKey, parts[2]);
-    }
-    if (action === 'vg_lb') {
-      const scope = parts[2] === 'alltime' ? 'alltime' : 'daily';
-      return handleLeaderboard(env, interaction, dayKey, scope);
-    }
-  }
-
-  return discordJson({
-    type: 4,
-    data: { content: 'Unsupported interaction.', flags: EPHEMERAL_FLAG }
-  });
 }

@@ -14,32 +14,20 @@ if (!appId || (!botToken && !clientSecret)) {
 const commands = [
   {
     name: 'daily',
-    description: 'Play today\'s GTA 6 Leonida Daily Guesser challenge',
-    description_localizations: {
-      it: 'Gioca la sfida giornaliera di GTA 6 Guesser su Leonida'
-    }
+    description: 'Play today\'s GTA 6 Leonida Daily Guesser challenge'
   },
   {
     name: 'play',
-    description: 'Play an unlimited random GTA 6 Leonida Guesser round',
-    description_localizations: {
-      it: 'Gioca un round casuale di GTA 6 Guesser quando vuoi'
-    }
+    description: 'Play an unlimited random GTA 6 Leonida Guesser round'
   },
   {
     name: 'leaderboard',
     description: 'View this server\'s VIGuesser rankings',
-    description_localizations: {
-      it: 'Mostra la classifica di VIGuesser del server'
-    },
     options: [
       {
         type: 3,
         name: 'scope',
         description: 'Choose Today (Daily) or All-Time rankings',
-        description_localizations: {
-          it: 'Scegli classifica di oggi o totale'
-        },
         required: false,
         choices: [
           { name: 'Today (Daily)', value: 'daily' },
@@ -51,9 +39,6 @@ const commands = [
   {
     name: 'setup',
     description: 'Lock VIGuesser to a specific channel in this server (Admin)',
-    description_localizations: {
-      it: 'Imposta il canale dedicato a VIGuesser nel server (Admin)'
-    },
     default_member_permissions: '32',
     dm_permission: false,
     options: [
@@ -61,9 +46,6 @@ const commands = [
         type: 7,
         name: 'channel',
         description: 'Channel where members can play VIGuesser',
-        description_localizations: {
-          it: 'Canale in cui gli utenti possono giocare a VIGuesser'
-        },
         required: false,
         channel_types: [0, 5]
       },
@@ -71,19 +53,13 @@ const commands = [
         type: 5,
         name: 'reset',
         description: 'Allow VIGuesser in all channels again',
-        description_localizations: {
-          it: 'Consenti di nuovo VIGuesser in tutti i canali'
-        },
         required: false
       }
     ]
   },
   {
     name: 'help',
-    description: 'Get information about VIGuesser and all commands',
-    description_localizations: {
-      it: 'Informazioni su VIGuesser e lista comandi'
-    }
+    description: 'Get information about VIGuesser and all commands'
   }
 ];
 
@@ -125,7 +101,7 @@ async function run() {
     console.error('Command registration failed:', res.status, text);
     process.exit(1);
   }
-  console.log('Registered 5 VIGuesser commands:', guildId ? `guild ${guildId}` : 'GLOBAL');
+  console.log('Registered 5 English VIGuesser commands:', guildId ? `guild ${guildId}` : 'GLOBAL');
 
   if (process.env.SET_AVATAR === '1' && botToken) {
     const iconPath = path.join(__dirname, '..', 'assets', 'brand', 'favicon-512x512.png');
