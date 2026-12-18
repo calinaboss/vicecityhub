@@ -163,6 +163,11 @@ export async function onRequest(context) {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script data-cfasync="false" src="https://cmp.gatekeeperconsent.com/min.js"></script>
+  <script data-cfasync="false" src="https://the.gatekeeperconsent.com/cmp.min.js"></script>
+  <script async src="//www.ezojs.com/ezoic/sa.min.js"></script>
+  <script>window.ezstandalone=window.ezstandalone||{};ezstandalone.cmd=ezstandalone.cmd||[];</script>
+  <script src="//ezoicanalytics.com/analytics.js"></script>
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(desc)}">
   <meta name="robots" content="index, follow, max-image-preview:large">
@@ -263,6 +268,8 @@ export async function onRequest(context) {
         ${neighborHtml}
       </div>
     </section>
+
+    <script>ezstandalone.cmd.push(function(){ezstandalone.showAds({location:"bottom_of_page"});});</script>
 
     <footer style="border-top:1px solid rgba(255,255,255,0.08);padding-top:18px;font-size:0.82rem;color:#94a3b8;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;">
       <span>&copy; 2026 ViceCityHub.eu &bull; Unofficial GTA VI Hardware Hub</span>

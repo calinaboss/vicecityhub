@@ -11,3 +11,4 @@
 /map.html   https://map.vicecityhub.eu  301
 /403        /403.html                   200
 /sitemap.xml /api/sitemap               200
+/ads.txt    https://srv.adstxtmanager.com/19390/vicecityhub.eu 301
