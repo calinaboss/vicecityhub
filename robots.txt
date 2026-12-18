@@ -1,7 +1,14 @@
+User-agent: Mediapartners-Google
+Allow: /
+
+User-agent: Google-Display-Ads-Bot
+Allow: /
+
 User-agent: *
 Allow: /
 Allow: /api/sitemap
 Allow: /api/media
+Disallow: /d/
 Disallow: /admin
 Disallow: /admin.html
 Disallow: /guesser-admin
