@@ -43,7 +43,13 @@ export async function onRequest(context) {
     { loc: 'https://vicecityhub.eu/guides/gta-6-dlss-4-vs-dlss-5-frame-gen', lastmod: today, changefreq: 'weekly', priority: '0.91' },
     { loc: 'https://vicecityhub.eu/guides/gta-6-rtx-4060-vs-rtx-5060-vs-rx-9060-xt', lastmod: today, changefreq: 'weekly', priority: '0.91' },
     { loc: 'https://vicecityhub.eu/guides/leonida-map-regions-guide', lastmod: today, changefreq: 'weekly', priority: '0.92' },
+    { loc: 'https://vicecityhub.eu/guides/gta-6-pc-release-date-specs', lastmod: today, changefreq: 'weekly', priority: '0.94' },
+    { loc: 'https://vicecityhub.eu/guides/gta-6-steam-deck-remote-play', lastmod: today, changefreq: 'weekly', priority: '0.92' },
     { loc: 'https://vicecityhub.eu/can-i-run-it', lastmod: today, changefreq: 'weekly', priority: '0.95' },
+    { loc: 'https://vicecityhub.eu/it/can-i-run-it', lastmod: today, changefreq: 'weekly', priority: '0.93' },
+    { loc: 'https://vicecityhub.eu/it/guesser', lastmod: today, changefreq: 'weekly', priority: '0.93' },
+    { loc: 'https://vicecityhub.eu/es/can-i-run-it', lastmod: today, changefreq: 'weekly', priority: '0.92' },
+    { loc: 'https://vicecityhub.eu/es/guesser', lastmod: today, changefreq: 'weekly', priority: '0.92' },
     { loc: 'https://vicecityhub.eu/pc-compare', lastmod: today, changefreq: 'weekly', priority: '0.95' },
     { loc: 'https://vicecityhub.eu/giveaway', lastmod: today, changefreq: 'daily', priority: '0.95' },
     { loc: 'https://vicecityhub.eu/database', lastmod: today, changefreq: 'daily', priority: '0.97' },
@@ -66,6 +72,44 @@ export async function onRequest(context) {
     { loc: 'https://vicecityhub.eu/cookies', lastmod: today, changefreq: 'monthly', priority: '0.45' },
     { loc: 'https://vicecityhub.eu/dsa', lastmod: today, changefreq: 'monthly', priority: '0.45' }
   ];
+
+  try {
+    if (env && env.ASSETS && context.request) {
+      const origin = new URL(context.request.url).origin;
+      const hwRes = await env.ASSETS.fetch(new Request(new URL('/assets/data/hardware.json', origin)));
+      if (hwRes.ok) {
+        const hw = await hwRes.json();
+        const gpus = Array.isArray(hw.gpus) ? hw.gpus.slice(0, 60) : [];
+        for (const g of gpus) {
+          if (g && g.id) {
+            urls.push({
+              loc: `https://vicecityhub.eu/can-i-run-it/${encodeURIComponent(g.id)}`,
+              lastmod: today,
+              changefreq: 'weekly',
+              priority: '0.86'
+            });
+          }
+        }
+      }
+      const vRes = await env.ASSETS.fetch(new Request(new URL('/assets/data/vehicles.json', origin)));
+      if (vRes.ok) {
+        const vd = await vRes.json();
+        const arr = Array.isArray(vd) ? vd : (Array.isArray(vd.vehicles) ? vd.vehicles : []);
+        const ranked = arr
+          .filter(v => v && v.id)
+          .sort((a, b) => ((b.where ? 10 : 0) + (Number(b.speed) || 0)) - ((a.where ? 10 : 0) + (Number(a.speed) || 0)))
+          .slice(0, 60);
+        for (const v of ranked) {
+          urls.push({
+            loc: `https://vicecityhub.eu/vehicles/${encodeURIComponent(v.id)}`,
+            lastmod: today,
+            changefreq: 'weekly',
+            priority: '0.82'
+          });
+        }
+      }
+    }
+  } catch (e) {}
 
   const xmlItems = urls.map(u => {
     let videoXml = '';

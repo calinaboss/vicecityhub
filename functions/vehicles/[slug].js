@@ -1,0 +1,170 @@
+let cachedVehicles = null;
+
+function esc(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+async function loadVehicles(context) {
+  if (cachedVehicles) return cachedVehicles;
+  const reqUrl = new URL(context.request.url);
+  const res = await context.env.ASSETS.fetch(new Request(new URL('/assets/data/vehicles.json', reqUrl.origin)));
+  if (!res.ok) return [];
+  const data = await res.json();
+  cachedVehicles = Array.isArray(data) ? data : (Array.isArray(data.vehicles) ? data.vehicles : []);
+  return cachedVehicles;
+}
+
+function statBar(label, val) {
+  const num = Number(val);
+  if (!Number.isFinite(num) || num <= 0) return '';
+  const pct = Math.min(100, Math.max(5, Math.round((num / 10) * 100)));
+  return `<div style="margin-bottom:10px;">
+    <div style="display:flex;justify-content:space-between;font-size:0.84rem;margin-bottom:4px;">
+      <span style="color:#cbd5e1;font-weight:600;">${esc(label)}</span>
+      <span style="color:#4ade80;font-weight:800;">${num.toFixed(1)} / 10</span>
+    </div>
+    <div style="height:8px;border-radius:999px;background:rgba(255,255,255,0.08);overflow:hidden;">
+      <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#ff2a85,#4ade80);border-radius:999px;"></div>
+    </div>
+  </div>`;
+}
+
+export async function onRequest(context) {
+  const slug = String((context.params && context.params.slug) || '').toLowerCase().trim();
+  const vehicles = await loadVehicles(context);
+  const v = vehicles.find(item => String(item.id || '').toLowerCase() === slug);
+  if (!v) {
+    return new Response('Vehicle not found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+  }
+
+  const related = vehicles
+    .filter(item => item.id !== v.id && item.category === v.category)
+    .slice(0, 6);
+
+  const canonical = `https://vicecityhub.eu/vehicles/${encodeURIComponent(v.id)}`;
+  const title = `${v.name} in GTA 6: Stats, Location, Price & Real Car | ViceCityHub.eu`;
+  const desc = `${v.name} (${v.category || 'Vehicle'}) in Grand Theft Auto VI.${v.real_name ? ` Inspired by ${v.real_name}.` : ''}${v.price ? ` Price: ${v.price}.` : ''} Speed ${v.speed || 'N/A'}/10, acceleration, handling, and Leonida location.`;
+  const imgUrl = v.image ? `https://vicecityhub.eu/${String(v.image).replace(/^\//, '')}` : 'https://vicecityhub.eu/assets/brand/og-banner.jpg?v=5';
+
+  const schema = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebPage',
+        '@id': canonical,
+        url: canonical,
+        name: title,
+        description: desc,
+        dateModified: '2026-12-18'
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://vicecityhub.eu/' },
+          { '@type': 'ListItem', position: 2, name: 'GTA 6 Vehicles', item: 'https://vicecityhub.eu/vehicles' },
+          { '@type': 'ListItem', position: 3, name: v.name, item: canonical }
+        ]
+      }
+    ]
+  };
+
+  const relatedHtml = related.map(r => `<a href="/vehicles/${esc(r.id)}" style="display:block;padding:12px 14px;border-radius:10px;background:#161b22;border:1px solid rgba(255,255,255,0.08);text-decoration:none;color:#f0f6fc;">
+    <div style="font-weight:800;font-size:0.9rem;margin-bottom:3px;">${esc(r.name)}</div>
+    <div style="font-size:0.78rem;color:#94a3b8;">${esc(r.category || '')}${r.price ? ` &bull; ${esc(r.price)}` : ''}</div>
+  </a>`).join('');
+
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${esc(title)}</title>
+  <meta name="description" content="${esc(desc)}">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="${esc(canonical)}">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="${esc(title)}">
+  <meta property="og:description" content="${esc(desc)}">
+  <meta property="og:url" content="${esc(canonical)}">
+  <meta property="og:image" content="${esc(imgUrl)}">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/brand/favicon-192x192.png?v=3">
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="/assets/css/style.min.css?v=8.2">
+  <script type="application/ld+json">${JSON.stringify(schema)}</script>
+</head>
+<body style="background:#0d1117;color:#f0f6fc;font-family:'Plus Jakarta Sans',system-ui,sans-serif;margin:0;padding:0;">
+  <main style="max-width:880px;margin:0 auto;padding:28px 18px 72px;">
+    <nav aria-label="Breadcrumb" style="font-size:0.82rem;color:#94a3b8;margin-bottom:18px;">
+      <a href="/" style="color:#94a3b8;text-decoration:none;">ViceCityHub.eu</a> &rsaquo;
+      <a href="/vehicles" style="color:#94a3b8;text-decoration:none;">GTA 6 Vehicles</a> &rsaquo;
+      <span style="color:#f0f6fc;">${esc(v.name)}</span>
+    </nav>
+
+    <div style="display:inline-block;padding:4px 12px;border-radius:999px;background:rgba(255,42,133,0.14);color:#ff5ca1;font-size:0.76rem;font-weight:800;margin-bottom:10px;">
+      ${esc(v.category || 'Vehicle')}${v.manufacturer ? ` &bull; ${esc(v.manufacturer)}` : ''}
+    </div>
+    <h1 style="font-size:clamp(1.7rem,4vw,2.4rem);font-weight:900;margin:0 0 12px;color:#ffffff;">${esc(v.name)} (GTA 6)</h1>
+    ${v.summary ? `<p style="font-size:0.98rem;color:#cbd5e1;line-height:1.65;margin:0 0 20px;">${esc(v.summary)}</p>` : ''}
+
+    ${v.image ? `<div style="margin-bottom:22px;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,0.08);background:#161b22;">
+      <img src="/${esc(String(v.image).replace(/^\//, ''))}" alt="${esc(v.name)} in GTA 6" style="width:100%;max-height:420px;object-fit:cover;display:block;">
+    </div>` : ''}
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:24px;">
+      <section style="background:#161b22;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:18px;">
+        <h2 style="font-size:1.05rem;font-weight:800;margin:0 0 12px;color:#ffffff;">Specifications</h2>
+        <div style="font-size:0.88rem;color:#cbd5e1;display:flex;flex-direction:column;gap:8px;">
+          ${v.manufacturer ? `<div><strong style="color:#94a3b8;">Manufacturer:</strong> ${esc(v.manufacturer)}</div>` : ''}
+          ${v.real_name ? `<div><strong style="color:#94a3b8;">Real-World Inspiration:</strong> ${esc(v.real_name)}</div>` : ''}
+          ${v.price ? `<div><strong style="color:#94a3b8;">Price:</strong> <span style="color:#4ade80;font-weight:800;">${esc(v.price)}</span></div>` : ''}
+          ${v.sell_value ? `<div><strong style="color:#94a3b8;">Sell Value:</strong> ${esc(v.sell_value)}</div>` : ''}
+          ${v.drivetrain ? `<div><strong style="color:#94a3b8;">Drivetrain:</strong> ${esc(v.drivetrain)}</div>` : ''}
+          ${v.seats ? `<div><strong style="color:#94a3b8;">Seats:</strong> ${esc(v.seats)}</div>` : ''}
+        </div>
+      </section>
+
+      <section style="background:#161b22;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:18px;">
+        <h2 style="font-size:1.05rem;font-weight:800;margin:0 0 12px;color:#ffffff;">Performance Stats</h2>
+        ${statBar('Top Speed', v.speed)}
+        ${statBar('Acceleration', v.acceleration)}
+        ${statBar('Handling', v.handling)}
+        ${statBar('Off-Road', v.offroad)}
+        ${statBar('Strength / Armor', v.strength)}
+      </section>
+    </div>
+
+    ${v.where ? `<section style="background:#161b22;border:1px solid rgba(74,222,128,0.3);border-radius:14px;padding:18px;margin-bottom:24px;">
+      <h2 style="font-size:1.05rem;font-weight:800;margin:0 0 8px;color:#4ade80;">Where to Find ${esc(v.name)} in Leonida</h2>
+      <p style="font-size:0.92rem;color:#e2e8f0;line-height:1.6;margin:0 0 12px;">${esc(v.where)}</p>
+      <a href="https://map.vicecityhub.eu" style="display:inline-block;padding:10px 16px;border-radius:8px;background:#4ade80;color:#050816;font-weight:800;font-size:0.86rem;text-decoration:none;">Open Interactive Leonida Map &rarr;</a>
+    </section>` : ''}
+
+    <section style="margin-bottom:28px;">
+      <h2 style="font-size:1.1rem;font-weight:800;margin:0 0 12px;color:#ffffff;">More ${esc(v.category || 'GTA 6')} Vehicles</h2>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;">
+        ${relatedHtml}
+      </div>
+    </section>
+
+    <footer style="border-top:1px solid rgba(255,255,255,0.08);padding-top:18px;font-size:0.82rem;color:#94a3b8;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+      <span>&copy; 2026 ViceCityHub.eu &bull; GTA VI Vehicle Database</span>
+      <span><a href="/vehicles" style="color:#ff5ca1;text-decoration:none;">All 620+ Vehicles</a> &bull; <a href="/guesser" style="color:#4ade80;text-decoration:none;">GTA 6 Guesser</a></span>
+    </footer>
+  </main>
+</body>
+</html>`;
+
+  return new Response(html, {
+    status: 200,
+    headers: {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': 'public, max-age=3600, stale-while-revalidate=86400'
+    }
+  });
+}
