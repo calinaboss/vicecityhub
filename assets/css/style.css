@@ -733,6 +733,25 @@ body.has-x-rail {
   .desktop-left-rail {
     display: none;
   }
+  .header-nav-left,
+  .nav-divider {
+    display: none;
+  }
+  .mobile-brand-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .mobile-menu-btn {
+    display: flex;
+  }
+  .mobile-bottom-bar {
+    display: flex;
+  }
+  .footer,
+  .site-footer {
+    padding-bottom: 76px;
+  }
 }
 
 .content-grid > *,
@@ -5360,14 +5379,21 @@ textarea:focus-visible,
   left: 0;
   right: 0;
   height: 32px;
-  background: #0d1117;
+  background: rgba(13, 17, 23, 0.96);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   z-index: 1100;
   overflow: hidden;
   display: flex;
   align-items: center;
+  justify-content: center;
+  padding: 0 12px;
   cursor: pointer;
   user-select: none;
+  transition: background 0.16s ease;
+}
+
+.vch-gw-ticker:hover {
+  background: #161b22;
 }
 
 body.has-x-rail .vch-gw-ticker {
@@ -5625,24 +5651,33 @@ body.geo-playing .vch-gw-ticker {
   display: none !important;
 }
 
-.vch-gw-track {
+.vch-gw-mini {
   display: inline-flex;
   align-items: center;
-  gap: 56px;
+  justify-content: center;
+  gap: 7px;
   white-space: nowrap;
-  padding-left: 0;
-  width: max-content;
-  will-change: transform;
-  animation: vchGwScroll 22s linear infinite !important;
   font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 700;
-  letter-spacing: 0.03em;
-  color: #e2e8f0;
+  letter-spacing: 0.02em;
+  color: #cbd5e1;
 }
 
-.vch-gw-ticker:hover .vch-gw-track {
-  animation-play-state: paused;
+.vch-gw-dot {
+  opacity: 0.45;
+}
+
+.vch-gw-arrow {
+  font-size: 0.62rem;
+  opacity: 0.7;
+  margin-left: 2px;
+  transition: transform 0.16s ease;
+}
+
+.vch-gw-ticker:hover .vch-gw-arrow {
+  transform: translateX(3px);
+  opacity: 1;
 }
 
 .vch-gw-money {
@@ -5653,11 +5688,6 @@ body.geo-playing .vch-gw-ticker {
 .vch-gw-accent {
   color: #ff2a85;
   font-weight: 800;
-}
-
-@keyframes vchGwScroll {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
 }
 
 .vch-gw-backdrop {
@@ -5915,7 +5945,7 @@ body.geo-playing .vch-gw-ticker {
   min-height: 16px;
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1100px) {
   body.has-x-rail .vch-gw-ticker {
     left: 0;
   }
