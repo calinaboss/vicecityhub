@@ -66,8 +66,15 @@ async function loadGpus(context) {
   return cachedGpus;
 }
 
+const SLUG_ALIASES = {
+  'rx-9060-xt': 'rx-9060-xt-16gb',
+  'intel-arc-b580': 'arc-b580',
+  'intel-arc-b570': 'arc-b570'
+};
+
 export async function onRequest(context) {
-  const slug = String((context.params && context.params.slug) || '').toLowerCase().trim();
+  const rawSlug = String((context.params && context.params.slug) || '').toLowerCase().trim();
+  const slug = SLUG_ALIASES[rawSlug] || rawSlug;
   const gpus = await loadGpus(context);
   const idx = gpus.findIndex(g => String(g.id || '').toLowerCase() === slug);
   if (idx === -1) {
