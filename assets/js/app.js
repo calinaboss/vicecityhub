@@ -2852,7 +2852,7 @@ document.addEventListener('DOMContentLoaded', () => {
     ticker.setAttribute('role', 'button');
     ticker.setAttribute('tabindex', '0');
     ticker.setAttribute('aria-label', 'Open $150 GTA Edit Giveaway details');
-    ticker.innerHTML = '<div class="vch-gw-mini"><span class="vch-gw-money">$150 Giveaway</span><span class="vch-gw-dot">&bull;</span><span>Sponsored by <span class="vch-gw-accent">Medal.tv</span></span><i class="fa-solid fa-chevron-right vch-gw-arrow"></i></div>';
+    ticker.innerHTML = '<div class="vch-gw-mini"><span class="vch-gw-money">$150 Giveaway</span><span>Sponsored by <span class="vch-gw-accent">Medal.tv</span></span><i class="fa-solid fa-chevron-right vch-gw-arrow"></i></div>';
     document.body.prepend(ticker);
     document.body.classList.add('has-vch-gw-bar');
 
