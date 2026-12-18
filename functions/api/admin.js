@@ -78,7 +78,7 @@ export async function onRequest(context) {
          WHERE status = 'pending'
          ORDER BY created_at DESC
          LIMIT 50`
-      );
+      ).catch(() => ({ rows: [] }));
 
       const { rows: allPosts } = await runTursoSql(
         env,
@@ -87,7 +87,7 @@ export async function onRequest(context) {
          WHERE status = 'approved'
          ORDER BY pinned DESC, created_at DESC
          LIMIT 60`
-      );
+      ).catch(() => ({ rows: [] }));
 
       const { rows: pendingDiscords } = await runTursoSql(
         env,
@@ -96,7 +96,7 @@ export async function onRequest(context) {
          WHERE status = 'pending'
          ORDER BY created_at DESC
          LIMIT 50`
-      );
+      ).catch(() => ({ rows: [] }));
 
       const { rows: approvedDiscords } = await runTursoSql(
         env,
@@ -105,7 +105,7 @@ export async function onRequest(context) {
          WHERE status = 'approved'
          ORDER BY created_at DESC
          LIMIT 50`
-      );
+      ).catch(() => ({ rows: [] }));
 
       const { rows: usersCountRows } = await runTursoSql(
         env,
@@ -119,7 +119,7 @@ export async function onRequest(context) {
          FROM users
          ORDER BY created_at DESC
          LIMIT 2000`
-      );
+      ).catch(() => ({ rows: [] }));
 
       const { rows: tickets } = await runTursoSql(
         env,
@@ -350,8 +350,15 @@ export async function onRequest(context) {
 
     return jsonResponse({ error: 'Method not allowed' }, 405);
   } catch (err) {
+    const rawMsg = String(err && err.message ? err.message : '');
+    let code = 'ADMIN_INTERNAL';
+    if (rawMsg.includes('Turso HTTP error (401)')) code = 'DB_AUTH_401';
+    else if (rawMsg.includes('Turso HTTP error (403)')) code = 'DB_QUOTA_403';
+    else if (rawMsg.includes('Turso HTTP error')) code = 'DB_HTTP_ERR';
+    else if (rawMsg.includes('Turso SQL error')) code = 'DB_SQL_ERR';
     return jsonResponse({
-      error: 'Server error in admin endpoint.'
+      error: `Server error in admin endpoint (${code}).`,
+      code
     }, 500);
   }
 }

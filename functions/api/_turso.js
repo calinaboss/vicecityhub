@@ -510,8 +510,8 @@ export async function getAuthenticatedUser(request, env) {
   const cookies = parseCookies(request.headers.get('Cookie'));
   const token = cookies.vicecityhub_session;
   if (!token || typeof token !== 'string' || token.length < 32) return null;
+  const tokenHash = await sha256Hex(token);
   try {
-    const tokenHash = await sha256Hex(token);
     const { rows } = await runTursoSql(
       env,
       `SELECT u.id, u.username, u.email, u.role, u.avatar_url, u.banner_color, u.bio,
@@ -525,7 +525,23 @@ export async function getAuthenticatedUser(request, env) {
     if (rows && rows.length > 0) {
       return rows[0];
     }
-  } catch (e) {}
+    return null;
+  } catch (e) {
+    try {
+      const { rows } = await runTursoSql(
+        env,
+        `SELECT u.id, u.username, u.email, u.role, u.avatar_url, u.created_at
+         FROM sessions s
+         JOIN users u ON s.user_id = u.id
+         WHERE s.token_hash = ? AND s.expires_at > datetime('now') AND u.is_banned = 0
+         LIMIT 1`,
+        [tokenHash]
+      );
+      if (rows && rows.length > 0) {
+        return rows[0];
+      }
+    } catch (fallbackErr) {}
+  }
   return null;
 }
 

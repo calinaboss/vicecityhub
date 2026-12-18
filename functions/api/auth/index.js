@@ -203,10 +203,12 @@ export async function onRequest(context) {
         return jsonResponse({ honeypot: true, redirect: '/hp', error: 'Access denied.' }, 403);
       }
 
+      const configuredAdminEmail = (env?.ADMIN_EMAIL || '').trim().toLowerCase();
+      const isConfiguredAdminLogin = Boolean(configuredAdminEmail && email === configuredAdminEmail);
       const domainTrapHit = isDomainTrap(email);
       const adminTrapHit = isAdminUsernameTrap(email) || (action === 'register' && isAdminUsernameTrap(username));
 
-      if (action === 'register' && (domainTrapHit || adminTrapHit)) {
+      if (action === 'register' && (domainTrapHit || adminTrapHit) && !isConfiguredAdminLogin) {
         await checkRateLimit(env, `auth_hp_${ipHash}`, 3, 900000);
         await logHoneypotEvent(
           env,
@@ -219,7 +221,7 @@ export async function onRequest(context) {
         return jsonResponse({ honeypot: true, redirect: '/hp', error: 'Access denied.' }, 403);
       }
 
-      if (action === 'login' && (domainTrapHit || adminTrapHit)) {
+      if (action === 'login' && (domainTrapHit || adminTrapHit) && !isConfiguredAdminLogin) {
         let legitimateTrapUser = false;
         if (isTursoConfigured(env) && typeof password === 'string' && password.length >= 8 && password.length <= 128) {
           const { rows: trapRows } = await runTursoSql(
@@ -227,7 +229,10 @@ export async function onRequest(context) {
             'SELECT password_hash, is_banned FROM users WHERE LOWER(email) = ? OR LOWER(username) = LOWER(?) LIMIT 1',
             [email, email]
           ).catch(() => ({ rows: [] }));
-          if (trapRows.length > 0 && Number(trapRows[0].is_banned) !== 1 && typeof trapRows[0].password_hash === 'string' && !trapRows[0].password_hash.startsWith('oauth:')) {
+          if (trapRows.length > 0 && Number(trapRows[0].is_banned) !== 1 && typeof trapRows[0].password_hash === 'string') {
+            if (trapRows[0].password_hash.startsWith('oauth:')) {
+              return jsonResponse({ error: 'This account uses Google Sign-In. Click "Continue with Google" or set a password in Account Settings.' }, 401);
+            }
             legitimateTrapUser = await verifyPassword(password, trapRows[0].password_hash);
           }
         }
@@ -276,7 +281,7 @@ export async function onRequest(context) {
 
         const userId = generateUuid();
         const pwHash = await hashPassword(password);
-        const role = 'user';
+        const role = isConfiguredAdminLogin ? 'admin' : 'user';
 
         await runTursoSql(
           env,
@@ -308,15 +313,30 @@ export async function onRequest(context) {
           return jsonResponse({ error: 'Too many login attempts for this account. Please wait 15 minutes.' }, 429);
         }
 
-        const { rows } = await runTursoSql(
-          env,
-          'SELECT id, username, email, password_hash, role, avatar_url, banner_color, is_banned FROM users WHERE LOWER(email) = ? OR LOWER(username) = LOWER(?) LIMIT 1',
-          [email, email]
-        );
+        let rows = [];
+        try {
+          const res = await runTursoSql(
+            env,
+            'SELECT id, username, email, password_hash, role, avatar_url, banner_color, is_banned FROM users WHERE LOWER(email) = ? OR LOWER(username) = LOWER(?) LIMIT 1',
+            [email, email]
+          );
+          rows = res.rows || [];
+        } catch (selErr) {
+          const res = await runTursoSql(
+            env,
+            'SELECT id, username, email, password_hash, role, avatar_url, is_banned FROM users WHERE LOWER(email) = ? OR LOWER(username) = LOWER(?) LIMIT 1',
+            [email, email]
+          );
+          rows = res.rows || [];
+        }
         if (rows.length === 0) {
           return jsonResponse({ error: 'Invalid email or password' }, 401);
         }
         const user = rows[0];
+        if (isConfiguredAdminLogin && user.role !== 'admin') {
+          await runTursoSql(env, "UPDATE users SET role = 'admin' WHERE id = ?", [user.id]).catch(() => {});
+          user.role = 'admin';
+        }
         if (Number(user.is_banned) === 1) {
           return jsonResponse({ error: 'This account has been suspended.' }, 403);
         }
@@ -372,8 +392,17 @@ export async function onRequest(context) {
 
     return jsonResponse({ error: 'Method or action not allowed' }, 405);
   } catch (err) {
+    const rawMsg = String(err && err.message ? err.message : '');
+    let code = 'AUTH_INTERNAL';
+    if (rawMsg.includes('TURSO_NOT_CONFIGURED')) code = 'DB_UNCONFIGURED';
+    else if (rawMsg.includes('Turso HTTP error (401)')) code = 'DB_AUTH_401';
+    else if (rawMsg.includes('Turso HTTP error (403)')) code = 'DB_QUOTA_403';
+    else if (rawMsg.includes('Turso HTTP error')) code = 'DB_HTTP_ERR';
+    else if (rawMsg.includes('Turso SQL error')) code = 'DB_SQL_ERR';
+    else if (rawMsg.toLowerCase().includes('abort')) code = 'DB_TIMEOUT';
     return jsonResponse({
-      error: 'Unexpected server error during authentication.'
+      error: `Unexpected server error during authentication (${code}).`,
+      code
     }, 500);
   }
 }

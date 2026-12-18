@@ -1,10 +1,4 @@
 document.addEventListener('DOMContentLoaded', () => {
-      const cachedUserStr = localStorage.getItem('vicecityhub_user');
-      if (!cachedUserStr) {
-        window.location.replace('/hp');
-        return;
-      }
-
       const welcomeLine = document.getElementById('admin-welcome-line');
       const btnRefresh = document.getElementById('btn-refresh-admin');
       const tabButtons = document.querySelectorAll('[data-admin-tab]');
@@ -327,16 +321,28 @@ document.addEventListener('DOMContentLoaded', () => {
             window.location.replace('/hp');
             return;
           }
-          const data = await res.json();
+          const data = await res.json().catch(() => ({}));
           if (!res.ok || !data.ok || !data.admin) {
-            window.location.replace('/hp');
+            const guard = document.getElementById('admin-guard-style');
+            if (guard) guard.remove();
+            document.body.style.display = '';
+            if (welcomeLine) {
+              welcomeLine.textContent = data.error || `Failed to load admin data (HTTP ${res.status}). Click Refresh to retry.`;
+              welcomeLine.style.color = '#fca5a5';
+            }
             return;
           }
           const guard = document.getElementById('admin-guard-style');
           if (guard) guard.remove();
           document.body.style.display = '';
 
+          try {
+            const prev = JSON.parse(localStorage.getItem('vicecityhub_user') || '{}');
+            localStorage.setItem('vicecityhub_user', JSON.stringify({ ...prev, ...data.admin, role: 'admin' }));
+          } catch (e) {}
+
           if (welcomeLine && data.admin) {
+            welcomeLine.style.color = '';
             welcomeLine.textContent = `Logged in as Administrator @${data.admin.username} (${data.admin.email})`;
           }
           renderOfficialPending(data.pendingOfficialPosts || []);
@@ -351,7 +357,13 @@ document.addEventListener('DOMContentLoaded', () => {
           renderHoneypotLogs(data.honeypotLogs || []);
           renderContestEntries(data.contestEntries || []);
         } catch (err) {
-          window.location.replace('/hp');
+          const guard = document.getElementById('admin-guard-style');
+          if (guard) guard.remove();
+          document.body.style.display = '';
+          if (welcomeLine) {
+            welcomeLine.textContent = 'Network or server error loading admin panel. Click Refresh to retry.';
+            welcomeLine.style.color = '#fca5a5';
+          }
         }
       }
 
