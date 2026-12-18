@@ -62,7 +62,7 @@ document.addEventListener('DOMContentLoaded', () => {
         </div>
         <div class="catalog-card-body">
           <div class="catalog-card-header">
-            <h2 class="catalog-card-title">${escapeHtml(v.name)}</h2>
+            <h2 class="catalog-card-title"><a href="/vehicles/${encodeURIComponent(v.id)}" style="color:inherit;text-decoration:none;">${escapeHtml(v.name)}</a></h2>
             <div class="catalog-card-subtitle">
               ${v.real_name ? `<span>Real: ${escapeHtml(v.real_name)}</span>` : ''}
               ${v.manufacturer && v.real_name ? `<span>&bull;</span>` : ''}

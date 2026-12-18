@@ -52,13 +52,13 @@ Used by 50,000+ PC gamers. Supports 130+ desktop and laptop GPUs (including NVID
 - CPU: Intel Core i5-10400 / AMD Ryzen 5 3600 (6 Cores / 12 Threads)
 - GPU: NVIDIA GeForce GTX 1660 Super (6GB) / AMD Radeon RX 5600 XT (6GB) / Intel Arc A580 (8GB)
 - RAM: 16 GB Dual-Channel
-- Storage: 150 GB SSD (NVMe M.2 or SATA III)
+- Storage: 220 GB SSD (NVMe M.2 or SATA III)
 
 ### Recommended Spec (1440p 60 FPS, High Settings with DLSS/FSR Quality)
 - CPU: Intel Core i5-13600K / AMD Ryzen 7 7700X
 - GPU: NVIDIA GeForce RTX 3070 (8GB) / RTX 4060 Ti / RTX 5060 / AMD Radeon RX 9060 XT (16GB) / RX 7700 XT (12GB)
 - RAM: 32 GB DDR4/DDR5
-- Storage: 150 GB NVMe PCIe 4.0 SSD
+- Storage: 250 GB NVMe PCIe 4.0 SSD
 
 ### Ultra 4K / Ray Tracing Spec (4K 60+ FPS, Ultra with Frame Generation)
 - CPU: AMD Ryzen 7 7800X3D / Ryzen 7 9800X3D / Intel Core i7-14700K

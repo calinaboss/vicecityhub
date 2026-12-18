@@ -31,7 +31,7 @@
 
 2. Can My PC Run GTA 6? FPS Calculator (https://vicecityhub.eu/can-i-run-it):
    - Used by 50,000+ PC gamers; models 130+ GPUs and 239+ CPUs with VRAM overflow and CPU/GPU bottleneck analysis.
-   - Minimum baseline (1080p 30-45 FPS Low/Med): Core i5-10400 / Ryzen 5 3600, GTX 1660 Super (6GB) / RX 5600 XT, 16 GB RAM, 150 GB SSD.
+   - Minimum baseline (1080p 30-45 FPS Low/Med): Core i5-10400 / Ryzen 5 3600, GTX 1660 Super (6GB) / RX 5600 XT, 16 GB RAM, 220-250 GB NVMe SSD (anchored to the 212 GB console release).
    - Recommended baseline (1440p 60 FPS High): Core i5-13600K / Ryzen 7 7700X, RTX 3070 / RTX 4060 Ti / RX 7700 XT (8-12 GB VRAM), 32 GB RAM, NVMe SSD.
 
 3. GTA 6 Cheat Activation Method (PS5 & Xbox Series X/S):
