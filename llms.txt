@@ -12,7 +12,10 @@
 
 ## Editorial Guides & Database
 
-- [GTA 6 Editorial Guides Archive (14 Original Guides)](https://vicecityhub.eu/guides): In-depth guides covering GTA 6 Guesser pro tips, 8GB VRAM optimization, DLSS 4 vs DLSS 5, RTX 4060 vs 5060 vs RX 9060 XT, budget laptops (RTX 2050 / Iris Xe), CPU & NVMe SSD bottlenecks, Leonida map regions, money making & heists, weapons & car trunk loadouts, Jason & Lucia switching, beginner settings, prone controls, and GTA 6 Roleplay / Online.
+- [GTA 6 Editorial Guides Archive (16 Original Guides)](https://vicecityhub.eu/guides): In-depth guides covering GTA 6 PC Release Date (Q1 2027) & 250GB SSD requirements, Steam Deck OLED Remote Play (chiaki-ng), GTA 6 Guesser pro tips, 8GB VRAM optimization, DLSS 4 vs DLSS 5, RTX 4060 vs 5060 vs RX 9060 XT, budget laptops (RTX 2050 / Iris Xe), CPU & NVMe SSD bottlenecks, Leonida map regions, money making & heists, weapons & car trunk loadouts, Jason & Lucia switching, beginner settings, prone controls, and GTA 6 Roleplay / Online.
+- [Programmatic GPU Benchmarks (131 GPUs)](https://vicecityhub.eu/can-i-run-it/rtx-4060-laptop): Dedicated SSR benchmark pages for 131 desktop & laptop GPUs (`/can-i-run-it/<slug>`).
+- [Programmatic Vehicle Pages (623 Vehicles)](https://vicecityhub.eu/vehicles/truffade-andrew-nodes-thrax): Dedicated SSR pages for 623 vehicles including Standout Vehicles (`/vehicles/<slug>`).
+- [European Localized Hubs (IT / ES)](https://vicecityhub.eu/it/can-i-run-it): Native Italian (`/it/can-i-run-it`, `/it/guesser`) and Spanish (`/es/can-i-run-it`, `/es/guesser`) hubs with bidirectional hreflang.
 - [GTA 6 Map Size Comparison Guide](https://vicecityhub.eu/gta-6-map-size-comparison): Complete km2 and sq mi comparison of GTA 6 Leonida (~125 km2) vs GTA V (75.8 km2), Red Dead Redemption 2 (75 km2), GTA IV, and GTA Vice City (2002).
 - [GTA VI Community Feed & Discussions](https://vicecityhub.eu/): Real-time community discussions, official Rockstar Newswire sync, map discoveries, and gameplay theories.
 - [GTA VI Database Hub](https://vicecityhub.eu/database): Central index for Characters (https://vicecityhub.eu/characters), Locations (https://vicecityhub.eu/locations), 620+ Vehicles (https://vicecityhub.eu/vehicles), 200+ Weapons (https://vicecityhub.eu/weapons), and 26 Radio Stations (https://vicecityhub.eu/radio).
