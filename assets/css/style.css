@@ -2367,6 +2367,7 @@ body.page-map-view {
   gap: 24px;
 }
 
+.f-col h3,
 .f-col h4 {
   font-size: 0.85rem;
   font-weight: 700;
@@ -5477,6 +5478,7 @@ body.has-vch-gw-bar .site-header {
   display: flex;
   flex-direction: column;
   gap: 0;
+  height: 440px;
   max-height: 440px;
   overflow-y: auto;
   padding-right: 8px;
@@ -5601,6 +5603,7 @@ body.has-vch-gw-bar .site-header {
   }
 
   .rn-list {
+    height: 380px;
     max-height: 380px;
     padding-right: 6px;
   }

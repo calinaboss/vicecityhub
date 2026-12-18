@@ -516,7 +516,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <span class="rn-source"><i class="fa-solid fa-star"></i> Rockstar Newswire</span>
           <span>${dateLabel}</span>
         </div>
-        <h2 class="rn-title">${title}</h2>
+        <h3 class="rn-title">${title}</h3>
         <p class="rn-desc">${summary}</p>
         <span class="rn-cta">Read Official Article <i class="fa-solid fa-arrow-up-right-from-square"></i></span>
       </a>
@@ -2866,7 +2866,7 @@ document.addEventListener('DOMContentLoaded', () => {
     backdrop.innerHTML = ''
       + '<div class="vch-gw-modal">'
       + '  <button type="button" class="vch-gw-close" id="vch-gw-close" aria-label="Close">&times;</button>'
-      + '  <img src="/assets/brand/medal/medal-logotype-white.svg" alt="Medal.tv" style="height:22px;width:auto;display:block;margin:0 auto 12px;opacity:0.95;">'
+      + '  <img src="/assets/brand/medal/medal-logotype-white.svg" alt="Medal.tv" width="93" height="22" style="height:22px;width:auto;display:block;margin:0 auto 12px;opacity:0.95;">'
       + '  <div class="vch-gw-prize">$150</div>'
       + '  <h2 class="vch-gw-title" id="vch-gw-title">GTA EDIT &amp; CLIPS GIVEAWAY</h2>'
       + '  <p class="vch-gw-sub">1st: $75 &bull; 2nd: $50 &bull; 3rd: $25 + 1 Month Medal Premium</p>'

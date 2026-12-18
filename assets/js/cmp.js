@@ -1,19 +1,44 @@
 (function () {
   var host = window.location.hostname;
-  var element = document.createElement('script');
-  var firstScript = document.getElementsByTagName('script')[0];
   var url = 'https://cmp.inmobi.com'.concat('/choice/', 'aHUAR3N15b45V', '/', host, '/choice.js?tag_version=V3');
   var uspTries = 0;
   var uspTriesLimit = 3;
-  element.async = true;
-  element.type = 'text/javascript';
-  element.src = url;
+  var cmpInjected = false;
 
-  if (firstScript && firstScript.parentNode) {
-    firstScript.parentNode.insertBefore(element, firstScript);
-  } else if (document.head) {
-    document.head.appendChild(element);
+  function patchCmpAccessibility() {
+    var btns = document.querySelectorAll('button.qc-cmp2-list-item-header[role="listitem"]');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].removeAttribute('role');
+    }
+    var dupes = document.querySelectorAll('[id="toggleDescription"]');
+    for (var j = 1; j < dupes.length; j++) {
+      dupes[j].id = 'toggleDescription-' + j;
+    }
   }
+
+  function loadInMobiScript() {
+    if (cmpInjected) return;
+    cmpInjected = true;
+    var element = document.createElement('script');
+    element.async = true;
+    element.type = 'text/javascript';
+    element.src = url;
+    var firstScript = document.getElementsByTagName('script')[0];
+    if (firstScript && firstScript.parentNode) {
+      firstScript.parentNode.insertBefore(element, firstScript);
+    } else if (document.head) {
+      document.head.appendChild(element);
+    }
+    if (typeof MutationObserver !== 'undefined' && document.body) {
+      var obs = new MutationObserver(patchCmpAccessibility);
+      obs.observe(document.body, { childList: true, subtree: true });
+    }
+  }
+
+  ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(function (ev) {
+    window.addEventListener(ev, loadInMobiScript, { once: true, passive: true });
+  });
+  window.setTimeout(loadInMobiScript, 5000);
 
   function makeStub() {
     var TCF_LOCATOR_NAME = '__tcfapiLocator';
