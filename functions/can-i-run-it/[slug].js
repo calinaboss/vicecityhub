@@ -248,6 +248,15 @@ export async function onRequest(context) {
       <p style="font-size:0.92rem;color:#94a3b8;line-height:1.65;margin:0;">Pair the ${esc(gpu.name)} with at least 16-32 GB dual-channel RAM, a 6-core/8-core modern CPU (Ryzen 5 5600 / Core i5-12400F or newer), and 220-250 GB of free NVMe SSD storage.</p>
     </section>
 
+    <section style="background:#161b22;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:20px;margin-bottom:24px;">
+      <h2 style="font-size:1.15rem;font-weight:800;margin:0 0 12px;color:#ffffff;">Frequently Asked Questions</h2>
+      <div style="display:flex;flex-direction:column;gap:12px;font-size:0.9rem;">
+        <div><strong style="color:#ffffff;display:block;margin-bottom:3px;">Can ${esc(gpu.name)} run GTA 6 at 60 FPS?</strong><span style="color:#cbd5e1;">${esc(verdict.summary)} With ${esc(upscaler)} Quality at 1080p, we project around ${est.fps1080Up} FPS.</span></div>
+        <div><strong style="color:#ffffff;display:block;margin-bottom:3px;">Is ${esc(gpu.vram)}GB VRAM enough for GTA 6 on ${esc(gpu.name)}?</strong><span style="color:#cbd5e1;">${esc(vramNote)}</span></div>
+        <div><strong style="color:#ffffff;display:block;margin-bottom:3px;">How much SSD space does GTA 6 PC need?</strong><span style="color:#cbd5e1;">Anchored to the live 212 GB console install, plan for 220-250 GB of free NVMe SSD space on PC.</span></div>
+      </div>
+    </section>
+
     <section style="margin-bottom:28px;">
       <h2 style="font-size:1.15rem;font-weight:800;margin:0 0 14px;color:#ffffff;">Compare Similar GPUs for GTA 6</h2>
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;">
