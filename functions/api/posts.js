@@ -177,7 +177,7 @@ export async function onRequest(context) {
     }
 
     const cookieHeader = request.headers.get('Cookie') || '';
-    const hasSessionCookie = cookieHeader.includes('vch_session=');
+    const hasSessionCookie = cookieHeader.includes('vicecityhub_session=');
     const authUser = hasSessionCookie ? await getAuthenticatedUser(request, env) : null;
     const actorFingerprint = authUser ? `user_${authUser.id}` : `ip_${ipHash}`;
 
@@ -250,7 +250,7 @@ export async function onRequest(context) {
 
       const formatted = postRows.map(p => ({
         ...p,
-        avatar: (!p.avatar || /favicon-(?:192x192|512x512)\.png$/i.test(p.avatar)) ? '/assets/brand/favicon-64x64.webp' : (/^(https?:|data:|\/)/i.test(p.avatar) ? p.avatar : `/${p.avatar}`),
+        avatar: (!p.avatar || /favicon-(?:192x192|512x512)\.png$/i.test(p.avatar)) ? '/assets/brand/favicon-64x64.webp' : ((/^https:\/\//i.test(p.avatar) || /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/i.test(p.avatar) || /^\/(?!\/)/.test(p.avatar)) ? p.avatar : (p.avatar.startsWith('assets/') && !p.avatar.includes('..') ? `/${p.avatar}` : '/assets/brand/favicon-64x64.webp')),
         pinned: Number(p.pinned) === 1,
         likes: Number(p.likes) || 0,
         isLiked: userLikedPostIds.has(p.id),

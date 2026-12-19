@@ -70,7 +70,7 @@ function safeJsonLd(obj) {
 function normalizeAssetUrl(url, fallback) {
   const raw = (url || '').trim();
   if (!raw) return fallback;
-  if (/^(https?:|\/)/i.test(raw)) return raw;
+  if (/^https:\/\//i.test(raw) || /^\/(?!\/)/.test(raw)) return raw;
   if (/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(raw)) return raw;
   return fallback;
 }
@@ -119,7 +119,7 @@ export async function onRequest(context) {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Discussion Not Found &bull; ViceCityHub</title>
-  <link rel="stylesheet" href="/assets/css/style.css?v=6.7">
+  <link rel="stylesheet" href="/assets/css/style.css?v=8.2">
 </head>
 <body style="display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center;background:#0d1117;color:#c9d1d9;">
   <div style="max-width:480px;padding:24px;">
@@ -358,11 +358,9 @@ export async function onRequest(context) {
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/brand/apple-touch-icon.png?v=2">
   <link rel="shortcut icon" href="/favicon.ico?v=2">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Teko:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/fonts/fonts.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer">
-  <link rel="stylesheet" href="/assets/css/style.css?v=6.7">
+  <link rel="stylesheet" href="/assets/css/style.css?v=8.2">
 
   <script type="application/ld+json">${safeJsonLd(discussionSchema)}</script>
   <script type="application/ld+json">${safeJsonLd(breadcrumbsSchema)}</script>
@@ -470,14 +468,7 @@ export async function onRequest(context) {
         <a href="/index.html" style="display:block;text-align:center;margin-top:10px;font-size:0.78rem;color:var(--accent-pink);text-decoration:none;">Explore all feed posts &rarr;</a>
       </div>
 
-      <div>
-        <ins class="adsbygoogle"
-             style="display:block"
-             data-ad-format="autorelaxed"
-             data-ad-client="ca-pub-3729233023466811"
-             data-ad-slot="2205170432"></ins>
-        <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-      </div>
+
     </aside>
 
   </main>

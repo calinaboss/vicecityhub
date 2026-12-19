@@ -92,7 +92,7 @@ function parseVideoInfo(rawUrl) {
     return null;
   }
 
-  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
+  if (parsed.protocol !== 'https:') return null;
   const host = parsed.hostname.toLowerCase();
   const isAllowed = ALLOWED_VIDEO_HOSTS.has(host) || host.endsWith('.youtube.com') || host.endsWith('.tiktok.com') || host.endsWith('.instagram.com') || host.endsWith('.youtu.be');
   if (!isAllowed) return null;
@@ -110,7 +110,7 @@ function parseVideoInfo(rawUrl) {
     }
   }
 
-  if (host.includes('youtube.com')) {
+  if (host === 'youtube.com' || host === 'www.youtube.com' || host === 'm.youtube.com') {
     let id = parsed.searchParams.get('v');
     if (!id && (parsed.pathname.startsWith('/shorts/') || parsed.pathname.startsWith('/embed/'))) {
       const parts = parsed.pathname.split('/');
@@ -127,32 +127,28 @@ function parseVideoInfo(rawUrl) {
     }
   }
 
-  if (host.includes('tiktok.com')) {
+  if (host === 'tiktok.com' || host.endsWith('.tiktok.com')) {
     const idMatch = cleanStr.match(/\/video\/(\d+)/i) || cleanStr.match(/\/v1\/(\d+)/i) || cleanStr.match(/[?&]item_id=(\d+)/i);
     const videoId = idMatch ? idMatch[1] : '';
-    const embedUrl = videoId
-      ? `https://www.tiktok.com/player/v1/${videoId}?embed_from=webapp_share&music_info=1&description=1&autoplay=0&muted=0`
-      : cleanStr;
+    if (!videoId) return null;
     return {
       platform: 'tiktok',
       videoId,
-      cleanUrl: videoId ? `https://www.tiktok.com/@community/video/${videoId}` : cleanStr,
-      embedUrl,
+      cleanUrl: `https://www.tiktok.com/@community/video/${videoId}`,
+      embedUrl: `https://www.tiktok.com/player/v1/${videoId}?embed_from=webapp_share&music_info=1&description=1&autoplay=0&muted=0`,
       thumbnailUrl: ''
     };
   }
 
-  if (host.includes('instagram.com')) {
-    let code = '';
-    const match = parsed.pathname.match(/\/(reel|p|tv)\/([a-zA-Z0-9_-]+)/i);
-    if (match) {
-      code = match[2];
-    }
+  if (host === 'instagram.com' || host === 'www.instagram.com' || host === 'm.instagram.com') {
+    const match = parsed.pathname.match(/\/(reel|p|tv)\/([a-zA-Z0-9_-]{3,40})/i);
+    if (!match || !match[2]) return null;
+    const code = match[2];
     return {
       platform: 'instagram',
       videoId: code,
-      cleanUrl: code ? `https://www.instagram.com/reel/${code}/` : cleanStr,
-      embedUrl: code ? `https://www.instagram.com/p/${code}/embed/` : cleanStr,
+      cleanUrl: `https://www.instagram.com/reel/${code}/`,
+      embedUrl: `https://www.instagram.com/p/${code}/embed/`,
       thumbnailUrl: '/assets/brand/instagram-fallback.webp'
     };
   }
@@ -180,45 +176,23 @@ async function fetchOEmbedThumbnail(platform, videoUrl, videoId) {
   const timeoutId = setTimeout(() => controller.abort(), 4000);
   try {
     if (platform === 'tiktok') {
-      try {
-        const parsedTikTok = new URL(videoUrl);
-        const tkHost = parsedTikTok.hostname.toLowerCase();
-        const isAllowedTikTok = parsedTikTok.protocol === 'https:' && (
-          tkHost === 'tiktok.com' || tkHost === 'www.tiktok.com' || tkHost === 'vm.tiktok.com' || tkHost === 'vt.tiktok.com'
-        );
-        if (isAllowedTikTok) {
-          const pageRes = await fetch(parsedTikTok.toString(), {
-            redirect: 'follow',
-            headers: {
-              'User-Agent': 'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)'
-            },
-            signal: controller.signal
-          });
-          if (pageRes.ok) {
-            const html = await pageRes.text();
-            const ogMatch = html.match(/property=["']og:image["']\s+content=["']([^"']+)["']/i) ||
-                            html.match(/content=["']([^"']+)["']\s+property=["']og:image["']/i) ||
-                            html.match(/name=["']twitter:image["']\s+content=["']([^"']+)["']/i);
-            if (ogMatch && ogMatch[1]) {
-              const cleanOg = ogMatch[1].replace(/&amp;/g, '&').trim();
-              if (/^https:\/\//i.test(cleanOg)) {
-                clearTimeout(timeoutId);
-                return cleanOg;
-              }
-            }
-          }
-        }
-      } catch (tiktokErr) {}
       const oembedUrl = `https://www.tiktok.com/oembed?url=${encodeURIComponent(videoUrl)}`;
       const res = await fetch(oembedUrl, {
+        redirect: 'manual',
         headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' },
         signal: controller.signal
       });
       clearTimeout(timeoutId);
       if (res.ok) {
         const data = await res.json();
-        if (data && typeof data.thumbnail_url === 'string' && data.thumbnail_url.startsWith('https://')) {
-          return data.thumbnail_url;
+        if (data && typeof data.thumbnail_url === 'string') {
+          try {
+            const tu = new URL(data.thumbnail_url);
+            const th = tu.hostname.toLowerCase();
+            if (tu.protocol === 'https:' && (th.endsWith('.tiktokcdn.com') || th.endsWith('.tiktokcdn-eu.com') || th.endsWith('.tiktok.com'))) {
+              return tu.toString();
+            }
+          } catch (tuErr) {}
         }
       }
     } else if (platform === 'instagram') {
@@ -339,11 +313,9 @@ export async function onRequest(context) {
         }
 
         const turnstileToken = body.cfTurnstileResponse || body['cf-turnstile-response'] || '';
-        if (turnstileToken) {
-          const turnstileCheck = await verifyTurnstileToken(env, turnstileToken, ip, 'submit_tutorial');
-          if (!turnstileCheck.valid) {
-            return jsonResponse({ error: turnstileCheck.error || 'Security verification failed.' }, 403);
-          }
+        const turnstileCheck = await verifyTurnstileToken(env, turnstileToken, ip, 'submit_tutorial');
+        if (!turnstileCheck.valid) {
+          return jsonResponse({ error: turnstileCheck.error || 'Security verification failed.' }, 403);
         }
 
         if (!authUser) {
@@ -378,7 +350,7 @@ export async function onRequest(context) {
         }
 
         let resolvedThumbnail = '';
-        if (customThumbnail && (customThumbnail.startsWith('https://') || customThumbnail.startsWith('/assets/'))) {
+        if (customThumbnail && /^\/assets\/brand\/[a-zA-Z0-9._-]+\.(?:webp|png|jpg|jpeg)$/i.test(customThumbnail) && !customThumbnail.includes('..')) {
           resolvedThumbnail = customThumbnail;
         } else {
           resolvedThumbnail = await fetchOEmbedThumbnail(videoInfo.platform, videoInfo.cleanUrl, videoInfo.videoId);

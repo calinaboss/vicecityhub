@@ -2,6 +2,7 @@ import {
   getClientIp,
   sha256Hex,
   generateUuid,
+  parseCookies,
   jsonResponse,
   isTursoConfigured,
   runTursoSql,
@@ -361,11 +362,15 @@ export async function onRequest(context) {
           return jsonResponse({ error: 'Authentication required.' }, 401);
         }
 
-        const newUsername = (body.new_username || '').trim().replace(/[^\w.-]/g, '').slice(0, 24);
+        const newUsername = (body.new_username || '').trim().replace(/[^\w-]/g, '').slice(0, 24);
         const currentPassword = body.current_password || '';
+        const reservedSet = new Set(['admin', 'administrator', 'root', 'sysadmin', 'superuser', 'wp-admin', 'webmaster', 'moderator', 'mod', 'owner', 'staff', 'system', 'vicecityhub', 'whatscr', 'support', 'official', 'rockstar']);
 
         if (newUsername.length < 3) {
-          return jsonResponse({ error: 'New username must be between 3 and 24 characters (letters, numbers, _ . -).' }, 400);
+          return jsonResponse({ error: 'New username must be between 3 and 24 characters (letters, numbers, _ -).' }, 400);
+        }
+        if (viewer.role !== 'admin' && reservedSet.has(newUsername.toLowerCase())) {
+          return jsonResponse({ error: 'This username is reserved.' }, 403);
         }
 
         const { rows: userRows } = await runTursoSql(
@@ -448,11 +453,22 @@ export async function onRequest(context) {
 
         const newHash = await hashPassword(newPassword);
         await runTursoSql(env, 'UPDATE users SET password_hash = ? WHERE id = ?', [newHash, viewer.id]);
+        const cookies = parseCookies(request.headers.get('Cookie'));
+        if (cookies.vicecityhub_session) {
+          const curHash = await sha256Hex(cookies.vicecityhub_session);
+          await runTursoSql(env, 'DELETE FROM sessions WHERE user_id = ? AND token_hash != ?', [viewer.id, curHash]).catch(() => {});
+        } else {
+          await runTursoSql(env, 'DELETE FROM sessions WHERE user_id = ?', [viewer.id]).catch(() => {});
+        }
 
         return jsonResponse({ ok: true, has_password: true });
       }
 
       if (action === 'support') {
+        const supportAllowed = await checkRateLimit(env, `support_ticket_${viewer ? viewer.id : ipHash}`, 5, 3600000);
+        if (!supportAllowed) {
+          return jsonResponse({ error: 'Too many support tickets submitted. Please wait an hour.' }, 429);
+        }
         const email = ((viewer && viewer.email) || body.email || '').trim().toLowerCase();
         const category = sanitizePlainText(body.category || 'account', 40);
         const subject = sanitizePlainText(body.subject || '', 120);

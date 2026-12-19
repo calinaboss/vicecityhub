@@ -54,8 +54,9 @@ function normalizeAvatar(url) {
   if (!raw || /favicon-(?:192x192|512x512)\.png$/i.test(raw)) {
     return '/assets/brand/favicon-64x64.webp';
   }
-  if (/^(https?:|data:|\/)/i.test(raw)) return raw;
-  return `/${raw}`;
+  if (/^https:\/\//i.test(raw) || /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/i.test(raw) || /^\/(?!\/)/.test(raw)) return raw;
+  if (/^assets\//i.test(raw) && !raw.includes('..')) return `/${raw}`;
+  return '/assets/brand/favicon-64x64.webp';
 }
 
 function sanitizeSpotMediaUrl(rawVal) {

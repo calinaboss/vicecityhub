@@ -6,10 +6,11 @@ export function getGoogleCredentials(env) {
 
 export function getGoogleRedirectUri(request) {
   const url = new URL(request.url);
-  if (url.hostname.includes('www.vicecityhub.eu')) {
+  const host = url.hostname.toLowerCase();
+  if (host === 'www.vicecityhub.eu') {
     return 'https://www.vicecityhub.eu/api/auth/google/callback';
   }
-  if (url.hostname.includes('localhost') || url.hostname.includes('127.0.0.1')) {
+  if ((host === 'localhost' || host === '127.0.0.1') && (url.protocol === 'http:' || url.protocol === 'https:')) {
     return `${url.origin}/api/auth/google/callback`;
   }
   return 'https://vicecityhub.eu/api/auth/google/callback';

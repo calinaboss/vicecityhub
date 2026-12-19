@@ -52,6 +52,8 @@ export async function onRequest(context) {
       status: 200,
       headers: {
         'Content-Type': `image/${subtype}`,
+        'Content-Disposition': 'inline',
+        'Content-Security-Policy': "default-src 'none'",
         'Cache-Control': 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400',
         'X-Content-Type-Options': 'nosniff'
       }

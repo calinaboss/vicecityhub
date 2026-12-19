@@ -87,7 +87,7 @@ function safeAvatarUrl(raw, username) {
   if (v.startsWith('data:')) {
     return username ? `/api/avatar?u=${encodeURIComponent(username)}` : '/assets/brand/favicon-64x64.webp';
   }
-  if (/^(https:\/\/|\/)/i.test(v)) return v;
+  if (/^https:\/\//i.test(v) || /^\/(?!\/)/.test(v)) return v;
   return '/assets/brand/favicon-64x64.webp';
 }
 
