@@ -97,6 +97,14 @@ export async function onRequest(context) {
   const canonical = `https://vicecityhub.eu/can-i-run-it/${encodeURIComponent(gpu.id)}`;
   const title = `Can ${gpu.name} Run GTA 6? FPS Benchmark & Settings (Dec 2026) | ViceCityHub.eu`;
   const desc = `Estimated GTA 6 PC FPS for ${gpu.name} (${gpu.vram}GB VRAM): ~${est.fps1080Up} FPS at 1080p ${upscaler}, ~${est.fps1440Up} FPS at 1440p. Full VRAM analysis, 220-250 GB SSD requirement, and best settings.`;
+  const keywords = `can ${gpu.name.toLowerCase()} run gta 6, ${gpu.name.toLowerCase()} gta 6 fps, gta 6 ${gpu.name.toLowerCase()} benchmark, gta 6 ${gpu.vram}gb vram settings, gta 6 pc requirements 250gb, vicecityhub.eu`;
+
+  const faqQ1 = `Can ${gpu.name} run GTA 6 at 60 FPS?`;
+  const faqA1 = `${verdict.summary} Anchored to the live 212 GB PS5 and Xbox Series X RAGE 9 release, we project around ${est.fps1080} FPS native and ${est.fps1080Up} FPS with ${upscaler} Quality at 1080p.`;
+  const faqQ2 = `Is ${gpu.vram}GB VRAM enough for GTA 6 on ${gpu.name}?`;
+  const faqA2 = vramNote;
+  const faqQ3 = 'How much NVMe SSD space does GTA 6 PC require?';
+  const faqA3 = 'Based on the live 212 GB console installation released in November 2026, budget 220-250 GB of PCIe Gen3/Gen4 NVMe SSD space for the PC edition to prevent texture pop-in.';
 
   const schema = {
     '@context': 'https://schema.org',
@@ -107,7 +115,8 @@ export async function onRequest(context) {
         url: canonical,
         name: title,
         description: desc,
-        dateModified: '2026-12-18',
+        keywords,
+        dateModified: '2026-12-19',
         isPartOf: { '@id': 'https://vicecityhub.eu/#website' }
       },
       {
@@ -121,30 +130,9 @@ export async function onRequest(context) {
       {
         '@type': 'FAQPage',
         mainEntity: [
-          {
-            '@type': 'Question',
-            name: `Can ${gpu.name} run GTA 6?`,
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text: `${verdict.summary} Anchored to the live PS5/Xbox Series X RAGE 9 release, we project around ${est.fps1080} FPS native and ${est.fps1080Up} FPS with ${upscaler} Quality at 1080p.`
-            }
-          },
-          {
-            '@type': 'Question',
-            name: `Is ${gpu.vram}GB VRAM enough for GTA 6 on ${gpu.name}?`,
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text: vramNote
-            }
-          },
-          {
-            '@type': 'Question',
-            name: 'How much SSD space does GTA 6 PC require?',
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text: 'Based on the live 212 GB console installation released in November 2026, we estimate 220-250 GB of NVMe SSD space for the upcoming PC version.'
-            }
-          }
+          { '@type': 'Question', name: faqQ1, acceptedAnswer: { '@type': 'Answer', text: faqA1 } },
+          { '@type': 'Question', name: faqQ2, acceptedAnswer: { '@type': 'Answer', text: faqA2 } },
+          { '@type': 'Question', name: faqQ3, acceptedAnswer: { '@type': 'Answer', text: faqA3 } }
         ]
       }
     ]
@@ -170,6 +158,7 @@ export async function onRequest(context) {
   <script src="//ezoicanalytics.com/analytics.js"></script>
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(desc)}">
+  <meta name="keywords" content="${esc(keywords)}">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="${esc(canonical)}">
   <meta property="og:type" content="article">
@@ -259,9 +248,9 @@ export async function onRequest(context) {
     <section style="background:#161b22;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:20px;margin-bottom:24px;">
       <h2 style="font-size:1.15rem;font-weight:800;margin:0 0 12px;color:#ffffff;">Frequently Asked Questions</h2>
       <div style="display:flex;flex-direction:column;gap:12px;font-size:0.9rem;">
-        <div><strong style="color:#ffffff;display:block;margin-bottom:3px;">Can ${esc(gpu.name)} hit 60 FPS in GTA 6?</strong><span style="color:#cbd5e1;">${est.fps1080Up >= 55 ? `Yes, targeting 1080p with ${esc(upscaler)} Quality (and Frame Gen where supported) puts ${esc(gpu.name)} in the ~${est.fps1080Up} FPS range, provided your CPU does not bottleneck.` : `Hitting a locked 60 FPS natively is unlikely on ${esc(gpu.name)}. Aim for a stable 30-45 FPS cap at 1080p Low-Medium with ${esc(upscaler)} Performance.`}</span></div>
-        <div><strong style="color:#ffffff;display:block;margin-bottom:3px;">Will ${esc(gpu.vram)}GB VRAM bottleneck GTA 6 on ${esc(gpu.name)}?</strong><span style="color:#cbd5e1;">${gpu.vram <= 8 ? `8GB or less is tight for RAGE 9 streaming in downtown Vice City. Lower Texture Quality and Ray-Traced Reflections one notch to avoid 1% low stutter.` : `${esc(gpu.vram)}GB VRAM clears the expected 8-12GB threshold comfortably, leaving headroom for High/Ultra textures and upscaling buffers.`}</span></div>
-        <div><strong style="color:#ffffff;display:block;margin-bottom:3px;">Do I need an NVMe SSD for GTA 6 on PC?</strong><span style="color:#cbd5e1;">Yes. The console release already takes 212 GB and streams dense world geometry continuously; budget 220-250 GB on a Gen3/Gen4 NVMe SSD to avoid texture pop-in.</span></div>
+        <div><h3 style="font-size:0.96rem;color:#ffffff;margin:0 0 3px;">${esc(faqQ1)}</h3><p style="color:#cbd5e1;margin:0;">${esc(faqA1)}</p></div>
+        <div><h3 style="font-size:0.96rem;color:#ffffff;margin:0 0 3px;">${esc(faqQ2)}</h3><p style="color:#cbd5e1;margin:0;">${esc(faqA2)}</p></div>
+        <div><h3 style="font-size:0.96rem;color:#ffffff;margin:0 0 3px;">${esc(faqQ3)}</h3><p style="color:#cbd5e1;margin:0;">${esc(faqA3)}</p></div>
       </div>
     </section>
 
