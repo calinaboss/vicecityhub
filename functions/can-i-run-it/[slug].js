@@ -200,9 +200,12 @@ export async function onRequest(context) {
     <h1 style="font-size:clamp(1.65rem,4vw,2.45rem);font-weight:900;line-height:1.18;margin:0 0 12px;color:#ffffff;">
       Can ${esc(gpu.name)} Run GTA 6?
     </h1>
-    <p style="font-size:1rem;color:#cbd5e1;line-height:1.65;margin:0 0 22px;">
-      ${esc(verdict.summary)} Model anchored to the live PlayStation 5 &amp; Xbox Series X RAGE 9 release (mandatory RTGI, 212 GB console build; estimated 220-250 GB NVMe SSD on PC).
+    <p style="font-size:1rem;color:#cbd5e1;line-height:1.65;margin:0 0 16px;">
+      ${esc(verdict.summary)}
     </p>
+    <div style="background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.28);border-radius:10px;padding:12px 15px;font-size:0.84rem;color:#cbd5e1;line-height:1.55;margin:0 0 22px;">
+      <strong style="color:#38bdf8;">Methodology Note:</strong> Rockstar Games has not announced official PC system requirements yet. These projections are calibrated directly against the live PlayStation 5 &amp; Xbox Series X console build (8-core Zen 2 CPU at 30 FPS, mandatory RTGI lighting, 212 GB install size).
+    </div>
 
     <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:28px;">
       <a href="/can-i-run-it?gpu=${esc(gpu.id)}" style="display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:10px;background:#ff2a85;color:#ffffff;font-weight:800;font-size:0.9rem;text-decoration:none;">
@@ -256,9 +259,9 @@ export async function onRequest(context) {
     <section style="background:#161b22;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:20px;margin-bottom:24px;">
       <h2 style="font-size:1.15rem;font-weight:800;margin:0 0 12px;color:#ffffff;">Frequently Asked Questions</h2>
       <div style="display:flex;flex-direction:column;gap:12px;font-size:0.9rem;">
-        <div><strong style="color:#ffffff;display:block;margin-bottom:3px;">Can ${esc(gpu.name)} run GTA 6 at 60 FPS?</strong><span style="color:#cbd5e1;">${esc(verdict.summary)} With ${esc(upscaler)} Quality at 1080p, we project around ${est.fps1080Up} FPS.</span></div>
-        <div><strong style="color:#ffffff;display:block;margin-bottom:3px;">Is ${esc(gpu.vram)}GB VRAM enough for GTA 6 on ${esc(gpu.name)}?</strong><span style="color:#cbd5e1;">${esc(vramNote)}</span></div>
-        <div><strong style="color:#ffffff;display:block;margin-bottom:3px;">How much SSD space does GTA 6 PC need?</strong><span style="color:#cbd5e1;">Anchored to the live 212 GB console install, plan for 220-250 GB of free NVMe SSD space on PC.</span></div>
+        <div><strong style="color:#ffffff;display:block;margin-bottom:3px;">Can ${esc(gpu.name)} hit 60 FPS in GTA 6?</strong><span style="color:#cbd5e1;">${est.fps1080Up >= 55 ? `Yes, targeting 1080p with ${esc(upscaler)} Quality (and Frame Gen where supported) puts ${esc(gpu.name)} in the ~${est.fps1080Up} FPS range, provided your CPU does not bottleneck.` : `Hitting a locked 60 FPS natively is unlikely on ${esc(gpu.name)}. Aim for a stable 30-45 FPS cap at 1080p Low-Medium with ${esc(upscaler)} Performance.`}</span></div>
+        <div><strong style="color:#ffffff;display:block;margin-bottom:3px;">Will ${esc(gpu.vram)}GB VRAM bottleneck GTA 6 on ${esc(gpu.name)}?</strong><span style="color:#cbd5e1;">${gpu.vram <= 8 ? `8GB or less is tight for RAGE 9 streaming in downtown Vice City. Lower Texture Quality and Ray-Traced Reflections one notch to avoid 1% low stutter.` : `${esc(gpu.vram)}GB VRAM clears the expected 8-12GB threshold comfortably, leaving headroom for High/Ultra textures and upscaling buffers.`}</span></div>
+        <div><strong style="color:#ffffff;display:block;margin-bottom:3px;">Do I need an NVMe SSD for GTA 6 on PC?</strong><span style="color:#cbd5e1;">Yes. The console release already takes 212 GB and streams dense world geometry continuously; budget 220-250 GB on a Gen3/Gen4 NVMe SSD to avoid texture pop-in.</span></div>
       </div>
     </section>
 

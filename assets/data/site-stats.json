@@ -1,0 +1,13 @@
+{
+  "updated": "2026-12-19",
+  "gpus": 131,
+  "cpus": 239,
+  "vehicles": 623,
+  "weapons": 200,
+  "cheats": 61,
+  "guesserSpots": 48,
+  "guides": 16,
+  "radioStations": 26,
+  "consoleInstallGb": 212,
+  "pcSsdEstimateGb": "220-250"
+}

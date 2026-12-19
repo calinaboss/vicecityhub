@@ -2285,6 +2285,26 @@ document.addEventListener('DOMContentLoaded', () => {
   let currentPlatform = 'all';
   let currentCheatCategory = 'all';
 
+  function getUnlockedCheatsSet() {
+    try {
+      const arr = JSON.parse(localStorage.getItem('vch_cheats_unlocked') || '[]');
+      return new Set(Array.isArray(arr) ? arr : []);
+    } catch (e) {
+      return new Set();
+    }
+  }
+
+  function saveUnlockedCheatsSet(set) {
+    try {
+      localStorage.setItem('vch_cheats_unlocked', JSON.stringify(Array.from(set)));
+    } catch (e) {}
+  }
+
+  function updateUnlockedCheatsCounter(set) {
+    const el = document.getElementById('cheats-unlocked-counter');
+    if (el) el.textContent = `${set.size} / ${cheatsData.length} Unlocked`;
+  }
+
   const dpadIconMap = {
     Up: 'fa-arrow-up',
     Right: 'fa-arrow-right',
@@ -2302,6 +2322,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function renderCheats() {
     if (!cheatsGrid) return;
+    const unlockedSet = getUnlockedCheatsSet();
+    updateUnlockedCheatsCounter(unlockedSet);
     const query = (cheatSearchInput?.value || '').toLowerCase().trim();
     const filtered = cheatsData.filter(c => {
       const matchCat = currentCheatCategory === 'all' || c.category === currentCheatCategory;
@@ -2325,6 +2347,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     cheatsGrid.innerHTML = filtered.map(c => {
+      const isUnlocked = unlockedSet.has(c.id);
       const hasSequence = Array.isArray(c.sequence) && c.sequence.length > 0;
       const plainCode = hasSequence ? c.sequence.join(', ') : '';
       const dpadBadgesHtml = hasSequence
@@ -2342,9 +2365,10 @@ document.addEventListener('DOMContentLoaded', () => {
         : '';
 
       return `
-        <div class="cheat-row-card">
+        <div class="cheat-row-card" data-cheat-id="${escapeHtml(c.id)}" style="${isUnlocked ? 'border-color: rgba(74, 222, 128, 0.35);' : ''}">
           <div class="cheat-row-info">
             <div class="cheat-row-title-line">
+              <label class="cheat-unlock-check" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:0.74rem;color:${isUnlocked ? '#4ade80' : '#94a3b8'};font-weight:700;"><input type="checkbox" class="cheat-unlocked-cb" data-cheat-unlock="${escapeHtml(c.id)}" ${isUnlocked ? 'checked' : ''} aria-label="Mark ${escapeHtml(c.title)} as unlocked"><span>${isUnlocked ? 'Unlocked' : 'Mark Unlocked'}</span></label>
               <h3 class="cheat-row-title">${escapeHtml(c.title)}</h3>
               <span class="cheat-unlock-tag">${escapeHtml(c.tag)}</span>
             </div>
@@ -2369,6 +2393,18 @@ document.addEventListener('DOMContentLoaded', () => {
     renderCheats();
 
     if (cheatSearchInput) cheatSearchInput.addEventListener('input', debounce(renderCheats, 180));
+
+    cheatsGrid.addEventListener('change', (e) => {
+      const cb = e.target.closest('.cheat-unlocked-cb');
+      if (!cb) return;
+      const cid = cb.getAttribute('data-cheat-unlock');
+      if (!cid) return;
+      const set = getUnlockedCheatsSet();
+      if (cb.checked) set.add(cid);
+      else set.delete(cid);
+      saveUnlockedCheatsSet(set);
+      renderCheats();
+    });
 
     document.addEventListener('click', (e) => {
       const catPill = e.target.closest('[data-cheat-cat]');

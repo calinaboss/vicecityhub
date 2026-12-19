@@ -55,13 +55,22 @@ export async function onRequest(context) {
   const desc = `${v.name} (${v.category || 'Vehicle'}) in Grand Theft Auto VI.${v.real_name ? ` Inspired by ${v.real_name}.` : ''}${v.price ? ` Price: ${v.price}.` : ''} Speed ${v.speed || 'N/A'}/10, acceleration, handling, and how to find it in Leonida.`;
   const imgUrl = v.image ? `https://vicecityhub.eu/${String(v.image).replace(/^\//, '')}` : 'https://vicecityhub.eu/assets/brand/og-banner.jpg?v=5';
 
+  const combinedInfo = `${v.where || ''} ${v.summary || ''}`.toLowerCase();
+  const isNotForSale = /\b(not sold|isn't sold|not for sale|cannot be purchased|reward for|side quest|conspiracy)\b/i.test(combinedInfo);
+  const displayPrice = isNotForSale ? 'Mission / Quest Reward (Not for Sale)' : (v.price || '');
+
   const howToGetText = v.where
     ? v.where
-    : `The ${v.name} does not have a single fixed mission spawn. Look for it circulating in street traffic across Leonida (especially around Vice City, Vice Beach, and highway corridors)${v.price ? `, or purchase it through in-game dealerships for ${v.price}` : ''}. You can also scan it with the in-game WAiNK app to track your vehicle collection progress.`;
+    : `The ${v.name} does not have a single fixed mission spawn. Look for it circulating in street traffic across Leonida (especially around Vice City, Vice Beach, and highway corridors)${displayPrice && !isNotForSale ? `, or purchase it through in-game dealerships for ${displayPrice}` : ''}. You can also scan it with the in-game WAiNK app to track your vehicle collection progress.`;
 
   const faqReal = v.real_name
     ? `In real life, the ${v.name} is inspired by the ${v.real_name}.`
     : `The ${v.name} is an in-game ${v.category || 'vehicle'} manufactured by ${v.manufacturer || 'an in-game brand'} in Grand Theft Auto VI.`;
+  const faqWhere = v.where
+    ? (isNotForSale
+      ? `The ${v.name} cannot be bought at regular dealerships; you unlock it by completing its specific Leonida world encounter or collection objective shown in the location section above.`
+      : `You can locate the ${v.name} at its marked spawn spot in Leonida (see exact directions above) or track it directly on the ViceCityHub interactive map.`)
+    : `You can spot the ${v.name} driving in Leonida street traffic${displayPrice && !isNotForSale ? ` or buy it for ${displayPrice}` : ''}, then scan it with the WAiNK app to log it in your collection.`;
   const faqSpeed = Number(v.speed) >= 8
     ? `Yes. With a ${Number(v.speed).toFixed(1)}/10 top speed rating and ${v.acceleration ? Number(v.acceleration).toFixed(1) + '/10' : 'strong'} acceleration, the ${v.name} ranks among the faster ${v.category || 'vehicles'} in Leonida.`
     : `The ${v.name} is rated ${v.speed ? Number(v.speed).toFixed(1) + '/10' : 'mid-tier'} for top speed and ${v.handling ? Number(v.handling).toFixed(1) + '/10' : 'balanced'} for handling, making it a practical everyday ${v.category || 'ride'} rather than a pure hypercar.`;
@@ -150,7 +159,7 @@ export async function onRequest(context) {
         <div style="font-size:0.88rem;color:#cbd5e1;display:flex;flex-direction:column;gap:8px;">
           ${v.manufacturer ? `<div><strong style="color:#94a3b8;">Manufacturer:</strong> ${esc(v.manufacturer)}</div>` : ''}
           ${v.real_name ? `<div><strong style="color:#94a3b8;">Real-World Inspiration:</strong> ${esc(v.real_name)}</div>` : ''}
-          ${v.price ? `<div><strong style="color:#94a3b8;">Price:</strong> <span style="color:#4ade80;font-weight:800;">${esc(v.price)}</span></div>` : ''}
+          ${displayPrice ? `<div><strong style="color:#94a3b8;">Price:</strong> <span style="color:#4ade80;font-weight:800;">${esc(displayPrice)}</span></div>` : ''}
           ${v.sell_value ? `<div><strong style="color:#94a3b8;">Sell Value:</strong> ${esc(v.sell_value)}</div>` : ''}
           ${v.drivetrain ? `<div><strong style="color:#94a3b8;">Drivetrain:</strong> ${esc(v.drivetrain)}</div>` : ''}
           ${v.seats ? `<div><strong style="color:#94a3b8;">Seats:</strong> ${esc(v.seats)}</div>` : ''}
@@ -170,14 +179,14 @@ export async function onRequest(context) {
     <section style="background:#161b22;border:1px solid ${v.where ? 'rgba(74,222,128,0.3)' : 'rgba(255,255,255,0.08)'};border-radius:14px;padding:18px;margin-bottom:24px;">
       <h2 style="font-size:1.05rem;font-weight:800;margin:0 0 8px;color:${v.where ? '#4ade80' : '#ffffff'};">${v.where ? `Where to Find ${esc(v.name)} in Leonida` : `How to Get ${esc(v.name)} in GTA 6`}</h2>
       <p style="font-size:0.92rem;color:#e2e8f0;line-height:1.65;margin:0 0 12px;">${esc(howToGetText)}</p>
-      <a href="https://map.vicecityhub.eu" style="display:inline-block;padding:10px 16px;border-radius:8px;background:#4ade80;color:#050816;font-weight:800;font-size:0.86rem;text-decoration:none;">Open Interactive Leonida Map &rarr;</a>
+      <a href="https://map.vicecityhub.eu/?q=${encodeURIComponent(v.name)}" style="display:inline-block;padding:10px 16px;border-radius:8px;background:#4ade80;color:#050816;font-weight:800;font-size:0.86rem;text-decoration:none;">Open Interactive Leonida Map &rarr;</a>
     </section>
 
     <section style="background:#161b22;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:18px;margin-bottom:24px;">
       <h2 style="font-size:1.05rem;font-weight:800;margin:0 0 12px;color:#ffffff;">Frequently Asked Questions</h2>
       <div style="display:flex;flex-direction:column;gap:12px;font-size:0.9rem;">
         <div><strong style="color:#ffffff;display:block;margin-bottom:3px;">What real-life car is the ${esc(v.name)} based on?</strong><span style="color:#cbd5e1;">${esc(faqReal)}</span></div>
-        <div><strong style="color:#ffffff;display:block;margin-bottom:3px;">Where can you find the ${esc(v.name)} in GTA 6?</strong><span style="color:#cbd5e1;">${esc(howToGetText)}</span></div>
+        <div><strong style="color:#ffffff;display:block;margin-bottom:3px;">Where can you find the ${esc(v.name)} in GTA 6?</strong><span style="color:#cbd5e1;">${esc(faqWhere)}</span></div>
         <div><strong style="color:#ffffff;display:block;margin-bottom:3px;">Is the ${esc(v.name)} fast in GTA 6?</strong><span style="color:#cbd5e1;">${esc(faqSpeed)}</span></div>
       </div>
     </section>
