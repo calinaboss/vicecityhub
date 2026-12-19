@@ -58,16 +58,16 @@ document.addEventListener('DOMContentLoaded', () => {
   function updateFpsEmbed() {
     const r = ALLOWED_FPS_RES.has(fpsResEl?.value) ? fpsResEl.value : '1440p';
     const h = ALLOWED_FPS_HEIGHTS.has(fpsHeightEl?.value) ? fpsHeightEl.value : '780';
-    const src = `https://vicecityhub.eu/can-i-run-it.html?embed=1&res=${r}`;
+    const src = `https://vicecityhub.eu/can-i-run-it?embed=1&res=${r}`;
     const snippet =
       `<iframe src="${src}" width="100%" height="${h}" style="border:0;border-radius:10px;" loading="lazy" sandbox="allow-scripts allow-same-origin allow-popups" title="Can My PC Run GTA 6 FPS Calculator"></iframe>\n` +
-      `<p style="font-size:12px;margin-top:6px;">GTA 6 FPS Calculator by <a href="https://vicecityhub.eu/can-i-run-it.html" target="_blank" rel="noopener">ViceCityHub.eu</a></p>`;
+      `<p style="font-size:12px;margin-top:6px;">GTA 6 FPS Calculator by <a href="https://vicecityhub.eu/can-i-run-it" target="_blank" rel="noopener">ViceCityHub.eu</a></p>`;
     if (fpsCodeEl) fpsCodeEl.textContent = snippet;
   }
 
   const BADGE_VARIANTS = {
     discord: {
-      url: 'https://vicecityhub.eu/discords.html',
+      url: 'https://vicecityhub.eu/discords',
       label: 'Verified on ViceCityHub.eu'
     },
     map: {
@@ -75,7 +75,7 @@ document.addEventListener('DOMContentLoaded', () => {
       label: 'GTA 6 Interactive Map by ViceCityHub.eu'
     },
     fps: {
-      url: 'https://vicecityhub.eu/can-i-run-it.html',
+      url: 'https://vicecityhub.eu/can-i-run-it',
       label: 'Can My PC Run GTA 6? Test on ViceCityHub.eu'
     }
   };

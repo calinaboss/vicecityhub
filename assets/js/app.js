@@ -228,7 +228,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (isExternalLink && /^https:\/\//i.test(mUrl)) {
         mediaHtml = `
           <div style="margin: 10px 0 4px;">
-            <a href="${escapeHtml(mUrl)}" target="_blank" rel="noopener noreferrer nofollow" style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 6px; background: rgba(255, 171, 0, 0.1); border: 1px solid rgba(255, 171, 0, 0.35); color: #fbbf24; font-size: 0.82rem; font-weight: 700; text-decoration: none;">
+            <a href="${escapeHtml(mUrl)}" target="_blank" rel="ugc nofollow noopener noreferrer" style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 6px; background: rgba(255, 171, 0, 0.1); border: 1px solid rgba(255, 171, 0, 0.35); color: #fbbf24; font-size: 0.82rem; font-weight: 700; text-decoration: none;">
               <i class="fa-solid fa-shield-check"></i>
               <span>Read Official Rockstar Newswire Source</span>
               <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.72rem;"></i>
@@ -302,7 +302,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ? 'https://www.rockstargames.com/newswire'
       : `profile.html?u=${encodeURIComponent(post.username || post.author)}`;
     const authorTargetAttrs = String(post.id || '').startsWith('rockstar_')
-      ? 'target="_blank" rel="noopener noreferrer nofollow"'
+      ? 'target="_blank" rel="ugc nofollow noopener noreferrer"'
       : '';
 
     return `
@@ -1506,7 +1506,7 @@ document.addEventListener('DOMContentLoaded', () => {
         </div>
         <div class="discord-list-right">
           <span class="discord-members-count"><i class="fa-solid fa-users"></i> ${escapeHtml(s.members)}</span>
-          <a href="${escapeHtml(s.inviteUrl)}" target="_blank" rel="noopener noreferrer nofollow" class="btn-discord-join">
+          <a href="${escapeHtml(s.inviteUrl)}" target="_blank" rel="ugc nofollow noopener noreferrer" class="btn-discord-join">
             <i class="fa-brands fa-discord"></i> Join Server
           </a>
         </div>

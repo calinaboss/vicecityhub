@@ -110,7 +110,7 @@ export async function onRequest(context) {
   }
   const newHeaders = new Headers(response.headers);
 
-  const isEmbeddableWidget = reqUrl.pathname === '/can-i-run-it.html' && reqUrl.searchParams.get('embed') === '1';
+  const isEmbeddableWidget = (reqUrl.pathname === '/can-i-run-it' || reqUrl.pathname === '/can-i-run-it.html') && reqUrl.searchParams.get('embed') === '1';
 
   newHeaders.set('X-Content-Type-Options', 'nosniff');
   newHeaders.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
