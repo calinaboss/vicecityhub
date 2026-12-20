@@ -91,10 +91,16 @@ export async function onRequest(context) {
     ? `At ${gpu.vram}GB VRAM, keep Texture Quality on Medium/High and Ray-Traced Reflections on Medium to prevent 1% low frame-time stutters in dense downtown Vice City.`
     : `With ${gpu.vram}GB VRAM, you have safe headroom for High/Ultra textures and GTA 6's mandatory Ray-Traced Global Illumination (RTGI).`;
 
-  const neighbors = gpus
-    .filter(g => g.id !== gpu.id)
+  const ringNeighbors = [];
+  for (let step = 1; step <= 2 && gpus.length > 2; step++) {
+    ringNeighbors.push(gpus[(idx + step) % gpus.length]);
+  }
+  const ringIds = new Set([gpu.id, ...ringNeighbors.map(g => g.id)]);
+  const scoreNeighbors = gpus
+    .filter(g => !ringIds.has(g.id))
     .sort((a, b) => Math.abs(a.score - gpu.score) - Math.abs(b.score - gpu.score))
-    .slice(0, 6);
+    .slice(0, 4);
+  const neighbors = [...ringNeighbors, ...scoreNeighbors];
 
   const shortGpu = String(gpu.name || '')
     .replace(/^NVIDIA\s+GeForce\s+/i, '')
@@ -105,7 +111,10 @@ export async function onRequest(context) {
   let title = `${shortGpu} GTA 6 FPS Test | ViceCityHub.eu`;
   if (title.length > 60) title = `${shortGpu} GTA 6 FPS | ViceCityHub.eu`;
   if (title.length > 60) title = `${shortGpu.slice(0, 32).trim()} GTA 6 FPS | ViceCityHub.eu`;
-  const rawDesc = `${shortGpu} (${gpu.vram}GB VRAM) GTA 6 FPS Test: ~${est.fps1080Up} FPS at 1080p ${upscaler}, ~${est.fps1440Up} FPS at 1440p. VRAM check, 250GB SSD & best settings.`;
+  let rawDesc = `${shortGpu} (${gpu.vram}GB VRAM) GTA 6 FPS Test: ~${est.fps1080Up} FPS at 1080p ${upscaler}, ~${est.fps1440Up} FPS at 1440p. VRAM check, 250GB NVMe SSD & best PC settings.`;
+  if (rawDesc.length < 120) {
+    rawDesc = `${gpu.name} (${gpu.vram}GB VRAM) GTA 6 FPS Test: ~${est.fps1080Up} FPS at 1080p ${upscaler}, ~${est.fps1440Up} FPS at 1440p. Full VRAM analysis, 250GB SSD & settings.`;
+  }
   const desc = rawDesc.length <= 155 ? rawDesc : rawDesc.slice(0, 152).trim() + '...';
   const keywords = `${gpu.name.toLowerCase()} gta 6 fps test, gta 6 fps test, can ${gpu.name.toLowerCase()} run gta 6, ${gpu.name.toLowerCase()} gta 6 fps, gta 6 ${gpu.vram}gb vram settings, vicecityhub.eu`;
 

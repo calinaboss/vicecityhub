@@ -37,24 +37,43 @@ function statBar(label, val) {
 export async function onRequest(context) {
   const slug = String((context.params && context.params.slug) || '').toLowerCase().trim();
   const vehicles = await loadVehicles(context);
-  const v = vehicles.find(item => String(item.id || '').toLowerCase() === slug);
+  const globalIdx = vehicles.findIndex(item => String(item.id || '').toLowerCase() === slug);
+  const v = globalIdx !== -1 ? vehicles[globalIdx] : null;
   if (!v) {
     return new Response('Vehicle not found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
   }
 
-  const related = vehicles
-    .filter(item => item.id !== v.id && item.category === v.category)
-    .slice(0, 6);
+  const sameCat = vehicles.filter(item => item.category === v.category);
+  const catIdx = sameCat.findIndex(item => item.id === v.id);
+  const related = [];
+  const seenIds = new Set([v.id]);
+  for (let step = 1; step <= 6 && step < sameCat.length; step++) {
+    const cand = sameCat[(catIdx + step) % sameCat.length];
+    if (cand && !seenIds.has(cand.id)) {
+      seenIds.add(cand.id);
+      related.push(cand);
+    }
+  }
+  for (let step = 1; related.length < 6 && step < vehicles.length; step++) {
+    const cand = vehicles[(globalIdx + step) % vehicles.length];
+    if (cand && !seenIds.has(cand.id)) {
+      seenIds.add(cand.id);
+      related.push(cand);
+    }
+  }
 
   const hasRichContent = Boolean(v.where || (v.summary && v.summary.length >= 40));
   const robotsMeta = hasRichContent ? 'index, follow, max-image-preview:large' : 'noindex, follow';
   const canonical = `https://vicecityhub.eu/vehicles/${encodeURIComponent(v.id)}`;
   let title = v.where
     ? `${v.name} GTA 6: Location & Stats | ViceCityHub.eu`
-    : `${v.name} GTA 6: Stats & Price | ViceCityHub.eu`;
+    : `${v.name} GTA 6: Stats & Guide | ViceCityHub.eu`;
   if (title.length > 60) title = `${v.name} in GTA 6 | ViceCityHub.eu`;
   if (title.length > 60) title = `${String(v.name).slice(0, 34).trim()} GTA 6 | ViceCityHub.eu`;
-  const rawDesc = `${v.name} (${v.category || 'Vehicle'}) in GTA 6.${v.real_name ? ` Based on ${v.real_name}.` : ''} Speed ${v.speed || 'N/A'}/10, stats, price & how to find it in Leonida.`;
+  let rawDesc = `${v.name} (${v.category || 'Vehicle'}) in GTA 6.${v.real_name ? ` Inspired by ${v.real_name}.` : ''} Top speed ${v.speed || 'N/A'}/10, handling stats, and how to find it across Leonida.`;
+  if (rawDesc.length < 120) {
+    rawDesc = `Complete ${v.name} (${v.category || 'Vehicle'}) guide for Grand Theft Auto VI. Top speed ${v.speed || 'N/A'}/10, acceleration, handling stats, and where to find it in Leonida.`;
+  }
   const desc = rawDesc.length <= 155 ? rawDesc : rawDesc.slice(0, 152).trim() + '...';
   const keywords = `${v.name.toLowerCase()} gta 6, ${v.name.toLowerCase()} location gta 6, ${v.name.toLowerCase()} price stats${v.real_name ? `, ${v.real_name.toLowerCase()} gta 6` : ''}, gta 6 ${(v.category || 'vehicles').toLowerCase()}, vicecityhub.eu`;
   const imgUrl = v.image ? `https://vicecityhub.eu/${String(v.image).replace(/^\//, '')}` : 'https://vicecityhub.eu/assets/brand/og-banner.jpg?v=5';
@@ -168,8 +187,9 @@ export async function onRequest(context) {
       <span style="color:#f0f6fc;">${esc(v.name)}</span>
     </nav>
 
+    <article>
     <div style="display:inline-block;padding:4px 12px;border-radius:999px;background:rgba(255,42,133,0.14);color:#ff5ca1;font-size:0.76rem;font-weight:800;margin-bottom:10px;">
-      ${esc(v.category || 'Vehicle')}${v.manufacturer ? ` &bull; ${esc(v.manufacturer)}` : ''}
+      GTA 6 Vehicle Guide &bull; ${esc(v.category || 'Vehicle')}${v.manufacturer ? ` &bull; ${esc(v.manufacturer)}` : ''} &bull; Updated Dec 2026
     </div>
     <h1 style="font-size:clamp(1.7rem,4vw,2.4rem);font-weight:900;margin:0 0 12px;color:#ffffff;">${esc(v.name)} (GTA 6)</h1>
     ${v.summary ? `<p style="font-size:0.98rem;color:#cbd5e1;line-height:1.65;margin:0 0 20px;">${esc(v.summary)}</p>` : ''}
@@ -180,12 +200,12 @@ export async function onRequest(context) {
 
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:24px;">
       <section style="background:#161b22;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:18px;">
-        <h2 style="font-size:1.05rem;font-weight:800;margin:0 0 12px;color:#ffffff;">Specifications</h2>
+        <h2 style="font-size:1.05rem;font-weight:800;margin:0 0 12px;color:#ffffff;">In-Game Specs &amp; Details</h2>
         <div style="font-size:0.88rem;color:#cbd5e1;display:flex;flex-direction:column;gap:8px;">
-          ${v.manufacturer ? `<div><strong style="color:#94a3b8;">Manufacturer:</strong> ${esc(v.manufacturer)}</div>` : ''}
+          ${v.manufacturer ? `<div><strong style="color:#94a3b8;">In-Game Brand:</strong> ${esc(v.manufacturer)}</div>` : ''}
           ${v.real_name ? `<div><strong style="color:#94a3b8;">Real-World Inspiration:</strong> ${esc(v.real_name)}</div>` : ''}
-          ${displayPrice ? `<div><strong style="color:#94a3b8;">Price:</strong> <span style="color:#4ade80;font-weight:800;">${esc(displayPrice)}</span></div>` : ''}
-          ${v.sell_value ? `<div><strong style="color:#94a3b8;">Sell Value:</strong> ${esc(v.sell_value)}</div>` : ''}
+          ${displayPrice ? `<div><strong style="color:#94a3b8;">In-Game Cost:</strong> <span style="color:#4ade80;font-weight:800;">${esc(displayPrice)}</span></div>` : ''}
+          ${v.sell_value ? `<div><strong style="color:#94a3b8;">In-Game Resale:</strong> ${esc(v.sell_value)}</div>` : ''}
           ${v.drivetrain ? `<div><strong style="color:#94a3b8;">Drivetrain:</strong> ${esc(v.drivetrain)}</div>` : ''}
           ${v.seats ? `<div><strong style="color:#94a3b8;">Seats:</strong> ${esc(v.seats)}</div>` : ''}
         </div>
@@ -222,6 +242,7 @@ export async function onRequest(context) {
         ${relatedHtml}
       </div>
     </section>
+    </article>
 
     <script>ezstandalone.cmd.push(function(){ezstandalone.showAds({location:"bottom_of_page"});});</script>
 
