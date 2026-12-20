@@ -1,4 +1,4 @@
-import { runTursoSql, generateUuid, parseCookies, sha256Hex } from '../_turso.js';
+import { runTursoSql, generateUuid, parseCookies, sha256Hex, getAuthenticatedUser } from '../_turso.js';
 import {
   ensureViStoreAuthTables,
   hashPassword,
@@ -21,14 +21,66 @@ function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) && email.length <= 120;
 }
 
+function sanitizeAvatarUrl(raw) {
+  if (!raw || typeof raw !== 'string') return '';
+  const val = raw.trim();
+  if (!val) return '';
+  if (/^\/?assets\/[a-zA-Z0-9/_.-]+\.(png|webp|jpg|jpeg)$/i.test(val)) {
+    return val.startsWith('/') ? val : '/' + val;
+  }
+  if (/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(val) && val.length <= 140000) {
+    return val;
+  }
+  if (/^https:\/\//i.test(val) && val.length <= 400) {
+    try {
+      const u = new URL(val);
+      const h = u.hostname.toLowerCase();
+      if (u.protocol === 'https:' && h.includes('.') && h !== 'localhost' && !/^(\d{1,3}\.){3}\d{1,3}$/.test(h)) {
+        return u.href;
+      }
+    } catch (e) {}
+  }
+  return '';
+}
+
+function isSameOrigin(request) {
+  const origin = (request.headers.get('Origin') || '').trim();
+  if (!origin) return true;
+  try {
+    return new URL(origin).origin === new URL(request.url).origin;
+  } catch (e) {
+    return false;
+  }
+}
+
 export async function onRequestGet(context) {
   const { request, env } = context;
   const user = await getViStoreUser(request, env);
-  return new Response(JSON.stringify({ ok: true, user }), { status: 200, headers: NO_CACHE_HEADERS });
+  let vchSuggestion = null;
+  if (!user) {
+    try {
+      const vchUser = await getAuthenticatedUser(request, env);
+      if (vchUser && vchUser.email) {
+        const cleanEmail = String(vchUser.email).trim().toLowerCase();
+        if (isValidEmail(cleanEmail)) {
+          vchSuggestion = {
+            name: String(vchUser.username || '').trim().slice(0, 60) || cleanEmail.split('@')[0],
+            email: cleanEmail,
+            avatarUrl: sanitizeAvatarUrl(vchUser.avatar_url)
+          };
+        }
+      }
+    } catch (e) {}
+  }
+  return new Response(JSON.stringify({ ok: true, user, vchSuggestion }), { status: 200, headers: NO_CACHE_HEADERS });
 }
 
 export async function onRequestPost(context) {
   const { request, env } = context;
+
+  if (!isSameOrigin(request)) {
+    return new Response(JSON.stringify({ ok: false, error: 'Forbidden origin' }), { status: 403, headers: NO_CACHE_HEADERS });
+  }
 
   const csrfHeader = (request.headers.get('X-Requested-With') || '').trim();
   const contentType = (request.headers.get('Content-Type') || '').toLowerCase();
@@ -47,6 +99,88 @@ export async function onRequestPost(context) {
 
   try {
     await ensureViStoreAuthTables(env);
+
+    if (action === 'link_vch') {
+      const allowed = await checkAuthRateLimit(request, env, 'link_vch');
+      if (!allowed) {
+        return new Response(JSON.stringify({ ok: false, error: 'Too many attempts. Please wait 15 minutes.' }), { status: 429, headers: NO_CACHE_HEADERS });
+      }
+
+      if (!body?.acceptedTerms) {
+        return new Response(JSON.stringify({ ok: false, error: 'Consent to Terms of Service and Privacy Policy is required.' }), { status: 400, headers: NO_CACHE_HEADERS });
+      }
+
+      const vchUser = await getAuthenticatedUser(request, env);
+      if (!vchUser || !vchUser.email) {
+        return new Response(JSON.stringify({ ok: false, error: 'No active ViceCityHub session found.' }), { status: 401, headers: NO_CACHE_HEADERS });
+      }
+
+      const email = String(vchUser.email).trim().toLowerCase();
+      if (!isValidEmail(email)) {
+        return new Response(JSON.stringify({ ok: false, error: 'Invalid account email.' }), { status: 400, headers: NO_CACHE_HEADERS });
+      }
+
+      const fullName = String(vchUser.username || '').trim().slice(0, 80) || email.split('@')[0];
+      const avatarUrl = sanitizeAvatarUrl(vchUser.avatar_url);
+      const now = new Date().toISOString();
+
+      const { rows: existing } = await runTursoSql(
+        env,
+        `SELECT id, email, full_name, password_hash, avatar_url, google_id, created_at
+         FROM vistore_users WHERE LOWER(email) = LOWER(?) LIMIT 1`,
+        [email]
+      );
+
+      let userId;
+      let finalName = fullName;
+      let finalAvatar = avatarUrl;
+      let hasGoogle = false;
+      let createdAt = now;
+
+      if (existing && existing.length > 0) {
+        const row = existing[0];
+        if (row.password_hash) {
+          return new Response(JSON.stringify({
+            ok: false,
+            error: 'A standalone ViStore account already exists for this email. Please sign in with your ViStore password.'
+          }), { status: 409, headers: NO_CACHE_HEADERS });
+        }
+        userId = row.id;
+        finalName = row.full_name || fullName;
+        finalAvatar = row.avatar_url || avatarUrl;
+        hasGoogle = Boolean(row.google_id);
+        createdAt = row.created_at || now;
+        await runTursoSql(
+          env,
+          `UPDATE vistore_users SET full_name = ?, avatar_url = ?, last_login_at = ? WHERE id = ?`,
+          [finalName, finalAvatar, now, userId]
+        );
+      } else {
+        userId = generateUuid();
+        await runTursoSql(
+          env,
+          `INSERT INTO vistore_users (id, email, full_name, avatar_url, created_at, last_login_at)
+           VALUES (?, ?, ?, ?, ?, ?)`,
+          [userId, email, finalName, finalAvatar, now, now]
+        );
+      }
+
+      const rawToken = await createViStoreSession(request, env, userId);
+      const headers = new Headers(NO_CACHE_HEADERS);
+      headers.append('Set-Cookie', buildSessionCookie(rawToken, request.url));
+
+      return new Response(JSON.stringify({
+        ok: true,
+        user: {
+          id: userId,
+          email,
+          fullName: finalName,
+          avatarUrl: finalAvatar,
+          hasGoogle,
+          createdAt
+        }
+      }), { status: 200, headers });
+    }
 
     if (action === 'logout') {
       const cookies = parseCookies(request.headers.get('Cookie'));

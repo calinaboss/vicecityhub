@@ -1538,6 +1538,212 @@
         display: none;
       }
     }
+    .vcp-vch-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 17, 17, 0.48);
+      backdrop-filter: blur(4px);
+      z-index: 210;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .vcp-vch-backdrop.open {
+      display: flex;
+    }
+    .vcp-vch-dialog {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      background: #ffffff;
+      border: 1px solid #ececef;
+      border-radius: 18px;
+      padding: 26px 24px 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.16);
+    }
+    .vcp-vch-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 32px;
+      height: 32px;
+      border: 0;
+      border-radius: 50%;
+      background: #f4f4f5;
+      color: #52525b;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .vcp-vch-close:hover {
+      background: #e4e4e7;
+      color: #111111;
+    }
+    .vcp-vch-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #71717a;
+      margin-bottom: 6px;
+    }
+    .vcp-vch-title {
+      margin: 0 0 6px;
+      font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: #111111;
+      padding-right: 28px;
+    }
+    .vcp-vch-sub {
+      margin: 0 0 18px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #52525b;
+    }
+    .vcp-vch-profile {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 13px 14px;
+      background: #f8f8fa;
+      border: 1px solid #ececef;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+    .vcp-vch-avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #111111;
+      color: #ffffff;
+      font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
+      font-weight: 800;
+      font-size: 17px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .vcp-vch-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .vcp-vch-meta {
+      min-width: 0;
+      flex: 1;
+    }
+    .vcp-vch-name {
+      font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: #111111;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .vcp-vch-email {
+      font-size: 12px;
+      color: #71717a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .vcp-vch-consent {
+      margin: 0 0 14px;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: #71717a;
+    }
+    .vcp-vch-consent a {
+      color: #111111;
+      text-decoration: underline;
+      font-weight: 600;
+    }
+    .vcp-vch-err {
+      display: none;
+      margin-bottom: 12px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+    }
+    .vcp-vch-err.show {
+      display: block;
+    }
+    .vcp-vch-primary {
+      width: 100%;
+      min-height: 46px;
+      background: #111111;
+      color: #ffffff;
+      border: 0;
+      border-radius: 10px;
+      font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+    .vcp-vch-primary:hover {
+      background: #27272a;
+    }
+    .vcp-vch-primary:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+    .vcp-vch-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .vcp-vch-sec {
+      min-height: 40px;
+      background: #f4f4f5;
+      color: #111111;
+      border: 0;
+      border-radius: 10px;
+      font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .vcp-vch-sec:hover {
+      background: #e4e4e7;
+    }
+    .vcp-vch-hide {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #71717a;
+      cursor: pointer;
+      user-select: none;
+    }
+    .vcp-vch-hide input {
+      width: 15px;
+      height: 15px;
+      accent-color: #111111;
+    }
   </style>
 </head>
 <body>
@@ -1865,6 +2071,33 @@
       <button type="button" id="vcp-lb-front" class="vcp-lb-btn active">Front</button>
       <button type="button" id="vcp-lb-backview" class="vcp-lb-btn">Back</button>
       <span>Scroll or click +/- to zoom, drag to pan</span>
+    </div>
+  </div>
+
+  <div id="vcp-vch-backdrop" class="vcp-vch-backdrop" role="dialog" aria-modal="true" aria-labelledby="vcp-vch-title">
+    <div class="vcp-vch-dialog">
+      <button type="button" id="vcp-vch-close" class="vcp-vch-close" aria-label="Close">&times;</button>
+      <div class="vcp-vch-kicker">ViceCityHub Account Detected</div>
+      <h2 id="vcp-vch-title" class="vcp-vch-title">Use this account in ViStore?</h2>
+      <p class="vcp-vch-sub">Sync your orders across devices using your ViceCityHub profile, or sign in with a separate ViStore account.</p>
+      <div class="vcp-vch-profile">
+        <div id="vcp-vch-avatar" class="vcp-vch-avatar"></div>
+        <div class="vcp-vch-meta">
+          <div id="vcp-vch-name" class="vcp-vch-name"></div>
+          <div id="vcp-vch-email" class="vcp-vch-email"></div>
+        </div>
+      </div>
+      <div id="vcp-vch-err" class="vcp-vch-err" role="alert"></div>
+      <p class="vcp-vch-consent">By continuing with this account, you agree to the ViStore <a href="/plates/terms">Terms of Service</a> and <a href="/plates/privacy">Privacy Policy</a>.</p>
+      <button type="button" id="vcp-vch-use" class="vcp-vch-primary">Yes, Use This Account</button>
+      <div class="vcp-vch-row">
+        <a id="vcp-vch-login" href="/plates/account" class="vcp-vch-sec">Log In</a>
+        <a id="vcp-vch-signup" href="/plates/account?mode=register" class="vcp-vch-sec">Sign Up</a>
+      </div>
+      <label class="vcp-vch-hide">
+        <input type="checkbox" id="vcp-vch-dontshow">
+        <span>Don't show this again</span>
+      </label>
     </div>
   </div>
 
@@ -2684,13 +2917,113 @@
 
       loadProducts();
 
+      const VCH_HIDE_KEY = 'vistore_hide_vch_prompt_v1';
+      const VCH_SESS_KEY = 'vistore_vch_prompt_closed_v1';
+      const vchBackdrop = document.getElementById('vcp-vch-backdrop');
+      const vchClose = document.getElementById('vcp-vch-close');
+      const vchAvatar = document.getElementById('vcp-vch-avatar');
+      const vchName = document.getElementById('vcp-vch-name');
+      const vchEmail = document.getElementById('vcp-vch-email');
+      const vchErr = document.getElementById('vcp-vch-err');
+      const vchUseBtn = document.getElementById('vcp-vch-use');
+      const vchDontShow = document.getElementById('vcp-vch-dontshow');
+      const vchLoginLink = document.getElementById('vcp-vch-login');
+      const vchSignupLink = document.getElementById('vcp-vch-signup');
+
+      function isSafeAvatar(url) {
+        if (typeof url !== 'string' || !url) return false;
+        return /^https:\/\//i.test(url) || url.startsWith('/assets/') || /^data:image\/(webp|jpeg|png);base64,/i.test(url);
+      }
+
+      function persistVchHide() {
+        try {
+          if (vchDontShow && vchDontShow.checked) localStorage.setItem(VCH_HIDE_KEY, '1');
+          else localStorage.removeItem(VCH_HIDE_KEY);
+        } catch (e) {}
+      }
+
+      function closeVchPrompt() {
+        persistVchHide();
+        try { sessionStorage.setItem(VCH_SESS_KEY, '1'); } catch (e) {}
+        if (vchBackdrop) vchBackdrop.classList.remove('open');
+      }
+
+      if (vchDontShow) vchDontShow.addEventListener('change', persistVchHide);
+      if (vchClose) vchClose.addEventListener('click', closeVchPrompt);
+      if (vchBackdrop) {
+        vchBackdrop.addEventListener('click', (e) => {
+          if (e.target === vchBackdrop) closeVchPrompt();
+        });
+      }
+      if (vchLoginLink) vchLoginLink.addEventListener('click', persistVchHide);
+      if (vchSignupLink) vchSignupLink.addEventListener('click', persistVchHide);
+
+      if (vchUseBtn) {
+        vchUseBtn.addEventListener('click', async () => {
+          vchErr.classList.remove('show');
+          vchUseBtn.disabled = true;
+          vchUseBtn.textContent = 'Connecting...';
+          try {
+            const res = await fetch('/api/plates/auth', {
+              method: 'POST',
+              credentials: 'same-origin',
+              headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'ViStoreAuth' },
+              body: JSON.stringify({ action: 'link_vch', acceptedTerms: true })
+            });
+            const data = await res.json();
+            if (!res.ok || !data.ok) {
+              throw new Error(data.error || 'Unable to connect account.');
+            }
+            const lbl = document.getElementById('vcp-account-label');
+            if (lbl && data.user) {
+              lbl.textContent = (data.user.fullName || data.user.email || 'Account').split(' ')[0].slice(0, 16);
+            }
+            vchBackdrop.classList.remove('open');
+            showBanner('Signed in to ViStore as ' + (data.user.fullName || data.user.email) + '.', false);
+          } catch (err) {
+            vchErr.textContent = err.message || 'Unable to connect account.';
+            vchErr.classList.add('show');
+            vchUseBtn.disabled = false;
+            vchUseBtn.textContent = 'Yes, Use This Account';
+          }
+        });
+      }
+
       fetch('/api/plates/auth', { credentials: 'same-origin' })
         .then(r => r.json())
         .then(data => {
           const lbl = document.getElementById('vcp-account-label');
-          if (lbl && data && data.ok && data.user) {
-            const first = (data.user.fullName || data.user.email || 'Account').split(' ')[0].slice(0, 16);
-            lbl.textContent = first;
+          if (data && data.ok && data.user) {
+            if (lbl) {
+              const first = (data.user.fullName || data.user.email || 'Account').split(' ')[0].slice(0, 16);
+              lbl.textContent = first;
+            }
+            return;
+          }
+          if (data && data.ok && data.vchSuggestion && vchBackdrop) {
+            let hidden = false;
+            try {
+              hidden = localStorage.getItem(VCH_HIDE_KEY) === '1' || sessionStorage.getItem(VCH_SESS_KEY) === '1';
+            } catch (e) {}
+            if (hidden) return;
+            const sug = data.vchSuggestion;
+            vchName.textContent = sug.name || 'ViceCityHub Member';
+            vchEmail.textContent = sug.email || '';
+            vchAvatar.textContent = '';
+            const initial = (sug.name || sug.email || 'V').charAt(0).toUpperCase();
+            if (isSafeAvatar(sug.avatarUrl)) {
+              const im = document.createElement('img');
+              im.src = sug.avatarUrl;
+              im.alt = '';
+              im.referrerPolicy = 'no-referrer';
+              im.addEventListener('error', () => {
+                vchAvatar.textContent = initial;
+              }, { once: true });
+              vchAvatar.appendChild(im);
+            } else {
+              vchAvatar.textContent = initial;
+            }
+            vchBackdrop.classList.add('open');
           }
         })
         .catch(() => {});

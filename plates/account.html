@@ -415,6 +415,10 @@
         msgEl.classList.remove('show');
       }
 
+      if (params.get('mode') === 'register') {
+        setMode('register');
+      }
+
       tabLogin.addEventListener('click', () => setMode('login'));
       tabReg.addEventListener('click', () => setMode('register'));
 

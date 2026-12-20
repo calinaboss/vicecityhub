@@ -62,7 +62,10 @@ export async function onRequestGet(context) {
 
     const { rows: userRows } = await runTursoSql(
       env,
-      `SELECT id, email, full_name, google_id, created_at, last_login_at FROM vistore_users ORDER BY created_at DESC LIMIT 300`
+      `SELECT id, email, full_name, google_id,
+              CASE WHEN password_hash IS NOT NULL AND password_hash != '' THEN 1 ELSE 0 END AS has_password,
+              created_at, last_login_at
+       FROM vistore_users ORDER BY created_at DESC LIMIT 300`
     );
 
     const ordersByEmail = new Map();
@@ -82,7 +85,7 @@ export async function onRequestGet(context) {
         id: u.id,
         email: u.email,
         fullName: u.full_name || '',
-        provider: u.google_id ? 'Google' : 'Email',
+        provider: u.google_id ? 'Google' : (Number(u.has_password) ? 'Email' : 'ViceCityHub'),
         createdAt: u.created_at || '',
         lastLoginAt: u.last_login_at || '',
         ordersCount: agg.count,
