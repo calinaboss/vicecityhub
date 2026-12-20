@@ -69,7 +69,9 @@ async function loadGpus(context) {
 const SLUG_ALIASES = {
   'rx-9060-xt': 'rx-9060-xt-16gb',
   'intel-arc-b580': 'arc-b580',
-  'intel-arc-b570': 'arc-b570'
+  'intel-arc-b570': 'arc-b570',
+  'rtx-2050': 'rtx-2050-laptop',
+  'iris-xe': 'intel-iris-xe'
 };
 
 export async function onRequest(context) {

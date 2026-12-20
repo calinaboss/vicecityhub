@@ -15,8 +15,6 @@ Disallow: /guesser-admin
 Disallow: /guesser-admin.html
 Disallow: /settings
 Disallow: /settings.html
-Disallow: /login
-Disallow: /login.html
 Disallow: /post
 Disallow: /post.html
 Disallow: /thank-you
