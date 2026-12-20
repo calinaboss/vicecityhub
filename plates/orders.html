@@ -201,50 +201,68 @@
     }
     .vcp-order-items {
       display: flex;
-      flex-direction: column;
-      gap: 10px;
+      flex-wrap: wrap;
+      gap: 14px;
       margin-bottom: 16px;
+      align-items: flex-start;
     }
     .vcp-order-prod {
-      display: grid;
-      grid-template-columns: 76px 1fr auto;
-      gap: 14px;
+      display: flex;
+      flex-direction: column;
       align-items: center;
-      padding: 8px;
-      border-radius: 10px;
-      background: #f8f8fa;
-      border: 1px solid #ececef;
-      transition: border-color 0.15s ease, background 0.15s ease;
+      width: 142px;
+      background: transparent;
+      border: 0;
+      padding: 0;
+      position: relative;
+      transition: opacity 0.15s ease;
     }
     .vcp-order-prod:hover {
-      border-color: #111111;
-      background: #f4f4f5;
+      opacity: 0.82;
     }
-    .vcp-order-prod img {
-      width: 76px;
+    .vcp-order-prod-imgwrap {
+      width: 100%;
       aspect-ratio: 16 / 10;
-      object-fit: cover;
-      border-radius: 6px;
-      display: block;
+      position: relative;
+      overflow: hidden;
       background: #ffffff;
     }
-    .vcp-order-prod-title {
+    .vcp-order-prod-imgwrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+    .vcp-order-qty-badge {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      background: #111111;
+      color: #ffffff;
       font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
-      font-size: 14px;
+      font-size: 10px;
       font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+    }
+    .vcp-order-prod-title {
+      margin-top: 6px;
+      font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
+      font-size: 12px;
+      font-weight: 600;
       color: #111111;
-      line-height: 1.3;
+      text-align: center;
+      line-height: 1.25;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
-    .vcp-order-prod-qty {
-      font-size: 12px;
-      color: #71717a;
-      margin-top: 2px;
-    }
-    .vcp-order-prod-go {
-      font-size: 12px;
-      font-weight: 700;
-      color: #52525b;
-      padding-right: 4px;
+    @media (max-width: 520px) {
+      .vcp-order-prod {
+        width: calc(50% - 7px);
+      }
     }
     .vcp-order-bottom {
       display: flex;
@@ -407,31 +425,36 @@
 
         itemsArr.forEach(item => {
           const matched = matchProduct(item);
+          const frontSrc = (item.image && isSafeImgUrl(item.image))
+            ? item.image
+            : (matched && isSafeImgUrl(matched.image) ? matched.image : (catalogProducts[0]?.image || BACK_IMAGE));
+          const targetId = item.productId || (matched && matched.id) || '';
+
           const link = document.createElement('a');
           link.className = 'vcp-order-prod';
-          link.href = matched ? ('/plates?product=' + encodeURIComponent(matched.id)) : '/plates';
+          link.href = targetId ? ('/plates?product=' + encodeURIComponent(targetId)) : '/plates';
+
+          const imgWrap = document.createElement('div');
+          imgWrap.className = 'vcp-order-prod-imgwrap';
 
           const img = document.createElement('img');
-          img.src = (matched && isSafeImgUrl(matched.image)) ? matched.image : BACK_IMAGE;
+          img.src = frontSrc;
           img.alt = (matched && matched.title) || item.title || 'Aluminum Plate';
+          imgWrap.appendChild(img);
 
-          const info = document.createElement('div');
+          if ((item.quantity || 1) > 1) {
+            const qBadge = document.createElement('span');
+            qBadge.className = 'vcp-order-qty-badge';
+            qBadge.textContent = 'x' + item.quantity;
+            imgWrap.appendChild(qBadge);
+          }
+
           const title = document.createElement('div');
           title.className = 'vcp-order-prod-title';
           title.textContent = (matched && matched.title) || item.title || 'Aluminum Plate';
-          const qty = document.createElement('div');
-          qty.className = 'vcp-order-prod-qty';
-          qty.textContent = 'Qty: ' + (item.quantity || 1);
-          info.appendChild(title);
-          info.appendChild(qty);
 
-          const go = document.createElement('span');
-          go.className = 'vcp-order-prod-go';
-          go.textContent = 'View ->';
-
-          link.appendChild(img);
-          link.appendChild(info);
-          link.appendChild(go);
+          link.appendChild(imgWrap);
+          link.appendChild(title);
           itemsDiv.appendChild(link);
         });
 
@@ -468,16 +491,35 @@
 
         listEl.innerHTML = '';
         for (const entry of saved.slice(0, 10)) {
+          const fallbackItems = Array.isArray(entry.items) ? entry.items : [];
           try {
             const res = await fetch('/api/plates/orders?session_id=' + encodeURIComponent(entry.sessionId));
             const data = await res.json();
             if (data && data.ok && data.order) {
-              listEl.appendChild(renderOrderCard(data.order));
+              const merged = {
+                ...data.order,
+                createdAt: data.order.createdAt || entry.savedAt,
+                totalCents: data.order.totalCents || entry.totalCents || 0,
+                items: (Array.isArray(data.order.items) && data.order.items.length) ? data.order.items : fallbackItems
+              };
+              listEl.appendChild(renderOrderCard(merged));
             } else {
-              listEl.appendChild(renderOrderCard({ orderCode: entry.orderCode, createdAt: entry.savedAt, status: 'processing', items: [] }));
+              listEl.appendChild(renderOrderCard({
+                orderCode: entry.orderCode,
+                createdAt: entry.savedAt,
+                totalCents: entry.totalCents || 0,
+                status: 'processing',
+                items: fallbackItems
+              }));
             }
           } catch (e) {
-            listEl.appendChild(renderOrderCard({ orderCode: entry.orderCode, createdAt: entry.savedAt, status: 'processing', items: [] }));
+            listEl.appendChild(renderOrderCard({
+              orderCode: entry.orderCode,
+              createdAt: entry.savedAt,
+              totalCents: entry.totalCents || 0,
+              status: 'processing',
+              items: fallbackItems
+            }));
           }
         }
       }

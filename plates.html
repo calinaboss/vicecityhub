@@ -1832,6 +1832,17 @@
         btnEl.disabled = true;
         btnEl.textContent = 'Redirecting...';
         try {
+          try {
+            localStorage.setItem('vcp_last_checkout_v1', JSON.stringify(
+              items.map(i => ({
+                productId: i.id,
+                title: i.title || 'Aluminum Plate',
+                image: isSafeImgUrl(i.image) ? i.image : '',
+                quantity: i.qty || 1,
+                priceCents: i.priceCents || UNIT_PRICE_CENTS
+              }))
+            ));
+          } catch (e) {}
           const res = await fetch('/api/plates/checkout', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },

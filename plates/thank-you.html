@@ -226,6 +226,7 @@
     (function () {
       const CART_KEY = 'vcp_cart_v1';
       const ORDERS_KEY = 'vcp_orders_v1';
+      const LAST_CHECKOUT_KEY = 'vcp_last_checkout_v1';
       const params = new URLSearchParams(window.location.search);
       const sessionId = (params.get('session_id') || '').trim();
 
@@ -236,6 +237,13 @@
       const countdownWrap = document.getElementById('vcp-countdown-wrap');
       const stopBtn = document.getElementById('vcp-stop-btn');
 
+      let lastCheckoutItems = [];
+      try {
+        const rawLast = localStorage.getItem(LAST_CHECKOUT_KEY);
+        const parsedLast = rawLast ? JSON.parse(rawLast) : [];
+        if (Array.isArray(parsedLast)) lastCheckoutItems = parsedLast;
+        localStorage.removeItem(LAST_CHECKOUT_KEY);
+      } catch (e) {}
       try { localStorage.removeItem(CART_KEY); } catch (e) {}
 
       function fallbackCode(sid) {
@@ -243,22 +251,50 @@
         return clean ? 'VCH-' + clean.slice(-8) : 'VCH-ORDER';
       }
 
-      function saveLocalOrder(orderCode, sid) {
+      function saveLocalOrder(orderCode, sid, itemsList) {
         if (!sid) return;
         try {
           const raw = localStorage.getItem(ORDERS_KEY);
           const list = raw ? JSON.parse(raw) : [];
           const arr = Array.isArray(list) ? list : [];
-          if (!arr.some(o => o.sessionId === sid)) {
-            arr.unshift({ orderCode, sessionId: sid, savedAt: new Date().toISOString() });
-            localStorage.setItem(ORDERS_KEY, JSON.stringify(arr.slice(0, 20)));
+          const existing = arr.find(o => o.sessionId === sid);
+          const finalItems = (Array.isArray(itemsList) && itemsList.length) ? itemsList : (existing?.items || []);
+          const totalCents = finalItems.reduce((sum, i) => sum + ((i.priceCents || 2900) * (i.quantity || 1)), 0);
+          if (existing) {
+            existing.orderCode = orderCode;
+            if (finalItems.length) existing.items = finalItems;
+            if (totalCents) existing.totalCents = totalCents;
+          } else {
+            arr.unshift({
+              orderCode,
+              sessionId: sid,
+              savedAt: new Date().toISOString(),
+              items: finalItems,
+              totalCents
+            });
           }
+          localStorage.setItem(ORDERS_KEY, JSON.stringify(arr.slice(0, 20)));
         } catch (e) {}
+      }
+
+      function renderItemsList(list) {
+        if (!Array.isArray(list) || !list.length) return;
+        itemsEl.innerHTML = '';
+        list.forEach(it => {
+          const row = document.createElement('div');
+          row.className = 'vcp-item-row';
+          const left = document.createElement('span');
+          left.textContent = (it.title || 'Aluminum Plate') + ' x' + (it.quantity || 1);
+          row.appendChild(left);
+          itemsEl.appendChild(row);
+        });
+        itemsEl.classList.add('show');
       }
 
       let currentCode = fallbackCode(sessionId);
       codeEl.textContent = currentCode;
-      if (sessionId) saveLocalOrder(currentCode, sessionId);
+      if (sessionId) saveLocalOrder(currentCode, sessionId, lastCheckoutItems);
+      renderItemsList(lastCheckoutItems);
 
       copyBtn.addEventListener('click', () => {
         if (navigator.clipboard) {
@@ -278,20 +314,10 @@
             if (o.orderCode) {
               currentCode = o.orderCode;
               codeEl.textContent = currentCode;
-              saveLocalOrder(currentCode, sessionId);
             }
-            if (Array.isArray(o.items) && o.items.length) {
-              itemsEl.innerHTML = '';
-              o.items.forEach(it => {
-                const row = document.createElement('div');
-                row.className = 'vcp-item-row';
-                const left = document.createElement('span');
-                left.textContent = (it.title || 'Aluminum Plate') + ' x' + (it.quantity || 1);
-                row.appendChild(left);
-                itemsEl.appendChild(row);
-              });
-              itemsEl.classList.add('show');
-            }
+            const mergedItems = (Array.isArray(o.items) && o.items.length) ? o.items : lastCheckoutItems;
+            saveLocalOrder(currentCode, sessionId, mergedItems);
+            renderItemsList(mergedItems);
           })
           .catch(() => {});
       }
