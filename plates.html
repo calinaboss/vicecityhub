@@ -1716,6 +1716,7 @@
       let isCheckingOut = false;
       let upsellExpanded = false;
       let pendingCheckoutItems = [];
+      let currentReviewIdemKey = '';
       let lbScale = 1;
       let lbX = 0;
       let lbY = 0;
@@ -1729,10 +1730,11 @@
         return typeof url === 'string' && (/^https:\/\//i.test(url) || url.startsWith('/assets/'));
       }
 
-      function buildIdempotencyKey(items) {
-        const sig = items.map(i => i.id + 'x' + i.qty).sort().join('_');
-        const bucket = Math.floor(Date.now() / 60000);
-        return (sig + '_' + bucket).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 60);
+      function newIdempotencyKey() {
+        if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+          return window.crypto.randomUUID().replace(/-/g, '');
+        }
+        return String(Date.now()) + '_' + Math.random().toString(36).slice(2, 12);
       }
 
       function loadCart() {
@@ -1847,7 +1849,7 @@
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              idempotencyKey: buildIdempotencyKey(items),
+              idempotencyKey: currentReviewIdemKey || newIdempotencyKey(),
               items: items.map(i => ({ productId: i.id, quantity: i.qty }))
             })
           });
@@ -1858,9 +1860,12 @@
           window.location.href = data.url;
         } catch (err) {
           isCheckingOut = false;
+          currentReviewIdemKey = newIdempotencyKey();
+          closeReview();
           closeCart();
           closeModal();
           showBanner(err.message || 'Unable to start checkout right now.', true);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
           btnEl.disabled = false;
           btnEl.textContent = origText;
         }
@@ -2011,6 +2016,7 @@
 
       function openReview(items) {
         if (!items || !items.length) return;
+        currentReviewIdemKey = newIdempotencyKey();
         pendingCheckoutItems = items.map(i => ({
           id: i.id,
           title: i.title || 'Aluminum Plate',

@@ -130,13 +130,29 @@ export async function onRequestPost(context) {
   }
 
   let lineItems = [];
-  if (meta.printify_items) {
+  const chunkCount = parseInt(meta.printify_items_chunks || '0', 10);
+  if (chunkCount > 0 && chunkCount <= 10) {
+    let packed = '';
+    for (let i = 0; i < chunkCount; i++) {
+      packed += String(meta[`printify_items_${i}`] || '');
+    }
+    lineItems = packed
+      .split('|')
+      .map(part => part.split(':'))
+      .filter(parts => parts.length === 3 && /^[a-zA-Z0-9_-]{6,64}$/.test(parts[0]) && Number.isFinite(Number(parts[1])))
+      .slice(0, 20)
+      .map(parts => ({
+        product_id: parts[0],
+        variant_id: Number(parts[1]),
+        quantity: Math.max(1, Math.min(10, parseInt(parts[2], 10) || 1))
+      }));
+  } else if (meta.printify_items) {
     try {
       const parsed = JSON.parse(meta.printify_items);
       if (Array.isArray(parsed)) {
         lineItems = parsed
           .filter(i => i && /^[a-zA-Z0-9_-]{6,64}$/.test(String(i.p || '')) && Number.isFinite(Number(i.v)))
-          .slice(0, 10)
+          .slice(0, 20)
           .map(i => ({
             product_id: String(i.p),
             variant_id: Number(i.v),
@@ -160,7 +176,19 @@ export async function onRequestPost(context) {
   }
 
   let displayItems = lineItems.map(i => ({ productId: i.product_id, title: 'Aluminum Plate', quantity: i.quantity }));
-  if (meta.plate_titles) {
+  const titleChunkCount = parseInt(meta.plate_titles_chunks || '0', 10);
+  if (titleChunkCount > 0 && titleChunkCount <= 10) {
+    let packedTitles = '';
+    for (let i = 0; i < titleChunkCount; i++) {
+      packedTitles += String(meta[`plate_titles_${i}`] || '');
+    }
+    const titlesArr = packedTitles.split('|');
+    displayItems = lineItems.map((li, idx) => ({
+      productId: li.product_id,
+      title: cleanStr(titlesArr[idx] || 'Aluminum Plate', 60),
+      quantity: li.quantity
+    }));
+  } else if (meta.plate_titles) {
     try {
       const parsedTitles = JSON.parse(meta.plate_titles);
       if (Array.isArray(parsedTitles) && parsedTitles.length) {

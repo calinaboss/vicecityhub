@@ -27,6 +27,14 @@ function resolveSafeOrigin(requestUrl) {
   return 'https://vicecityhub.eu';
 }
 
+function splitMetaChunks(str, maxLen = 460) {
+  const chunks = [];
+  for (let i = 0; i < str.length; i += maxLen) {
+    chunks.push(str.slice(i, i + maxLen));
+  }
+  return chunks;
+}
+
 export async function onRequestPost(context) {
   const { request, env } = context;
   const jsonHeaders = {
@@ -51,7 +59,7 @@ export async function onRequestPost(context) {
   }
 
   const rawText = await request.text();
-  if (!rawText || rawText.length > 16384) {
+  if (!rawText || rawText.length > 32768) {
     return new Response(JSON.stringify({ ok: false, error: 'Invalid request size' }), {
       status: 400,
       headers: jsonHeaders
@@ -70,7 +78,7 @@ export async function onRequestPost(context) {
 
   let rawItems = [];
   if (Array.isArray(body?.items) && body.items.length > 0) {
-    rawItems = body.items.slice(0, 10);
+    rawItems = body.items.slice(0, 20);
   } else if (body?.productId) {
     rawItems = [{ productId: body.productId, quantity: body.quantity }];
   }
@@ -89,16 +97,16 @@ export async function onRequestPost(context) {
     mergedMap.set(pid, Math.min(10, prev + Math.min(10, qty)));
   }
 
-  if (mergedMap.size === 0 || mergedMap.size > 10) {
-    return new Response(JSON.stringify({ ok: false, error: 'Cart is empty or exceeds item limit' }), {
+  if (mergedMap.size === 0 || mergedMap.size > 20) {
+    return new Response(JSON.stringify({ ok: false, error: 'Cart is empty or exceeds 20 distinct plates' }), {
       status: 400,
       headers: jsonHeaders
     });
   }
 
   const totalQty = Array.from(mergedMap.values()).reduce((sum, q) => sum + q, 0);
-  if (totalQty < 1 || totalQty > 20) {
-    return new Response(JSON.stringify({ ok: false, error: 'Maximum 20 plates per order' }), {
+  if (totalQty < 1 || totalQty > 30) {
+    return new Response(JSON.stringify({ ok: false, error: 'Maximum 30 plates per order' }), {
       status: 400,
       headers: jsonHeaders
     });
@@ -109,12 +117,22 @@ export async function onRequestPost(context) {
 
   try {
     const shopId = await resolveShopId(env);
-    const verifiedItems = [];
+    const catalogPayload = await printifyFetch(env, `/shops/${encodeURIComponent(shopId)}/products.json?limit=50`);
+    const rawCatalog = Array.isArray(catalogPayload?.data) ? catalogPayload.data : (Array.isArray(catalogPayload) ? catalogPayload : []);
+    const catalogMap = new Map();
+    for (const rawP of rawCatalog) {
+      const norm = normalizeProduct(rawP);
+      if (norm.id) catalogMap.set(norm.id, norm);
+    }
 
+    const verifiedItems = [];
     for (const [productId, quantity] of mergedMap.entries()) {
-      const rawProduct = await printifyFetch(env, `/shops/${encodeURIComponent(shopId)}/products/${encodeURIComponent(productId)}.json`);
-      const product = normalizeProduct(rawProduct);
-      if (!product.variantId || !product.visible) {
+      let product = catalogMap.get(productId);
+      if (!product) {
+        const rawSingle = await printifyFetch(env, `/shops/${encodeURIComponent(shopId)}/products/${encodeURIComponent(productId)}.json`);
+        product = normalizeProduct(rawSingle);
+      }
+      if (!product || !product.variantId || !product.visible) {
         return new Response(JSON.stringify({ ok: false, error: 'One or more products are currently unavailable' }), {
           status: 400,
           headers: jsonHeaders
@@ -161,24 +179,20 @@ export async function onRequestPost(context) {
     params.set('shipping_options[0][shipping_rate_data][delivery_estimate][maximum][unit]', 'business_day');
     params.set('shipping_options[0][shipping_rate_data][delivery_estimate][maximum][value]', '15');
 
-    const compactMeta = JSON.stringify(
-      verifiedItems.map(i => ({ p: i.productId, v: i.variantId, q: i.quantity }))
-    );
-    const compactTitles = JSON.stringify(
-      verifiedItems.map(i => ({ t: i.title.slice(0, 40), q: i.quantity }))
-    );
-    if (compactMeta.length > 490) {
-      return new Response(JSON.stringify({ ok: false, error: 'Too many distinct items in one order' }), {
-        status: 400,
-        headers: jsonHeaders
-      });
-    }
-
+    const packedItems = verifiedItems.map(i => `${i.productId}:${i.variantId}:${i.quantity}`).join('|');
+    const itemChunks = splitMetaChunks(packedItems, 460);
     params.set('metadata[printify_shop_id]', shopId);
-    params.set('metadata[printify_items]', compactMeta);
-    if (compactTitles.length <= 490) {
-      params.set('metadata[plate_titles]', compactTitles);
-    }
+    params.set('metadata[printify_items_chunks]', String(itemChunks.length));
+    itemChunks.forEach((chunk, idx) => {
+      params.set(`metadata[printify_items_${idx}]`, chunk);
+    });
+
+    const packedTitles = verifiedItems.map(i => i.title.replace(/\|/g, ' ').slice(0, 32)).join('|');
+    const titleChunks = splitMetaChunks(packedTitles, 460);
+    params.set('metadata[plate_titles_chunks]', String(titleChunks.length));
+    titleChunks.forEach((chunk, idx) => {
+      params.set(`metadata[plate_titles_${idx}]`, chunk);
+    });
 
     const stripeHeaders = {
       'Authorization': `Bearer ${stripeKey}`,
