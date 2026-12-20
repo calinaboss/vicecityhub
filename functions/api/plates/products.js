@@ -8,10 +8,20 @@ import {
 } from './_printify.js';
 
 export async function onRequestGet(context) {
-  const { env } = context;
+  const { request, env } = context;
+  const cacheUrl = new URL(request.url);
+  cacheUrl.search = '';
+  const cacheKey = new Request(cacheUrl.toString(), { method: 'GET' });
+  const cache = caches.default;
+
+  const cached = await cache.match(cacheKey);
+  if (cached) {
+    return cached;
+  }
+
   const headers = {
     'Content-Type': 'application/json; charset=utf-8',
-    'Cache-Control': 'public, max-age=180'
+    'Cache-Control': 'public, max-age=300, s-maxage=600, stale-while-revalidate=600'
   };
 
   try {
@@ -22,7 +32,7 @@ export async function onRequestGet(context) {
       .map(normalizeProduct)
       .filter(p => p.visible && p.variantId && p.image);
 
-    return new Response(JSON.stringify({
+    const response = new Response(JSON.stringify({
       ok: true,
       currency: PLATE_CURRENCY,
       priceCents: PLATE_PRICE_CENTS,
@@ -30,6 +40,9 @@ export async function onRequestGet(context) {
       count: products.length,
       products
     }), { status: 200, headers });
+
+    context.waitUntil(cache.put(cacheKey, response.clone()));
+    return response;
   } catch (err) {
     return new Response(JSON.stringify({
       ok: false,
@@ -40,4 +53,3 @@ export async function onRequestGet(context) {
     });
   }
 }
-
