@@ -471,7 +471,7 @@ export async function onRequest(context) {
       <div style="background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;margin-bottom:20px;">
         <h3 style="font-size:0.95rem;font-weight:800;color:var(--text-main);margin-bottom:10px;">GTA 6 Tools on ViceCityHub.eu</h3>
         <div style="display:flex;flex-direction:column;gap:8px;font-size:0.84rem;">
-          <a href="/guesser" style="color:#4ade80;font-weight:700;text-decoration:none;">GTA 6 Guesser (360 GeoGuesser) &rarr;</a>
+          <a href="/guesser" style="color:#4ade80;font-weight:700;text-decoration:none;">GTA 6 Guesser (360 GeoGuessr) &rarr;</a>
           <a href="/can-i-run-it" style="color:#ff5ca1;font-weight:700;text-decoration:none;">GTA 6 FPS Test &amp; PC Calculator &rarr;</a>
           <a href="/pc-compare" style="color:#38bdf8;font-weight:700;text-decoration:none;">GTA 6 PC vs PS5 Pro Compare &rarr;</a>
           <a href="/vehicles" style="color:#e2e8f0;text-decoration:none;">620+ GTA 6 Vehicles Database &rarr;</a>

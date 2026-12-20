@@ -248,7 +248,7 @@ export async function onRequest(context) {
 
     <footer style="border-top:1px solid rgba(255,255,255,0.08);padding-top:18px;font-size:0.82rem;color:#94a3b8;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;">
       <span>&copy; 2026 ViceCityHub.eu &bull; GTA VI Vehicle Database</span>
-      <span><a href="/vehicles" style="color:#ff5ca1;text-decoration:none;font-weight:700;">All 620+ GTA 6 Vehicles</a> &bull; <a href="/guides/gta-6-best-vehicles-and-cars-guide" style="color:#cbd5e1;text-decoration:none;">Best GTA 6 Cars Guide</a> &bull; <a href="/can-i-run-it" style="color:#38bdf8;text-decoration:none;font-weight:700;">GTA 6 FPS Test</a> &bull; <a href="/guesser" style="color:#4ade80;text-decoration:none;font-weight:700;">GTA 6 Guesser (GeoGuesser)</a></span>
+      <span><a href="/vehicles" style="color:#ff5ca1;text-decoration:none;font-weight:700;">All 620+ GTA 6 Vehicles</a> &bull; <a href="/guides/gta-6-best-vehicles-and-cars-guide" style="color:#cbd5e1;text-decoration:none;">Best GTA 6 Cars Guide</a> &bull; <a href="/can-i-run-it" style="color:#38bdf8;text-decoration:none;font-weight:700;">GTA 6 FPS Test</a> &bull; <a href="/guesser" style="color:#4ade80;text-decoration:none;font-weight:700;">GTA 6 Guesser (GeoGuessr)</a></span>
     </footer>
   </main>
 </body>
