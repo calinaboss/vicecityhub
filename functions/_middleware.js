@@ -7,7 +7,7 @@ const ALLOWED_ORIGINS = [
   'https://map.vicecityhub.eu'
 ];
 
-const STRICT_CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' https://cmp.gatekeeperconsent.com https://the.gatekeeperconsent.com https://*.gatekeeperconsent.com https://www.ezojs.com https://*.ezojs.com https://*.ezoic.net https://*.ezoic.com https://ezoicanalytics.com https://*.ezoicanalytics.com https://cdnjs.cloudflare.com https://*.googletagmanager.com https://challenges.cloudflare.com https://*.googlesyndication.com https://*.googletagservices.com https://*.doubleclick.net https://static.cloudflareinsights.com https://*.adtrafficquality.google https://*.google.com https://*.gstatic.com https://*.adnxs.com https://*.amazon-adsystem.com https://*.criteo.com https://*.criteo.net https://*.pubmatic.com https://*.rubiconproject.com https://*.openx.net https://*.casalemedia.com https://*.id5-sync.com https://*.indexww.com; style-src 'self' 'unsafe-inline' https://*.gatekeeperconsent.com https://*.ezojs.com https://*.ezoic.net https://cdnjs.cloudflare.com; font-src 'self' data: https://cdnjs.cloudflare.com https://*.gatekeeperconsent.com; img-src 'self' data: blob: https://*.gatekeeperconsent.com https://*.ezojs.com https://*.ezoic.net https://*.ezoic.com https://*.ezoicanalytics.com https://*.google-analytics.com https://*.googletagmanager.com https://*.googlesyndication.com https://*.googletagservices.com https://*.adtrafficquality.google https://*.doubleclick.net https://*.google.com https://*.google.it https://*.googleusercontent.com https://*.gstatic.com https://*.adnxs.com https://*.amazon-adsystem.com https://*.criteo.com https://*.criteo.net https://*.pubmatic.com https://*.rubiconproject.com https://*.openx.net https://*.casalemedia.com https://gta6.fbritoferreira.com https://fbritoferreira.github.io https://images.unsplash.com https://i.pravatar.cc https://ui-avatars.com https://*.githubusercontent.com https://*.tile.openstreetmap.org https://img.youtube.com https://*.ytimg.com https://*.tiktokcdn.com https://*.tiktokcdn-eu.com https://*.tiktok.com https://*.cdninstagram.com https://*.fbcdn.net https://*.instagram.com; media-src 'self' data: blob: https://*.tiktokcdn.com https://*.tiktokcdn-eu.com https://*.tiktok.com https://*.googlevideo.com; connect-src 'self' data: blob: https://*.gatekeeperconsent.com https://*.ezojs.com https://*.ezoic.net https://*.ezoic.com https://ezoicanalytics.com https://*.ezoicanalytics.com https://challenges.cloudflare.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.googlesyndication.com https://*.googletagservices.com https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google https://cloudflareinsights.com https://*.adnxs.com https://*.amazon-adsystem.com https://*.criteo.com https://*.criteo.net https://*.pubmatic.com https://*.rubiconproject.com https://*.openx.net https://*.casalemedia.com https://*.id5-sync.com https://*.indexww.com; worker-src 'self' blob:; frame-src 'self' https://*.gatekeeperconsent.com https://*.ezojs.com https://*.ezoic.net https://*.ezoic.com https://map.vicecityhub.eu https://challenges.cloudflare.com https://*.googletagmanager.com https://*.doubleclick.net https://*.googlesyndication.com https://*.googletagservices.com https://*.adtrafficquality.google https://*.google.com https://*.adnxs.com https://*.amazon-adsystem.com https://*.criteo.com https://*.criteo.net https://*.pubmatic.com https://*.rubiconproject.com https://*.openx.net https://*.casalemedia.com https://*.tiktok.com https://www.youtube.com https://www.youtube-nocookie.com https://*.instagram.com; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://accounts.google.com; upgrade-insecure-requests;";
+const STRICT_CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' https://cmp.gatekeeperconsent.com https://the.gatekeeperconsent.com https://*.gatekeeperconsent.com https://www.ezojs.com https://*.ezojs.com https://*.ezoic.net https://*.ezoic.com https://ezoicanalytics.com https://*.ezoicanalytics.com https://cdnjs.cloudflare.com https://*.googletagmanager.com https://challenges.cloudflare.com https://*.googlesyndication.com https://*.googletagservices.com https://*.doubleclick.net https://static.cloudflareinsights.com https://*.adtrafficquality.google https://*.google.com https://*.gstatic.com https://*.adnxs.com https://*.amazon-adsystem.com https://*.criteo.com https://*.criteo.net https://*.pubmatic.com https://*.rubiconproject.com https://*.openx.net https://*.casalemedia.com https://*.id5-sync.com https://*.indexww.com; style-src 'self' 'unsafe-inline' https://*.gatekeeperconsent.com https://*.ezojs.com https://*.ezoic.net https://cdnjs.cloudflare.com; font-src 'self' data: https://cdnjs.cloudflare.com https://*.gatekeeperconsent.com; img-src 'self' data: blob: https://*.gatekeeperconsent.com https://*.ezojs.com https://*.ezoic.net https://*.ezoic.com https://*.ezoicanalytics.com https://*.google-analytics.com https://*.googletagmanager.com https://*.googlesyndication.com https://*.googletagservices.com https://*.adtrafficquality.google https://*.doubleclick.net https://*.google.com https://*.google.it https://*.googleusercontent.com https://*.gstatic.com https://*.adnxs.com https://*.amazon-adsystem.com https://*.criteo.com https://*.criteo.net https://*.pubmatic.com https://*.rubiconproject.com https://*.openx.net https://*.casalemedia.com https://images-api.printify.com https://images.printify.com https://gta6.fbritoferreira.com https://fbritoferreira.github.io https://images.unsplash.com https://i.pravatar.cc https://ui-avatars.com https://*.githubusercontent.com https://*.tile.openstreetmap.org https://img.youtube.com https://*.ytimg.com https://*.tiktokcdn.com https://*.tiktokcdn-eu.com https://*.tiktok.com https://*.cdninstagram.com https://*.fbcdn.net https://*.instagram.com; media-src 'self' data: blob: https://*.tiktokcdn.com https://*.tiktokcdn-eu.com https://*.tiktok.com https://*.googlevideo.com; connect-src 'self' data: blob: https://*.gatekeeperconsent.com https://*.ezojs.com https://*.ezoic.net https://*.ezoic.com https://ezoicanalytics.com https://*.ezoicanalytics.com https://challenges.cloudflare.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.googlesyndication.com https://*.googletagservices.com https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google https://cloudflareinsights.com https://*.adnxs.com https://*.amazon-adsystem.com https://*.criteo.com https://*.criteo.net https://*.pubmatic.com https://*.rubiconproject.com https://*.openx.net https://*.casalemedia.com https://*.id5-sync.com https://*.indexww.com; worker-src 'self' blob:; frame-src 'self' https://*.gatekeeperconsent.com https://*.ezojs.com https://*.ezoic.net https://*.ezoic.com https://map.vicecityhub.eu https://challenges.cloudflare.com https://*.googletagmanager.com https://*.doubleclick.net https://*.googlesyndication.com https://*.googletagservices.com https://*.adtrafficquality.google https://*.google.com https://*.adnxs.com https://*.amazon-adsystem.com https://*.criteo.com https://*.criteo.net https://*.pubmatic.com https://*.rubiconproject.com https://*.openx.net https://*.casalemedia.com https://*.tiktok.com https://www.youtube.com https://www.youtube-nocookie.com https://*.instagram.com; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://accounts.google.com; upgrade-insecure-requests;";
 
 const STRICT_PERMISSIONS = 'camera=(),microphone=(),geolocation=(),payment=(),usb=(),autoplay=*,accelerometer=*,gyroscope=*,magnetometer=(),fullscreen=*';
 
@@ -47,8 +47,8 @@ export async function onRequest(context) {
   }
 
   const secFetchSite = (request.headers.get('Sec-Fetch-Site') || '').toLowerCase();
-  const isDiscordWebhook = reqUrl.pathname === '/api/discord-bot';
-  if (!isDiscordWebhook && ['POST', 'PUT', 'DELETE', 'PATCH'].includes(request.method)) {
+  const isExternalWebhook = reqUrl.pathname === '/api/discord-bot' || reqUrl.pathname === '/api/plates/webhook';
+  if (!isExternalWebhook && ['POST', 'PUT', 'DELETE', 'PATCH'].includes(request.method)) {
     const hasExplicitAllowedOrigin = Boolean(origin && checkAllowedOrigin(origin));
     if ((origin && !hasExplicitAllowedOrigin) || (secFetchSite === 'cross-site' && !hasExplicitAllowedOrigin)) {
       return new Response(JSON.stringify({ error: 'Forbidden cross-origin request' }), {
@@ -64,7 +64,7 @@ export async function onRequest(context) {
       headers: {
         'Access-Control-Allow-Origin': isAllowedOrigin && origin ? origin : 'https://vicecityhub.eu',
         'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-        'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-CSRF-Token',
+        'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-CSRF-Token, X-Requested-With',
         'Access-Control-Max-Age': '86400',
         'Vary': 'Origin',
         'X-Content-Type-Options': 'nosniff',
@@ -83,7 +83,9 @@ export async function onRequest(context) {
     normPath === '/admin' ||
     normPath === '/admin.html' ||
     normPath === '/guesser-admin' ||
-    normPath === '/guesser-admin.html'
+    normPath === '/guesser-admin.html' ||
+    normPath === '/plates/admin' ||
+    normPath === '/plates/admin.html'
   ) {
     const authUser = await getAuthenticatedUser(request, context.env);
     const isAdminEmail = Boolean(
@@ -94,7 +96,8 @@ export async function onRequest(context) {
     );
     const isAdmin = Boolean(authUser && (authUser.role === 'admin' || isAdminEmail));
     if (!isAdmin) {
-      return Response.redirect(`${reqUrl.origin}/hp`, 302);
+      const redirectTo = normPath.startsWith('/plates/') ? '/plates' : '/hp';
+      return Response.redirect(`${reqUrl.origin}${redirectTo}`, 302);
     }
   }
 
@@ -137,6 +140,10 @@ export async function onRequest(context) {
       );
     }
     newHeaders.set('Content-Security-Policy', cspValue);
+  }
+
+  if (normPath === '/plates' || normPath === '/plates.html' || normPath.startsWith('/plates/')) {
+    newHeaders.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
   }
 
   if (reqUrl.pathname.startsWith('/api/')) {

@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ViStore Admin | Orders</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#111111">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ViStore Admin">
+  <link rel="manifest" href="/plates/admin-manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/brand/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/brand/apple-touch-icon.png">
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+      color: #111111;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font-family: inherit; }
+    .adm-ico {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      display: inline-block;
+    }
+    .adm-top {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid #ececef;
+    }
+    .adm-top-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .adm-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .adm-brand img { height: 26px; width: auto; display: block; }
+    .adm-badge {
+      background: #111111;
+      color: #ffffff;
+      font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+    .adm-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .adm-btn {
+      height: 38px;
+      padding: 0 13px;
+      border-radius: 9px;
+      border: 1px solid #e4e4e7;
+      background: #ffffff;
+      color: #111111;
+      font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .adm-btn:hover { border-color: #111111; }
+    .adm-btn.primary {
+      background: #111111;
+      color: #ffffff;
+      border-color: #111111;
+    }
+    .adm-btn.primary:hover { background: #27272a; }
+    .adm-btn.active-on {
+      background: #dcfce7;
+      border-color: #86efac;
+      color: #166534;
+    }
+    .adm-btn:disabled { opacity: 0.5; cursor: wait; }
+    .adm-main {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+    .adm-alert-err {
+      display: none;
+      margin-bottom: 18px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .adm-alert-err.show { display: block; }
+    .adm-stats {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    @media (max-width: 960px) {
+      .adm-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .adm-stat {
+      background: #f8f8fa;
+      border: 1px solid #ececef;
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .adm-stat-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #71717a;
+      margin-bottom: 4px;
+    }
+    .adm-stat-val {
+      font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
+      font-size: 24px;
+      font-weight: 800;
+      color: #111111;
+    }
+    .adm-stat-sub {
+      font-size: 11px;
+      color: #8e8e93;
+      margin-top: 2px;
+    }
+    .adm-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .adm-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      flex: 1;
+    }
+    .adm-input, .adm-select {
+      height: 42px;
+      padding: 0 12px;
+      border: 1px solid #d4d4d8;
+      border-radius: 10px;
+      background: #ffffff;
+      font-size: 13px;
+      color: #111111;
+    }
+    .adm-input { min-width: 220px; flex: 1; max-width: 380px; }
+    .adm-msg {
+      display: none;
+      margin-bottom: 16px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #166534;
+    }
+    .adm-msg.error {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: #991b1b;
+    }
+    .adm-msg.show { display: block; }
+    .adm-table-wrap {
+      overflow-x: auto;
+      border: 1px solid #ececef;
+      border-radius: 14px;
+      background: #ffffff;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 960px;
+    }
+    thead th {
+      text-align: left;
+      padding: 13px 14px;
+      background: #f8f8fa;
+      border-bottom: 1px solid #ececef;
+      font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #52525b;
+    }
+    tbody td {
+      padding: 14px;
+      border-bottom: 1px solid #f0f0f2;
+      vertical-align: top;
+      color: #27272a;
+    }
+    tbody tr:last-child td { border-bottom: 0; }
+    .adm-code {
+      font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
+      font-weight: 800;
+      color: #111111;
+      font-size: 14px;
+    }
+    .adm-muted {
+      font-size: 11px;
+      color: #71717a;
+      margin-top: 3px;
+      word-break: break-all;
+    }
+    .adm-pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      background: #f4f4f5;
+      color: #111111;
+    }
+    .adm-pill.hold { background: #fef9c3; color: #854d0e; }
+    .adm-pill.prod { background: #dbeafe; color: #1d4ed8; }
+    .adm-pill.shipped { background: #dcfce7; color: #15803d; }
+    .adm-pill.canceled { background: #fee2e2; color: #991b1b; }
+    .adm-pill.err { background: #dc2626; color: #ffffff; }
+    .adm-row-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .adm-mini-btn {
+      padding: 7px 11px;
+      border-radius: 8px;
+      border: 1px solid #d4d4d8;
+      background: #ffffff;
+      color: #111111;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .adm-mini-btn:hover { border-color: #111111; }
+    .adm-mini-btn.send { background: #111111; color: #ffffff; border-color: #111111; }
+    .adm-mini-btn.danger { color: #b91c1c; border-color: #fecaca; }
+    .adm-mini-btn.danger:hover { background: #fef2f2; }
+    .adm-empty {
+      text-align: center;
+      padding: 48px 20px;
+      color: #71717a;
+    }
+    .adm-mobile-list {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .adm-mcard {
+      background: #ffffff;
+      border: 1px solid #ececef;
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .adm-mcard.has-err {
+      border-color: #fca5a5;
+      background: #fffafa;
+    }
+    .adm-mcard-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .adm-mcard-price {
+      font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      color: #111111;
+    }
+    .adm-mcard-row {
+      font-size: 13px;
+      line-height: 1.5;
+      color: #27272a;
+    }
+    .adm-mcard-row strong {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #71717a;
+      margin-bottom: 2px;
+    }
+    .adm-mcard-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px solid #f0f0f2;
+    }
+    @media (max-width: 860px) {
+      .adm-table-wrap { display: none; }
+      .adm-mobile-list { display: flex; }
+      .adm-main { padding: 16px 14px 56px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="adm-top">
+    <div class="adm-top-inner">
+      <div class="adm-brand">
+        <a href="/plates" aria-label="ViStore"><img src="/assets/images/plates/shop/vistore-logo.webp" alt="ViStore" width="96" height="28"></a>
+        <span class="adm-badge">Admin</span>
+      </div>
+      <div class="adm-top-actions">
+        <button type="button" id="adm-notif-btn" class="adm-btn">
+          <svg class="adm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span id="adm-notif-label">Alerts: OFF</span>
+        </button>
+        <button type="button" id="adm-test-notif" class="adm-btn">Test Alert</button>
+        <button type="button" id="adm-csv-btn" class="adm-btn primary">Export CSV</button>
+        <button type="button" id="adm-unlock-btn" class="adm-btn" title="Unlocks Printify products stuck on Publishing status">Unlock Printify</button>
+        <button type="button" id="adm-refresh-all" class="adm-btn">Refresh</button>
+        <a href="/plates" class="adm-btn">Shop</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="adm-main">
+    <div id="adm-err-banner" class="adm-alert-err"></div>
+
+    <section class="adm-stats">
+      <div class="adm-stat">
+        <div class="adm-stat-label">Total Orders</div>
+        <div id="st-orders" class="adm-stat-val">-</div>
+        <div class="adm-stat-sub">All orders received</div>
+      </div>
+      <div class="adm-stat">
+        <div class="adm-stat-label">Gross Revenue</div>
+        <div id="st-rev" class="adm-stat-val">-</div>
+        <div class="adm-stat-sub">Excludes canceled orders</div>
+      </div>
+      <div class="adm-stat">
+        <div class="adm-stat-label">On Hold</div>
+        <div id="st-hold" class="adm-stat-val">-</div>
+        <div class="adm-stat-sub">Waiting to send to print</div>
+      </div>
+      <div class="adm-stat">
+        <div class="adm-stat-label">In Production</div>
+        <div id="st-prod" class="adm-stat-val">-</div>
+        <div class="adm-stat-sub">Printing on Printify</div>
+      </div>
+      <div class="adm-stat">
+        <div class="adm-stat-label">Shipped</div>
+        <div id="st-ship" class="adm-stat-val">-</div>
+        <div class="adm-stat-sub">Tracking emailed to buyer</div>
+      </div>
+    </section>
+
+    <div id="adm-msg" class="adm-msg"></div>
+
+    <div class="adm-toolbar">
+      <div class="adm-filters">
+        <input id="adm-search" class="adm-input" type="search" placeholder="Search order code, customer, email, Printify ID...">
+        <select id="adm-status-filter" class="adm-select">
+          <option value="all">All Statuses</option>
+          <option value="on-hold">On Hold</option>
+          <option value="in-production">In Production</option>
+          <option value="shipped">Shipped</option>
+          <option value="canceled">Canceled</option>
+          <option value="error">Errors Only</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="adm-mobile-list" class="adm-mobile-list"></div>
+
+    <div class="adm-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Order &amp; Date</th>
+            <th>Customer</th>
+            <th>Shipping Address</th>
+            <th>Items</th>
+            <th>Total</th>
+            <th>Printify Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="adm-tbody">
+          <tr><td colspan="7" class="adm-empty">Loading orders...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const SEEN_KEY = 'vcp_admin_seen_orders_v1';
+      const tbody = document.getElementById('adm-tbody');
+      const mobileList = document.getElementById('adm-mobile-list');
+      const msgEl = document.getElementById('adm-msg');
+      const errBanner = document.getElementById('adm-err-banner');
+      const searchInput = document.getElementById('adm-search');
+      const statusFilter = document.getElementById('adm-status-filter');
+      const csvBtn = document.getElementById('adm-csv-btn');
+      const refreshAllBtn = document.getElementById('adm-refresh-all');
+      const unlockBtn = document.getElementById('adm-unlock-btn');
+      const notifBtn = document.getElementById('adm-notif-btn');
+      const notifLabel = document.getElementById('adm-notif-label');
+      const testNotifBtn = document.getElementById('adm-test-notif');
+
+      let allOrders = [];
+      let swReg = null;
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/plates/admin-sw.js', { scope: '/plates/' })
+          .then(reg => { swReg = reg; })
+          .catch(() => {});
+      }
+
+      function updateNotifUI() {
+        const granted = ('Notification' in window) && Notification.permission === 'granted';
+        notifLabel.textContent = granted ? 'Alerts: ON' : 'Alerts: OFF';
+        notifBtn.classList.toggle('active-on', granted);
+      }
+
+      async function fireDeviceNotification(title, body, tag) {
+        if (!('Notification' in window) || Notification.permission !== 'granted') return;
+        const opts = {
+          body,
+          icon: '/assets/brand/favicon-192x192.png',
+          badge: '/assets/brand/favicon-96x96.png',
+          tag: tag || 'vistore-admin',
+          renotify: true
+        };
+        try {
+          if (swReg && typeof swReg.showNotification === 'function') {
+            await swReg.showNotification(title, opts);
+            return;
+          }
+          new Notification(title, opts);
+        } catch (e) {}
+      }
+
+      notifBtn.addEventListener('click', async () => {
+        if (!('Notification' in window)) {
+          showMsg('This browser does not support notifications. Install as an app from Chrome on Android.', true);
+          return;
+        }
+        const perm = await Notification.requestPermission();
+        updateNotifUI();
+        if (perm === 'granted') {
+          showMsg('Notifications enabled on this device.', false);
+        } else {
+          showMsg('Notification permission was denied in browser settings.', true);
+        }
+      });
+
+      testNotifBtn.addEventListener('click', async () => {
+        if (!('Notification' in window)) return;
+        if (Notification.permission !== 'granted') {
+          const perm = await Notification.requestPermission();
+          updateNotifUI();
+          if (perm !== 'granted') {
+            showMsg('Enable notification permission first.', true);
+            return;
+          }
+        }
+        await fireDeviceNotification(
+          'Order #VCH-DEMO1234 ($29.00)',
+          'Jason Duval (Miami, US) - Leonida Goodtime State x1',
+          'vistore-test-' + Date.now()
+        );
+        showMsg('Test notification sent.', false);
+      });
+
+      function showMsg(text, isErr) {
+        msgEl.textContent = text;
+        msgEl.className = 'adm-msg show' + (isErr ? ' error' : '');
+      }
+
+      function formatUsd(cents) {
+        return '$' + (Number(cents || 0) / 100).toFixed(2);
+      }
+
+      function formatDate(iso) {
+        if (!iso) return '-';
+        return new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      }
+
+      function humanStatus(o) {
+        if (o.printifyError) return { text: 'PRINTIFY ERROR', cls: 'err' };
+        const s = String(o.printifyStatus || '').toLowerCase();
+        if (s.includes('cancel')) return { text: 'Canceled', cls: 'canceled' };
+        if (s.includes('ship') || s.includes('fulfill')) return { text: 'Shipped', cls: 'shipped' };
+        if (s.includes('prod') || s.includes('confirm')) return { text: 'In Production', cls: 'prod' };
+        return { text: 'On Hold', cls: 'hold' };
+      }
+
+      function safeCsvCell(val) {
+        let s = String(val === null || val === undefined ? '' : val).replace(/\r?\n/g, ' ').trim();
+        if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+        return '"' + s.replace(/"/g, '""') + '"';
+      }
+
+      function exportCsv(list) {
+        const headers = [
+          'Order Code', 'Date (ISO)', 'Printify Order ID', 'Status',
+          'Customer Name', 'Email', 'Address', 'City', 'Region', 'ZIP', 'Country',
+          'Items', 'Total USD', 'Tracking Number', 'Tracking URL'
+        ];
+        const rows = [headers.map(safeCsvCell).join(',')];
+        list.forEach(o => {
+          const a = o.shippingAddress || {};
+          const itemsStr = (o.items || []).map(i => (i.title || 'Plate') + ' x' + (i.quantity || 1)).join(' | ');
+          rows.push([
+            o.orderCode,
+            o.createdAt,
+            o.printifyOrderId,
+            o.printifyStatus,
+            o.customerName,
+            o.customerEmail,
+            [a.address1, a.address2].filter(Boolean).join(' '),
+            a.city || o.shippingCity,
+            a.region || '',
+            a.zip || '',
+            a.country || o.shippingCountry,
+            itemsStr,
+            (Number(o.totalCents || 0) / 100).toFixed(2),
+            o.trackingNumber || '',
+            o.trackingUrl || ''
+          ].map(safeCsvCell).join(','));
+        });
+        const blob = new Blob([rows.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'vistore-orders-' + new Date().toISOString().slice(0, 10) + '.csv';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      async function runAction(action, orderCode, btn) {
+        if (action === 'submit_order' && !confirm('Send order ' + orderCode + ' to Printify production? This will charge your Printify balance.')) return;
+        if (action === 'cancel_order' && !confirm('Cancel order ' + orderCode + ' on Printify? (Remember to refund manually on Stripe if already paid.)')) return;
+        const orig = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = '...';
+        try {
+          const res = await fetch('/api/plates/admin', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-Requested-With': 'ViStoreAdmin'
+            },
+            body: JSON.stringify({ action, orderCode })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) throw new Error(data.error || 'Action failed');
+          showMsg('Done: ' + (orderCode || 'Printify products unlocked (' + (data.unlocked || 0) + ')'), false);
+          await loadOrders(false);
+        } catch (err) {
+          showMsg(err.message || 'Request failed', true);
+          btn.disabled = false;
+          btn.textContent = orig;
+        }
+      }
+
+      function getFiltered() {
+        const q = searchInput.value.trim().toLowerCase();
+        const st = statusFilter.value;
+        return allOrders.filter(o => {
+          if (st === 'error') {
+            if (!o.printifyError) return false;
+          } else if (st !== 'all') {
+            if (!String(o.printifyStatus || '').toLowerCase().includes(st)) return false;
+          }
+          if (!q) return true;
+          const hay = [o.orderCode, o.customerName, o.customerEmail, o.printifyOrderId, o.shippingCity, o.shippingCountry].join(' ').toLowerCase();
+          return hay.includes(q);
+        });
+      }
+
+      function renderAll() {
+        const list = getFiltered();
+        if (!list.length) {
+          tbody.innerHTML = '<tr><td colspan="7" class="adm-empty">No matching orders found.</td></tr>';
+          mobileList.innerHTML = '<div class="adm-empty">No matching orders found.</div>';
+          return;
+        }
+
+        tbody.innerHTML = '';
+        mobileList.innerHTML = '';
+
+        list.forEach(o => {
+          const a = o.shippingAddress || {};
+          const addrText = [a.address1, a.address2, a.city || o.shippingCity, a.region, a.zip, a.country || o.shippingCountry].filter(Boolean).join(', ') || '-';
+          const itemsText = (o.items || []).map(i => (i.title || 'Plate') + ' x' + (i.quantity || 1)).join(', ') || '-';
+          const st = humanStatus(o);
+          const canSend = Boolean(o.printifyOrderId && (o.printifyStatus === 'on-hold' || o.printifyStatus === 'confirmed'));
+
+          const tr = document.createElement('tr');
+
+          const td1 = document.createElement('td');
+          const cDiv = document.createElement('div');
+          cDiv.className = 'adm-code';
+          cDiv.textContent = o.orderCode;
+          const dDiv = document.createElement('div');
+          dDiv.className = 'adm-muted';
+          dDiv.textContent = formatDate(o.createdAt);
+          td1.appendChild(cDiv);
+          td1.appendChild(dDiv);
+          if (o.printifyOrderId) {
+            const pId = document.createElement('div');
+            pId.className = 'adm-muted';
+            pId.textContent = 'Printify ID: ' + o.printifyOrderId;
+            td1.appendChild(pId);
+          }
+
+          const td2 = document.createElement('td');
+          const nDiv = document.createElement('div');
+          nDiv.style.fontWeight = '600';
+          nDiv.textContent = o.customerName || '-';
+          const eDiv = document.createElement('div');
+          eDiv.className = 'adm-muted';
+          eDiv.textContent = o.customerEmail || '-';
+          td2.appendChild(nDiv);
+          td2.appendChild(eDiv);
+
+          const td3 = document.createElement('td');
+          td3.textContent = addrText;
+
+          const td4 = document.createElement('td');
+          td4.textContent = itemsText;
+
+          const td5 = document.createElement('td');
+          td5.style.fontWeight = '700';
+          td5.textContent = formatUsd(o.totalCents);
+
+          const td6 = document.createElement('td');
+          const pill = document.createElement('span');
+          pill.className = 'adm-pill ' + st.cls;
+          pill.textContent = st.text;
+          td6.appendChild(pill);
+          if (o.trackingNumber) {
+            const trk = document.createElement('div');
+            trk.className = 'adm-muted';
+            trk.textContent = 'Tracking: ' + o.trackingNumber;
+            td6.appendChild(trk);
+          }
+          if (o.printifyError) {
+            const errD = document.createElement('div');
+            errD.className = 'adm-muted';
+            errD.style.color = '#b91c1c';
+            errD.textContent = o.printifyError.slice(0, 140);
+            td6.appendChild(errD);
+          }
+
+          const td7 = document.createElement('td');
+          const actWrap = document.createElement('div');
+          actWrap.className = 'adm-row-actions';
+          if (canSend) {
+            const sendB = document.createElement('button');
+            sendB.type = 'button';
+            sendB.className = 'adm-mini-btn send';
+            sendB.textContent = 'Send to Print';
+            sendB.addEventListener('click', () => runAction('submit_order', o.orderCode, sendB));
+            actWrap.appendChild(sendB);
+
+            const canB = document.createElement('button');
+            canB.type = 'button';
+            canB.className = 'adm-mini-btn danger';
+            canB.textContent = 'Cancel Order';
+            canB.addEventListener('click', () => runAction('cancel_order', o.orderCode, canB));
+            actWrap.appendChild(canB);
+          }
+          if (o.printifyOrderId) {
+            const refB = document.createElement('button');
+            refB.type = 'button';
+            refB.className = 'adm-mini-btn';
+            refB.textContent = 'Sync Status';
+            refB.addEventListener('click', () => runAction('refresh_order', o.orderCode, refB));
+            actWrap.appendChild(refB);
+          }
+          td7.appendChild(actWrap);
+
+          tr.appendChild(td1);
+          tr.appendChild(td2);
+          tr.appendChild(td3);
+          tr.appendChild(td4);
+          tr.appendChild(td5);
+          tr.appendChild(td6);
+          tr.appendChild(td7);
+          tbody.appendChild(tr);
+
+          const mc = document.createElement('article');
+          mc.className = 'adm-mcard' + (o.printifyError ? ' has-err' : '');
+
+          const mTop = document.createElement('div');
+          mTop.className = 'adm-mcard-top';
+          const mLeft = document.createElement('div');
+          const mCode = document.createElement('div');
+          mCode.className = 'adm-code';
+          mCode.textContent = o.orderCode;
+          const mDate = document.createElement('div');
+          mDate.className = 'adm-muted';
+          mDate.textContent = formatDate(o.createdAt);
+          mLeft.appendChild(mCode);
+          mLeft.appendChild(mDate);
+
+          const mPrice = document.createElement('div');
+          mPrice.className = 'adm-mcard-price';
+          mPrice.textContent = formatUsd(o.totalCents);
+          mTop.appendChild(mLeft);
+          mTop.appendChild(mPrice);
+
+          const mPillWrap = document.createElement('div');
+          const mPill = document.createElement('span');
+          mPill.className = 'adm-pill ' + st.cls;
+          mPill.textContent = st.text;
+          mPillWrap.appendChild(mPill);
+
+          const mCust = document.createElement('div');
+          mCust.className = 'adm-mcard-row';
+          mCust.innerHTML = '<strong>Customer &amp; Shipping</strong>';
+          const mCustText = document.createElement('span');
+          mCustText.textContent = (o.customerName || '-') + ' (' + (o.customerEmail || '-') + ') - ' + addrText;
+          mCust.appendChild(mCustText);
+
+          const mItems = document.createElement('div');
+          mItems.className = 'adm-mcard-row';
+          mItems.innerHTML = '<strong>Items</strong>';
+          const mItemsText = document.createElement('span');
+          mItemsText.textContent = itemsText;
+          mItems.appendChild(mItemsText);
+
+          mc.appendChild(mTop);
+          mc.appendChild(mPillWrap);
+          mc.appendChild(mCust);
+          mc.appendChild(mItems);
+
+          if (o.printifyError) {
+            const mErr = document.createElement('div');
+            mErr.className = 'adm-mcard-row';
+            mErr.style.color = '#b91c1c';
+            mErr.textContent = 'Error: ' + o.printifyError.slice(0, 160);
+            mc.appendChild(mErr);
+          }
+
+          if (o.printifyOrderId) {
+            const mBtns = document.createElement('div');
+            mBtns.className = 'adm-mcard-btns';
+            if (canSend) {
+              const sB = document.createElement('button');
+              sB.type = 'button';
+              sB.className = 'adm-mini-btn send';
+              sB.textContent = 'Send to Print';
+              sB.addEventListener('click', () => runAction('submit_order', o.orderCode, sB));
+              mBtns.appendChild(sB);
+
+              const cB = document.createElement('button');
+              cB.type = 'button';
+              cB.className = 'adm-mini-btn danger';
+              cB.textContent = 'Cancel';
+              cB.addEventListener('click', () => runAction('cancel_order', o.orderCode, cB));
+              mBtns.appendChild(cB);
+            }
+            const rB = document.createElement('button');
+            rB.type = 'button';
+            rB.className = 'adm-mini-btn';
+            rB.textContent = 'Sync Status';
+            rB.addEventListener('click', () => runAction('refresh_order', o.orderCode, rB));
+            mBtns.appendChild(rB);
+            mc.appendChild(mBtns);
+          }
+
+          mobileList.appendChild(mc);
+        });
+      }
+
+      function checkNewOrdersAndNotify(orders, isPoll) {
+        let seen = [];
+        try {
+          const raw = localStorage.getItem(SEEN_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          if (Array.isArray(parsed)) seen = parsed;
+        } catch (e) {}
+        const seenSet = new Set(seen);
+
+        if (isPoll && seen.length > 0) {
+          orders.forEach(o => {
+            if (!seenSet.has(o.orderCode)) {
+              const itemsText = (o.items || []).map(i => (i.title || 'Plate') + ' x' + (i.quantity || 1)).join(', ');
+              if (o.printifyError) {
+                fireDeviceNotification(
+                  'ORDER PROBLEM ' + o.orderCode,
+                  (o.customerName || 'Customer') + ' - ' + o.printifyError.slice(0, 120),
+                  'err-' + o.orderCode
+                );
+              } else {
+                fireDeviceNotification(
+                  'Order ' + o.orderCode + ' (' + formatUsd(o.totalCents) + ')',
+                  (o.customerName || 'Customer') + ' (' + (o.shippingCountry || '') + ') - ' + itemsText,
+                  'ord-' + o.orderCode
+                );
+              }
+            }
+          });
+        }
+
+        const nextSeen = orders.map(o => o.orderCode).slice(0, 100);
+        try { localStorage.setItem(SEEN_KEY, JSON.stringify(nextSeen)); } catch (e) {}
+      }
+
+      async function loadOrders(isPoll) {
+        try {
+          const res = await fetch('/api/plates/admin', { credentials: 'same-origin' });
+          if (res.status === 403 || res.status === 401) {
+            window.location.href = '/plates';
+            return;
+          }
+          const data = await res.json();
+          if (!res.ok || !data.ok) throw new Error(data.error || 'Failed to load orders');
+          allOrders = Array.isArray(data.orders) ? data.orders : [];
+          const s = data.stats || {};
+          document.getElementById('st-orders').textContent = String(s.totalOrders || 0);
+          document.getElementById('st-rev').textContent = formatUsd(s.totalRevenueCents || 0);
+          document.getElementById('st-hold').textContent = String(s.onHold || 0);
+          document.getElementById('st-prod').textContent = String(s.inProduction || 0);
+          document.getElementById('st-ship').textContent = String(s.shipped || 0);
+
+          if (s.errors > 0) {
+            errBanner.textContent = 'Alert: ' + s.errors + (s.errors === 1 ? ' order has' : ' orders have') + ' a Printify error. Filter "Errors Only" to review.';
+            errBanner.classList.add('show');
+          } else {
+            errBanner.classList.remove('show');
+          }
+
+          checkNewOrdersAndNotify(allOrders, isPoll);
+          renderAll();
+        } catch (err) {
+          if (!isPoll) showMsg(err.message || 'Loading error', true);
+        }
+      }
+
+      updateNotifUI();
+      searchInput.addEventListener('input', renderAll);
+      statusFilter.addEventListener('change', renderAll);
+      csvBtn.addEventListener('click', () => exportCsv(getFiltered()));
+      refreshAllBtn.addEventListener('click', () => loadOrders(false));
+      unlockBtn.addEventListener('click', () => runAction('unlock_publishing', '', unlockBtn));
+
+      loadOrders(false);
+      setInterval(() => loadOrders(true), 30000);
+    })();
+  </script>
+</body>
+</html>
