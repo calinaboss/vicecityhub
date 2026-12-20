@@ -13,7 +13,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let hintUsed = false;
   let currentUser = null;
   let leaderboardData = { daily: [], endless: [], allTime: [], contributors: [], dayKey: '' };
-  let activeLbTab = 'daily';
+  let activeLbTab = 'alltime';
 
   let mapZoom = 1;
   let mapPanX = 0;
@@ -1804,7 +1804,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   lbTabs.forEach(btn => {
     btn.addEventListener('click', () => {
-      activeLbTab = btn.getAttribute('data-lb-tab') || 'daily';
+      activeLbTab = btn.getAttribute('data-lb-tab') || 'alltime';
       lbTabs.forEach(b => b.classList.toggle('active', b === btn));
       renderLeaderboard();
     });
