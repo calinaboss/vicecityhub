@@ -341,6 +341,28 @@
       padding: 4px 8px;
       pointer-events: none;
     }
+    .vcp-expand-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 3;
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid #e4e4e7;
+      background: rgba(255, 255, 255, 0.94);
+      color: #111111;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    }
+    .vcp-expand-btn:hover {
+      background: #111111;
+      border-color: #111111;
+      color: #ffffff;
+    }
     .vcp-card-info {
       display: flex;
       flex-direction: column;
@@ -633,7 +655,13 @@
     .vcp-modal-ship {
       font-size: 13px;
       color: #71717a;
-      margin-bottom: 22px;
+      margin-bottom: 12px;
+    }
+    .vcp-modal-desc {
+      margin: 0 0 18px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: #52525b;
     }
     .vcp-qty-row {
       display: flex;
@@ -1099,6 +1127,115 @@
       flex-direction: column;
       gap: 8px;
     }
+    .vcp-lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: #ffffff;
+      display: none;
+      flex-direction: column;
+    }
+    .vcp-lightbox.open {
+      display: flex;
+    }
+    .vcp-lb-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      border-bottom: 1px solid #ececef;
+      background: #ffffff;
+      z-index: 2;
+    }
+    .vcp-lb-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #111111;
+      color: #ffffff;
+      border: 0;
+      border-radius: 10px;
+      padding: 9px 15px;
+      font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .vcp-lb-back:hover {
+      background: #27272a;
+    }
+    .vcp-lb-title {
+      font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: #111111;
+      text-align: center;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+    .vcp-lb-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .vcp-lb-btn {
+      background: #f4f4f5;
+      border: 0;
+      border-radius: 8px;
+      height: 36px;
+      min-width: 36px;
+      padding: 0 11px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #111111;
+      cursor: pointer;
+    }
+    .vcp-lb-btn:hover {
+      background: #e4e4e7;
+    }
+    .vcp-lb-btn.active {
+      background: #111111;
+      color: #ffffff;
+    }
+    .vcp-lb-stage {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      touch-action: none;
+      cursor: grab;
+      user-select: none;
+    }
+    .vcp-lb-stage.dragging {
+      cursor: grabbing;
+    }
+    .vcp-lb-stage img {
+      max-width: 90vw;
+      max-height: 76vh;
+      object-fit: contain;
+      pointer-events: none;
+      will-change: transform;
+      transform-origin: center center;
+    }
+    .vcp-lb-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px 16px 18px;
+      border-top: 1px solid #ececef;
+      background: #ffffff;
+      font-size: 12px;
+      color: #71717a;
+    }
     .vcp-footer {
       background: #ffffff;
       border-top: 1px solid #ececef;
@@ -1364,6 +1501,9 @@
       <div class="vcp-gallery">
         <div id="vcp-zoom-stage" class="vcp-zoom-stage">
           <img id="vcp-modal-img" src="" alt="">
+          <button type="button" id="vcp-modal-expand" class="vcp-expand-btn" aria-label="Full screen zoom">
+            <svg class="vcp-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+          </button>
           <span class="vcp-zoom-hint">Hover to zoom</span>
         </div>
         <div class="vcp-thumbs">
@@ -1386,6 +1526,7 @@
           <span class="vcp-save-tag">-20%</span>
         </div>
         <div class="vcp-modal-ship">Free tracked shipping (US, EU &amp; Worldwide)</div>
+        <p id="vcp-modal-desc" class="vcp-modal-desc"></p>
 
         <div class="vcp-qty-row">
           <span class="vcp-qty-label">Quantity</span>
@@ -1477,6 +1618,29 @@
     </div>
   </div>
 
+  <div id="vcp-lightbox" class="vcp-lightbox" aria-hidden="true">
+    <div class="vcp-lb-top">
+      <button type="button" id="vcp-lb-back" class="vcp-lb-back" aria-label="Back">
+        <svg class="vcp-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        <span>Back</span>
+      </button>
+      <div id="vcp-lb-title" class="vcp-lb-title"></div>
+      <div class="vcp-lb-controls">
+        <button type="button" id="vcp-lb-out" class="vcp-lb-btn" aria-label="Zoom out">-</button>
+        <button type="button" id="vcp-lb-reset" class="vcp-lb-btn" aria-label="Reset zoom">100%</button>
+        <button type="button" id="vcp-lb-in" class="vcp-lb-btn" aria-label="Zoom in">+</button>
+      </div>
+    </div>
+    <div id="vcp-lb-stage" class="vcp-lb-stage">
+      <img id="vcp-lb-img" src="" alt="">
+    </div>
+    <div class="vcp-lb-bottom">
+      <button type="button" id="vcp-lb-front" class="vcp-lb-btn active">Front</button>
+      <button type="button" id="vcp-lb-backview" class="vcp-lb-btn">Back</button>
+      <span>Scroll or click +/- to zoom &middot; Drag to pan</span>
+    </div>
+  </div>
+
   <script>
     (function () {
       const BACK_IMAGE = '/assets/images/plates/shop/back.jpg';
@@ -1485,6 +1649,7 @@
       const COMPARE_PRICE_CENTS = 3600;
       const FLAT_SHIPPING_CENTS = 0;
       const CART_SVG = '<svg class="vcp-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>';
+      const EXPAND_SVG = '<svg class="vcp-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>';
 
       const grid = document.getElementById('vcp-grid');
       const countEl = document.getElementById('vcp-count');
@@ -1507,6 +1672,8 @@
       const thumbBack = document.getElementById('vcp-thumb-back');
       const modalTitle = document.getElementById('vcp-modal-title');
       const modalPriceNow = document.getElementById('vcp-modal-price-now');
+      const modalDesc = document.getElementById('vcp-modal-desc');
+      const modalExpandBtn = document.getElementById('vcp-modal-expand');
       const qtyMinus = document.getElementById('vcp-qty-minus');
       const qtyPlus = document.getElementById('vcp-qty-plus');
       const qtyVal = document.getElementById('vcp-qty-val');
@@ -1531,6 +1698,17 @@
       const reviewTotalEl = document.getElementById('vcp-review-total');
       const reviewConfirmBtn = document.getElementById('vcp-review-confirm');
 
+      const lightbox = document.getElementById('vcp-lightbox');
+      const lbBackBtn = document.getElementById('vcp-lb-back');
+      const lbTitle = document.getElementById('vcp-lb-title');
+      const lbStage = document.getElementById('vcp-lb-stage');
+      const lbImg = document.getElementById('vcp-lb-img');
+      const lbInBtn = document.getElementById('vcp-lb-in');
+      const lbOutBtn = document.getElementById('vcp-lb-out');
+      const lbResetBtn = document.getElementById('vcp-lb-reset');
+      const lbFrontBtn = document.getElementById('vcp-lb-front');
+      const lbBackViewBtn = document.getElementById('vcp-lb-backview');
+
       let allProducts = [];
       let activeCat = 'all';
       let activeProduct = null;
@@ -1538,6 +1716,13 @@
       let isCheckingOut = false;
       let upsellExpanded = false;
       let pendingCheckoutItems = [];
+      let lbScale = 1;
+      let lbX = 0;
+      let lbY = 0;
+      let lbDragging = false;
+      let lbStartX = 0;
+      let lbStartY = 0;
+      let lbProduct = null;
       let cart = loadCart();
 
       function isSafeImgUrl(url) {
@@ -1926,12 +2111,114 @@
       qtyMinus.addEventListener('click', () => setModalQty(activeQty - 1));
       qtyPlus.addEventListener('click', () => setModalQty(activeQty + 1));
 
+      function updateLbTransform() {
+        lbImg.style.transform = 'translate(' + lbX + 'px, ' + lbY + 'px) scale(' + lbScale.toFixed(2) + ')';
+        lbResetBtn.textContent = Math.round(lbScale * 100) + '%';
+      }
+
+      function resetLbTransform() {
+        lbScale = 1;
+        lbX = 0;
+        lbY = 0;
+        updateLbTransform();
+      }
+
+      function setLbSide(isBack) {
+        if (!lbProduct) return;
+        lbImg.src = isBack ? BACK_IMAGE : (isSafeImgUrl(lbProduct.image) ? lbProduct.image : BACK_IMAGE);
+        lbImg.alt = lbProduct.title;
+        lbFrontBtn.classList.toggle('active', !isBack);
+        lbBackViewBtn.classList.toggle('active', isBack);
+        resetLbTransform();
+      }
+
+      function openLightbox(product, startBack) {
+        lbProduct = product;
+        lbTitle.textContent = product.title || 'Plate Preview';
+        setLbSide(Boolean(startBack));
+        lightbox.classList.add('open');
+        lightbox.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeLightbox() {
+        lightbox.classList.remove('open');
+        lightbox.setAttribute('aria-hidden', 'true');
+        lbDragging = false;
+        lbStage.classList.remove('dragging');
+      }
+
+      lbBackBtn.addEventListener('click', closeLightbox);
+      lbFrontBtn.addEventListener('click', () => setLbSide(false));
+      lbBackViewBtn.addEventListener('click', () => setLbSide(true));
+      lbInBtn.addEventListener('click', () => {
+        lbScale = Math.min(4, lbScale + 0.5);
+        updateLbTransform();
+      });
+      lbOutBtn.addEventListener('click', () => {
+        lbScale = Math.max(1, lbScale - 0.5);
+        if (lbScale === 1) { lbX = 0; lbY = 0; }
+        updateLbTransform();
+      });
+      lbResetBtn.addEventListener('click', resetLbTransform);
+
+      lbStage.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 0.25 : -0.25;
+        lbScale = Math.max(1, Math.min(4, lbScale + delta));
+        if (lbScale === 1) { lbX = 0; lbY = 0; }
+        updateLbTransform();
+      }, { passive: false });
+
+      lbStage.addEventListener('dblclick', () => {
+        if (lbScale > 1) {
+          resetLbTransform();
+        } else {
+          lbScale = 2.2;
+          updateLbTransform();
+        }
+      });
+
+      lbStage.addEventListener('pointerdown', (e) => {
+        lbDragging = true;
+        lbStartX = e.clientX - lbX;
+        lbStartY = e.clientY - lbY;
+        lbStage.classList.add('dragging');
+        lbStage.setPointerCapture(e.pointerId);
+      });
+
+      lbStage.addEventListener('pointermove', (e) => {
+        if (!lbDragging) return;
+        lbX = e.clientX - lbStartX;
+        lbY = e.clientY - lbStartY;
+        updateLbTransform();
+      });
+
+      lbStage.addEventListener('pointerup', () => {
+        lbDragging = false;
+        lbStage.classList.remove('dragging');
+      });
+
+      lbStage.addEventListener('pointercancel', () => {
+        lbDragging = false;
+        lbStage.classList.remove('dragging');
+      });
+
+      modalExpandBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (activeProduct) {
+          openLightbox(activeProduct, thumbBack.classList.contains('active'));
+        }
+      });
+
       function openModal(product) {
         activeProduct = product;
         modalTitle.textContent = product.title;
         modalPriceNow.textContent = formatUsd(product.priceCents || UNIT_PRICE_CENTS);
-        thumbFrontImg.src = product.image;
-        setGalleryImage(product.image, false);
+        modalDesc.textContent = (product.description && product.description.length > 10)
+          ? product.description.slice(0, 220)
+          : 'Lightweight durable 11.8" x 6.1" matte aluminum novelty plate with vibrant 300 DPI full-color print and 4 pre-drilled holes for wall or setup display.';
+        thumbFrontImg.src = isSafeImgUrl(product.image) ? product.image : BACK_IMAGE;
+        setGalleryImage(isSafeImgUrl(product.image) ? product.image : BACK_IMAGE, false);
         setModalQty(1);
         buyNowBtn.disabled = false;
         buyNowBtn.textContent = 'Buy Now with Stripe';
@@ -1951,6 +2238,7 @@
       });
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
+          if (lightbox.classList.contains('open')) { closeLightbox(); return; }
           if (reviewBackdrop.classList.contains('open')) closeReview();
           if (backdrop.classList.contains('open')) closeModal();
           if (cartDrawer.classList.contains('open')) closeCart();
@@ -2028,6 +2316,17 @@
             tag.textContent = p.badge || 'Most Popular';
             media.appendChild(tag);
           }
+
+          const expandBtn = document.createElement('button');
+          expandBtn.type = 'button';
+          expandBtn.className = 'vcp-expand-btn';
+          expandBtn.setAttribute('aria-label', 'Inspect ' + p.title);
+          expandBtn.innerHTML = EXPAND_SVG;
+          expandBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openLightbox(p, false);
+          });
+          media.appendChild(expandBtn);
 
           const info = document.createElement('div');
           info.className = 'vcp-card-info';
