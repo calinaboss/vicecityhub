@@ -200,10 +200,51 @@
       color: #1d4ed8;
     }
     .vcp-order-items {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .vcp-order-prod {
+      display: grid;
+      grid-template-columns: 76px 1fr auto;
+      gap: 14px;
+      align-items: center;
+      padding: 8px;
+      border-radius: 10px;
+      background: #f8f8fa;
+      border: 1px solid #ececef;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .vcp-order-prod:hover {
+      border-color: #111111;
+      background: #f4f4f5;
+    }
+    .vcp-order-prod img {
+      width: 76px;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      border-radius: 6px;
+      display: block;
+      background: #ffffff;
+    }
+    .vcp-order-prod-title {
+      font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
       font-size: 14px;
-      color: #27272a;
-      margin-bottom: 14px;
-      line-height: 1.6;
+      font-weight: 700;
+      color: #111111;
+      line-height: 1.3;
+    }
+    .vcp-order-prod-qty {
+      font-size: 12px;
+      color: #71717a;
+      margin-top: 2px;
+    }
+    .vcp-order-prod-go {
+      font-size: 12px;
+      font-weight: 700;
+      color: #52525b;
+      padding-right: 4px;
     }
     .vcp-order-bottom {
       display: flex;
@@ -311,6 +352,36 @@
       const lookupBtn = document.getElementById('vcp-lookup-btn');
       const lookupMsg = document.getElementById('vcp-lookup-msg');
       const lookupResult = document.getElementById('vcp-lookup-result');
+      const BACK_IMAGE = '/assets/images/plates/shop/back.jpg';
+      let catalogProducts = [];
+
+      function isSafeImgUrl(url) {
+        return typeof url === 'string' && (/^https:\/\//i.test(url) || url.startsWith('/assets/'));
+      }
+
+      async function loadCatalog() {
+        try {
+          const res = await fetch('/api/plates/products');
+          const data = await res.json();
+          if (data && data.ok && Array.isArray(data.products)) {
+            catalogProducts = data.products;
+          }
+        } catch (e) {}
+      }
+
+      function matchProduct(item) {
+        if (!catalogProducts.length) return null;
+        if (item.productId) {
+          const byId = catalogProducts.find(p => p.id === item.productId);
+          if (byId) return byId;
+        }
+        const t = String(item.title || '').toLowerCase().trim();
+        if (t && t !== 'aluminum plate') {
+          const byTitle = catalogProducts.find(p => String(p.title || '').toLowerCase().includes(t) || t.includes(String(p.title || '').toLowerCase().slice(0, 18)));
+          if (byTitle) return byTitle;
+        }
+        return null;
+      }
 
       function formatUsd(cents) {
         return '$' + (Number(cents || 0) / 100).toFixed(2);
@@ -354,11 +425,39 @@
 
         const itemsDiv = document.createElement('div');
         itemsDiv.className = 'vcp-order-items';
-        if (Array.isArray(order.items) && order.items.length) {
-          itemsDiv.textContent = order.items.map(i => (i.title || 'Aluminum Plate') + ' x' + (i.quantity || 1)).join(', ');
-        } else {
-          itemsDiv.textContent = 'Vice City Aluminum Plate Order';
-        }
+        const itemsArr = Array.isArray(order.items) && order.items.length
+          ? order.items
+          : [{ title: 'Vice City Aluminum Plate', quantity: 1 }];
+
+        itemsArr.forEach(item => {
+          const matched = matchProduct(item);
+          const link = document.createElement('a');
+          link.className = 'vcp-order-prod';
+          link.href = matched ? ('/plates?product=' + encodeURIComponent(matched.id)) : '/plates';
+
+          const img = document.createElement('img');
+          img.src = (matched && isSafeImgUrl(matched.image)) ? matched.image : BACK_IMAGE;
+          img.alt = (matched && matched.title) || item.title || 'Aluminum Plate';
+
+          const info = document.createElement('div');
+          const title = document.createElement('div');
+          title.className = 'vcp-order-prod-title';
+          title.textContent = (matched && matched.title) || item.title || 'Aluminum Plate';
+          const qty = document.createElement('div');
+          qty.className = 'vcp-order-prod-qty';
+          qty.textContent = 'Qty: ' + (item.quantity || 1);
+          info.appendChild(title);
+          info.appendChild(qty);
+
+          const go = document.createElement('span');
+          go.className = 'vcp-order-prod-go';
+          go.textContent = 'View ->';
+
+          link.appendChild(img);
+          link.appendChild(info);
+          link.appendChild(go);
+          itemsDiv.appendChild(link);
+        });
 
         const bottom = document.createElement('div');
         bottom.className = 'vcp-order-bottom';
@@ -445,7 +544,12 @@
         }
       }
 
-      loadRecentOrders();
+      async function init() {
+        await loadCatalog();
+        await loadRecentOrders();
+      }
+
+      init();
     })();
   </script>
 </body>

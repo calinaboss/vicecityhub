@@ -2401,6 +2401,11 @@
           }
           allProducts = Array.isArray(data.products) ? data.products : [];
           renderGrid();
+          const targetProductId = (params.get('product') || '').trim();
+          if (targetProductId) {
+            const target = allProducts.find(p => p.id === targetProductId);
+            if (target) openModal(target);
+          }
         } catch (err) {
           grid.innerHTML = '<div class="vcp-empty">Unable to load plates right now.</div>';
         }

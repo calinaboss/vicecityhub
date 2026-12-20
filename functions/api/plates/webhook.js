@@ -159,14 +159,15 @@ export async function onRequestPost(context) {
     });
   }
 
-  let displayItems = lineItems.map(i => ({ title: 'Aluminum Plate', quantity: i.quantity }));
+  let displayItems = lineItems.map(i => ({ productId: i.product_id, title: 'Aluminum Plate', quantity: i.quantity }));
   if (meta.plate_titles) {
     try {
       const parsedTitles = JSON.parse(meta.plate_titles);
       if (Array.isArray(parsedTitles) && parsedTitles.length) {
-        displayItems = parsedTitles.map(x => ({
-          title: cleanStr(x.t || 'Aluminum Plate', 60),
-          quantity: Math.max(1, parseInt(x.q, 10) || 1)
+        displayItems = lineItems.map((li, idx) => ({
+          productId: li.product_id,
+          title: cleanStr((parsedTitles[idx] && parsedTitles[idx].t) || 'Aluminum Plate', 60),
+          quantity: li.quantity
         }));
       }
     } catch (e) {}
