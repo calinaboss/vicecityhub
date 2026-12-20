@@ -96,10 +96,18 @@ export async function onRequest(context) {
     .sort((a, b) => Math.abs(a.score - gpu.score) - Math.abs(b.score - gpu.score))
     .slice(0, 6);
 
+  const shortGpu = String(gpu.name || '')
+    .replace(/^NVIDIA\s+GeForce\s+/i, '')
+    .replace(/^AMD\s+Radeon\s+/i, '')
+    .replace(/\s*\(Laptop iGPU\)/i, '')
+    .trim();
   const canonical = `https://vicecityhub.eu/can-i-run-it/${encodeURIComponent(gpu.id)}`;
-  const title = `${gpu.name} GTA 6 FPS Test - Can It Run GTA 6? (Benchmark) | ViceCityHub.eu`;
-  const desc = `${gpu.name} (${gpu.vram}GB VRAM) GTA 6 FPS Test & PC benchmark: ~${est.fps1080Up} FPS at 1080p ${upscaler}, ~${est.fps1440Up} FPS at 1440p. Full VRAM analysis, 220-250 GB NVMe SSD requirement, and optimal settings.`;
-  const keywords = `${gpu.name.toLowerCase()} gta 6 fps test, gta 6 fps test, can ${gpu.name.toLowerCase()} run gta 6, ${gpu.name.toLowerCase()} gta 6 fps, gta 6 ${gpu.name.toLowerCase()} benchmark, gta 6 ${gpu.vram}gb vram settings, vicecityhub.eu`;
+  let title = `${shortGpu} GTA 6 FPS Test | ViceCityHub.eu`;
+  if (title.length > 60) title = `${shortGpu} GTA 6 FPS | ViceCityHub.eu`;
+  if (title.length > 60) title = `${shortGpu.slice(0, 32).trim()} GTA 6 FPS | ViceCityHub.eu`;
+  const rawDesc = `${shortGpu} (${gpu.vram}GB VRAM) GTA 6 FPS Test: ~${est.fps1080Up} FPS at 1080p ${upscaler}, ~${est.fps1440Up} FPS at 1440p. VRAM check, 250GB SSD & best settings.`;
+  const desc = rawDesc.length <= 155 ? rawDesc : rawDesc.slice(0, 152).trim() + '...';
+  const keywords = `${gpu.name.toLowerCase()} gta 6 fps test, gta 6 fps test, can ${gpu.name.toLowerCase()} run gta 6, ${gpu.name.toLowerCase()} gta 6 fps, gta 6 ${gpu.vram}gb vram settings, vicecityhub.eu`;
 
   const faqQ1 = `Can ${gpu.name} run GTA 6 at 60 FPS in our FPS Test?`;
   const faqA1 = `${verdict.summary} Anchored to the live 212 GB PS5 and Xbox Series X RAGE 9 release, our GTA 6 FPS Test projects around ${est.fps1080} FPS native and ${est.fps1080Up} FPS with ${upscaler} Quality at 1080p.`;
@@ -112,14 +120,23 @@ export async function onRequest(context) {
     '@context': 'https://schema.org',
     '@graph': [
       {
-        '@type': 'WebPage',
-        '@id': canonical,
-        url: canonical,
-        name: title,
+        '@type': 'Article',
+        '@id': `${canonical}#article`,
+        headline: title.replace(/\s*\|\s*ViceCityHub\.eu$/i, ''),
         description: desc,
         keywords,
+        datePublished: '2026-12-18',
         dateModified: '2026-12-20',
-        isPartOf: { '@id': 'https://vicecityhub.eu/#website' }
+        inLanguage: 'en',
+        author: { '@type': 'Organization', name: 'ViceCityHub.eu Editorial Team', url: 'https://vicecityhub.eu/about' },
+        publisher: {
+          '@type': 'Organization',
+          name: 'ViceCityHub.eu',
+          url: 'https://vicecityhub.eu/',
+          logo: { '@type': 'ImageObject', url: 'https://vicecityhub.eu/assets/brand/favicon-512x512.png', width: 512, height: 512 }
+        },
+        mainEntityOfPage: canonical,
+        image: ['https://vicecityhub.eu/assets/brand/og-banner.jpg?v=5']
       },
       {
         '@type': 'BreadcrumbList',
@@ -167,10 +184,13 @@ export async function onRequest(context) {
   <meta property="og:title" content="${esc(title)}">
   <meta property="og:description" content="${esc(desc)}">
   <meta property="og:url" content="${esc(canonical)}">
+  <meta property="og:site_name" content="ViceCityHub.eu">
   <meta property="og:image" content="https://vicecityhub.eu/assets/brand/og-banner.jpg?v=5">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@Vicecityhubeu">
   <meta name="twitter:title" content="${esc(title)}">
   <meta name="twitter:description" content="${esc(desc)}">
+  <meta name="twitter:image" content="https://vicecityhub.eu/assets/brand/og-banner.jpg?v=5">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/brand/favicon-192x192.png?v=3">
   <link rel="stylesheet" href="/fonts/fonts.css">
   <link rel="stylesheet" href="/assets/css/style.min.css?v=8.2">

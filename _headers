@@ -71,17 +71,15 @@
 
 /guesser-admin
   Cache-Control: no-store
-  X-Robots-Tag: noindex, nofollow
 
 /guesser-admin.html
   Cache-Control: no-store
-  X-Robots-Tag: noindex, nofollow
 
 /login
-  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
 
 /login.html
-  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
 
 /admin
   Cache-Control: no-store
@@ -101,10 +99,10 @@
   Cache-Control: public, max-age=2592000, immutable
 
 /login
-  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
 
 /login.html
-  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
 
 /hp
   Cache-Control: no-store

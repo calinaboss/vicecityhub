@@ -49,10 +49,13 @@ export async function onRequest(context) {
   const hasRichContent = Boolean(v.where || (v.summary && v.summary.length >= 40));
   const robotsMeta = hasRichContent ? 'index, follow, max-image-preview:large' : 'noindex, follow';
   const canonical = `https://vicecityhub.eu/vehicles/${encodeURIComponent(v.id)}`;
-  const title = v.where
-    ? `${v.name} in GTA 6: Location, Stats, Price & Real Car | ViceCityHub.eu`
-    : `${v.name} in GTA 6: Stats, Price & Real-World Car | ViceCityHub.eu`;
-  const desc = `${v.name} (${v.category || 'Vehicle'}) in Grand Theft Auto VI.${v.real_name ? ` Inspired by ${v.real_name}.` : ''}${v.price ? ` Price: ${v.price}.` : ''} Speed ${v.speed || 'N/A'}/10, acceleration, handling, and how to find it in Leonida.`;
+  let title = v.where
+    ? `${v.name} GTA 6: Location & Stats | ViceCityHub.eu`
+    : `${v.name} GTA 6: Stats & Price | ViceCityHub.eu`;
+  if (title.length > 60) title = `${v.name} in GTA 6 | ViceCityHub.eu`;
+  if (title.length > 60) title = `${String(v.name).slice(0, 34).trim()} GTA 6 | ViceCityHub.eu`;
+  const rawDesc = `${v.name} (${v.category || 'Vehicle'}) in GTA 6.${v.real_name ? ` Based on ${v.real_name}.` : ''} Speed ${v.speed || 'N/A'}/10, stats, price & how to find it in Leonida.`;
+  const desc = rawDesc.length <= 155 ? rawDesc : rawDesc.slice(0, 152).trim() + '...';
   const keywords = `${v.name.toLowerCase()} gta 6, ${v.name.toLowerCase()} location gta 6, ${v.name.toLowerCase()} price stats${v.real_name ? `, ${v.real_name.toLowerCase()} gta 6` : ''}, gta 6 ${(v.category || 'vehicles').toLowerCase()}, vicecityhub.eu`;
   const imgUrl = v.image ? `https://vicecityhub.eu/${String(v.image).replace(/^\//, '')}` : 'https://vicecityhub.eu/assets/brand/og-banner.jpg?v=5';
 
@@ -84,13 +87,23 @@ export async function onRequest(context) {
     '@context': 'https://schema.org',
     '@graph': [
       {
-        '@type': 'WebPage',
-        '@id': canonical,
-        url: canonical,
-        name: title,
+        '@type': 'Article',
+        '@id': `${canonical}#article`,
+        headline: title.replace(/\s*\|\s*ViceCityHub\.eu$/i, ''),
         description: desc,
         keywords,
-        dateModified: '2026-12-19'
+        datePublished: '2026-12-18',
+        dateModified: '2026-12-20',
+        inLanguage: 'en',
+        author: { '@type': 'Organization', name: 'ViceCityHub.eu Editorial Team', url: 'https://vicecityhub.eu/about' },
+        publisher: {
+          '@type': 'Organization',
+          name: 'ViceCityHub.eu',
+          url: 'https://vicecityhub.eu/',
+          logo: { '@type': 'ImageObject', url: 'https://vicecityhub.eu/assets/brand/favicon-512x512.png', width: 512, height: 512 }
+        },
+        mainEntityOfPage: canonical,
+        image: [imgUrl]
       },
       {
         '@type': 'BreadcrumbList',
@@ -135,8 +148,13 @@ export async function onRequest(context) {
   <meta property="og:title" content="${esc(title)}">
   <meta property="og:description" content="${esc(desc)}">
   <meta property="og:url" content="${esc(canonical)}">
+  <meta property="og:site_name" content="ViceCityHub.eu">
   <meta property="og:image" content="${esc(imgUrl)}">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@Vicecityhubeu">
+  <meta name="twitter:title" content="${esc(title)}">
+  <meta name="twitter:description" content="${esc(desc)}">
+  <meta name="twitter:image" content="${esc(imgUrl)}">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/brand/favicon-192x192.png?v=3">
   <link rel="stylesheet" href="/fonts/fonts.css">
   <link rel="stylesheet" href="/assets/css/style.min.css?v=8.2">

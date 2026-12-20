@@ -96,9 +96,8 @@ export async function onRequest(context) {
         const vd = await vRes.json();
         const arr = Array.isArray(vd) ? vd : (Array.isArray(vd.vehicles) ? vd.vehicles : []);
         const ranked = arr
-          .filter(v => v && v.id && (v.where || (v.summary && v.summary.length >= 40)))
-          .sort((a, b) => ((b.where ? 10 : 0) + (Number(b.speed) || 0)) - ((a.where ? 10 : 0) + (Number(a.speed) || 0)))
-          .slice(0, 60);
+          .filter(v => v && v.id)
+          .sort((a, b) => ((b.where ? 10 : 0) + (Number(b.speed) || 0)) - ((a.where ? 10 : 0) + (Number(a.speed) || 0)));
         for (const v of ranked) {
           urls.push({
             loc: `https://vicecityhub.eu/vehicles/${encodeURIComponent(v.id)}`,
