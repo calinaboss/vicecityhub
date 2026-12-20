@@ -305,26 +305,8 @@
 
   <main class="vcp-doc">
     <h1>My Orders</h1>
-    <p class="vcp-lead">View your order code, live production status, and carrier tracking link.</p>
+    <p class="vcp-lead">Your recent orders from this browser. Click any plate to view it in the shop. Shipping updates and carrier tracking are sent automatically to your checkout email.</p>
 
-    <section class="vcp-lookup-card" aria-label="Track Order">
-      <h2 class="vcp-section-title">Track Any Order</h2>
-      <form id="vcp-lookup-form" class="vcp-lookup-form">
-        <div class="vcp-field">
-          <label for="vcp-code-input">Order Code</label>
-          <input id="vcp-code-input" type="text" placeholder="VCH-12AB34CD" required>
-        </div>
-        <div class="vcp-field">
-          <label for="vcp-email-input">Checkout Email</label>
-          <input id="vcp-email-input" type="email" placeholder="you@example.com" required>
-        </div>
-        <button type="submit" id="vcp-lookup-btn" class="vcp-lookup-btn">Find Order</button>
-      </form>
-      <div id="vcp-lookup-msg" class="vcp-lookup-msg"></div>
-      <div id="vcp-lookup-result" style="margin-top:16px;"></div>
-    </section>
-
-    <h2 class="vcp-section-title">Recent Orders on This Device</h2>
     <div id="vcp-orders-list" class="vcp-orders-list">
       <div class="vcp-empty">Loading your recent orders...</div>
     </div>
@@ -346,12 +328,6 @@
     (function () {
       const ORDERS_KEY = 'vcp_orders_v1';
       const listEl = document.getElementById('vcp-orders-list');
-      const form = document.getElementById('vcp-lookup-form');
-      const codeInput = document.getElementById('vcp-code-input');
-      const emailInput = document.getElementById('vcp-email-input');
-      const lookupBtn = document.getElementById('vcp-lookup-btn');
-      const lookupMsg = document.getElementById('vcp-lookup-msg');
-      const lookupResult = document.getElementById('vcp-lookup-result');
       const BACK_IMAGE = '/assets/images/plates/shop/back.jpg';
       let catalogProducts = [];
 
@@ -471,49 +447,11 @@
         meta.textContent = parts.join(' - ') || 'Paid via Stripe';
         bottom.appendChild(meta);
 
-        if (order.trackingUrl && /^https:\/\//i.test(order.trackingUrl)) {
-          const track = document.createElement('a');
-          track.href = order.trackingUrl;
-          track.target = '_blank';
-          track.rel = 'noopener noreferrer';
-          track.className = 'vcp-track-link';
-          track.textContent = order.trackingNumber ? 'Track: ' + order.trackingNumber : 'Track Package';
-          bottom.appendChild(track);
-        } else if (order.trackingNumber) {
-          const tn = document.createElement('span');
-          tn.style.fontWeight = '700';
-          tn.textContent = 'Tracking: ' + order.trackingNumber;
-          bottom.appendChild(tn);
-        }
-
         card.appendChild(top);
         card.appendChild(itemsDiv);
         card.appendChild(bottom);
         return card;
       }
-
-      form.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        lookupMsg.classList.remove('show');
-        lookupResult.innerHTML = '';
-        lookupBtn.disabled = true;
-        lookupBtn.textContent = 'Searching...';
-        try {
-          const url = '/api/plates/orders?code=' + encodeURIComponent(codeInput.value.trim()) + '&email=' + encodeURIComponent(emailInput.value.trim());
-          const res = await fetch(url);
-          const data = await res.json();
-          if (!res.ok || !data.ok || !data.order) {
-            throw new Error(data.error || 'Order not found');
-          }
-          lookupResult.appendChild(renderOrderCard(data.order));
-        } catch (err) {
-          lookupMsg.textContent = err.message || 'Unable to find order.';
-          lookupMsg.classList.add('show');
-        } finally {
-          lookupBtn.disabled = false;
-          lookupBtn.textContent = 'Find Order';
-        }
-      });
 
       async function loadRecentOrders() {
         let saved = [];
@@ -524,7 +462,7 @@
         } catch (e) {}
 
         if (!saved.length) {
-          listEl.innerHTML = '<div class="vcp-empty">No orders placed from this browser yet. Use the form above to track an order with your code and email.</div>';
+          listEl.innerHTML = '<div class="vcp-empty">No orders placed from this browser yet.</div>';
           return;
         }
 
