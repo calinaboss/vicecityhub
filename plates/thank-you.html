@@ -131,9 +131,9 @@
     .vcp-addr-panel {
       text-align: left;
       background: #f8f8fa;
-      border: 1px solid #ececef;
-      border-radius: 14px;
-      padding: 18px;
+      border: 1px solid #e4e4e7;
+      border-radius: 16px;
+      padding: 22px 20px;
       margin-bottom: 20px;
     }
     .vcp-addr-head {
@@ -141,15 +141,16 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
     }
-    .vcp-addr-head strong {
+    .vcp-addr-head h2 {
+      margin: 0;
       font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
-      font-size: 13px;
+      font-size: 19px;
       font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
       color: #111111;
+      line-height: 1.25;
     }
     .vcp-timer-badge {
       font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
@@ -157,15 +158,37 @@
       font-weight: 700;
       color: #111111;
       background: #ffffff;
-      border: 1px solid #e4e4e7;
-      padding: 3px 9px;
+      border: 1px solid #d4d4d8;
+      padding: 5px 11px;
       border-radius: 999px;
     }
-    .vcp-addr-text {
-      font-size: 13px;
-      line-height: 1.6;
-      color: #27272a;
-      margin-bottom: 14px;
+    .vcp-addr-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .vcp-addr-item {
+      background: #ffffff;
+      border: 1px solid #ececef;
+      border-radius: 10px;
+      padding: 11px 14px;
+    }
+    .vcp-addr-key {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #71717a;
+      margin-bottom: 3px;
+    }
+    .vcp-addr-val {
+      font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: #111111;
+      line-height: 1.3;
+      word-break: break-word;
     }
     .vcp-bar-track {
       width: 100%;
@@ -294,19 +317,24 @@
 
       <div id="vcp-addr-panel" class="vcp-addr-panel">
         <div class="vcp-addr-head">
-          <strong>Verify Shipping Address</strong>
+          <h2>Are your shipping details correct?</h2>
           <span id="vcp-timer-badge" class="vcp-timer-badge">Sending in 15s</span>
         </div>
 
-        <div id="vcp-addr-display" class="vcp-addr-text">Loading shipping details...</div>
+        <div id="vcp-addr-display" class="vcp-addr-list">
+          <div class="vcp-addr-item">
+            <div class="vcp-addr-key">Status</div>
+            <div class="vcp-addr-val">Loading shipping details...</div>
+          </div>
+        </div>
 
         <div id="vcp-bar-track" class="vcp-bar-track">
           <div id="vcp-bar-fill" class="vcp-bar-fill"></div>
         </div>
 
         <div id="vcp-addr-actions" class="vcp-addr-actions">
-          <button type="button" id="vcp-send-now-btn" class="vcp-btn-primary">Confirm &amp; Send Now</button>
-          <button type="button" id="vcp-edit-addr-btn" class="vcp-btn-secondary">Edit Address</button>
+          <button type="button" id="vcp-send-now-btn" class="vcp-btn-primary">Yes, Send My Order Now</button>
+          <button type="button" id="vcp-edit-addr-btn" class="vcp-btn-secondary">No, Edit Shipping Info</button>
         </div>
 
         <form id="vcp-edit-form" class="vcp-edit-form">
@@ -440,20 +468,34 @@
       let confirmed = false;
       let timerHandle = null;
 
+      function addAddrField(label, value) {
+        if (!value) return;
+        const item = document.createElement('div');
+        item.className = 'vcp-addr-item';
+        const k = document.createElement('div');
+        k.className = 'vcp-addr-key';
+        k.textContent = label;
+        const v = document.createElement('div');
+        v.className = 'vcp-addr-val';
+        v.textContent = value;
+        item.appendChild(k);
+        item.appendChild(v);
+        addrDisplay.appendChild(item);
+      }
+
       function renderAddressBox(a) {
+        addrDisplay.innerHTML = '';
         if (!a) {
-          addrDisplay.textContent = 'Shipping address saved from Stripe Checkout.';
+          addAddrField('Shipping Address', 'Saved from Stripe Checkout');
           return;
         }
         currentAddr = a;
-        const lines = [
-          [a.first_name, a.last_name].filter(Boolean).join(' '),
-          a.address1,
-          a.address2,
-          [a.city, a.region, a.zip].filter(Boolean).join(', '),
-          a.country
-        ].filter(Boolean);
-        addrDisplay.textContent = lines.join(' - ');
+        addAddrField('Recipient Name', [a.first_name, a.last_name].filter(Boolean).join(' '));
+        addAddrField('Street Address', [a.address1, a.address2].filter(Boolean).join(', '));
+        addAddrField('City & Postal Code', [a.city, a.region, a.zip].filter(Boolean).join(', '));
+        addAddrField('Country', a.country);
+        if (a.email) addAddrField('Confirmation Email', a.email);
+
         edFirst.value = a.first_name || '';
         edLast.value = a.last_name || '';
         edAddr1.value = a.address1 || '';
