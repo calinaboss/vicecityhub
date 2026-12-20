@@ -1,4 +1,5 @@
 import { printifyFetch } from './_printify.js';
+import { buildOrderCode, upsertPlateOrder } from './_orders-db.js';
 
 function timingSafeEqual(a, b) {
   if (a.length !== b.length) return false;
@@ -158,6 +159,19 @@ export async function onRequestPost(context) {
     });
   }
 
+  let displayItems = lineItems.map(i => ({ title: 'Aluminum Plate', quantity: i.quantity }));
+  if (meta.plate_titles) {
+    try {
+      const parsedTitles = JSON.parse(meta.plate_titles);
+      if (Array.isArray(parsedTitles) && parsedTitles.length) {
+        displayItems = parsedTitles.map(x => ({
+          title: cleanStr(x.t || 'Aluminum Plate', 60),
+          quantity: Math.max(1, parseInt(x.q, 10) || 1)
+        }));
+      }
+    } catch (e) {}
+  }
+
   const shipping = session.shipping_details || session.collected_information?.shipping_details || {};
   const customer = session.customer_details || {};
   const addr = shipping.address || customer.address || {};
@@ -175,9 +189,33 @@ export async function onRequestPost(context) {
     });
   }
 
+  const sessionId = cleanStr(session.id, 120);
+  const orderCode = buildOrderCode(sessionId);
+
+  const baseDbOrder = {
+    orderCode,
+    stripeSessionId: sessionId,
+    customerEmail: cleanStr(customer.email, 120),
+    customerName: `${first_name} ${last_name}`.trim(),
+    shippingCountry: country,
+    shippingCity: city,
+    items: displayItems,
+    totalCents: Number(session.amount_total || 0),
+    currency: cleanStr(session.currency || 'usd', 8),
+    paymentStatus: 'paid',
+    printifyShopId: shopId,
+    printifyOrderId: null,
+    printifyStatus: 'processing',
+    printifyError: null
+  };
+
+  try {
+    await upsertPlateOrder(env, baseDbOrder);
+  } catch (e) {}
+
   const orderPayload = {
-    external_id: cleanStr(session.id, 80),
-    label: `VCH-${cleanStr(session.id, 80).slice(-8).toUpperCase()}`,
+    external_id: sessionId,
+    label: orderCode,
     line_items: lineItems,
     shipping_method: 1,
     is_printify_express: false,
@@ -203,25 +241,44 @@ export async function onRequestPost(context) {
       body: JSON.stringify(orderPayload)
     });
 
+    let finalStatus = 'on-hold';
     if (String(env.PRINTIFY_AUTO_SUBMIT || '').toLowerCase() === 'true' && created?.id) {
       await printifyFetch(env, `/shops/${encodeURIComponent(shopId)}/orders/${encodeURIComponent(created.id)}/send_to_production.json`, {
         method: 'POST'
       });
+      finalStatus = 'in-production';
     }
 
-    return new Response(JSON.stringify({ received: true, orderId: created?.id || null }), {
+    try {
+      await upsertPlateOrder(env, {
+        ...baseDbOrder,
+        printifyOrderId: created?.id ? String(created.id) : null,
+        printifyStatus: finalStatus,
+        printifyError: null
+      });
+    } catch (e) {}
+
+    return new Response(JSON.stringify({ received: true, orderCode, orderId: created?.id || null }), {
       status: 200,
       headers: jsonHeaders
     });
   } catch (err) {
-    const errText = JSON.stringify(err?.details || err?.message || '').toLowerCase();
-    if (errText.includes('already exists') || errText.includes('8150') || errText.includes('external_id')) {
-      return new Response(JSON.stringify({ received: true, duplicate: true }), {
+    const errText = JSON.stringify(err?.details || err?.message || '').slice(0, 400);
+    const errLower = errText.toLowerCase();
+    if (errLower.includes('already exists') || errLower.includes('8150') || errLower.includes('external_id')) {
+      return new Response(JSON.stringify({ received: true, orderCode, duplicate: true }), {
         status: 200,
         headers: jsonHeaders
       });
     }
-    return new Response(JSON.stringify({ error: 'Failed to forward order to Printify' }), {
+    try {
+      await upsertPlateOrder(env, {
+        ...baseDbOrder,
+        printifyStatus: 'pending-review',
+        printifyError: errText
+      });
+    } catch (e) {}
+    return new Response(JSON.stringify({ error: 'Failed to forward order to Printify', detail: errText }), {
       status: 500,
       headers: jsonHeaders
     });

@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thank You | VICE CITY PLATES</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32x32.png?v=3">
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+      color: #111111;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; }
+    .vcp-top {
+      border-bottom: 1px solid #ececef;
+      background: #ffffff;
+    }
+    .vcp-top-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .vcp-brand {
+      font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .vcp-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px 64px;
+    }
+    .vcp-card {
+      width: 100%;
+      max-width: 540px;
+      background: #ffffff;
+      border: 1px solid #ececef;
+      border-radius: 18px;
+      padding: 40px 32px;
+      text-align: center;
+    }
+    .vcp-check {
+      width: 60px;
+      height: 60px;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #15803d;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+    .vcp-card h1 {
+      margin: 0 0 10px;
+      font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+    .vcp-sub {
+      margin: 0 0 26px;
+      font-size: 14px;
+      line-height: 1.65;
+      color: #52525b;
+    }
+    .vcp-code-box {
+      background: #f8f8fa;
+      border: 1px solid #ececef;
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .vcp-code-meta {
+      text-align: left;
+    }
+    .vcp-code-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #71717a;
+      margin-bottom: 3px;
+    }
+    .vcp-code-val {
+      font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #111111;
+    }
+    .vcp-copy-btn {
+      background: #ffffff;
+      border: 1px solid #d4d4d8;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #111111;
+      cursor: pointer;
+    }
+    .vcp-copy-btn:hover {
+      background: #f4f4f5;
+    }
+    .vcp-items {
+      text-align: left;
+      margin-bottom: 24px;
+      font-size: 13px;
+      color: #52525b;
+      display: none;
+    }
+    .vcp-items.show {
+      display: block;
+    }
+    .vcp-item-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 7px 0;
+      border-bottom: 1px solid #f0f0f2;
+    }
+    .vcp-btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 48px;
+      background: #111111;
+      color: #ffffff;
+      border: 0;
+      border-radius: 10px;
+      font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      margin-bottom: 14px;
+    }
+    .vcp-btn-primary:hover {
+      background: #27272a;
+    }
+    .vcp-countdown {
+      font-size: 13px;
+      color: #71717a;
+    }
+    .vcp-cancel-redir {
+      background: transparent;
+      border: 0;
+      color: #111111;
+      text-decoration: underline;
+      font-size: 12px;
+      cursor: pointer;
+      margin-left: 6px;
+    }
+    .vcp-footer {
+      border-top: 1px solid #ececef;
+      padding: 24px 20px;
+      text-align: center;
+      font-size: 12px;
+      color: #71717a;
+    }
+  </style>
+</head>
+<body>
+  <header class="vcp-top">
+    <div class="vcp-top-inner">
+      <a href="/plates" class="vcp-brand">VICE CITY PLATES</a>
+      <a href="/plates/orders" style="font-size:13px;font-weight:600;color:#52525b;">My Orders</a>
+    </div>
+  </header>
+
+  <main class="vcp-wrap">
+    <section class="vcp-card">
+      <div class="vcp-check">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <h1>Thank You for Your Order</h1>
+      <p class="vcp-sub">Your payment is confirmed. Save your order code below to check printing progress and tracking anytime.</p>
+
+      <div class="vcp-code-box">
+        <div class="vcp-code-meta">
+          <div class="vcp-code-label">Order Code</div>
+          <div id="vcp-order-code" class="vcp-code-val">VCH-LOADING</div>
+        </div>
+        <button type="button" id="vcp-copy-btn" class="vcp-copy-btn">Copy</button>
+      </div>
+
+      <div id="vcp-items" class="vcp-items"></div>
+
+      <a href="/plates/orders" class="vcp-btn-primary">Go to My Orders</a>
+
+      <div id="vcp-countdown-wrap" class="vcp-countdown">
+        Redirecting to your orders in <strong id="vcp-sec">5</strong>s
+        <button type="button" id="vcp-stop-btn" class="vcp-cancel-redir">Stay here</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="vcp-footer">
+    &copy; 2026 Vice City Plates
+  </footer>
+
+  <script>
+    (function () {
+      const CART_KEY = 'vcp_cart_v1';
+      const ORDERS_KEY = 'vcp_orders_v1';
+      const params = new URLSearchParams(window.location.search);
+      const sessionId = (params.get('session_id') || '').trim();
+
+      const codeEl = document.getElementById('vcp-order-code');
+      const copyBtn = document.getElementById('vcp-copy-btn');
+      const itemsEl = document.getElementById('vcp-items');
+      const secEl = document.getElementById('vcp-sec');
+      const countdownWrap = document.getElementById('vcp-countdown-wrap');
+      const stopBtn = document.getElementById('vcp-stop-btn');
+
+      try { localStorage.removeItem(CART_KEY); } catch (e) {}
+
+      function fallbackCode(sid) {
+        const clean = String(sid || '').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+        return clean ? 'VCH-' + clean.slice(-8) : 'VCH-ORDER';
+      }
+
+      function saveLocalOrder(orderCode, sid) {
+        if (!sid) return;
+        try {
+          const raw = localStorage.getItem(ORDERS_KEY);
+          const list = raw ? JSON.parse(raw) : [];
+          const arr = Array.isArray(list) ? list : [];
+          if (!arr.some(o => o.sessionId === sid)) {
+            arr.unshift({ orderCode, sessionId: sid, savedAt: new Date().toISOString() });
+            localStorage.setItem(ORDERS_KEY, JSON.stringify(arr.slice(0, 20)));
+          }
+        } catch (e) {}
+      }
+
+      let currentCode = fallbackCode(sessionId);
+      codeEl.textContent = currentCode;
+      if (sessionId) saveLocalOrder(currentCode, sessionId);
+
+      copyBtn.addEventListener('click', () => {
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(currentCode).then(() => {
+            copyBtn.textContent = 'Copied';
+            setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1800);
+          }).catch(() => {});
+        }
+      });
+
+      if (sessionId) {
+        fetch('/api/plates/orders?session_id=' + encodeURIComponent(sessionId))
+          .then(r => r.json())
+          .then(data => {
+            if (!data || !data.ok || !data.order) return;
+            const o = data.order;
+            if (o.orderCode) {
+              currentCode = o.orderCode;
+              codeEl.textContent = currentCode;
+              saveLocalOrder(currentCode, sessionId);
+            }
+            if (Array.isArray(o.items) && o.items.length) {
+              itemsEl.innerHTML = '';
+              o.items.forEach(it => {
+                const row = document.createElement('div');
+                row.className = 'vcp-item-row';
+                const left = document.createElement('span');
+                left.textContent = (it.title || 'Aluminum Plate') + ' x' + (it.quantity || 1);
+                row.appendChild(left);
+                itemsEl.appendChild(row);
+              });
+              itemsEl.classList.add('show');
+            }
+          })
+          .catch(() => {});
+      }
+
+      let seconds = 5;
+      let timer = setInterval(() => {
+        seconds -= 1;
+        if (seconds <= 0) {
+          clearInterval(timer);
+          window.location.href = '/plates/orders';
+          return;
+        }
+        secEl.textContent = String(seconds);
+      }, 1000);
+
+      stopBtn.addEventListener('click', () => {
+        clearInterval(timer);
+        countdownWrap.textContent = 'Automatic redirect paused.';
+      });
+    })();
+  </script>
+</body>
+</html>

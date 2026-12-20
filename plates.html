@@ -1160,6 +1160,10 @@
       </nav>
 
       <div class="vcp-side-bottom">
+        <a href="/plates/orders">
+          <svg class="vcp-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          <span>My Orders</span>
+        </a>
         <a href="#faq">
           <svg class="vcp-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
           <span>FAQ</span>
@@ -1226,6 +1230,7 @@
         <div class="vcp-footer-inner">
           <div class="vcp-footer-brand">VICE CITY PLATES</div>
           <div class="vcp-footer-links">
+            <a href="/plates/orders">My Orders</a>
             <a href="#faq">FAQ</a>
             <a href="/plates/contact">Contact</a>
             <a href="/plates/terms">Terms</a>
@@ -1724,9 +1729,9 @@
       function inferCategory(p) {
         if (p.category) return String(p.category).toLowerCase();
         const t = String(p.title || '').toLowerCase();
-        if (t.includes('flamingo') || t.includes('copperhead') || t.includes('narco') || t.includes('sport')) return 'sport';
+        if (t.includes('flamingo') || t.includes('copperhead') || t.includes('narco') || t.includes('basketball') || t.includes('sport')) return 'sport';
         if (t.includes('college') || t.includes('university') || t.includes('diving') || t.includes('dive') || t.includes('school')) return 'school';
-        if (t.includes('gator') || t.includes('poach') || t.includes('endangered') || t.includes('wildlife')) return 'wildlife';
+        if (t.includes('gator') || t.includes('alligator') || t.includes('poach') || t.includes('endangered') || t.includes('wildlife')) return 'wildlife';
         return 'standard';
       }
 

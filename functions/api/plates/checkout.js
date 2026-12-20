@@ -132,7 +132,7 @@ export async function onRequestPost(context) {
     const origin = resolveSafeOrigin(request.url);
     const params = new URLSearchParams();
     params.set('mode', 'payment');
-    params.set('success_url', `${origin}/plates?order=success&session_id={CHECKOUT_SESSION_ID}`);
+    params.set('success_url', `${origin}/plates/thank-you?session_id={CHECKOUT_SESSION_ID}`);
     params.set('cancel_url', `${origin}/plates?order=cancelled`);
     params.set('phone_number_collection[enabled]', 'true');
     params.set('billing_address_collection', 'auto');
@@ -164,6 +164,9 @@ export async function onRequestPost(context) {
     const compactMeta = JSON.stringify(
       verifiedItems.map(i => ({ p: i.productId, v: i.variantId, q: i.quantity }))
     );
+    const compactTitles = JSON.stringify(
+      verifiedItems.map(i => ({ t: i.title.slice(0, 40), q: i.quantity }))
+    );
     if (compactMeta.length > 490) {
       return new Response(JSON.stringify({ ok: false, error: 'Too many distinct items in one order' }), {
         status: 400,
@@ -173,6 +176,9 @@ export async function onRequestPost(context) {
 
     params.set('metadata[printify_shop_id]', shopId);
     params.set('metadata[printify_items]', compactMeta);
+    if (compactTitles.length <= 490) {
+      params.set('metadata[plate_titles]', compactTitles);
+    }
 
     const stripeHeaders = {
       'Authorization': `Bearer ${stripeKey}`,
