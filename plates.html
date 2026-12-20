@@ -957,6 +957,25 @@
       background: #111111;
       color: #ffffff;
     }
+    .vcp-upsell-more {
+      margin-top: 12px;
+      width: 100%;
+      background: transparent;
+      border: 1px solid #e4e4e7;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #52525b;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    .vcp-upsell-more:hover {
+      border-color: #111111;
+      color: #111111;
+    }
     .vcp-cart-foot {
       padding: 18px 22px 24px;
       border-top: 1px solid #ececef;
@@ -1517,6 +1536,7 @@
       let activeProduct = null;
       let activeQty = 1;
       let isCheckingOut = false;
+      let upsellExpanded = false;
       let pendingCheckoutItems = [];
       let cart = loadCart();
 
@@ -1721,8 +1741,9 @@
         });
 
         const inCartIds = new Set(cart.map(i => i.id));
-        const upsells = allProducts.filter(p => !inCartIds.has(p.id)).slice(0, 2);
-        if (upsells.length) {
+        const allUpsells = allProducts.filter(p => !inCartIds.has(p.id));
+        const upsells = upsellExpanded ? allUpsells : allUpsells.slice(0, 2);
+        if (allUpsells.length) {
           const wrap = document.createElement('div');
           wrap.className = 'vcp-upsell';
           const uTitle = document.createElement('div');
@@ -1737,10 +1758,20 @@
             uRow.className = 'vcp-upsell-row';
 
             const uImg = document.createElement('img');
-            uImg.src = p.image;
+            uImg.src = isSafeImgUrl(p.image) ? p.image : BACK_IMAGE;
             uImg.alt = p.title;
+            uImg.style.cursor = 'pointer';
+            uImg.addEventListener('click', () => {
+              closeCart();
+              openModal(p);
+            });
 
             const uInfo = document.createElement('div');
+            uInfo.style.cursor = 'pointer';
+            uInfo.addEventListener('click', () => {
+              closeCart();
+              openModal(p);
+            });
             const uName = document.createElement('div');
             uName.className = 'vcp-upsell-name';
             uName.textContent = p.title;
@@ -1765,6 +1796,19 @@
             list.appendChild(uRow);
           });
           wrap.appendChild(list);
+
+          if (allUpsells.length > 2) {
+            const moreBtn = document.createElement('button');
+            moreBtn.type = 'button';
+            moreBtn.className = 'vcp-upsell-more';
+            moreBtn.textContent = upsellExpanded ? 'Show Less' : 'View More (' + (allUpsells.length - 2) + ')';
+            moreBtn.addEventListener('click', () => {
+              upsellExpanded = !upsellExpanded;
+              renderCart();
+            });
+            wrap.appendChild(moreBtn);
+          }
+
           cartBody.appendChild(wrap);
         }
       }
