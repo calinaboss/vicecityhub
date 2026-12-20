@@ -987,6 +987,99 @@
       color: #8e8e93;
       margin-top: 10px;
     }
+    .vcp-review-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 17, 17, 0.5);
+      backdrop-filter: blur(4px);
+      z-index: 150;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .vcp-review-backdrop.open {
+      display: flex;
+    }
+    .vcp-review-modal {
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 28px 26px;
+      position: relative;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.2);
+    }
+    .vcp-review-modal h3 {
+      margin: 0 0 6px;
+      font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #111111;
+      padding-right: 34px;
+    }
+    .vcp-review-sub {
+      margin: 0 0 20px;
+      font-size: 13px;
+      color: #71717a;
+      line-height: 1.5;
+    }
+    .vcp-review-items {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #ececef;
+    }
+    .vcp-review-row {
+      display: grid;
+      grid-template-columns: 64px 1fr auto;
+      gap: 12px;
+      align-items: center;
+    }
+    .vcp-review-row img {
+      width: 64px;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      border-radius: 6px;
+      display: block;
+    }
+    .vcp-review-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: #111111;
+      line-height: 1.3;
+    }
+    .vcp-review-qty {
+      font-size: 12px;
+      color: #71717a;
+      margin-top: 2px;
+    }
+    .vcp-review-lineprice {
+      font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: #111111;
+    }
+    .vcp-review-info {
+      background: #f8f8fa;
+      border: 1px solid #ececef;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 12px;
+      line-height: 1.6;
+      color: #52525b;
+      margin-bottom: 18px;
+    }
+    .vcp-review-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
     .vcp-footer {
       background: #ffffff;
       border-top: 1px solid #ececef;
@@ -1337,6 +1430,34 @@
     </div>
   </aside>
 
+  <div id="vcp-review-backdrop" class="vcp-review-backdrop" aria-hidden="true">
+    <div class="vcp-review-modal" role="dialog" aria-modal="true" aria-labelledby="vcp-review-title">
+      <button type="button" id="vcp-review-close" class="vcp-modal-close" aria-label="Close">&times;</button>
+      <h3 id="vcp-review-title">Order Summary</h3>
+      <p class="vcp-review-sub">Review your plates before proceeding to secure Stripe payment.</p>
+      <div id="vcp-review-items" class="vcp-review-items"></div>
+      <div class="vcp-summary-row">
+        <span>Subtotal</span>
+        <span id="vcp-review-subtotal">$0.00</span>
+      </div>
+      <div class="vcp-summary-row">
+        <span>Tracked Shipping</span>
+        <span>FREE</span>
+      </div>
+      <div class="vcp-summary-row total">
+        <span>Total</span>
+        <span id="vcp-review-total">$0.00</span>
+      </div>
+      <div class="vcp-review-info">
+        11.8" x 6.1" matte aluminum novelty plate. Delivery in 7 to 15 business days (US, UK, EU, CA, AU). You will enter your shipping address and payment method on Stripe next.
+      </div>
+      <div class="vcp-review-actions">
+        <button type="button" id="vcp-review-confirm" class="vcp-btn-primary">Continue to Payment</button>
+        <button type="button" id="vcp-review-back" class="vcp-btn-secondary">Edit Order</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       const BACK_IMAGE = '/assets/images/plates/shop/back.jpg';
@@ -1383,11 +1504,20 @@
       const cartTotalEl = document.getElementById('vcp-cart-total');
       const cartCheckoutBtn = document.getElementById('vcp-cart-checkout-btn');
 
+      const reviewBackdrop = document.getElementById('vcp-review-backdrop');
+      const reviewClose = document.getElementById('vcp-review-close');
+      const reviewBack = document.getElementById('vcp-review-back');
+      const reviewItemsEl = document.getElementById('vcp-review-items');
+      const reviewSubtotalEl = document.getElementById('vcp-review-subtotal');
+      const reviewTotalEl = document.getElementById('vcp-review-total');
+      const reviewConfirmBtn = document.getElementById('vcp-review-confirm');
+
       let allProducts = [];
       let activeCat = 'all';
       let activeProduct = null;
       let activeQty = 1;
       let isCheckingOut = false;
+      let pendingCheckoutItems = [];
       let cart = loadCart();
 
       function isSafeImgUrl(url) {
@@ -1639,7 +1769,75 @@
         }
       }
 
-      cartCheckoutBtn.addEventListener('click', () => runCheckout(cart, cartCheckoutBtn));
+      function openReview(items) {
+        if (!items || !items.length) return;
+        pendingCheckoutItems = items.map(i => ({
+          id: i.id,
+          title: i.title || 'Aluminum Plate',
+          image: i.image || BACK_IMAGE,
+          priceCents: i.priceCents || UNIT_PRICE_CENTS,
+          qty: Math.max(1, Math.min(10, i.qty || 1))
+        }));
+        reviewItemsEl.innerHTML = '';
+        let subtotal = 0;
+        pendingCheckoutItems.forEach(item => {
+          const lineTotal = item.priceCents * item.qty;
+          subtotal += lineTotal;
+
+          const row = document.createElement('div');
+          row.className = 'vcp-review-row';
+
+          const img = document.createElement('img');
+          img.src = isSafeImgUrl(item.image) ? item.image : BACK_IMAGE;
+          img.alt = item.title;
+
+          const info = document.createElement('div');
+          const name = document.createElement('div');
+          name.className = 'vcp-review-name';
+          name.textContent = item.title;
+          const qty = document.createElement('div');
+          qty.className = 'vcp-review-qty';
+          qty.textContent = 'Qty: ' + item.qty;
+          info.appendChild(name);
+          info.appendChild(qty);
+
+          const price = document.createElement('div');
+          price.className = 'vcp-review-lineprice';
+          price.textContent = formatUsd(lineTotal);
+
+          row.appendChild(img);
+          row.appendChild(info);
+          row.appendChild(price);
+          reviewItemsEl.appendChild(row);
+        });
+        reviewSubtotalEl.textContent = formatUsd(subtotal);
+        reviewTotalEl.textContent = formatUsd(subtotal);
+        reviewConfirmBtn.disabled = false;
+        reviewConfirmBtn.textContent = 'Continue to Payment - ' + formatUsd(subtotal);
+        closeCart();
+        closeModal();
+        reviewBackdrop.classList.add('open');
+        reviewBackdrop.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeReview() {
+        reviewBackdrop.classList.remove('open');
+        reviewBackdrop.setAttribute('aria-hidden', 'true');
+      }
+
+      reviewClose.addEventListener('click', closeReview);
+      reviewBack.addEventListener('click', () => {
+        closeReview();
+        if (cart.length) openCart();
+      });
+      reviewBackdrop.addEventListener('click', (e) => {
+        if (e.target === reviewBackdrop) closeReview();
+      });
+      reviewConfirmBtn.addEventListener('click', () => {
+        runCheckout(pendingCheckoutItems, reviewConfirmBtn);
+      });
+
+      cartCheckoutBtn.addEventListener('click', () => openReview(cart));
 
       function setModalQty(nextQty) {
         activeQty = Math.max(1, Math.min(10, nextQty));
@@ -1709,6 +1907,7 @@
       });
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
+          if (reviewBackdrop.classList.contains('open')) closeReview();
           if (backdrop.classList.contains('open')) closeModal();
           if (cartDrawer.classList.contains('open')) closeCart();
         }
@@ -1723,7 +1922,13 @@
 
       buyNowBtn.addEventListener('click', () => {
         if (!activeProduct) return;
-        runCheckout([{ id: activeProduct.id, qty: activeQty }], buyNowBtn);
+        openReview([{
+          id: activeProduct.id,
+          title: activeProduct.title,
+          image: activeProduct.image,
+          priceCents: activeProduct.priceCents || UNIT_PRICE_CENTS,
+          qty: activeQty
+        }]);
       });
 
       function inferCategory(p) {
