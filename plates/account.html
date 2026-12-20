@@ -398,6 +398,13 @@
       }
 
       const params = new URLSearchParams(window.location.search);
+      const nextIsCheckout = params.get('next') === 'checkout';
+      if (nextIsCheckout) {
+        const gBtn = document.querySelector('.vcp-google-btn');
+        if (gBtn) gBtn.setAttribute('href', '/api/auth/google/login?app=vistore&next=checkout');
+        const subEl = guestView.querySelector('.vcp-sub');
+        if (subEl) subEl.textContent = 'Create an account or sign in to complete your ViStore checkout.';
+      }
       if (params.get('error')) {
         showMsg('Google sign-in could not be completed. Please try again.', false);
       }
@@ -457,7 +464,7 @@
           if (!res.ok || !data.ok) {
             throw new Error(data.error || 'Authentication failed');
           }
-          window.location.href = '/plates/orders';
+          window.location.href = nextIsCheckout ? '/plates?checkout=1' : '/plates/orders';
         } catch (err) {
           showMsg(err.message || 'Unable to sign in.', false);
           submitBtn.disabled = false;

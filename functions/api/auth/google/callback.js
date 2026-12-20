@@ -39,7 +39,8 @@ export async function onRequest(context) {
   const state = url.searchParams.get('state');
   const cookies = parseCookies(request.headers.get('Cookie'));
   const storedState = cookies.vch_oauth_state;
-  const isViStoreFlow = cookies.vch_oauth_app === 'vistore';
+  const isViStoreFlow = cookies.vch_oauth_app === 'vistore' || cookies.vch_oauth_app === 'vistore_checkout';
+  const viStoreNext = cookies.vch_oauth_app === 'vistore_checkout' ? '/plates?checkout=1' : '/plates/orders';
   const failTarget = isViStoreFlow ? `${url.origin}/plates/account` : `${url.origin}/login.html`;
 
   if (!code || !state || !storedState || state !== storedState) {
@@ -120,7 +121,7 @@ export async function onRequest(context) {
 
       const rawToken = await createViStoreSession(request, env, userId);
       const headers = new Headers();
-      headers.set('Location', `${url.origin}/plates/orders`);
+      headers.set('Location', `${url.origin}${viStoreNext}`);
       headers.append('Set-Cookie', buildSessionCookie(rawToken, request.url));
       headers.append('Set-Cookie', 'vch_oauth_state=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0');
       headers.append('Set-Cookie', 'vch_oauth_app=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0');

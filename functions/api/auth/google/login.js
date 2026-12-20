@@ -22,11 +22,13 @@ export async function onRequest(context) {
   authUrl.searchParams.set('prompt', 'select_account');
 
   const isViStore = url.searchParams.get('app') === 'vistore';
+  const nextCheckout = url.searchParams.get('next') === 'checkout';
   const headers = new Headers();
   headers.set('Location', authUrl.toString());
   headers.append('Set-Cookie', `vch_oauth_state=${state}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=900`);
   if (isViStore) {
-    headers.append('Set-Cookie', 'vch_oauth_app=vistore; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=900');
+    const appCookieVal = nextCheckout ? 'vistore_checkout' : 'vistore';
+    headers.append('Set-Cookie', `vch_oauth_app=${appCookieVal}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=900`);
   } else {
     headers.append('Set-Cookie', 'vch_oauth_app=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0');
   }

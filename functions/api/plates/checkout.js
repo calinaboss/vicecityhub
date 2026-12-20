@@ -43,6 +43,18 @@ export async function onRequestPost(context) {
     'Cache-Control': 'no-store'
   };
 
+  const storeUser = await getViStoreUser(request, env);
+  if (!storeUser || !storeUser.email) {
+    return new Response(JSON.stringify({
+      ok: false,
+      requireAuth: true,
+      error: 'Please create an account or sign in before checkout.'
+    }), {
+      status: 401,
+      headers: jsonHeaders
+    });
+  }
+
   const stripeKey = (env.STRIPE_SECRET_KEY || '').trim();
   if (!stripeKey) {
     return new Response(JSON.stringify({ ok: false, error: 'Checkout is not configured yet' }), {
@@ -149,16 +161,13 @@ export async function onRequestPost(context) {
     }
 
     const origin = resolveSafeOrigin(request.url);
-    const storeUser = await getViStoreUser(request, env);
     const params = new URLSearchParams();
     params.set('mode', 'payment');
     params.set('success_url', `${origin}/plates/thank-you?session_id={CHECKOUT_SESSION_ID}`);
     params.set('cancel_url', `${origin}/plates?order=cancelled`);
     params.set('phone_number_collection[enabled]', 'true');
     params.set('billing_address_collection', 'auto');
-    if (storeUser && storeUser.email) {
-      params.set('customer_email', storeUser.email);
-    }
+    params.set('customer_email', storeUser.email);
 
     ALLOWED_COUNTRIES.forEach((c, idx) => {
       params.set(`shipping_address_collection[allowed_countries][${idx}]`, c);
