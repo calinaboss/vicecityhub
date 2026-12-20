@@ -1,5 +1,6 @@
 {
-  "updated": "2026-12-19",
+  "updated": "2026-12-20",
+  "domain": "https://vicecityhub.eu",
   "gpus": 131,
   "cpus": 239,
   "vehicles": 623,
@@ -9,5 +10,16 @@
   "guides": 16,
   "radioStations": 26,
   "consoleInstallGb": 212,
-  "pcSsdEstimateGb": "220-250"
+  "pcSsdEstimateGb": "220-250",
+  "priceUsd": 0,
+  "endpoints": {
+    "llmsTxt": "https://vicecityhub.eu/llms.txt",
+    "llmsFullTxt": "https://vicecityhub.eu/llms-full.txt",
+    "specsMd": "https://vicecityhub.eu/specs.md",
+    "pricingMd": "https://vicecityhub.eu/pricing.md",
+    "hardwareJson": "https://vicecityhub.eu/assets/data/hardware.json",
+    "vehiclesJson": "https://vicecityhub.eu/assets/data/vehicles.json",
+    "rssFeed": "https://vicecityhub.eu/api/feed",
+    "sitemapXml": "https://vicecityhub.eu/sitemap.xml"
+  }
 }
