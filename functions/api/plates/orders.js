@@ -1,6 +1,7 @@
 import { runTursoSql, getAuthenticatedUser } from '../_turso.js';
 import { printifyFetch } from './_printify.js';
 import { ensurePlateOrdersTable, buildOrderCode } from './_orders-db.js';
+import { getViStoreUser } from './_auth.js';
 
 function maskEmail(email) {
   const s = String(email || '').trim();
@@ -80,7 +81,31 @@ export async function onRequestGet(context) {
     const sessionId = (url.searchParams.get('session_id') || '').trim();
     const code = (url.searchParams.get('code') || '').trim().toUpperCase();
     const email = (url.searchParams.get('email') || '').trim().toLowerCase();
+    const isMine = url.searchParams.get('mine') === '1';
     const isAdminReq = url.searchParams.get('admin') === '1';
+
+    if (isMine) {
+      const storeUser = await getViStoreUser(request, env);
+      if (!storeUser) {
+        return new Response(JSON.stringify({ ok: true, signedIn: false, orders: [] }), { status: 200, headers: jsonHeaders });
+      }
+      const { rows } = await runTursoSql(
+        env,
+        `SELECT * FROM plate_orders WHERE LOWER(customer_email) = LOWER(?) ORDER BY created_at DESC LIMIT 50`,
+        [storeUser.email]
+      );
+      const formatted = [];
+      for (const r of (rows || [])) {
+        const fresh = await refreshPrintifyStatus(env, r);
+        formatted.push(formatPublicOrder(fresh, false));
+      }
+      return new Response(JSON.stringify({
+        ok: true,
+        signedIn: true,
+        user: { email: storeUser.email, fullName: storeUser.fullName },
+        orders: formatted
+      }), { status: 200, headers: jsonHeaders });
+    }
 
     if (isAdminReq) {
       const authUser = await getAuthenticatedUser(request, env);
@@ -93,15 +118,15 @@ export async function onRequestGet(context) {
       if (!authUser || (authUser.role !== 'admin' && !isAdminEmail)) {
         return new Response(JSON.stringify({ ok: false, error: 'Unauthorized' }), { status: 403, headers: jsonHeaders });
       }
-      const rows = await runTursoSql(env, `SELECT * FROM plate_orders ORDER BY created_at DESC LIMIT 50`);
-      return new Response(JSON.stringify({ ok: true, orders: rows }), { status: 200, headers: jsonHeaders });
+      const { rows } = await runTursoSql(env, `SELECT * FROM plate_orders ORDER BY created_at DESC LIMIT 50`);
+      return new Response(JSON.stringify({ ok: true, orders: rows || [] }), { status: 200, headers: jsonHeaders });
     }
 
     if (sessionId) {
       if (!/^cs_(test|live)_[a-zA-Z0-9]{10,120}$/.test(sessionId)) {
         return new Response(JSON.stringify({ ok: false, error: 'Invalid session ID' }), { status: 400, headers: jsonHeaders });
       }
-      const rows = await runTursoSql(env, `SELECT * FROM plate_orders WHERE stripe_session_id = ? LIMIT 1`, [sessionId]);
+      const { rows } = await runTursoSql(env, `SELECT * FROM plate_orders WHERE stripe_session_id = ? LIMIT 1`, [sessionId]);
       if (rows && rows.length > 0) {
         const fresh = await refreshPrintifyStatus(env, rows[0]);
         return new Response(JSON.stringify({ ok: true, found: true, order: formatPublicOrder(fresh, true) }), { status: 200, headers: jsonHeaders });
@@ -122,7 +147,7 @@ export async function onRequestGet(context) {
       if (!/^VCH-[A-Z0-9]{6,12}$/.test(code) || !email.includes('@')) {
         return new Response(JSON.stringify({ ok: false, error: 'Invalid order code or email' }), { status: 400, headers: jsonHeaders });
       }
-      const rows = await runTursoSql(
+      const { rows } = await runTursoSql(
         env,
         `SELECT * FROM plate_orders WHERE UPPER(order_code) = ? AND LOWER(customer_email) = ? LIMIT 1`,
         [code, email]

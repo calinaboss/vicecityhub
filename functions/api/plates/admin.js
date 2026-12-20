@@ -1,6 +1,7 @@
 import { runTursoSql, getAuthenticatedUser } from '../_turso.js';
 import { printifyFetch, resolveShopId } from './_printify.js';
 import { ensurePlateOrdersTable } from './_orders-db.js';
+import { ensureViStoreAuthTables } from './_auth.js';
 
 const NO_CACHE_HEADERS = {
   'Content-Type': 'application/json; charset=utf-8',
@@ -29,7 +30,8 @@ export async function onRequestGet(context) {
 
   try {
     await ensurePlateOrdersTable(env);
-    const rows = await runTursoSql(env, `SELECT * FROM plate_orders ORDER BY created_at DESC LIMIT 200`);
+    await ensureViStoreAuthTables(env);
+    const { rows } = await runTursoSql(env, `SELECT * FROM plate_orders ORDER BY created_at DESC LIMIT 200`);
     const orders = (rows || []).map(row => {
       let items = [];
       let shippingAddress = null;
@@ -58,20 +60,52 @@ export async function onRequestGet(context) {
       };
     });
 
+    const { rows: userRows } = await runTursoSql(
+      env,
+      `SELECT id, email, full_name, google_id, created_at, last_login_at FROM vistore_users ORDER BY created_at DESC LIMIT 300`
+    );
+
+    const ordersByEmail = new Map();
+    for (const o of orders) {
+      const em = String(o.customerEmail || '').toLowerCase();
+      if (!em) continue;
+      const cur = ordersByEmail.get(em) || { count: 0, spentCents: 0 };
+      cur.count += 1;
+      if (o.printifyStatus !== 'canceled') cur.spentCents += o.totalCents;
+      ordersByEmail.set(em, cur);
+    }
+
+    const accounts = (userRows || []).map(u => {
+      const em = String(u.email || '').toLowerCase();
+      const agg = ordersByEmail.get(em) || { count: 0, spentCents: 0 };
+      return {
+        id: u.id,
+        email: u.email,
+        fullName: u.full_name || '',
+        provider: u.google_id ? 'Google' : 'Email',
+        createdAt: u.created_at || '',
+        lastLoginAt: u.last_login_at || '',
+        ordersCount: agg.count,
+        totalSpentCents: agg.spentCents
+      };
+    });
+
     const stats = {
       totalOrders: orders.length,
       totalRevenueCents: orders.filter(o => o.printifyStatus !== 'canceled').reduce((s, o) => s + o.totalCents, 0),
       onHold: orders.filter(o => o.printifyStatus === 'on-hold' || o.printifyStatus === 'processing').length,
       inProduction: orders.filter(o => o.printifyStatus === 'in-production' || o.printifyStatus === 'confirmed').length,
       shipped: orders.filter(o => o.printifyStatus.includes('ship') || o.printifyStatus.includes('fulfill')).length,
-      errors: orders.filter(o => Boolean(o.printifyError)).length
+      errors: orders.filter(o => Boolean(o.printifyError)).length,
+      totalAccounts: accounts.length
     };
 
     return new Response(JSON.stringify({
       ok: true,
       adminEmail: admin.email || '',
       stats,
-      orders
+      orders,
+      accounts
     }), { status: 200, headers: NO_CACHE_HEADERS });
   } catch (err) {
     return new Response(JSON.stringify({ ok: false, error: 'Failed to load admin orders' }), { status: 500, headers: NO_CACHE_HEADERS });
@@ -132,7 +166,7 @@ export async function onRequestPost(context) {
       return new Response(JSON.stringify({ ok: false, error: 'Invalid order code' }), { status: 400, headers: NO_CACHE_HEADERS });
     }
 
-    const rows = await runTursoSql(env, `SELECT * FROM plate_orders WHERE order_code = ? LIMIT 1`, [orderCode]);
+    const { rows } = await runTursoSql(env, `SELECT * FROM plate_orders WHERE order_code = ? LIMIT 1`, [orderCode]);
     if (!rows || rows.length === 0) {
       return new Response(JSON.stringify({ ok: false, error: 'Order not found' }), { status: 404, headers: NO_CACHE_HEADERS });
     }

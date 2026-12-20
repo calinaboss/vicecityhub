@@ -13,6 +13,11 @@ import {
   signOauthPayload,
   sanitizeUsernameCandidate
 } from '../_oauth.js';
+import {
+  ensureViStoreAuthTables,
+  createViStoreSession,
+  buildSessionCookie
+} from '../../plates/_auth.js';
 
 function generateRandomSessionToken() {
   const bytes = crypto.getRandomValues(new Uint8Array(32));
@@ -34,9 +39,11 @@ export async function onRequest(context) {
   const state = url.searchParams.get('state');
   const cookies = parseCookies(request.headers.get('Cookie'));
   const storedState = cookies.vch_oauth_state;
+  const isViStoreFlow = cookies.vch_oauth_app === 'vistore';
+  const failTarget = isViStoreFlow ? `${url.origin}/plates/account` : `${url.origin}/login.html`;
 
   if (!code || !state || !storedState || state !== storedState) {
-    return Response.redirect(`${url.origin}/login.html?error=invalid_state`, 302);
+    return Response.redirect(`${failTarget}?error=invalid_state`, 302);
   }
 
   const { clientId, clientSecret } = getGoogleCredentials(env);
@@ -82,7 +89,45 @@ export async function onRequest(context) {
   const picture = String(userInfo.picture || '').trim();
 
   if (!isTursoConfigured(env)) {
-    return Response.redirect(`${url.origin}/login.html?error=database_unavailable`, 302);
+    return Response.redirect(`${failTarget}?error=database_unavailable`, 302);
+  }
+
+  if (isViStoreFlow) {
+    try {
+      await ensureViStoreAuthTables(env);
+      const { rows: existing } = await runTursoSql(
+        env,
+        'SELECT id, email, full_name FROM vistore_users WHERE google_id = ? OR LOWER(email) = LOWER(?) LIMIT 1',
+        [googleId, email]
+      );
+      let userId;
+      const now = new Date().toISOString();
+      if (existing && existing.length > 0) {
+        userId = existing[0].id;
+        await runTursoSql(
+          env,
+          'UPDATE vistore_users SET google_id = ?, avatar_url = COALESCE(?, avatar_url), full_name = COALESCE(NULLIF(full_name, \'\'), ?), last_login_at = ? WHERE id = ?',
+          [googleId, picture || null, name || email.split('@')[0], now, userId]
+        );
+      } else {
+        userId = generateUuid();
+        await runTursoSql(
+          env,
+          'INSERT INTO vistore_users (id, email, full_name, google_id, avatar_url, created_at, last_login_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+          [userId, email, name || email.split('@')[0], googleId, picture || null, now, now]
+        );
+      }
+
+      const rawToken = await createViStoreSession(request, env, userId);
+      const headers = new Headers();
+      headers.set('Location', `${url.origin}/plates/orders`);
+      headers.append('Set-Cookie', buildSessionCookie(rawToken, request.url));
+      headers.append('Set-Cookie', 'vch_oauth_state=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0');
+      headers.append('Set-Cookie', 'vch_oauth_app=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0');
+      return new Response(null, { status: 302, headers });
+    } catch (err) {
+      return Response.redirect(`${url.origin}/plates/account?error=google_auth_failed`, 302);
+    }
   }
 
   await ensureTursoSchema(env);

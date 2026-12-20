@@ -5,6 +5,7 @@ import {
   PLATE_PRICE_CENTS,
   PLATE_CURRENCY
 } from './_printify.js';
+import { getViStoreUser } from './_auth.js';
 
 const ALLOWED_COUNTRIES = [
   'US', 'CA', 'GB', 'IT', 'DE', 'FR', 'ES', 'NL', 'BE', 'AT',
@@ -148,12 +149,16 @@ export async function onRequestPost(context) {
     }
 
     const origin = resolveSafeOrigin(request.url);
+    const storeUser = await getViStoreUser(request, env);
     const params = new URLSearchParams();
     params.set('mode', 'payment');
     params.set('success_url', `${origin}/plates/thank-you?session_id={CHECKOUT_SESSION_ID}`);
     params.set('cancel_url', `${origin}/plates?order=cancelled`);
     params.set('phone_number_collection[enabled]', 'true');
     params.set('billing_address_collection', 'auto');
+    if (storeUser && storeUser.email) {
+      params.set('customer_email', storeUser.email);
+    }
 
     ALLOWED_COUNTRIES.forEach((c, idx) => {
       params.set(`shipping_address_collection[allowed_countries][${idx}]`, c);

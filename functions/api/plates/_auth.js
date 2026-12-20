@@ -1,0 +1,199 @@
+import { runTursoSql, sha256Hex, generateUuid, parseCookies, getClientIp } from '../_turso.js';
+
+let authTablesReady = false;
+
+export async function ensureViStoreAuthTables(env) {
+  if (authTablesReady) return;
+  await runTursoSql(
+    env,
+    `CREATE TABLE IF NOT EXISTS vistore_users (
+      id TEXT PRIMARY KEY,
+      email TEXT UNIQUE NOT NULL,
+      full_name TEXT,
+      password_hash TEXT,
+      google_id TEXT UNIQUE,
+      avatar_url TEXT,
+      created_at TEXT,
+      last_login_at TEXT
+    )`
+  );
+  await runTursoSql(
+    env,
+    `CREATE TABLE IF NOT EXISTS vistore_sessions (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      token_hash TEXT UNIQUE NOT NULL,
+      ip_hash TEXT,
+      expires_at TEXT NOT NULL,
+      created_at TEXT
+    )`
+  );
+  await runTursoSql(
+    env,
+    `CREATE TABLE IF NOT EXISTS vistore_auth_attempts (
+      bucket_key TEXT PRIMARY KEY,
+      attempts INTEGER NOT NULL,
+      updated_at TEXT NOT NULL
+    )`
+  );
+  authTablesReady = true;
+}
+
+export function generateSessionToken() {
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  return Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+function bytesToHex(bytes) {
+  return Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+function hexToBytes(hex) {
+  const arr = new Uint8Array(hex.length / 2);
+  for (let i = 0; i < arr.length; i++) {
+    arr[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+  }
+  return arr;
+}
+
+function timingSafeEqualStr(a, b) {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) {
+    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
+export async function hashPassword(password) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iterations = 100000;
+  const keyMat = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(password),
+    'PBKDF2',
+    false,
+    ['deriveBits']
+  );
+  const bits = await crypto.subtle.deriveBits(
+    { name: 'PBKDF2', salt, iterations, hash: 'SHA-256' },
+    keyMat,
+    256
+  );
+  return `pbkdf2$${iterations}$${bytesToHex(salt)}$${bytesToHex(new Uint8Array(bits))}`;
+}
+
+export async function verifyPassword(password, storedHash) {
+  if (!storedHash || typeof storedHash !== 'string') return false;
+  const parts = storedHash.split('$');
+  if (parts.length !== 4 || parts[0] !== 'pbkdf2') return false;
+  const iterations = parseInt(parts[1], 10);
+  if (!Number.isFinite(iterations) || iterations < 10000) return false;
+  const salt = hexToBytes(parts[2]);
+  const expectedHex = parts[3];
+  const keyMat = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(password),
+    'PBKDF2',
+    false,
+    ['deriveBits']
+  );
+  const bits = await crypto.subtle.deriveBits(
+    { name: 'PBKDF2', salt, iterations, hash: 'SHA-256' },
+    keyMat,
+    256
+  );
+  const actualHex = bytesToHex(new Uint8Array(bits));
+  return timingSafeEqualStr(actualHex, expectedHex);
+}
+
+export async function checkAuthRateLimit(request, env, actionName) {
+  await ensureViStoreAuthTables(env);
+  const ipHash = await sha256Hex(getClientIp(request));
+  const windowSlot = Math.floor(Date.now() / (15 * 60 * 1000));
+  const bucketKey = `${actionName}:${ipHash.slice(0, 24)}:${windowSlot}`;
+  const { rows } = await runTursoSql(
+    env,
+    `SELECT attempts FROM vistore_auth_attempts WHERE bucket_key = ? LIMIT 1`,
+    [bucketKey]
+  );
+  const current = rows && rows[0] ? Number(rows[0].attempts || 0) : 0;
+  if (current >= 10) {
+    return false;
+  }
+  await runTursoSql(
+    env,
+    `INSERT INTO vistore_auth_attempts (bucket_key, attempts, updated_at)
+     VALUES (?, 1, ?)
+     ON CONFLICT(bucket_key) DO UPDATE SET attempts = attempts + 1, updated_at = excluded.updated_at`,
+    [bucketKey, new Date().toISOString()]
+  );
+  return true;
+}
+
+export async function createViStoreSession(request, env, userId) {
+  await ensureViStoreAuthTables(env);
+  const rawToken = generateSessionToken();
+  const tokenHash = await sha256Hex(rawToken);
+  const ipHash = await sha256Hex(getClientIp(request));
+  const now = new Date().toISOString();
+  const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+  await runTursoSql(
+    env,
+    `INSERT INTO vistore_sessions (id, user_id, token_hash, ip_hash, expires_at, created_at)
+     VALUES (?, ?, ?, ?, ?, ?)`,
+    [generateUuid(), userId, tokenHash, ipHash, expiresAt, now]
+  );
+  await runTursoSql(
+    env,
+    `UPDATE vistore_users SET last_login_at = ? WHERE id = ?`,
+    [now, userId]
+  );
+  return rawToken;
+}
+
+export function buildSessionCookie(rawToken, requestUrl) {
+  const isLocal = /^http:\/\/(localhost|127\.0\.0\.1)/i.test(String(requestUrl || ''));
+  const secureFlag = isLocal ? '' : '; Secure';
+  return `vistore_session=${rawToken}; Path=/; HttpOnly${secureFlag}; SameSite=Lax; Max-Age=2592000`;
+}
+
+export function buildClearSessionCookie(requestUrl) {
+  const isLocal = /^http:\/\/(localhost|127\.0\.0\.1)/i.test(String(requestUrl || ''));
+  const secureFlag = isLocal ? '' : '; Secure';
+  return `vistore_session=; Path=/; HttpOnly${secureFlag}; SameSite=Lax; Max-Age=0`;
+}
+
+export async function getViStoreUser(request, env) {
+  try {
+    const cookies = parseCookies(request.headers.get('Cookie'));
+    const rawToken = (cookies.vistore_session || '').trim();
+    if (!rawToken || !/^[a-f0-9]{64}$/i.test(rawToken)) return null;
+    await ensureViStoreAuthTables(env);
+    const tokenHash = await sha256Hex(rawToken);
+    const { rows } = await runTursoSql(
+      env,
+      `SELECT u.id, u.email, u.full_name, u.avatar_url, u.google_id, u.created_at, s.expires_at
+       FROM vistore_sessions s
+       JOIN vistore_users u ON u.id = s.user_id
+       WHERE s.token_hash = ? LIMIT 1`,
+      [tokenHash]
+    );
+    if (!rows || rows.length === 0) return null;
+    const row = rows[0];
+    if (row.expires_at && Date.now() > new Date(row.expires_at).getTime()) {
+      await runTursoSql(env, `DELETE FROM vistore_sessions WHERE token_hash = ?`, [tokenHash]);
+      return null;
+    }
+    return {
+      id: row.id,
+      email: row.email,
+      fullName: row.full_name || '',
+      avatarUrl: row.avatar_url || '',
+      hasGoogle: Boolean(row.google_id),
+      createdAt: row.created_at || ''
+    };
+  } catch (e) {
+    return null;
+  }
+}

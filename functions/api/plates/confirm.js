@@ -30,7 +30,7 @@ export async function onRequestPost(context) {
 
   try {
     await ensurePlateOrdersTable(env);
-    const rows = await runTursoSql(env, `SELECT * FROM plate_orders WHERE stripe_session_id = ? LIMIT 1`, [sessionId]);
+    const { rows } = await runTursoSql(env, `SELECT * FROM plate_orders WHERE stripe_session_id = ? LIMIT 1`, [sessionId]);
     if (!rows || rows.length === 0) {
       return new Response(JSON.stringify({ ok: false, error: 'Order not ready yet' }), { status: 404, headers: jsonHeaders });
     }

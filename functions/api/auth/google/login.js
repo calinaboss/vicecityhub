@@ -21,11 +21,18 @@ export async function onRequest(context) {
   authUrl.searchParams.set('state', state);
   authUrl.searchParams.set('prompt', 'select_account');
 
+  const isViStore = url.searchParams.get('app') === 'vistore';
+  const headers = new Headers();
+  headers.set('Location', authUrl.toString());
+  headers.append('Set-Cookie', `vch_oauth_state=${state}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=900`);
+  if (isViStore) {
+    headers.append('Set-Cookie', 'vch_oauth_app=vistore; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=900');
+  } else {
+    headers.append('Set-Cookie', 'vch_oauth_app=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0');
+  }
+
   return new Response(null, {
     status: 302,
-    headers: {
-      'Location': authUrl.toString(),
-      'Set-Cookie': `vch_oauth_state=${state}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=900`
-    }
+    headers
   });
 }

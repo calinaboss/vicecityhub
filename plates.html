@@ -1600,6 +1600,10 @@
       </nav>
 
       <div class="vcp-side-bottom">
+        <a href="/plates/account" id="vcp-account-link">
+          <svg class="vcp-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span id="vcp-account-label">Account</span>
+        </a>
         <a href="/plates/orders">
           <svg class="vcp-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
           <span>My Orders</span>
@@ -1690,6 +1694,7 @@
             <img src="/assets/images/plates/shop/vistore-logo.webp" alt="ViStore" width="96" height="28" style="height:28px;" loading="lazy" decoding="async">
           </a>
           <div class="vcp-footer-links">
+            <a href="/plates/account">Account</a>
             <a href="/plates/orders">My Orders</a>
             <a href="#faq">FAQ</a>
             <a href="/plates/contact">Contact</a>
@@ -2678,6 +2683,17 @@
       }
 
       loadProducts();
+
+      fetch('/api/plates/auth', { credentials: 'same-origin' })
+        .then(r => r.json())
+        .then(data => {
+          const lbl = document.getElementById('vcp-account-label');
+          if (lbl && data && data.ok && data.user) {
+            const first = (data.user.fullName || data.user.email || 'Account').split(' ')[0].slice(0, 16);
+            lbl.textContent = first;
+          }
+        })
+        .catch(() => {});
     })();
   </script>
 </body>

@@ -377,10 +377,15 @@
 
   <main class="vcp-doc">
     <h1>My Orders</h1>
-    <p class="vcp-lead">Your recent orders from this browser. Click any plate to view it in the shop. Shipping updates and carrier tracking are sent automatically to your checkout email.</p>
+    <p id="vcp-orders-lead" class="vcp-lead">Your recent orders. Click any plate to view it in the shop. Shipping updates and carrier tracking are sent automatically to your checkout email.</p>
+
+    <div id="vcp-acct-bar" style="display:none;margin-bottom:22px;padding:14px 18px;border-radius:12px;background:#f8f8fa;border:1px solid #ececef;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;color:#52525b;">
+      <span id="vcp-acct-bar-text">Ordered on another device? Sign in to ViStore to sync all your orders.</span>
+      <a id="vcp-acct-bar-btn" href="/plates/account" style="background:#111111;color:#ffffff;padding:8px 14px;border-radius:8px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;">Sign In</a>
+    </div>
 
     <div id="vcp-orders-list" class="vcp-orders-list">
-      <div class="vcp-empty">Loading your recent orders...</div>
+      <div class="vcp-empty">Loading your orders...</div>
     </div>
   </main>
 
@@ -602,6 +607,30 @@
       }
 
       async function loadRecentOrders() {
+        const acctBar = document.getElementById('vcp-acct-bar');
+        const acctBarText = document.getElementById('vcp-acct-bar-text');
+        const acctBarBtn = document.getElementById('vcp-acct-bar-btn');
+
+        let accountOrders = [];
+        let isSignedIn = false;
+        try {
+          const mineRes = await fetch('/api/plates/orders?mine=1', { credentials: 'same-origin' });
+          const mineData = await mineRes.json();
+          if (mineData && mineData.ok && mineData.signedIn) {
+            isSignedIn = true;
+            accountOrders = Array.isArray(mineData.orders) ? mineData.orders : [];
+            if (acctBar) {
+              acctBar.style.display = 'flex';
+              acctBarText.textContent = 'Signed in as ' + (mineData.user?.email || 'ViStore Member') + ' (orders synced across all devices)';
+              acctBarBtn.textContent = 'Account';
+            }
+          } else if (acctBar) {
+            acctBar.style.display = 'flex';
+          }
+        } catch (e) {
+          if (acctBar) acctBar.style.display = 'flex';
+        }
+
         let saved = [];
         try {
           const raw = localStorage.getItem(ORDERS_KEY);
@@ -609,18 +638,23 @@
           if (Array.isArray(parsed)) saved = parsed;
         } catch (e) {}
 
-        if (!saved.length) {
-          listEl.innerHTML = '<div class="vcp-empty">No orders placed from this browser yet.</div>';
-          return;
-        }
-
+        const renderedCodes = new Set();
         listEl.innerHTML = '';
+
+        accountOrders.forEach(o => {
+          renderedCodes.add(o.orderCode);
+          listEl.appendChild(renderOrderCard(o));
+        });
+
         for (const entry of saved.slice(0, 10)) {
+          if (entry.orderCode && renderedCodes.has(entry.orderCode)) continue;
           const fallbackItems = Array.isArray(entry.items) ? entry.items : [];
           try {
             const res = await fetch('/api/plates/orders?session_id=' + encodeURIComponent(entry.sessionId));
             const data = await res.json();
             if (data && data.ok && data.order) {
+              if (renderedCodes.has(data.order.orderCode)) continue;
+              renderedCodes.add(data.order.orderCode);
               const merged = {
                 ...data.order,
                 createdAt: data.order.createdAt || entry.savedAt,
@@ -646,6 +680,12 @@
               items: fallbackItems
             }));
           }
+        }
+
+        if (!listEl.children.length) {
+          listEl.innerHTML = isSignedIn
+            ? '<div class="vcp-empty">No orders found for your account email yet.</div>'
+            : '<div class="vcp-empty">No orders placed from this browser yet. Sign in above to view orders placed on other devices.</div>';
         }
       }
 

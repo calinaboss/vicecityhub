@@ -123,12 +123,40 @@
     .adm-alert-err.show { display: block; }
     .adm-stats {
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-columns: repeat(6, minmax(0, 1fr));
       gap: 12px;
       margin-bottom: 22px;
     }
-    @media (max-width: 960px) {
+    @media (max-width: 1080px) {
+      .adm-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
       .adm-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .adm-view-tabs {
+      display: inline-flex;
+      background: #f4f4f5;
+      border-radius: 10px;
+      padding: 4px;
+      gap: 4px;
+    }
+    .adm-view-tab {
+      border: 0;
+      background: transparent;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #71717a;
+      cursor: pointer;
+    }
+    .adm-view-tab.active {
+      background: #ffffff;
+      color: #111111;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
     }
     .adm-stat {
       background: #f8f8fa;
@@ -385,11 +413,20 @@
         <div id="st-ship" class="adm-stat-val">-</div>
         <div class="adm-stat-sub">Tracking emailed to buyer</div>
       </div>
+      <div class="adm-stat">
+        <div class="adm-stat-label">Accounts</div>
+        <div id="st-accts" class="adm-stat-val">-</div>
+        <div class="adm-stat-sub">Registered ViStore users</div>
+      </div>
     </section>
 
     <div id="adm-msg" class="adm-msg"></div>
 
     <div class="adm-toolbar">
+      <div class="adm-view-tabs">
+        <button type="button" id="vtab-orders" class="adm-view-tab active">Orders</button>
+        <button type="button" id="vtab-accounts" class="adm-view-tab">Accounts</button>
+      </div>
       <div class="adm-filters">
         <input id="adm-search" class="adm-input" type="search" placeholder="Search order code, customer, email, Printify ID...">
         <select id="adm-status-filter" class="adm-select">
@@ -403,25 +440,48 @@
       </div>
     </div>
 
-    <div id="adm-mobile-list" class="adm-mobile-list"></div>
+    <div id="adm-orders-view">
+      <div id="adm-mobile-list" class="adm-mobile-list"></div>
 
-    <div class="adm-table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Order &amp; Date</th>
-            <th>Customer</th>
-            <th>Shipping Address</th>
-            <th>Items</th>
-            <th>Total</th>
-            <th>Printify Status</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody id="adm-tbody">
-          <tr><td colspan="7" class="adm-empty">Loading orders...</td></tr>
-        </tbody>
-      </table>
+      <div class="adm-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Order &amp; Date</th>
+              <th>Customer</th>
+              <th>Shipping Address</th>
+              <th>Items</th>
+              <th>Total</th>
+              <th>Printify Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="adm-tbody">
+            <tr><td colspan="7" class="adm-empty">Loading orders...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="adm-accounts-view" style="display:none;">
+      <div class="adm-table-wrap" style="display:block;">
+        <table>
+          <thead>
+            <tr>
+              <th>Customer</th>
+              <th>Email</th>
+              <th>Sign-In Method</th>
+              <th>Joined</th>
+              <th>Last Login</th>
+              <th>Orders</th>
+              <th>Total Spent</th>
+            </tr>
+          </thead>
+          <tbody id="adm-accts-tbody">
+            <tr><td colspan="7" class="adm-empty">Loading accounts...</td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </main>
 
@@ -440,8 +500,15 @@
       const notifBtn = document.getElementById('adm-notif-btn');
       const notifLabel = document.getElementById('adm-notif-label');
       const testNotifBtn = document.getElementById('adm-test-notif');
+      const vtabOrders = document.getElementById('vtab-orders');
+      const vtabAccounts = document.getElementById('vtab-accounts');
+      const ordersView = document.getElementById('adm-orders-view');
+      const accountsView = document.getElementById('adm-accounts-view');
+      const acctsTbody = document.getElementById('adm-accts-tbody');
 
       let allOrders = [];
+      let allAccounts = [];
+      let activeView = 'orders';
       let swReg = null;
 
       if ('serviceWorker' in navigator) {
@@ -846,6 +913,57 @@
         try { localStorage.setItem(SEEN_KEY, JSON.stringify(nextSeen)); } catch (e) {}
       }
 
+      function renderAccounts() {
+        const q = searchInput.value.trim().toLowerCase();
+        const list = allAccounts.filter(a => {
+          if (!q) return true;
+          return [a.fullName, a.email, a.provider].join(' ').toLowerCase().includes(q);
+        });
+        if (!list.length) {
+          acctsTbody.innerHTML = '<tr><td colspan="7" class="adm-empty">No registered ViStore accounts yet.</td></tr>';
+          return;
+        }
+        acctsTbody.innerHTML = '';
+        list.forEach(a => {
+          const tr = document.createElement('tr');
+          const c1 = document.createElement('td');
+          c1.style.fontWeight = '700';
+          c1.textContent = a.fullName || '-';
+          const c2 = document.createElement('td');
+          c2.textContent = a.email;
+          const c3 = document.createElement('td');
+          const p = document.createElement('span');
+          p.className = 'adm-pill ' + (a.provider === 'Google' ? 'prod' : '');
+          p.textContent = a.provider || 'Email';
+          c3.appendChild(p);
+          const c4 = document.createElement('td');
+          c4.textContent = formatDate(a.createdAt);
+          const c5 = document.createElement('td');
+          c5.textContent = formatDate(a.lastLoginAt);
+          const c6 = document.createElement('td');
+          c6.textContent = String(a.ordersCount || 0);
+          const c7 = document.createElement('td');
+          c7.style.fontWeight = '700';
+          c7.textContent = formatUsd(a.totalSpentCents || 0);
+          tr.append(c1, c2, c3, c4, c5, c6, c7);
+          acctsTbody.appendChild(tr);
+        });
+      }
+
+      function setAdminView(next) {
+        activeView = next;
+        vtabOrders.classList.toggle('active', next === 'orders');
+        vtabAccounts.classList.toggle('active', next === 'accounts');
+        ordersView.style.display = next === 'orders' ? 'block' : 'none';
+        accountsView.style.display = next === 'accounts' ? 'block' : 'none';
+        statusFilter.style.display = next === 'orders' ? 'inline-block' : 'none';
+        if (next === 'accounts') renderAccounts();
+        else renderAll();
+      }
+
+      vtabOrders.addEventListener('click', () => setAdminView('orders'));
+      vtabAccounts.addEventListener('click', () => setAdminView('accounts'));
+
       async function loadOrders(isPoll) {
         try {
           const res = await fetch('/api/plates/admin', { credentials: 'same-origin' });
@@ -856,12 +974,14 @@
           const data = await res.json();
           if (!res.ok || !data.ok) throw new Error(data.error || 'Failed to load orders');
           allOrders = Array.isArray(data.orders) ? data.orders : [];
+          allAccounts = Array.isArray(data.accounts) ? data.accounts : [];
           const s = data.stats || {};
           document.getElementById('st-orders').textContent = String(s.totalOrders || 0);
           document.getElementById('st-rev').textContent = formatUsd(s.totalRevenueCents || 0);
           document.getElementById('st-hold').textContent = String(s.onHold || 0);
           document.getElementById('st-prod').textContent = String(s.inProduction || 0);
           document.getElementById('st-ship').textContent = String(s.shipped || 0);
+          document.getElementById('st-accts').textContent = String(s.totalAccounts || 0);
 
           if (s.errors > 0) {
             errBanner.textContent = 'Alert: ' + s.errors + (s.errors === 1 ? ' order has' : ' orders have') + ' a Printify error. Filter "Errors Only" to review.';
@@ -872,15 +992,52 @@
 
           checkNewOrdersAndNotify(allOrders, isPoll);
           renderAll();
+          renderAccounts();
         } catch (err) {
           if (!isPoll) showMsg(err.message || 'Loading error', true);
         }
       }
 
+      function exportAccountsCsv() {
+        const q = searchInput.value.trim().toLowerCase();
+        const list = allAccounts.filter(a => {
+          if (!q) return true;
+          return [a.fullName, a.email, a.provider].join(' ').toLowerCase().includes(q);
+        });
+        const headers = ['Customer', 'Email', 'Sign-In Method', 'Joined (ISO)', 'Last Login (ISO)', 'Orders', 'Total Spent USD'];
+        const rows = [headers.map(safeCsvCell).join(',')];
+        list.forEach(a => {
+          rows.push([
+            a.fullName || '',
+            a.email || '',
+            a.provider || 'Email',
+            a.createdAt || '',
+            a.lastLoginAt || '',
+            String(a.ordersCount || 0),
+            (Number(a.totalSpentCents || 0) / 100).toFixed(2)
+          ].map(safeCsvCell).join(','));
+        });
+        const blob = new Blob([rows.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'vistore-accounts-' + new Date().toISOString().slice(0, 10) + '.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
       updateNotifUI();
-      searchInput.addEventListener('input', renderAll);
+      searchInput.addEventListener('input', () => {
+        if (activeView === 'accounts') renderAccounts();
+        else renderAll();
+      });
       statusFilter.addEventListener('change', renderAll);
-      csvBtn.addEventListener('click', () => exportCsv(getFiltered()));
+      csvBtn.addEventListener('click', () => {
+        if (activeView === 'accounts') exportAccountsCsv();
+        else exportCsv(getFiltered());
+      });
       refreshAllBtn.addEventListener('click', () => loadOrders(false));
       unlockBtn.addEventListener('click', () => runAction('unlock_publishing', '', unlockBtn));
 
