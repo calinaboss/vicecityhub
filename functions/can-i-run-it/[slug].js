@@ -95,12 +95,12 @@ export async function onRequest(context) {
     .slice(0, 6);
 
   const canonical = `https://vicecityhub.eu/can-i-run-it/${encodeURIComponent(gpu.id)}`;
-  const title = `Can ${gpu.name} Run GTA 6? FPS Benchmark & Settings (Dec 2026) | ViceCityHub.eu`;
-  const desc = `Estimated GTA 6 PC FPS for ${gpu.name} (${gpu.vram}GB VRAM): ~${est.fps1080Up} FPS at 1080p ${upscaler}, ~${est.fps1440Up} FPS at 1440p. Full VRAM analysis, 220-250 GB SSD requirement, and best settings.`;
-  const keywords = `can ${gpu.name.toLowerCase()} run gta 6, ${gpu.name.toLowerCase()} gta 6 fps, gta 6 ${gpu.name.toLowerCase()} benchmark, gta 6 ${gpu.vram}gb vram settings, gta 6 pc requirements 250gb, vicecityhub.eu`;
+  const title = `${gpu.name} GTA 6 FPS Test - Can It Run GTA 6? (Benchmark) | ViceCityHub.eu`;
+  const desc = `${gpu.name} (${gpu.vram}GB VRAM) GTA 6 FPS Test & PC benchmark: ~${est.fps1080Up} FPS at 1080p ${upscaler}, ~${est.fps1440Up} FPS at 1440p. Full VRAM analysis, 220-250 GB NVMe SSD requirement, and optimal settings.`;
+  const keywords = `${gpu.name.toLowerCase()} gta 6 fps test, gta 6 fps test, can ${gpu.name.toLowerCase()} run gta 6, ${gpu.name.toLowerCase()} gta 6 fps, gta 6 ${gpu.name.toLowerCase()} benchmark, gta 6 ${gpu.vram}gb vram settings, vicecityhub.eu`;
 
-  const faqQ1 = `Can ${gpu.name} run GTA 6 at 60 FPS?`;
-  const faqA1 = `${verdict.summary} Anchored to the live 212 GB PS5 and Xbox Series X RAGE 9 release, we project around ${est.fps1080} FPS native and ${est.fps1080Up} FPS with ${upscaler} Quality at 1080p.`;
+  const faqQ1 = `Can ${gpu.name} run GTA 6 at 60 FPS in our FPS Test?`;
+  const faqA1 = `${verdict.summary} Anchored to the live 212 GB PS5 and Xbox Series X RAGE 9 release, our GTA 6 FPS Test projects around ${est.fps1080} FPS native and ${est.fps1080Up} FPS with ${upscaler} Quality at 1080p.`;
   const faqQ2 = `Is ${gpu.vram}GB VRAM enough for GTA 6 on ${gpu.name}?`;
   const faqA2 = vramNote;
   const faqQ3 = 'How much NVMe SSD space does GTA 6 PC require?';
@@ -116,14 +116,14 @@ export async function onRequest(context) {
         name: title,
         description: desc,
         keywords,
-        dateModified: '2026-12-19',
+        dateModified: '2026-12-20',
         isPartOf: { '@id': 'https://vicecityhub.eu/#website' }
       },
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://vicecityhub.eu/' },
-          { '@type': 'ListItem', position: 2, name: 'Can My PC Run GTA 6?', item: 'https://vicecityhub.eu/can-i-run-it' },
+          { '@type': 'ListItem', position: 2, name: 'GTA 6 FPS Test', item: 'https://vicecityhub.eu/can-i-run-it' },
           { '@type': 'ListItem', position: 3, name: gpu.name, item: canonical }
         ]
       },
@@ -187,7 +187,7 @@ export async function onRequest(context) {
     </div>
 
     <h1 style="font-size:clamp(1.65rem,4vw,2.45rem);font-weight:900;line-height:1.18;margin:0 0 12px;color:#ffffff;">
-      Can ${esc(gpu.name)} Run GTA 6?
+      ${esc(gpu.name)} GTA 6 FPS Test: Can It Run GTA 6?
     </h1>
     <p style="font-size:1rem;color:#cbd5e1;line-height:1.65;margin:0 0 16px;">
       ${esc(verdict.summary)}
@@ -264,8 +264,8 @@ export async function onRequest(context) {
     <script>ezstandalone.cmd.push(function(){ezstandalone.showAds({location:"bottom_of_page"});});</script>
 
     <footer style="border-top:1px solid rgba(255,255,255,0.08);padding-top:18px;font-size:0.82rem;color:#94a3b8;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;">
-      <span>&copy; 2026 ViceCityHub.eu &bull; Unofficial GTA VI Hardware Hub</span>
-      <span><a href="/can-i-run-it" style="color:#ff5ca1;text-decoration:none;">Full FPS Calculator</a> &bull; <a href="/guesser" style="color:#4ade80;text-decoration:none;">GTA 6 Guesser</a></span>
+      <span>&copy; 2026 ViceCityHub.eu &bull; GTA VI Hardware Benchmark Hub</span>
+      <span><a href="/can-i-run-it" style="color:#ff5ca1;text-decoration:none;font-weight:700;">GTA 6 FPS Test &amp; PC Calculator</a> &bull; <a href="/pc-compare" style="color:#38bdf8;text-decoration:none;">PC vs PS5 Pro Compare</a> &bull; <a href="/guides/best-gta-6-pc-settings-8gb-vram" style="color:#cbd5e1;text-decoration:none;">8GB VRAM Settings Guide</a> &bull; <a href="/guesser" style="color:#4ade80;text-decoration:none;font-weight:700;">GTA 6 Guesser (GeoGuesser)</a></span>
     </footer>
   </main>
 </body>

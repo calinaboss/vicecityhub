@@ -266,7 +266,7 @@ export async function onRequest(context) {
         '@type': 'ListItem',
         position: 2,
         name: 'Discussions',
-        item: 'https://vicecityhub.eu/index.html'
+        item: 'https://vicecityhub.eu/'
       },
       {
         '@type': 'ListItem',
@@ -465,9 +465,20 @@ export async function onRequest(context) {
         <div>
           ${relatedHtml}
         </div>
-        <a href="/index.html" style="display:block;text-align:center;margin-top:10px;font-size:0.78rem;color:var(--accent-pink);text-decoration:none;">Explore all feed posts &rarr;</a>
+        <a href="/" style="display:block;text-align:center;margin-top:10px;font-size:0.78rem;color:var(--accent-pink);text-decoration:none;">Explore all feed posts &rarr;</a>
       </div>
 
+      <div style="background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;margin-bottom:20px;">
+        <h3 style="font-size:0.95rem;font-weight:800;color:var(--text-main);margin-bottom:10px;">GTA 6 Tools on ViceCityHub.eu</h3>
+        <div style="display:flex;flex-direction:column;gap:8px;font-size:0.84rem;">
+          <a href="/guesser" style="color:#4ade80;font-weight:700;text-decoration:none;">GTA 6 Guesser (360 GeoGuesser) &rarr;</a>
+          <a href="/can-i-run-it" style="color:#ff5ca1;font-weight:700;text-decoration:none;">GTA 6 FPS Test &amp; PC Calculator &rarr;</a>
+          <a href="/pc-compare" style="color:#38bdf8;font-weight:700;text-decoration:none;">GTA 6 PC vs PS5 Pro Compare &rarr;</a>
+          <a href="/vehicles" style="color:#e2e8f0;text-decoration:none;">620+ GTA 6 Vehicles Database &rarr;</a>
+          <a href="/cheats" style="color:#e2e8f0;text-decoration:none;">All 61 PS5 &amp; Xbox Cheat Codes &rarr;</a>
+          <a href="/guides" style="color:#e2e8f0;text-decoration:none;">16 GTA 6 Editorial Guides &rarr;</a>
+        </div>
+      </div>
 
     </aside>
 
@@ -477,12 +488,14 @@ export async function onRequest(context) {
     <div class="footer-bottom-bar" style="margin-top:0;border-top:none;flex-wrap:wrap;gap:12px;">
       <p class="footer-disclaimer-text">&copy; 2026 ViceCityHub.eu &bull; Unofficial GTA VI Community Portal.</p>
       <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;">
-        <a href="/about.html" style="color:var(--text-muted);font-size:0.8rem;">About &amp; Contact</a>
-        <a href="/privacy.html" style="color:var(--text-muted);font-size:0.8rem;">Privacy (GDPR/CCPA)</a>
-        <a href="/cookies.html" style="color:var(--text-muted);font-size:0.8rem;">Cookie Policy</a>
-        <a href="/terms.html" style="color:var(--text-muted);font-size:0.8rem;">Terms</a>
-        <a href="/dsa.html" style="color:var(--text-muted);font-size:0.8rem;">DSA</a>
-        <a href="/index.html" style="color:var(--accent-pink);font-size:0.82rem;font-weight:700;">Return to Homepage</a>
+        <a href="/guesser" style="color:#4ade80;font-size:0.8rem;font-weight:700;">GTA 6 Guesser</a>
+        <a href="/can-i-run-it" style="color:#38bdf8;font-size:0.8rem;font-weight:700;">GTA 6 FPS Test</a>
+        <a href="/about" style="color:var(--text-muted);font-size:0.8rem;">About &amp; Contact</a>
+        <a href="/privacy" style="color:var(--text-muted);font-size:0.8rem;">Privacy (GDPR/CCPA)</a>
+        <a href="/cookies" style="color:var(--text-muted);font-size:0.8rem;">Cookie Policy</a>
+        <a href="/terms" style="color:var(--text-muted);font-size:0.8rem;">Terms</a>
+        <a href="/dsa" style="color:var(--text-muted);font-size:0.8rem;">DSA</a>
+        <a href="/" style="color:var(--accent-pink);font-size:0.82rem;font-weight:700;">Return to Homepage</a>
       </div>
     </div>
   </footer>

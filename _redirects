@@ -5,6 +5,14 @@
 /tutorials.html /guides                 301
 /submit-tutorial /guides                301
 /submit-tutorial.html /guides           301
+/fps-test   /can-i-run-it               301
+/gta-6-fps-test /can-i-run-it           301
+/geoguesser /guesser                    301
+/gta-6-geoguesser /guesser              301
+/geoguessr  /guesser                    301
+/gta-6-geoguessr /guesser               301
+/guessr     /guesser                    301
+/gta-6-guessr /guesser                  301
 /vicecityhub.eu   /                     301
 /vicecityhub.eu/* /:splat               301
 /map        https://map.vicecityhub.eu  301

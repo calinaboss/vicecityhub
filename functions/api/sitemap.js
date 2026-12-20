@@ -45,7 +45,7 @@ export async function onRequest(context) {
     { loc: 'https://vicecityhub.eu/guides/leonida-map-regions-guide', lastmod: today, changefreq: 'weekly', priority: '0.92' },
     { loc: 'https://vicecityhub.eu/guides/gta-6-pc-release-date-specs', lastmod: today, changefreq: 'weekly', priority: '0.94' },
     { loc: 'https://vicecityhub.eu/guides/gta-6-steam-deck-remote-play', lastmod: today, changefreq: 'weekly', priority: '0.92' },
-    { loc: 'https://vicecityhub.eu/can-i-run-it', lastmod: today, changefreq: 'weekly', priority: '0.95' },
+    { loc: 'https://vicecityhub.eu/can-i-run-it', lastmod: today, changefreq: 'daily', priority: '0.98' },
     { loc: 'https://vicecityhub.eu/it/can-i-run-it', lastmod: today, changefreq: 'weekly', priority: '0.93' },
     { loc: 'https://vicecityhub.eu/it/guesser', lastmod: today, changefreq: 'weekly', priority: '0.93' },
     { loc: 'https://vicecityhub.eu/es/can-i-run-it', lastmod: today, changefreq: 'weekly', priority: '0.92' },
@@ -79,7 +79,7 @@ export async function onRequest(context) {
       const hwRes = await env.ASSETS.fetch(new Request(new URL('/assets/data/hardware.json', origin)));
       if (hwRes.ok) {
         const hw = await hwRes.json();
-        const gpus = Array.isArray(hw.gpus) ? hw.gpus.slice(0, 60) : [];
+        const gpus = Array.isArray(hw.gpus) ? hw.gpus : [];
         for (const g of gpus) {
           if (g && g.id) {
             urls.push({
