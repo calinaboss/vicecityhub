@@ -10,18 +10,21 @@ import {
 export async function onRequestGet(context) {
   const { request, env } = context;
   const cacheUrl = new URL(request.url);
-  cacheUrl.search = '?v=3';
+  const bypassCache = cacheUrl.searchParams.get('fresh') === '1';
+  cacheUrl.search = '?v=4';
   const cacheKey = new Request(cacheUrl.toString(), { method: 'GET' });
   const cache = caches.default;
 
-  const cached = await cache.match(cacheKey);
-  if (cached) {
-    return cached;
+  if (!bypassCache) {
+    const cached = await cache.match(cacheKey);
+    if (cached) {
+      return cached;
+    }
   }
 
   const headers = {
     'Content-Type': 'application/json; charset=utf-8',
-    'Cache-Control': 'public, max-age=30, s-maxage=300, stale-while-revalidate=300'
+    'Cache-Control': 'public, max-age=30, s-maxage=60, stale-while-revalidate=120'
   };
 
   try {
