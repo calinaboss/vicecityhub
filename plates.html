@@ -3458,10 +3458,12 @@
           if (img.complete) media.classList.add('loaded');
           media.appendChild(img);
 
-          if (p.badge || idx === 0) {
+          const tLow = String(p.title || '').toLowerCase();
+          const isPop = tLow.includes('goodtime') || tLow.includes('trust no one') || tLow.includes('wasted');
+          if (p.badge || isPop) {
             const tag = document.createElement('span');
             tag.className = 'vcp-card-tag';
-            tag.textContent = p.badge || 'Most Popular';
+            tag.textContent = p.badge || 'Popular';
             media.appendChild(tag);
           }
 
@@ -3564,6 +3566,17 @@
         });
       });
 
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy;
+      }
+
       async function loadProducts() {
         try {
           const res = await fetch('/api/plates/products?v=15');
@@ -3571,7 +3584,7 @@
           if (!res.ok || !data.ok) {
             throw new Error(data.error || 'Failed to load catalog');
           }
-          allProducts = Array.isArray(data.products) ? data.products : [];
+          allProducts = Array.isArray(data.products) ? shuffleArray(data.products) : [];
           renderGrid();
           const targetProductId = (params.get('product') || '').trim();
           if (targetProductId) {
