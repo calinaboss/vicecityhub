@@ -3,7 +3,8 @@ import {
   resolveShopId,
   normalizeProduct,
   PLATE_PRICE_CENTS,
-  PLATE_SHIPPING_CENTS,
+  FLAT_SHIPPING_CENTS,
+  FREE_SHIPPING_THRESHOLD_CENTS,
   PLATE_CURRENCY
 } from './_printify.js';
 
@@ -11,7 +12,7 @@ export async function onRequestGet(context) {
   const { request, env } = context;
   const cacheUrl = new URL(request.url);
   const bypassCache = cacheUrl.searchParams.get('fresh') === '1';
-  cacheUrl.search = '?v=8';
+  cacheUrl.search = '?v=9';
   const cacheKey = new Request(cacheUrl.toString(), { method: 'GET' });
   const cache = caches.default;
 
@@ -39,7 +40,8 @@ export async function onRequestGet(context) {
       ok: true,
       currency: PLATE_CURRENCY,
       priceCents: PLATE_PRICE_CENTS,
-      shippingCents: PLATE_SHIPPING_CENTS,
+      shippingCents: FLAT_SHIPPING_CENTS,
+      freeShippingThresholdCents: FREE_SHIPPING_THRESHOLD_CENTS,
       count: products.length,
       products
     }), { status: 200, headers });

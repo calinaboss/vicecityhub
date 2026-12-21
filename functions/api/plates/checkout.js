@@ -3,6 +3,8 @@ import {
   resolveShopId,
   normalizeProduct,
   PLATE_PRICE_CENTS,
+  FLAT_SHIPPING_CENTS,
+  FREE_SHIPPING_THRESHOLD_CENTS,
   PLATE_CURRENCY
 } from './_printify.js';
 import { getViStoreUser } from './_auth.js';
@@ -211,12 +213,15 @@ export async function onRequestPost(context) {
       }
     });
 
+    const subtotalCents = verifiedItems.reduce((sum, item) => sum + (item.priceCents * item.quantity), 0);
+    const shippingCents = subtotalCents >= FREE_SHIPPING_THRESHOLD_CENTS ? 0 : FLAT_SHIPPING_CENTS;
+
     params.set('shipping_options[0][shipping_rate_data][type]', 'fixed_amount');
-    params.set('shipping_options[0][shipping_rate_data][fixed_amount][amount]', '0');
+    params.set('shipping_options[0][shipping_rate_data][fixed_amount][amount]', String(shippingCents));
     params.set('shipping_options[0][shipping_rate_data][fixed_amount][currency]', PLATE_CURRENCY);
-    params.set('shipping_options[0][shipping_rate_data][display_name]', 'Free Tracked Shipping');
+    params.set('shipping_options[0][shipping_rate_data][display_name]', shippingCents === 0 ? 'Free Tracked Shipping' : 'Tracked Shipping');
     params.set('shipping_options[0][shipping_rate_data][delivery_estimate][minimum][unit]', 'business_day');
-    params.set('shipping_options[0][shipping_rate_data][delivery_estimate][minimum][value]', '7');
+    params.set('shipping_options[0][shipping_rate_data][delivery_estimate][minimum][value]', '5');
     params.set('shipping_options[0][shipping_rate_data][delivery_estimate][maximum][unit]', 'business_day');
     params.set('shipping_options[0][shipping_rate_data][delivery_estimate][maximum][value]', '15');
 

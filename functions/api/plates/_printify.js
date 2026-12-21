@@ -1,16 +1,18 @@
 export const PRINTIFY_BASE = 'https://api.printify.com/v1';
 export const PRINTIFY_USER_AGENT = 'ViceCityHub/1.0 (info@vicecityhub.eu)';
-export const PLATE_PRICE_CENTS = 2900;
-export const PLATE_SHIPPING_CENTS = 0;
+export const PLATE_PRICE_CENTS = 2299;
+export const FLAT_SHIPPING_CENTS = 599;
+export const FREE_SHIPPING_THRESHOLD_CENTS = 5500;
+export const PLATE_SHIPPING_CENTS = FLAT_SHIPPING_CENTS;
 export const PLATE_CURRENCY = 'usd';
 
-const TYPE_FALLBACK_PRICE_CENTS = {
-  plate: 2900,
-  tshirt: 3499,
-  hat: 3299,
-  case: 2499,
-  mug: 1999,
-  other: 2499
+const TYPE_STORE_PRICE_CENTS = {
+  plate: 2299,
+  tshirt: 2699,
+  hat: 2699,
+  case: 1699,
+  mug: 1499,
+  other: 1999
 };
 
 const SIZE_ORDER = ['XXS', 'XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL', 'ONE SIZE'];
@@ -339,12 +341,14 @@ function detectPlateSubcat(title) {
 }
 
 function computeVariantPriceCents(productType, rawPriceCents) {
-  if (productType === 'plate') return PLATE_PRICE_CENTS;
+  if (TYPE_STORE_PRICE_CENTS[productType]) {
+    return TYPE_STORE_PRICE_CENTS[productType];
+  }
   const n = Number(rawPriceCents);
   if (Number.isFinite(n) && n >= 999 && n <= 25000) {
     return Math.round(n);
   }
-  return TYPE_FALLBACK_PRICE_CENTS[productType] || 2499;
+  return TYPE_STORE_PRICE_CENTS.other;
 }
 
 function sortSizes(sizes) {
@@ -488,7 +492,7 @@ export function normalizeProduct(p) {
   const sizes = sortSizes(Array.from(sizeSet));
   const minPriceCents = normalizedVariants.length
     ? Math.min(...normalizedVariants.map(v => v.priceCents))
-    : (TYPE_FALLBACK_PRICE_CENTS[productType] || 2499);
+    : (TYPE_STORE_PRICE_CENTS[productType] || 1999);
 
   return {
     id: String(p.id),
