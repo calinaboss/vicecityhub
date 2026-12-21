@@ -10,7 +10,7 @@ import {
 export async function onRequestGet(context) {
   const { request, env } = context;
   const cacheUrl = new URL(request.url);
-  cacheUrl.search = '';
+  cacheUrl.search = '?v=2';
   const cacheKey = new Request(cacheUrl.toString(), { method: 'GET' });
   const cache = caches.default;
 

@@ -93,33 +93,36 @@ export async function onRequestPost(context) {
   if (Array.isArray(body?.items) && body.items.length > 0) {
     rawItems = body.items.slice(0, 20);
   } else if (body?.productId) {
-    rawItems = [{ productId: body.productId, quantity: body.quantity }];
+    rawItems = [{ productId: body.productId, variantId: body.variantId, quantity: body.quantity }];
   }
 
   const mergedMap = new Map();
   for (const item of rawItems) {
     const pid = String(item?.productId || '').trim();
+    const vid = item?.variantId ? parseInt(item.variantId, 10) : 0;
     const qty = parseInt(item?.quantity, 10);
-    if (!/^[a-zA-Z0-9_-]{6,64}$/.test(pid) || !Number.isFinite(qty) || qty < 1) {
+    if (!/^[a-zA-Z0-9_-]{6,64}$/.test(pid) || !Number.isFinite(qty) || qty < 1 || (vid && (!Number.isFinite(vid) || vid < 1))) {
       return new Response(JSON.stringify({ ok: false, error: 'Invalid cart items' }), {
         status: 400,
         headers: jsonHeaders
       });
     }
-    const prev = mergedMap.get(pid) || 0;
-    mergedMap.set(pid, Math.min(10, prev + Math.min(10, qty)));
+    const key = `${pid}::${vid || 0}`;
+    const prev = mergedMap.get(key) || { productId: pid, variantId: vid || 0, quantity: 0 };
+    prev.quantity = Math.min(10, prev.quantity + Math.min(10, qty));
+    mergedMap.set(key, prev);
   }
 
   if (mergedMap.size === 0 || mergedMap.size > 20) {
-    return new Response(JSON.stringify({ ok: false, error: 'Cart is empty or exceeds 20 distinct plates' }), {
+    return new Response(JSON.stringify({ ok: false, error: 'Cart is empty or exceeds 20 distinct items' }), {
       status: 400,
       headers: jsonHeaders
     });
   }
 
-  const totalQty = Array.from(mergedMap.values()).reduce((sum, q) => sum + q, 0);
+  const totalQty = Array.from(mergedMap.values()).reduce((sum, entry) => sum + entry.quantity, 0);
   if (totalQty < 1 || totalQty > 30) {
-    return new Response(JSON.stringify({ ok: false, error: 'Maximum 30 plates per order' }), {
+    return new Response(JSON.stringify({ ok: false, error: 'Maximum 30 items per order' }), {
       status: 400,
       headers: jsonHeaders
     });
@@ -139,7 +142,16 @@ export async function onRequestPost(context) {
     }
 
     const verifiedItems = [];
-    for (const [productId, quantity] of mergedMap.entries()) {
+    const TYPE_DESCRIPTIONS = {
+      plate: '11.8" x 6.1" Matte Aluminum Novelty Plate',
+      tshirt: 'Heavyweight 203g 100% Combed Ring-Spun Cotton T-Shirt',
+      hat: 'Otto Foam 5-Panel Trucker Hat (One Size Adjustable)',
+      case: 'Protective UV-Printed Phone Case',
+      mug: 'Glossy Ceramic Mug',
+      other: 'ViStore Collectible Item'
+    };
+    for (const entry of mergedMap.values()) {
+      const { productId, variantId: requestedVid, quantity } = entry;
       let product = catalogMap.get(productId);
       if (!product) {
         const rawSingle = await printifyFetch(env, `/shops/${encodeURIComponent(shopId)}/products/${encodeURIComponent(productId)}.json`);
@@ -151,11 +163,26 @@ export async function onRequestPost(context) {
           headers: jsonHeaders
         });
       }
+      const matchedVariant = requestedVid
+        ? (product.variants || []).find(v => v.id === requestedVid)
+        : (product.variants || [])[0];
+      if (!matchedVariant) {
+        return new Response(JSON.stringify({ ok: false, error: 'Selected product option is currently unavailable' }), {
+          status: 400,
+          headers: jsonHeaders
+        });
+      }
+      const displayTitle = matchedVariant.label
+        ? `${product.title} (${matchedVariant.label})`
+        : product.title;
+      const itemImg = matchedVariant.remoteImage || product.remoteImage || (matchedVariant.image && matchedVariant.image.startsWith('/') ? `https://vicecityhub.eu${matchedVariant.image}` : matchedVariant.image);
       verifiedItems.push({
         productId: product.id,
-        variantId: product.variantId,
-        title: product.title,
-        image: product.remoteImage || (product.image && product.image.startsWith('/') ? `https://vicecityhub.eu${product.image}` : product.image),
+        variantId: matchedVariant.id,
+        title: displayTitle,
+        description: TYPE_DESCRIPTIONS[product.productType] || TYPE_DESCRIPTIONS.other,
+        priceCents: matchedVariant.priceCents || product.priceCents || PLATE_PRICE_CENTS,
+        image: itemImg,
         quantity
       });
     }
@@ -176,9 +203,9 @@ export async function onRequestPost(context) {
     verifiedItems.forEach((item, idx) => {
       params.set(`line_items[${idx}][quantity]`, String(item.quantity));
       params.set(`line_items[${idx}][price_data][currency]`, PLATE_CURRENCY);
-      params.set(`line_items[${idx}][price_data][unit_amount]`, String(PLATE_PRICE_CENTS));
+      params.set(`line_items[${idx}][price_data][unit_amount]`, String(item.priceCents));
       params.set(`line_items[${idx}][price_data][product_data][name]`, item.title);
-      params.set(`line_items[${idx}][price_data][product_data][description]`, '11.8" x 6.1" Matte Aluminum Novelty Plate');
+      params.set(`line_items[${idx}][price_data][product_data][description]`, item.description);
       if (item.image && /^https:\/\//i.test(item.image)) {
         params.set(`line_items[${idx}][price_data][product_data][images][0]`, item.image);
       }

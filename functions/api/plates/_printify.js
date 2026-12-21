@@ -4,6 +4,17 @@ export const PLATE_PRICE_CENTS = 2900;
 export const PLATE_SHIPPING_CENTS = 0;
 export const PLATE_CURRENCY = 'usd';
 
+const TYPE_FALLBACK_PRICE_CENTS = {
+  plate: 2900,
+  tshirt: 3499,
+  hat: 3299,
+  case: 2499,
+  mug: 1999,
+  other: 2499
+};
+
+const SIZE_ORDER = ['XXS', 'XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL', 'ONE SIZE'];
+
 export async function printifyFetch(env, path, options = {}) {
   const token = (env.PRINTIFY_API_TOKEN || '').trim();
   if (!token) {
@@ -47,7 +58,7 @@ export async function resolveShopId(env) {
   return String((apiShop || shops[0]).id);
 }
 
-const LOCAL_WEBP_MATCHERS = [
+const LOCAL_PLATE_MATCHERS = [
   { test: t => t.includes('oranges') || (t.includes('goodtime') && !t.includes('1969') && !t.includes('1968')), path: '/assets/images/plates/shop/leonida-goodtime-state.webp' },
   { test: t => t.includes('1969') || t.includes('1968') || t.includes('gloriana'), path: '/assets/images/plates/shop/leonida-1969-vintage.webp' },
   { test: t => t.includes('flamingo'), path: '/assets/images/plates/shop/vice-city-flamingos.webp' },
@@ -57,38 +68,285 @@ const LOCAL_WEBP_MATCHERS = [
   { test: t => t.includes('poach') || t.includes('endangered'), path: '/assets/images/plates/shop/poach-endangered.webp' },
   { test: t => t.includes('state college'), path: '/assets/images/plates/shop/leonida-state-college.webp' },
   { test: t => t.includes('university'), path: '/assets/images/plates/shop/university-of-vice-city.webp' },
-  { test: t => t.includes('diving') || t.includes('dive'), path: '/assets/images/plates/shop/diving-institute.webp' }
+  { test: t => t.includes('diving') || t.includes('dive'), path: '/assets/images/plates/shop/diving-institute.webp' },
+  { test: t => t.includes('jackal') || t.includes('capri'), path: '/assets/images/plates/shop/capri-city-jackals.webp' }
 ];
 
-function matchLocalWebp(title) {
+function matchLocalPlateWebp(title) {
   const lower = String(title || '').toLowerCase();
-  for (const m of LOCAL_WEBP_MATCHERS) {
+  for (const m of LOCAL_PLATE_MATCHERS) {
     if (m.test(lower)) return m.path;
   }
   return '';
 }
 
+function matchLocalVariantAssets(productType, title, colorTitle) {
+  const t = String(title || '').toLowerCase();
+  const c = String(colorTitle || '').toLowerCase();
+  if (productType === 'tshirt' && t.includes('wasted')) {
+    if (c.includes('white')) {
+      return { image: '/assets/images/plates/shop/tee-wasted-white.webp', gallery: ['/assets/images/plates/shop/tee-wasted-white.webp'] };
+    }
+    if (c.includes('black')) {
+      return { image: '/assets/images/plates/shop/tee-wasted-black.webp', gallery: ['/assets/images/plates/shop/tee-wasted-black.webp'] };
+    }
+  }
+  if (productType === 'hat') {
+    if (c.includes('pink') || c.includes('rose') || c.includes('magenta') || c.includes('neon')) {
+      return {
+        image: '/assets/images/plates/shop/hat-pink-front.webp',
+        gallery: [
+          '/assets/images/plates/shop/hat-pink-front.webp',
+          '/assets/images/plates/shop/hat-pink-side.webp',
+          '/assets/images/plates/shop/hat-pink-back.webp'
+        ]
+      };
+    }
+    if (c.includes('black')) {
+      return {
+        image: '/assets/images/plates/shop/hat-black-front.webp',
+        gallery: [
+          '/assets/images/plates/shop/hat-black-front.webp',
+          '/assets/images/plates/shop/hat-black-side.webp',
+          '/assets/images/plates/shop/hat-black-back.webp'
+        ]
+      };
+    }
+  }
+  return null;
+}
+
+function detectProductType(p, sizeTitles) {
+  const hay = [
+    p.title || '',
+    p.description || '',
+    ...(Array.isArray(p.tags) ? p.tags : [])
+  ].join(' ').toLowerCase();
+  const sizesStr = (sizeTitles || []).join(' ').toLowerCase();
+
+  if (
+    hay.includes('phone case') ||
+    hay.includes('iphone') ||
+    hay.includes('samsung galaxy') ||
+    sizesStr.includes('iphone') ||
+    sizesStr.includes('galaxy') ||
+    hay.includes('tough case') ||
+    hay.includes('snap case')
+  ) {
+    return 'case';
+  }
+  if (
+    hay.includes('trucker hat') ||
+    hay.includes('foam hat') ||
+    hay.includes('otto') ||
+    hay.includes('snapback') ||
+    hay.includes('dad hat') ||
+    hay.includes('beanie') ||
+    /\b(hat|cap)\b/.test(hay)
+  ) {
+    return 'hat';
+  }
+  if (
+    hay.includes('t-shirt') ||
+    hay.includes('tshirt') ||
+    hay.includes('tee') ||
+    hay.includes('shirt') ||
+    hay.includes('hoodie') ||
+    hay.includes('sweatshirt') ||
+    hay.includes('gildan') ||
+    hay.includes('cotton') ||
+    /\b(s|m|l|xl|2xl)\b/.test(sizesStr)
+  ) {
+    return 'tshirt';
+  }
+  if (
+    hay.includes('plate') ||
+    hay.includes('vanity') ||
+    matchLocalPlateWebp(p.title)
+  ) {
+    return 'plate';
+  }
+  if (hay.includes('mug') || hay.includes('11oz') || hay.includes('15oz') || hay.includes('tumbler')) {
+    return 'mug';
+  }
+  return 'other';
+}
+
+function detectPlateSubcat(title) {
+  const t = String(title || '').toLowerCase();
+  if (t.includes('university') || t.includes('college') || t.includes('diving')) return 'school';
+  if (t.includes('gator') || t.includes('flamingo') || t.includes('endangered') || t.includes('snake') || t.includes('copperhead')) return 'wildlife';
+  if (t.includes('basketball') || t.includes('narco') || t.includes('sport') || t.includes('jackal') || t.includes('capri')) return 'sport';
+  return 'standard';
+}
+
+function computeVariantPriceCents(productType, rawPriceCents) {
+  if (productType === 'plate') return PLATE_PRICE_CENTS;
+  const n = Number(rawPriceCents);
+  if (Number.isFinite(n) && n >= 999 && n <= 25000) {
+    return Math.round(n);
+  }
+  return TYPE_FALLBACK_PRICE_CENTS[productType] || 2499;
+}
+
+function sortSizes(sizes) {
+  return [...sizes].sort((a, b) => {
+    const ia = SIZE_ORDER.indexOf(String(a).toUpperCase());
+    const ib = SIZE_ORDER.indexOf(String(b).toUpperCase());
+    if (ia !== -1 && ib !== -1) return ia - ib;
+    if (ia !== -1) return -1;
+    if (ib !== -1) return 1;
+    return String(a).localeCompare(String(b));
+  });
+}
+
+function guessHexFromColorName(name) {
+  const n = String(name || '').toLowerCase();
+  if (n.includes('transparent') || n.includes('clear')) return 'transparent';
+  if (n.includes('pink') || n.includes('rose') || n.includes('magenta')) return '#ec4899';
+  if (n.includes('black')) return '#18181b';
+  if (n.includes('white')) return '#ffffff';
+  if (n.includes('navy')) return '#1e3a8a';
+  if (n.includes('blue')) return '#2563eb';
+  if (n.includes('red')) return '#dc2626';
+  if (n.includes('green')) return '#16a34a';
+  if (n.includes('grey') || n.includes('gray')) return '#71717a';
+  return '#18181b';
+}
+
 export function normalizeProduct(p) {
-  const variants = Array.isArray(p.variants) ? p.variants : [];
-  const defaultVariant = variants.find(v => v.is_enabled && v.is_available !== false) || variants.find(v => v.is_enabled) || variants[0] || null;
+  const allVariants = Array.isArray(p.variants) ? p.variants : [];
+  const enabledVariants = allVariants.filter(v => v.is_enabled && v.is_available !== false);
+  const activeVariants = enabledVariants.length > 0
+    ? enabledVariants
+    : (allVariants.filter(v => v.is_enabled).length > 0 ? allVariants.filter(v => v.is_enabled) : allVariants);
+
+  const optionValMap = new Map();
+  const options = Array.isArray(p.options) ? p.options : [];
+  for (const opt of options) {
+    const optType = String(opt.type || '').toLowerCase();
+    const optName = String(opt.name || '').toLowerCase();
+    const isColor = optType === 'color' || optName.includes('color') || optName.includes('colour');
+    const isSize = optType === 'size' || optName.includes('size') || optName.includes('model');
+    const values = Array.isArray(opt.values) ? opt.values : [];
+    for (const val of values) {
+      optionValMap.set(Number(val.id), {
+        isColor,
+        isSize,
+        title: String(val.title || '').trim(),
+        hex: Array.isArray(val.colors) && val.colors[0] ? String(val.colors[0]) : ''
+      });
+    }
+  }
+
+  const rawSizeTitles = [];
+  for (const v of activeVariants) {
+    const vOpts = Array.isArray(v.options) ? v.options : [];
+    for (const oid of vOpts) {
+      const info = optionValMap.get(Number(oid));
+      if (info && info.isSize) rawSizeTitles.push(info.title);
+    }
+  }
+
+  const productType = detectProductType(p, rawSizeTitles);
+  const title = String(p.title || 'ViStore Collectible');
+  const localPlateWebp = productType === 'plate' ? matchLocalPlateWebp(title) : '';
   const images = Array.isArray(p.images) ? p.images : [];
-  const defaultImg = images.find(i => i.is_default) || images[0] || null;
-  const gallery = images.map(i => i.src).filter(Boolean);
-  const title = String(p.title || 'Leonida Aluminum Plate');
-  const remoteImage = defaultImg ? defaultImg.src : '';
-  const localWebp = matchLocalWebp(title);
+  const defaultImgObj = images.find(i => i.is_default) || images[0] || null;
+  const fallbackRemote = defaultImgObj ? defaultImgObj.src : '';
+
+  const colorMap = new Map();
+  const sizeSet = new Set();
+
+  const normalizedVariants = activeVariants.map(v => {
+    const vid = Number(v.id);
+    const vOpts = Array.isArray(v.options) ? v.options : [];
+    let color = '';
+    let colorHex = '';
+    let size = '';
+    for (const oid of vOpts) {
+      const info = optionValMap.get(Number(oid));
+      if (!info) continue;
+      if (info.isColor && !color) {
+        color = info.title;
+        colorHex = info.hex || guessHexFromColorName(info.title);
+      } else if (info.isSize && !size) {
+        size = info.title;
+      }
+    }
+
+    if (!color && !size && v.title && String(v.title).includes('/')) {
+      const parts = String(v.title).split('/').map(s => s.trim()).filter(Boolean);
+      if (parts.length >= 2) {
+        color = parts[0];
+        colorHex = guessHexFromColorName(color);
+        size = parts[1];
+      }
+    }
+
+    if (color && !colorMap.has(color)) {
+      colorMap.set(color, { title: color, hex: colorHex || guessHexFromColorName(color) });
+    }
+    if (size) {
+      sizeSet.add(size);
+    }
+
+    const matchingImgs = images.filter(img => Array.isArray(img.variant_ids) && img.variant_ids.includes(vid));
+    const frontImg = matchingImgs.find(img => img.position === 'front' || img.is_default) || matchingImgs[0] || defaultImgObj;
+    const remoteVariantImg = frontImg ? frontImg.src : fallbackRemote;
+    const remoteGallery = matchingImgs.map(i => i.src).filter(Boolean);
+
+    const localOverride = matchLocalVariantAssets(productType, title, color);
+    const finalImg = localPlateWebp || (localOverride ? localOverride.image : '') || remoteVariantImg;
+    const finalGallery = localPlateWebp
+      ? [localPlateWebp, '/assets/images/plates/shop/back.webp']
+      : (localOverride ? localOverride.gallery : (remoteGallery.length ? Array.from(new Set(remoteGallery)).slice(0, 4) : (finalImg ? [finalImg] : [])));
+
+    const labelParts = [];
+    if (productType !== 'plate') {
+      if (color) labelParts.push(color);
+      if (size && size.toLowerCase() !== 'one size') labelParts.push(size);
+      else if (size && !color) labelParts.push(size);
+    }
+
+    return {
+      id: vid,
+      title: String(v.title || ''),
+      label: labelParts.join(' / '),
+      color,
+      colorHex: colorHex || (color ? guessHexFromColorName(color) : ''),
+      size,
+      priceCents: computeVariantPriceCents(productType, v.price),
+      image: finalImg,
+      remoteImage: remoteVariantImg,
+      gallery: finalGallery
+    };
+  });
+
+  const defaultVariant = normalizedVariants.find(v => v.color.toLowerCase().includes('black')) || normalizedVariants[0] || null;
+  const colors = Array.from(colorMap.values());
+  const sizes = sortSizes(Array.from(sizeSet));
+  const minPriceCents = normalizedVariants.length
+    ? Math.min(...normalizedVariants.map(v => v.priceCents))
+    : (TYPE_FALLBACK_PRICE_CENTS[productType] || 2499);
+
   return {
     id: String(p.id),
     title,
+    productType,
+    plateSubcat: productType === 'plate' ? detectPlateSubcat(title) : '',
     description: String(p.description || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim(),
-    image: localWebp || remoteImage,
-    remoteImage,
-    images: gallery,
-    variantId: defaultVariant ? Number(defaultVariant.id) : null,
-    priceCents: PLATE_PRICE_CENTS,
+    image: (defaultVariant && defaultVariant.image) || localPlateWebp || fallbackRemote,
+    remoteImage: (defaultVariant && defaultVariant.remoteImage) || fallbackRemote,
+    images: (defaultVariant && defaultVariant.gallery) || (fallbackRemote ? [fallbackRemote] : []),
+    variantId: defaultVariant ? defaultVariant.id : null,
+    variants: normalizedVariants,
+    colors,
+    sizes,
+    hasOptions: productType !== 'plate' && (colors.length > 1 || sizes.length > 1),
+    priceCents: minPriceCents,
     shippingCents: PLATE_SHIPPING_CENTS,
     currency: PLATE_CURRENCY,
     visible: p.visible !== false
   };
 }
-
