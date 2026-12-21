@@ -21,7 +21,7 @@ export async function onRequestGet(context) {
 
   const headers = {
     'Content-Type': 'application/json; charset=utf-8',
-    'Cache-Control': 'public, max-age=300, s-maxage=600, stale-while-revalidate=600'
+    'Cache-Control': 'public, max-age=30, s-maxage=300, stale-while-revalidate=300'
   };
 
   try {
