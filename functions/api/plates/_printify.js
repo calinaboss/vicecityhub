@@ -80,9 +80,111 @@ function matchLocalPlateWebp(title) {
   return '';
 }
 
+const CATALOG_COPY_OVERRIDES = [
+  {
+    test: (t, type) => type === 'plate' && (t.includes('oranges') || (t.includes('goodtime') && !t.includes('1969') && !t.includes('1968'))),
+    title: 'Leonida Goodtime State Plate',
+    description: 'Classic Leonida sunshine state aluminum vanity plate featuring iconic citrus artwork, crisp 300 DPI matte print, and 4 pre-drilled mounting holes.'
+  },
+  {
+    test: (t, type) => type === 'plate' && t.includes('1969'),
+    title: 'Leonida 1969 Vintage Plate',
+    description: 'Retro 1969 Goodtime State edition aluminum plate with weathered vintage lettering, matte finish, and 4 pre-drilled holes for wall or desk display.'
+  },
+  {
+    test: (t, type) => type === 'plate' && (t.includes('1968') || t.includes('gloriana')),
+    title: 'Gloriana 1968 Classic Plate',
+    description: 'Throwback 1968 Gloriana state plate printed on rigid 11.8" x 6.1" lightweight aluminum with vibrant 300 DPI matte finish.'
+  },
+  {
+    test: (t, type) => type === 'plate' && t.includes('flamingo'),
+    title: 'Vice City Flamingos Plate',
+    description: 'Neon-inspired Vice City Flamingos collector plate crafted from lightweight matte aluminum with sharp full-color detail.'
+  },
+  {
+    test: (t, type) => type === 'plate' && (t.includes('copperhead') || t.includes('snake')),
+    title: 'Ambrosia Copperheads Plate',
+    description: 'Ambrosia Copperheads emblem plate printed at 300 DPI on durable 11.8" x 6.1" matte aluminum with 4 mounting holes.'
+  },
+  {
+    test: (t, type) => type === 'plate' && (t.includes('narco') || t.includes('basketball')),
+    title: 'Vice City Basketball Plate',
+    description: 'Bold Vice City hoops graphic aluminum vanity plate with vibrant matte finish, built for gaming rooms, desks, and wall displays.'
+  },
+  {
+    test: (t, type) => type === 'plate' && (t.includes('gator') || t.includes('alligator')),
+    title: 'We Got Gators Leonida Plate',
+    description: 'Grassrivers wildlife edition aluminum plate featuring the classic Leonida alligator badge and crisp 300 DPI matte printing.'
+  },
+  {
+    test: (t, type) => type === 'plate' && (t.includes('poach') || t.includes('endangered')),
+    title: 'Keeping It Endangered Plate',
+    description: 'Satirical Leonida wildlife parody plate printed on rigid matte aluminum with vivid eco-friendly inks and 4 pre-drilled holes.'
+  },
+  {
+    test: (t, type) => type === 'plate' && t.includes('state college'),
+    title: 'Leonida State College Plate',
+    description: 'Collegiate crest edition aluminum plate celebrating Leonida State College, finished in durable matte 300 DPI full-color print.'
+  },
+  {
+    test: (t, type) => type === 'plate' && t.includes('university'),
+    title: 'University of Vice City Plate',
+    description: 'University of Vice City crest plate on lightweight 11.8" x 6.1" matte aluminum with 4 pre-drilled holes for easy mounting.'
+  },
+  {
+    test: (t, type) => type === 'plate' && (t.includes('jackal') || t.includes('capri')),
+    title: 'Capri City Jackals Plate',
+    description: 'Capri City Jackals wolf mascot team plate printed on durable 11.8" x 6.1" matte aluminum with vibrant 300 DPI detail.'
+  },
+  {
+    test: (t, type) => type === 'plate' && (t.includes('diving') || t.includes('dive')),
+    title: 'Leonida Diving Institute Plate',
+    description: 'Coastal Leonida Diving Institute edition plate on rigid matte aluminum with crisp full-color artwork.'
+  },
+  {
+    test: (t, type) => type === 'tshirt' && t.includes('wasted'),
+    title: 'Wasted Classic Heavyweight Tee',
+    description: 'Iconic red WASTED chest print on a heavyweight 203 g/m2 (6.0 oz) 100% combed ring-spun cotton unisex t-shirt with a soft, durable DTG finish.'
+  },
+  {
+    test: (t, type) => type === 'tshirt' && t.includes('lucia'),
+    title: 'How Me & Lucia Be Moving Tee',
+    description: 'Vice City graphic print on a heavyweight 203 g/m2 (6.0 oz) 100% preshrunk combed ring-spun cotton tee with a modern-classic fit.'
+  },
+  {
+    test: (t, type) => type === 'hat',
+    title: 'Vice City Embroidered Trucker Hat',
+    description: 'Structured 5-panel Otto foam trucker hat with breathable mesh back, pre-curved visor, embroidered front graphic, and adjustable snapback fit.'
+  },
+  {
+    test: (t, type) => type === 'case',
+    title: 'Vice City Protective Phone Case',
+    description: 'Slim protective phone case with crisp 300 DPI UV-printed Vice City artwork and precision camera and port cutouts for iPhone 16 and Galaxy S25 models.'
+  }
+];
+
+function resolveStoreCopy(rawTitle, rawDesc, productType) {
+  const lower = String(rawTitle || '').toLowerCase();
+  for (const rule of CATALOG_COPY_OVERRIDES) {
+    if (rule.test(lower, productType)) {
+      return { title: rule.title, description: rule.description };
+    }
+  }
+  return {
+    title: String(rawTitle || 'ViStore Collectible').trim(),
+    description: cleanDescription(rawDesc)
+  };
+}
+
 function matchLocalVariantAssets(productType, title, colorTitle) {
   const t = String(title || '').toLowerCase();
   const c = String(colorTitle || '').toLowerCase();
+  if (productType === 'case') {
+    return {
+      image: '/assets/images/plates/shop/case-vicecity-black.webp',
+      gallery: ['/assets/images/plates/shop/case-vicecity-black.webp']
+    };
+  }
   if (productType === 'tshirt' && t.includes('wasted')) {
     if (c.includes('white')) {
       return {
@@ -292,8 +394,10 @@ export function normalizeProduct(p) {
   }
 
   const productType = detectProductType(p, rawSizeTitles);
-  const title = String(p.title || 'ViStore Collectible');
-  const localPlateWebp = productType === 'plate' ? matchLocalPlateWebp(title) : '';
+  const rawTitle = String(p.title || 'ViStore Collectible');
+  const copy = resolveStoreCopy(rawTitle, p.description, productType);
+  const title = copy.title;
+  const localPlateWebp = productType === 'plate' ? matchLocalPlateWebp(rawTitle) : '';
   const images = Array.isArray(p.images) ? p.images : [];
   const defaultImgObj = images.find(i => i.is_default) || images[0] || null;
   const fallbackRemote = defaultImgObj ? defaultImgObj.src : '';
@@ -339,7 +443,7 @@ export function normalizeProduct(p) {
     const remoteVariantImg = frontImg ? frontImg.src : fallbackRemote;
     const remoteGallery = matchingImgs.map(i => i.src).filter(Boolean);
 
-    const localOverride = matchLocalVariantAssets(productType, title, color);
+    const localOverride = matchLocalVariantAssets(productType, rawTitle, color);
     const finalImg = localPlateWebp || (localOverride ? localOverride.image : '') || remoteVariantImg;
     const finalGallery = localPlateWebp
       ? [localPlateWebp, '/assets/images/plates/shop/back.webp']
@@ -377,8 +481,8 @@ export function normalizeProduct(p) {
     id: String(p.id),
     title,
     productType,
-    plateSubcat: productType === 'plate' ? detectPlateSubcat(title) : '',
-    description: cleanDescription(p.description),
+    plateSubcat: productType === 'plate' ? detectPlateSubcat(rawTitle) : '',
+    description: copy.description,
     image: (defaultVariant && defaultVariant.image) || localPlateWebp || fallbackRemote,
     remoteImage: (defaultVariant && defaultVariant.remoteImage) || fallbackRemote,
     images: (defaultVariant && defaultVariant.gallery) || (fallbackRemote ? [fallbackRemote] : []),
