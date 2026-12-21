@@ -104,7 +104,7 @@ function isAdminUsernameTrap(val) {
   return ADMIN_TRAP_IDENTIFIERS.has(v);
 }
 
-function isSqliPayload(val) {
+function isSqliPayload(val, isPassword = false) {
   if (typeof val !== 'string' || val.length < 3) return false;
   const patterns = [
     /(['"`])\s*(or|and)\s+(['"`]?\w+['"`]?\s*=\s*['"`]?\w+['"`]?|true\b|1\b)/i,
@@ -113,9 +113,11 @@ function isSqliPayload(val) {
     /\b(sleep|benchmark|pg_sleep)\s*\(/i,
     /\bwaitfor\s+delay\b/i,
     /\/\*[\s\S]*\*\//,
-    /(--|#)\s*$/,
     /<\s*script\b/i
   ];
+  if (!isPassword) {
+    patterns.push(/(--|#)\s*$/);
+  }
   return patterns.some(re => re.test(val));
 }
 
@@ -197,7 +199,7 @@ export async function onRequest(context) {
         return jsonResponse({ error: turnstileCheck.error || 'Turnstile verification failed.' }, 403);
       }
 
-      if (isSqliPayload(rawEmail) || isSqliPayload(rawUsername) || isSqliPayload(password)) {
+      if (isSqliPayload(rawEmail) || isSqliPayload(rawUsername) || isSqliPayload(password, true)) {
         await checkRateLimit(env, `auth_hp_${ipHash}`, 3, 900000);
         await logHoneypotEvent(env, request, ipHash, 'HONEYPOT_SQLI_ATTEMPT', action, rawEmail || rawUsername || '[payload]');
         return jsonResponse({ honeypot: true, redirect: '/hp', error: 'Access denied.' }, 403);
