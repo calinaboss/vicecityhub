@@ -677,21 +677,34 @@
       });
 
       testNotifBtn.addEventListener('click', async () => {
-        if (!('Notification' in window)) return;
-        if (Notification.permission !== 'granted') {
-          const perm = await Notification.requestPermission();
-          updateNotifUI();
-          if (perm !== 'granted') {
-            showMsg('Enable notification permission first.', true);
-            return;
+        if ('Notification' in window) {
+          if (Notification.permission !== 'granted') {
+            await Notification.requestPermission().catch(() => {});
+            updateNotifUI();
+          }
+          if (Notification.permission === 'granted') {
+            await fireDeviceNotification(
+              '+$55.98',
+              '2x Plates, 1x T-Shirt - Jason Duval (US)',
+              'vistore-test-' + Date.now()
+            );
           }
         }
-        await fireDeviceNotification(
-          '+$55.98',
-          '2x Plates, 1x T-Shirt - Jason Duval (US)',
-          'vistore-test-' + Date.now()
-        );
-        showMsg('Test notification sent.', false);
+        try {
+          const res = await fetch('/api/plates/admin', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'ViStoreAdmin' },
+            body: JSON.stringify({ action: 'test_alert' })
+          });
+          const data = await res.json();
+          if (res.ok && data.ok && data.pushSent) {
+            showMsg('Test notification sent to browser and phone (ntfy).', false);
+          } else {
+            showMsg('Browser test sent (server push: ' + (data.message || 'not configured') + ').', true);
+          }
+        } catch (err) {
+          showMsg('Browser test sent, but server push failed.', true);
+        }
       });
 
       function showMsg(text, isErr) {

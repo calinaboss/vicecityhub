@@ -2,6 +2,7 @@ import { runTursoSql, getAuthenticatedUser } from '../_turso.js';
 import { printifyFetch, resolveShopId } from './_printify.js';
 import { ensurePlateOrdersTable } from './_orders-db.js';
 import { ensureViStoreAuthTables } from './_auth.js';
+import { sendAdminAlert } from './_notify.js';
 
 const NO_CACHE_HEADERS = {
   'Content-Type': 'application/json; charset=utf-8',
@@ -140,6 +141,19 @@ export async function onRequestPost(context) {
 
   try {
     await ensurePlateOrdersTable(env);
+
+    if (action === 'test_alert') {
+      const hasWebhook = Boolean((env?.ADMIN_ALERT_WEBHOOK_URL || '').trim());
+      if (!hasWebhook) {
+        return new Response(JSON.stringify({ ok: true, pushSent: false, message: 'ADMIN_ALERT_WEBHOOK_URL not found on server' }), { status: 200, headers: NO_CACHE_HEADERS });
+      }
+      await sendAdminAlert(env, {
+        title: '+$55.98',
+        body: '2x Plates, 1x T-Shirt - Test Order (US)',
+        priority: 'high'
+      });
+      return new Response(JSON.stringify({ ok: true, pushSent: true }), { status: 200, headers: NO_CACHE_HEADERS });
+    }
 
     if (action === 'unlock_publishing') {
       const shopId = await resolveShopId(env);
