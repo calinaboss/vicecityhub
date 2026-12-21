@@ -173,6 +173,7 @@ export async function onRequestPost(context) {
       plate: '11.8" x 6.1" Matte Aluminum Novelty Plate',
       tshirt: 'Heavyweight 203g 100% Combed Ring-Spun Cotton T-Shirt',
       hat: 'Otto Foam 5-Panel Trucker Hat (One Size Adjustable)',
+      beanie: 'OTTO 60% Cotton / 40% Acrylic Embroidered Knit Beanie (One Size)',
       case: 'Protective UV-Printed Phone Case',
       mug: 'Glossy Ceramic Mug',
       other: 'ViStore Collectible Item'

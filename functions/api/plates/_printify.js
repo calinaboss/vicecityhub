@@ -10,6 +10,7 @@ const TYPE_STORE_PRICE_CENTS = {
   plate: 2299,
   tshirt: 2699,
   hat: 2699,
+  beanie: 2699,
   case: 1699,
   mug: 1499,
   other: 1999
@@ -164,6 +165,11 @@ const CATALOG_COPY_OVERRIDES = [
     description: 'Streetwear Trust No One graphic print on a heavyweight 203 g/m2 (6.0 oz) 100% preshrunk combed ring-spun cotton unisex t-shirt with soft DTG finish.'
   },
   {
+    test: (t, type) => type === 'beanie',
+    title: 'Vice City Embroidered Knit Beanie',
+    description: 'Soft breathable 60% cotton / 40% acrylic cuffed knit beanie (OTTO 82-480) with crisp embroidered front emblem and comfortable one-size form-fitting shape.'
+  },
+  {
     test: (t, type) => type === 'hat',
     title: 'Vice City Embroidered Trucker Hat',
     description: 'Structured 5-panel Otto foam trucker hat with breathable mesh back, pre-curved visor, embroidered front graphic, and adjustable snapback fit.'
@@ -266,6 +272,24 @@ function matchLocalVariantAssets(productType, title, colorTitle, sizeTitle) {
       };
     }
   }
+  if (productType === 'beanie') {
+    if (c.includes('gray') || c.includes('grey')) {
+      return {
+        image: '/assets/images/plates/shop/beanie-gray-front.webp',
+        gallery: ['/assets/images/plates/shop/beanie-gray-front.webp', '/assets/images/plates/shop/beanie-gray-back.webp']
+      };
+    }
+    if (c.includes('white')) {
+      return {
+        image: '/assets/images/plates/shop/beanie-white-front.webp',
+        gallery: ['/assets/images/plates/shop/beanie-white-front.webp', '/assets/images/plates/shop/beanie-white-back.webp']
+      };
+    }
+    return {
+      image: '/assets/images/plates/shop/beanie-black-front.webp',
+      gallery: ['/assets/images/plates/shop/beanie-black-front.webp', '/assets/images/plates/shop/beanie-black-back.webp']
+    };
+  }
   if (productType === 'hat') {
     if (c.includes('pink') || c.includes('rose') || c.includes('magenta') || c.includes('neon')) {
       return {
@@ -331,10 +355,18 @@ function detectProductType(p, sizeTitles) {
     return 'tshirt';
   }
   if (
+    titleLower.includes('beanie') ||
+    titleLower.includes('knit') ||
+    hay.includes('knit beanie') ||
+    hay.includes('82-480') ||
+    String(p.id || '') === '6b29682cc883b81827098fa6'
+  ) {
+    return 'beanie';
+  }
+  if (
     titleLower.includes('hat') ||
     titleLower.includes('cap') ||
     titleLower.includes('trucker') ||
-    titleLower.includes('beanie') ||
     hay.includes('trucker hat') ||
     hay.includes('foam hat') ||
     hay.includes('otto')

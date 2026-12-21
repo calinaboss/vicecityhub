@@ -3119,6 +3119,13 @@
             '</tbody></table></details>' +
             '<details><summary>Material &amp; Care</summary><p>100% preshrunk combed ring-spun cotton, heavyweight 203 g/m2 (6.0 oz/yd2), modern-classic fit, durable DTG print (50+ washes). Machine wash cold, tumble dry low.</p></details>' +
             '<details><summary>Shipping &amp; Delivery</summary><p>Free tracked shipping worldwide. Printed on demand in 2 to 4 business days with tracked delivery.</p></details>';
+        } else if (type === 'beanie') {
+          accordionsWrap.innerHTML =
+            '<details open><summary>Size Guide</summary><table class="vcp-size-table"><thead><tr><th>Fit</th><th>Circumference</th><th>Height</th><th>Cuff</th></tr></thead><tbody>' +
+            '<tr><td>One Size</td><td>17.3" - 17.9"</td><td>8.1"</td><td>2.6"</td></tr>' +
+            '</tbody></table></details>' +
+            '<details><summary>Material &amp; Care</summary><p>60% cotton, 40% acrylic breathable knit blend (OTTO 82-480) with durable embroidered front emblem. Spot clean with warm water and mild soap.</p></details>' +
+            '<details><summary>Shipping &amp; Delivery</summary><p>Tracked shipping from US and EU fulfillment centers (2 to 5 business days US, 5 to 15 business days EU &amp; UK).</p></details>';
         } else if (type === 'hat') {
           accordionsWrap.innerHTML =
             '<details open><summary>Size Guide</summary><table class="vcp-size-table"><thead><tr><th>Fit</th><th>Circumference</th><th>Height</th><th>Width</th></tr></thead><tbody>' +
@@ -3396,6 +3403,7 @@
 
       function getMetaLabel(p) {
         if (p.productType === 'tshirt') return '203g Combed Cotton - ' + ((p.sizes && p.sizes.length) ? p.sizes.join(' / ') : 'S - XL');
+        if (p.productType === 'beanie') return '60% Cotton Knit Beanie - One Size';
         if (p.productType === 'hat') return 'Otto Foam Trucker Hat - One Size';
         if (p.productType === 'case') return 'Protective Phone Case - iPhone & Galaxy';
         return '11.8" x 6.1" Matte Aluminum';
@@ -3550,7 +3558,7 @@
 
       async function loadProducts() {
         try {
-          const res = await fetch('/api/plates/products?v=12');
+          const res = await fetch('/api/plates/products?v=13');
           const data = await res.json();
           if (!res.ok || !data.ok) {
             throw new Error(data.error || 'Failed to load catalog');

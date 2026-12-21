@@ -556,6 +556,7 @@
         if (t.includes('trust')) return t.includes('white') ? '/assets/images/plates/shop/tee-trust-white-front.webp' : '/assets/images/plates/shop/tee-trust-black-front.webp';
         if (t.includes('wasted')) return t.includes('white') ? '/assets/images/plates/shop/tee-wasted-white.webp' : '/assets/images/plates/shop/tee-wasted-black.webp';
         if (t.includes('lucia')) return t.includes('white') ? '/assets/images/plates/shop/tee-lucia-white.webp' : '/assets/images/plates/shop/tee-lucia-black.webp';
+        if (t.includes('beanie') || t.includes('knit')) return t.includes('white') ? '/assets/images/plates/shop/beanie-white-front.webp' : (t.includes('gray') || t.includes('grey') ? '/assets/images/plates/shop/beanie-gray-front.webp' : '/assets/images/plates/shop/beanie-black-front.webp');
         if (t.includes('hat') || t.includes('cap')) return t.includes('pink') ? '/assets/images/plates/shop/hat-pink-front.webp' : '/assets/images/plates/shop/hat-black-front.webp';
         if (t.includes('case')) return t.includes('transparent') ? '/assets/images/plates/shop/case-vicecity-transparent.webp' : (t.includes('samsung') || t.includes('galaxy') ? '/assets/images/plates/shop/case-s25-black.webp' : '/assets/images/plates/shop/case-vicecity-black.webp');
         if (t.includes('jackal') || t.includes('capri')) return '/assets/images/plates/shop/capri-city-jackals.webp';
@@ -603,7 +604,7 @@
           const qty = Math.max(1, Number(i.quantity || 1));
           const t = String(i.title || '').toLowerCase();
           if (t.includes('case') || t.includes('iphone') || t.includes('galaxy') || t.includes('samsung')) counts.phonecase += qty;
-          else if (t.includes('hat') || t.includes('cap') || t.includes('trucker')) counts.hat += qty;
+          else if (t.includes('hat') || t.includes('cap') || t.includes('trucker') || t.includes('beanie')) counts.hat += qty;
           else if (t.includes('tee') || t.includes('shirt') || t.includes('wasted') || t.includes('lucia') || t.includes('trust')) counts.tshirt += qty;
           else if (t.includes('mug')) counts.mug += qty;
           else if (t.includes('plate') || t.includes('leonida') || t.includes('vice') || t.includes('gator') || t.includes('flamingo') || t.includes('gloriana') || t.includes('jackal') || t.includes('copperhead')) counts.plate += qty;
@@ -619,7 +620,7 @@
         return parts.join(', ') || '1x Item';
       }
 
-      fetch('/api/plates/products?v=12')
+      fetch('/api/plates/products?v=13')
         .then(r => r.json())
         .then(d => {
           if (!d || !Array.isArray(d.products)) return;
