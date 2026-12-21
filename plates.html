@@ -2689,8 +2689,8 @@
           img.src = isSafeImgUrl(item.image) ? item.image : BACK_IMAGE;
           img.alt = item.title;
           img.style.objectFit = 'contain';
-          img.style.background = '#f7f7f9';
-          img.style.padding = '4px';
+          img.style.background = '#ffffff';
+          img.style.padding = '2px';
 
           const details = document.createElement('div');
           const title = document.createElement('div');
@@ -2789,11 +2789,19 @@
             const uBtn = document.createElement('button');
             uBtn.type = 'button';
             uBtn.className = 'vcp-upsell-add';
-            uBtn.textContent = '+ Add';
-            uBtn.addEventListener('click', () => {
-              addToCart(p, 1);
-              renderCart();
-            });
+            if (p.hasOptions) {
+              uBtn.textContent = 'Select';
+              uBtn.addEventListener('click', () => {
+                closeCart();
+                openModal(p);
+              });
+            } else {
+              uBtn.textContent = '+ Add';
+              uBtn.addEventListener('click', () => {
+                addToCart(p, 1);
+                renderCart();
+              });
+            }
 
             uRow.appendChild(uImg);
             uRow.appendChild(uInfo);
