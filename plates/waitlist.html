@@ -81,6 +81,13 @@
       display: flex;
       flex-direction: column;
     }
+    .wl-fold {
+      min-height: 100vh;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+    }
     .wl-top {
       width: 100%;
       padding: 26px 24px 10px;
@@ -101,14 +108,13 @@
       width: 100%;
       max-width: 1060px;
       margin: 0 auto;
-      padding: 72px 20px 88px;
+      padding: 24px 20px 64px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
       overflow: hidden;
-      min-height: 68vh;
     }
     .wl-bg-collage {
       position: absolute;
@@ -334,8 +340,7 @@
         height: 30px;
       }
       .wl-hero {
-        padding: 36px 20px 56px;
-        min-height: 68svh;
+        padding: 16px 20px 48px;
       }
       .wl-bg-collage {
         top: 42%;
@@ -392,14 +397,15 @@
   </style>
 </head>
 <body>
-  <header class="wl-top">
-    <a href="https://vicecityhub.eu/" class="wl-logo" aria-label="ViStore by ViceCityHub">
-      <img src="/assets/images/plates/shop/vistore-logo.webp" alt="ViStore" width="124" height="36" decoding="async">
-    </a>
-  </header>
+  <div class="wl-fold">
+    <header class="wl-top">
+      <a href="https://vicecityhub.eu/" class="wl-logo" aria-label="ViStore by ViceCityHub">
+        <img src="/assets/images/plates/shop/vistore-logo.webp" alt="ViStore" width="124" height="36" decoding="async">
+      </a>
+    </header>
 
-  <main>
-    <section class="wl-hero" aria-labelledby="wl-heading">
+    <main style="flex:1;display:flex;flex-direction:column;">
+      <section class="wl-hero" aria-labelledby="wl-heading">
       <div class="wl-bg-collage" aria-hidden="true">
         <div class="wl-bg-item">
           <img src="/assets/images/plates/shop/tee-wasted-black.webp" alt="" loading="eager" decoding="async">
@@ -427,8 +433,9 @@
 
         <div id="wl-status" class="wl-status" role="status" aria-live="polite"></div>
       </div>
-    </section>
-  </main>
+      </section>
+    </main>
+  </div>
 
   <footer class="wl-footer">
     <div class="wl-footer-inner">
