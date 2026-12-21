@@ -85,18 +85,30 @@ function matchLocalVariantAssets(productType, title, colorTitle) {
   const c = String(colorTitle || '').toLowerCase();
   if (productType === 'tshirt' && t.includes('wasted')) {
     if (c.includes('white')) {
-      return { image: '/assets/images/plates/shop/tee-wasted-white.webp', gallery: ['/assets/images/plates/shop/tee-wasted-white.webp'] };
+      return {
+        image: '/assets/images/plates/shop/tee-wasted-white.webp',
+        gallery: ['/assets/images/plates/shop/tee-wasted-white.webp', '/assets/images/plates/shop/tee-white-back.webp']
+      };
     }
     if (c.includes('black')) {
-      return { image: '/assets/images/plates/shop/tee-wasted-black.webp', gallery: ['/assets/images/plates/shop/tee-wasted-black.webp'] };
+      return {
+        image: '/assets/images/plates/shop/tee-wasted-black.webp',
+        gallery: ['/assets/images/plates/shop/tee-wasted-black.webp', '/assets/images/plates/shop/tee-black-back.webp']
+      };
     }
   }
   if (productType === 'tshirt' && t.includes('lucia')) {
     if (c.includes('white')) {
-      return { image: '/assets/images/plates/shop/tee-lucia-white.webp', gallery: ['/assets/images/plates/shop/tee-lucia-white.webp'] };
+      return {
+        image: '/assets/images/plates/shop/tee-lucia-white.webp',
+        gallery: ['/assets/images/plates/shop/tee-lucia-white.webp', '/assets/images/plates/shop/tee-white-back.webp']
+      };
     }
     if (c.includes('black')) {
-      return { image: '/assets/images/plates/shop/tee-lucia-black.webp', gallery: ['/assets/images/plates/shop/tee-lucia-black.webp'] };
+      return {
+        image: '/assets/images/plates/shop/tee-lucia-black.webp',
+        gallery: ['/assets/images/plates/shop/tee-lucia-black.webp', '/assets/images/plates/shop/tee-black-back.webp']
+      };
     }
   }
   if (productType === 'hat') {
