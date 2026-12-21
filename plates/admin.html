@@ -552,6 +552,7 @@
         if (pid && vid && imgByVariant.has(pid + ':' + vid)) return imgByVariant.get(pid + ':' + vid);
         if (pid && imgByProduct.has(pid)) return imgByProduct.get(pid);
         const t = String(item?.title || '').toLowerCase();
+        if (t.includes('juicy') || t.includes("wasn't you") || t.includes('nate')) return t.includes('white') ? '/assets/images/plates/shop/tee-juicy-white-front.webp' : '/assets/images/plates/shop/tee-juicy-black-front.webp';
         if (t.includes('trust')) return t.includes('white') ? '/assets/images/plates/shop/tee-trust-white-front.webp' : '/assets/images/plates/shop/tee-trust-black-front.webp';
         if (t.includes('wasted')) return t.includes('white') ? '/assets/images/plates/shop/tee-wasted-white.webp' : '/assets/images/plates/shop/tee-wasted-black.webp';
         if (t.includes('lucia')) return t.includes('white') ? '/assets/images/plates/shop/tee-lucia-white.webp' : '/assets/images/plates/shop/tee-lucia-black.webp';
@@ -618,7 +619,7 @@
         return parts.join(', ') || '1x Item';
       }
 
-      fetch('/api/plates/products?v=11')
+      fetch('/api/plates/products?v=12')
         .then(r => r.json())
         .then(d => {
           if (!d || !Array.isArray(d.products)) return;

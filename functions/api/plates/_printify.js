@@ -154,6 +154,11 @@ const CATALOG_COPY_OVERRIDES = [
     description: 'Vice City graphic print on a heavyweight 203 g/m2 (6.0 oz) 100% preshrunk combed ring-spun cotton tee with a modern-classic fit.'
   },
   {
+    test: (t, type) => type === 'tshirt' && (t.includes('juicy') || t.includes("wasn't you") || t.includes('nate')),
+    title: "It Wasn't You, Juicy? Heavyweight Tee",
+    description: '"It wasn\'t you, Juicy, was it?" - Inspired by Nate\'s unforgettable final moment. Printed on a heavyweight 203 g/m2 (6.0 oz) 100% preshrunk combed ring-spun cotton unisex t-shirt with soft DTG finish.'
+  },
+  {
     test: (t, type) => type === 'tshirt' && t.includes('trust'),
     title: 'Trust No One Heavyweight Tee',
     description: 'Streetwear Trust No One graphic print on a heavyweight 203 g/m2 (6.0 oz) 100% preshrunk combed ring-spun cotton unisex t-shirt with soft DTG finish.'
@@ -230,6 +235,20 @@ function matchLocalVariantAssets(productType, title, colorTitle, sizeTitle) {
       return {
         image: '/assets/images/plates/shop/tee-lucia-black.webp',
         gallery: ['/assets/images/plates/shop/tee-lucia-black.webp', '/assets/images/plates/shop/tee-black-back.webp?v=2']
+      };
+    }
+  }
+  if (productType === 'tshirt' && (t.includes('juicy') || t.includes("wasn't you") || t.includes('nate'))) {
+    if (c.includes('white')) {
+      return {
+        image: '/assets/images/plates/shop/tee-juicy-white-front.webp',
+        gallery: ['/assets/images/plates/shop/tee-juicy-white-front.webp', '/assets/images/plates/shop/tee-juicy-white-back.webp']
+      };
+    }
+    if (c.includes('black')) {
+      return {
+        image: '/assets/images/plates/shop/tee-juicy-black-front.webp',
+        gallery: ['/assets/images/plates/shop/tee-juicy-black-front.webp', '/assets/images/plates/shop/tee-juicy-black-back.webp']
       };
     }
   }
@@ -506,11 +525,20 @@ export function normalizeProduct(p) {
     };
   });
 
-  const defaultVariant = normalizedVariants.find(v => v.color.toLowerCase().includes('black')) || normalizedVariants[0] || null;
+  const ALLOWED_TEE_SIZES = new Set(['S', 'M', 'L', 'XL']);
+  const filteredNormalizedVariants = productType === 'tshirt'
+    ? normalizedVariants.filter(v => !v.size || ALLOWED_TEE_SIZES.has(String(v.size).toUpperCase()))
+    : normalizedVariants;
+  const finalVariants = filteredNormalizedVariants.length ? filteredNormalizedVariants : normalizedVariants;
+  const finalSizes = productType === 'tshirt'
+    ? sortSizes(Array.from(sizeSet).filter(sz => ALLOWED_TEE_SIZES.has(String(sz).toUpperCase())))
+    : sortSizes(Array.from(sizeSet));
+
+  const defaultVariant = finalVariants.find(v => v.color.toLowerCase().includes('black')) || finalVariants[0] || null;
   const colors = Array.from(colorMap.values());
-  const sizes = sortSizes(Array.from(sizeSet));
-  const minPriceCents = normalizedVariants.length
-    ? Math.min(...normalizedVariants.map(v => v.priceCents))
+  const sizes = finalSizes;
+  const minPriceCents = finalVariants.length
+    ? Math.min(...finalVariants.map(v => v.priceCents))
     : (TYPE_STORE_PRICE_CENTS[productType] || 1999);
 
   return {
@@ -523,7 +551,7 @@ export function normalizeProduct(p) {
     remoteImage: (defaultVariant && defaultVariant.remoteImage) || fallbackRemote,
     images: (defaultVariant && defaultVariant.gallery) || (fallbackRemote ? [fallbackRemote] : []),
     variantId: defaultVariant ? defaultVariant.id : null,
-    variants: normalizedVariants,
+    variants: finalVariants,
     colors,
     sizes,
     hasOptions: productType !== 'plate' && (colors.length > 1 || sizes.length > 1),
