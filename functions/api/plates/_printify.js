@@ -155,9 +155,9 @@ const CATALOG_COPY_OVERRIDES = [
     description: 'Vice City graphic print on a heavyweight 203 g/m2 (6.0 oz) 100% preshrunk combed ring-spun cotton tee with a modern-classic fit.'
   },
   {
-    test: (t, type) => type === 'tshirt' && (t.includes('mamita') || t.includes('do it')),
-    title: "C'mon, Do It, Mamita Heavyweight Tee",
-    description: '"C\'mon, do it, mamita" - Bold blood-splatter graphic printed on a heavyweight 203 g/m2 (6.0 oz) 100% preshrunk combed ring-spun cotton unisex t-shirt with soft DTG finish.'
+    test: (t, type) => type === 'tshirt' && (t.includes('mamita') || t.includes('do it') || t.includes('raul')),
+    title: 'Raul Cutscene Phrase Tee',
+    description: '"C\'mon, do it, mamita" - Inspired by Raul\'s iconic final cutscene line. Bold blood-splatter graphic printed on a heavyweight 203 g/m2 (6.0 oz) 100% preshrunk combed ring-spun cotton unisex t-shirt with soft DTG finish.'
   },
   {
     test: (t, type) => type === 'tshirt' && (t.includes('juicy') || t.includes("wasn't you") || t.includes('nate')),
