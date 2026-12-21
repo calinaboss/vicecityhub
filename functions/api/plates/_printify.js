@@ -176,14 +176,21 @@ function resolveStoreCopy(rawTitle, rawDesc, productType) {
   };
 }
 
-function matchLocalVariantAssets(productType, title, colorTitle) {
+function matchLocalVariantAssets(productType, title, colorTitle, sizeTitle) {
   const t = String(title || '').toLowerCase();
   const c = String(colorTitle || '').toLowerCase();
+  const s = String(sizeTitle || '').toLowerCase();
   if (productType === 'case') {
     if (c.includes('transparent') || c.includes('clear')) {
       return {
         image: '/assets/images/plates/shop/case-vicecity-transparent.webp',
         gallery: ['/assets/images/plates/shop/case-vicecity-transparent.webp']
+      };
+    }
+    if (s.includes('samsung') || s.includes('galaxy') || s.includes('s25')) {
+      return {
+        image: '/assets/images/plates/shop/case-s25-black.webp',
+        gallery: ['/assets/images/plates/shop/case-s25-black.webp']
       };
     }
     return {
@@ -449,7 +456,7 @@ export function normalizeProduct(p) {
     const remoteVariantImg = frontImg ? frontImg.src : fallbackRemote;
     const remoteGallery = matchingImgs.map(i => i.src).filter(Boolean);
 
-    const localOverride = matchLocalVariantAssets(productType, rawTitle, color);
+    const localOverride = matchLocalVariantAssets(productType, rawTitle, color, size);
     const finalImg = localPlateWebp || (localOverride ? localOverride.image : '') || remoteVariantImg;
     const finalGallery = localPlateWebp
       ? [localPlateWebp, '/assets/images/plates/shop/back.webp']
