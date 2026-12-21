@@ -402,39 +402,36 @@
     }
     .vcp-card {
       background: #ffffff;
-      border: 0;
-      padding: 0;
+      border: 1px solid transparent;
+      border-radius: 16px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+    .vcp-card:hover {
+      background: #f4f4f6;
+      border-color: #ececef;
     }
     .vcp-card-media {
       width: 100%;
       aspect-ratio: 4 / 3;
-      background: #f7f7f9;
-      border-radius: 14px;
-      padding: 16px;
+      background: transparent;
+      border-radius: 12px;
+      padding: 10px;
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       position: relative;
-      cursor: pointer;
     }
     .vcp-card-media.loaded {
-      background: #f7f7f9;
+      background: transparent;
     }
     .vcp-card-media::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: rgba(0, 0, 0, 0);
-      border-radius: 14px;
-      pointer-events: none;
-      transition: background 0.2s ease;
-    }
-    .vcp-card-media:hover::after {
-      background: rgba(0, 0, 0, 0.05);
+      display: none;
     }
     .vcp-card-media img {
       width: 100%;
@@ -805,9 +802,9 @@
     .vcp-zoom-stage {
       width: 100%;
       aspect-ratio: 4 / 3;
-      background: #f7f7f9;
+      background: #ffffff;
       border-radius: 14px;
-      padding: 16px;
+      padding: 12px;
       overflow: hidden;
       position: relative;
       cursor: zoom-in;
@@ -867,8 +864,8 @@
       width: 100%;
       aspect-ratio: 4 / 3;
       object-fit: contain;
-      background: #f7f7f9;
-      padding: 3px;
+      background: #ffffff;
+      padding: 2px;
       border-radius: 6px;
       display: block;
     }
@@ -3018,25 +3015,33 @@
       function renderAccordionsForType(type) {
         if (type === 'tshirt') {
           accordionsWrap.innerHTML =
-            '<details open><summary>Material &amp; Fit</summary><p>100% preshrunk combed ring-spun cotton, heavyweight 6.0 oz/yd2 (203 g/m2) Gildan Hammer fit, seamless collar, tear-away label, durable DTG print (50+ washes). Machine wash cold, tumble dry low.</p></details>' +
-            '<details><summary>Size Guide (Inches)</summary><table class="vcp-size-table"><thead><tr><th>Size</th><th>Width</th><th>Length</th><th>Sleeve</th></tr></thead><tbody>' +
-            '<tr><td>S</td><td>18.0"</td><td>28.0"</td><td>15.6"</td></tr>' +
-            '<tr><td>M</td><td>20.0"</td><td>29.0"</td><td>17.0"</td></tr>' +
-            '<tr><td>L</td><td>22.0"</td><td>30.0"</td><td>18.5"</td></tr>' +
-            '<tr><td>XL</td><td>24.0"</td><td>31.0"</td><td>20.0"</td></tr>' +
+            '<details open><summary>Size Guide</summary><table class="vcp-size-table"><thead><tr><th>Size</th><th>Width</th><th>Length</th><th>Sleeve</th></tr></thead><tbody>' +
+            '<tr><td>S</td><td>18.0" (45.7 cm)</td><td>28.0" (71.1 cm)</td><td>15.6"</td></tr>' +
+            '<tr><td>M</td><td>20.0" (50.8 cm)</td><td>29.0" (73.7 cm)</td><td>17.0"</td></tr>' +
+            '<tr><td>L</td><td>22.0" (55.9 cm)</td><td>30.0" (76.2 cm)</td><td>18.5"</td></tr>' +
+            '<tr><td>XL</td><td>24.0" (61.0 cm)</td><td>31.0" (78.7 cm)</td><td>20.0"</td></tr>' +
+            '<tr><td>2XL</td><td>26.0" (66.0 cm)</td><td>32.0" (81.3 cm)</td><td>21.5"</td></tr>' +
             '</tbody></table></details>' +
+            '<details><summary>Material &amp; Care</summary><p>100% preshrunk combed ring-spun cotton, heavyweight 203 g/m2 (6.0 oz/yd2), modern-classic fit, durable DTG print (50+ washes). Machine wash cold, tumble dry low.</p></details>' +
             '<details><summary>Shipping &amp; Delivery</summary><p>Free tracked shipping worldwide. Printed on demand in 2 to 4 business days with tracked delivery.</p></details>';
         } else if (type === 'hat') {
           accordionsWrap.innerHTML =
-            '<details open><summary>Material &amp; Fit</summary><p>Otto 5-panel structured high-profile foam trucker hat, 100% polyester front with breathable mesh back, pre-curved visor with 8 rows of stitching, adjustable snap closure (One Size fits most: 24" to 26"). Spot clean with warm water and mild soap.</p></details>' +
+            '<details open><summary>Size Guide</summary><table class="vcp-size-table"><thead><tr><th>Fit</th><th>Circumference</th><th>Height</th><th>Width</th></tr></thead><tbody>' +
+            '<tr><td>One Size</td><td>24.0" - 26.0"</td><td>6.0"</td><td>8.6"</td></tr>' +
+            '</tbody></table></details>' +
+            '<details><summary>Material &amp; Care</summary><p>Otto 5-panel structured foam trucker hat, 100% polyester front with breathable mesh back, pre-curved visor, adjustable snap closure. Spot clean with warm water and mild soap.</p></details>' +
             '<details><summary>Shipping &amp; Delivery</summary><p>Free tracked shipping from US and EU fulfillment centers (2 to 5 business days US, 5 to 15 business days EU &amp; UK).</p></details>';
         } else if (type === 'case') {
           accordionsWrap.innerHTML =
-            '<details open><summary>Material &amp; Fit</summary><p>Slim protective phone case with crisp 300 DPI UV print, precision cutouts for camera and ports. Available for selected iPhone and Samsung Galaxy models.</p></details>' +
+            '<details open><summary>Material &amp; Fit</summary><p>Slim protective phone case with crisp 300 DPI UV print and precision cutouts for camera and ports. Available for selected iPhone and Samsung Galaxy models.</p></details>' +
             '<details><summary>Shipping &amp; Delivery</summary><p>Free tracked shipping in protective packaging. Typical delivery 7 to 15 business days (US, UK, EU, Canada, Australia).</p></details>';
         } else {
           accordionsWrap.innerHTML =
-            '<details open><summary>Material &amp; Size</summary><p>Lightweight durable aluminum, 11.8" x 6.1" (29.97 x 15.49 cm), full-color matte finish front print with eco-friendly inks, 4 pre-drilled holes, compatible with 12.2" x 6.3" plate covers. Wipe clean with warm water and mild soap.</p></details>' +
+            '<details open><summary>Size Guide</summary><table class="vcp-size-table"><thead><tr><th>Format</th><th>Width</th><th>Height</th><th>Mounting</th></tr></thead><tbody>' +
+            '<tr><td>Imperial</td><td>11.8"</td><td>6.1"</td><td>4 holes</td></tr>' +
+            '<tr><td>Metric</td><td>29.97 cm</td><td>15.49 cm</td><td>4 holes</td></tr>' +
+            '</tbody></table></details>' +
+            '<details><summary>Material &amp; Care</summary><p>Lightweight durable matte aluminum with vibrant 300 DPI eco-friendly print, compatible with 12.2" x 6.3" plate covers. Wipe clean with warm water and mild soap.</p></details>' +
             '<details><summary>Shipping &amp; Packaging</summary><p>Packed in protective water- and dust-resistant poly bags. Tracked delivery in 7 to 15 business days (US, UK, EU, Canada, Australia) or 10 to 30 business days worldwide.</p></details>';
         }
       }
@@ -3139,7 +3144,27 @@
         }
       }
 
+      const preloadedUrls = new Set();
+      function preloadProductImages(product) {
+        if (!product) return;
+        const urls = [];
+        if (product.image) urls.push(product.image);
+        (product.images || []).forEach(u => urls.push(u));
+        (product.variants || []).forEach(v => {
+          if (v.image) urls.push(v.image);
+          (v.gallery || []).forEach(u => urls.push(u));
+        });
+        urls.forEach(u => {
+          if (!isSafeImgUrl(u) || preloadedUrls.has(u)) return;
+          preloadedUrls.add(u);
+          const pre = new Image();
+          pre.decoding = 'async';
+          pre.src = u;
+        });
+      }
+
       function openModal(product) {
+        preloadProductImages(product);
         activeProduct = product;
         const variants = Array.isArray(product.variants) ? product.variants : [];
         activeVariant = variants.find(v => v.id === product.variantId) || variants[0] || null;
@@ -3301,10 +3326,12 @@
         list.forEach((p, idx) => {
           const card = document.createElement('article');
           card.className = 'vcp-card';
+          card.addEventListener('click', () => openModal(p));
+          card.addEventListener('mouseenter', () => preloadProductImages(p), { once: true });
+          card.addEventListener('touchstart', () => preloadProductImages(p), { once: true, passive: true });
 
           const media = document.createElement('div');
           media.className = 'vcp-card-media';
-          media.addEventListener('click', () => openModal(p));
 
           const img = document.createElement('img');
           img.src = isSafeImgUrl(p.image) ? p.image : BACK_IMAGE;
@@ -3343,7 +3370,6 @@
           const title = document.createElement('h2');
           title.className = 'vcp-card-title';
           title.textContent = p.title;
-          title.addEventListener('click', () => openModal(p));
 
           const meta = document.createElement('div');
           meta.className = 'vcp-card-meta';
@@ -3390,10 +3416,14 @@
           addBtn.className = 'vcp-card-add';
           if (p.hasOptions) {
             addBtn.innerHTML = '<span>Select Options</span>';
-            addBtn.addEventListener('click', () => openModal(p));
+            addBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              openModal(p);
+            });
           } else {
             addBtn.innerHTML = CART_SVG + '<span>Add to Cart</span>';
-            addBtn.addEventListener('click', () => {
+            addBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
               addToCart(p, 1);
               openCart();
             });

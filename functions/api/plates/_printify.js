@@ -91,6 +91,14 @@ function matchLocalVariantAssets(productType, title, colorTitle) {
       return { image: '/assets/images/plates/shop/tee-wasted-black.webp', gallery: ['/assets/images/plates/shop/tee-wasted-black.webp'] };
     }
   }
+  if (productType === 'tshirt' && t.includes('lucia')) {
+    if (c.includes('white')) {
+      return { image: '/assets/images/plates/shop/tee-lucia-white.webp', gallery: ['/assets/images/plates/shop/tee-lucia-white.webp'] };
+    }
+    if (c.includes('black')) {
+      return { image: '/assets/images/plates/shop/tee-lucia-black.webp', gallery: ['/assets/images/plates/shop/tee-lucia-black.webp'] };
+    }
+  }
   if (productType === 'hat') {
     if (c.includes('pink') || c.includes('rose') || c.includes('magenta') || c.includes('neon')) {
       return {
@@ -117,17 +125,18 @@ function matchLocalVariantAssets(productType, title, colorTitle) {
 }
 
 function detectProductType(p, sizeTitles) {
-  const hay = [
-    p.title || '',
-    p.description || '',
-    ...(Array.isArray(p.tags) ? p.tags : [])
-  ].join(' ').toLowerCase();
+  const titleLower = String(p.title || '').toLowerCase();
   const sizesStr = (sizeTitles || []).join(' ').toLowerCase();
+  const hay = [
+    titleLower,
+    String(p.description || '').toLowerCase(),
+    ...(Array.isArray(p.tags) ? p.tags.map(t => String(t).toLowerCase()) : [])
+  ].join(' ');
 
   if (
-    hay.includes('phone case') ||
-    hay.includes('iphone') ||
-    hay.includes('samsung galaxy') ||
+    titleLower.includes('phone case') ||
+    titleLower.includes('iphone') ||
+    titleLower.includes('galaxy') ||
     sizesStr.includes('iphone') ||
     sizesStr.includes('galaxy') ||
     hay.includes('tough case') ||
@@ -136,40 +145,62 @@ function detectProductType(p, sizeTitles) {
     return 'case';
   }
   if (
-    hay.includes('trucker hat') ||
-    hay.includes('foam hat') ||
-    hay.includes('otto') ||
-    hay.includes('snapback') ||
-    hay.includes('dad hat') ||
-    hay.includes('beanie') ||
-    /\b(hat|cap)\b/.test(hay)
+    titleLower.includes('license plate') ||
+    titleLower.includes('vanity plate') ||
+    titleLower.includes('plate') ||
+    matchLocalPlateWebp(p.title)
   ) {
-    return 'hat';
+    return 'plate';
   }
   if (
-    hay.includes('t-shirt') ||
-    hay.includes('tshirt') ||
-    hay.includes('tee') ||
-    hay.includes('shirt') ||
-    hay.includes('hoodie') ||
-    hay.includes('sweatshirt') ||
-    hay.includes('gildan') ||
-    hay.includes('cotton') ||
+    titleLower.includes('t-shirt') ||
+    titleLower.includes('tshirt') ||
+    titleLower.includes('tee') ||
+    titleLower.includes('shirt') ||
+    titleLower.includes('hoodie') ||
+    titleLower.includes('sweatshirt') ||
     /\b(s|m|l|xl|2xl)\b/.test(sizesStr)
   ) {
     return 'tshirt';
   }
   if (
-    hay.includes('plate') ||
-    hay.includes('vanity') ||
-    matchLocalPlateWebp(p.title)
+    titleLower.includes('hat') ||
+    titleLower.includes('cap') ||
+    titleLower.includes('trucker') ||
+    titleLower.includes('beanie') ||
+    hay.includes('trucker hat') ||
+    hay.includes('foam hat') ||
+    hay.includes('otto')
   ) {
-    return 'plate';
+    return 'hat';
+  }
+  if (hay.includes('gildan') || hay.includes('t-shirt')) {
+    return 'tshirt';
   }
   if (hay.includes('mug') || hay.includes('11oz') || hay.includes('15oz') || hay.includes('tumbler')) {
     return 'mug';
   }
   return 'other';
+}
+
+function cleanDescription(rawDesc) {
+  const plain = String(rawDesc || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!plain) return '';
+  if (/^(s\s+m\s+l\s+xl|size guide|width,\s*in|length,\s*in)/i.test(plain)) {
+    return '';
+  }
+  const cutIdx = plain.search(/\b(size guide|s\s+m\s+l\s+xl|width,\s*in|length,\s*in)\b/i);
+  if (cutIdx > 20) {
+    return plain.slice(0, cutIdx).trim();
+  }
+  return plain;
+}
+
+function cleanColorTitle(rawColor) {
+  const c = String(rawColor || '').trim();
+  if (!c) return '';
+  if (/hot pink\s*\/\s*white\s*\/\s*hot pink/i.test(c)) return 'Hot Pink / White';
+  return c.replace(/\s*\/\s*/g, ' / ');
 }
 
 function detectPlateSubcat(title) {
@@ -268,7 +299,7 @@ export function normalizeProduct(p) {
       const info = optionValMap.get(Number(oid));
       if (!info) continue;
       if (info.isColor && !color) {
-        color = info.title;
+        color = cleanColorTitle(info.title);
         colorHex = info.hex || guessHexFromColorName(info.title);
       } else if (info.isSize && !size) {
         size = info.title;
@@ -335,7 +366,7 @@ export function normalizeProduct(p) {
     title,
     productType,
     plateSubcat: productType === 'plate' ? detectPlateSubcat(title) : '',
-    description: String(p.description || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim(),
+    description: cleanDescription(p.description),
     image: (defaultVariant && defaultVariant.image) || localPlateWebp || fallbackRemote,
     remoteImage: (defaultVariant && defaultVariant.remoteImage) || fallbackRemote,
     images: (defaultVariant && defaultVariant.gallery) || (fallbackRemote ? [fallbackRemote] : []),
