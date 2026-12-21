@@ -1,7 +1,7 @@
 import { runTursoSql, getAuthenticatedUser } from '../_turso.js';
 import { printifyFetch } from './_printify.js';
 import { ensurePlateOrdersTable, buildOrderCode } from './_orders-db.js';
-import { getViStoreUser } from './_auth.js';
+import { getViStoreUser, checkAuthRateLimit } from './_auth.js';
 
 function maskEmail(email) {
   const s = String(email || '').trim();
@@ -129,7 +129,9 @@ export async function onRequestGet(context) {
       const { rows } = await runTursoSql(env, `SELECT * FROM plate_orders WHERE stripe_session_id = ? LIMIT 1`, [sessionId]);
       if (rows && rows.length > 0) {
         const fresh = await refreshPrintifyStatus(env, rows[0]);
-        return new Response(JSON.stringify({ ok: true, found: true, order: formatPublicOrder(fresh, true) }), { status: 200, headers: jsonHeaders });
+        const storeUser = await getViStoreUser(request, env);
+        const isOwner = Boolean(storeUser && fresh.customer_email && storeUser.email.toLowerCase() === fresh.customer_email.toLowerCase());
+        return new Response(JSON.stringify({ ok: true, found: true, order: formatPublicOrder(fresh, isOwner) }), { status: 200, headers: jsonHeaders });
       }
       return new Response(JSON.stringify({
         ok: true,
@@ -144,6 +146,10 @@ export async function onRequestGet(context) {
     }
 
     if (code && email) {
+      const allowed = await checkAuthRateLimit(request, env, 'order_lookup');
+      if (!allowed) {
+        return new Response(JSON.stringify({ ok: false, error: 'Too many lookup attempts. Please wait a few minutes.' }), { status: 429, headers: jsonHeaders });
+      }
       if (!/^VCH-[A-Z0-9]{6,12}$/.test(code) || !email.includes('@')) {
         return new Response(JSON.stringify({ ok: false, error: 'Invalid order code or email' }), { status: 400, headers: jsonHeaders });
       }

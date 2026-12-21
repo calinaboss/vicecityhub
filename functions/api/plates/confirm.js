@@ -2,6 +2,23 @@ import { runTursoSql } from '../_turso.js';
 import { printifyFetch } from './_printify.js';
 import { ensurePlateOrdersTable } from './_orders-db.js';
 import { sendAdminAlert } from './_notify.js';
+import { getViStoreUser, checkAuthRateLimit } from './_auth.js';
+
+const ALLOWED_COUNTRIES = new Set([
+  'US', 'CA', 'GB', 'IT', 'DE', 'FR', 'ES', 'NL', 'BE', 'AT',
+  'PT', 'IE', 'PL', 'SE', 'DK', 'FI', 'CH', 'NO', 'CZ', 'GR',
+  'RO', 'HU', 'AU', 'NZ'
+]);
+
+function isSameOrigin(request) {
+  const origin = (request.headers.get('Origin') || '').trim();
+  if (!origin) return true;
+  try {
+    return new URL(origin).origin === new URL(request.url).origin;
+  } catch (e) {
+    return false;
+  }
+}
 
 function cleanStr(val, maxLen = 120) {
   return String(val || '').trim().slice(0, maxLen);
@@ -13,6 +30,25 @@ export async function onRequestPost(context) {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store'
   };
+
+  if (!isSameOrigin(request)) {
+    return new Response(JSON.stringify({ ok: false, error: 'Forbidden origin' }), { status: 403, headers: jsonHeaders });
+  }
+
+  const contentType = (request.headers.get('Content-Type') || '').toLowerCase();
+  if (!contentType.includes('application/json')) {
+    return new Response(JSON.stringify({ ok: false, error: 'Unsupported content type' }), { status: 415, headers: jsonHeaders });
+  }
+
+  const storeUser = await getViStoreUser(request, env);
+  if (!storeUser || !storeUser.email) {
+    return new Response(JSON.stringify({ ok: false, error: 'Please sign in to confirm or edit your order' }), { status: 401, headers: jsonHeaders });
+  }
+
+  const allowed = await checkAuthRateLimit(request, env, 'confirm_order');
+  if (!allowed) {
+    return new Response(JSON.stringify({ ok: false, error: 'Too many requests. Please wait a few minutes.' }), { status: 429, headers: jsonHeaders });
+  }
 
   let body;
   try {
@@ -36,6 +72,9 @@ export async function onRequestPost(context) {
     }
 
     const row = rows[0];
+    if (row.customer_email && row.customer_email.toLowerCase() !== storeUser.email.toLowerCase()) {
+      return new Response(JSON.stringify({ ok: false, error: 'Forbidden' }), { status: 403, headers: jsonHeaders });
+    }
     const currentStatus = String(row.printify_status || '').toLowerCase();
     if (currentStatus !== 'on-hold' && currentStatus !== 'processing') {
       return new Response(JSON.stringify({ ok: true, status: currentStatus, alreadyConfirmed: true }), { status: 200, headers: jsonHeaders });
@@ -70,6 +109,9 @@ export async function onRequestPost(context) {
 
       if (!updatedAddr.first_name || !updatedAddr.address1 || !updatedAddr.city || !updatedAddr.country) {
         return new Response(JSON.stringify({ ok: false, error: 'Please complete all required shipping fields' }), { status: 400, headers: jsonHeaders });
+      }
+      if (!ALLOWED_COUNTRIES.has(updatedAddr.country)) {
+        return new Response(JSON.stringify({ ok: false, error: 'Selected shipping country is not supported' }), { status: 400, headers: jsonHeaders });
       }
 
       let storedItems = [];

@@ -7,7 +7,17 @@ import {
   FREE_SHIPPING_THRESHOLD_CENTS,
   PLATE_CURRENCY
 } from './_printify.js';
-import { getViStoreUser } from './_auth.js';
+import { getViStoreUser, checkAuthRateLimit } from './_auth.js';
+
+function isSameOrigin(request) {
+  const origin = (request.headers.get('Origin') || '').trim();
+  if (!origin) return true;
+  try {
+    return new URL(origin).origin === new URL(request.url).origin;
+  } catch (e) {
+    return false;
+  }
+}
 
 const ALLOWED_COUNTRIES = [
   'US', 'CA', 'GB', 'IT', 'DE', 'FR', 'ES', 'NL', 'BE', 'AT',
@@ -45,6 +55,13 @@ export async function onRequestPost(context) {
     'Cache-Control': 'no-store'
   };
 
+  if (!isSameOrigin(request)) {
+    return new Response(JSON.stringify({ ok: false, error: 'Forbidden origin' }), {
+      status: 403,
+      headers: jsonHeaders
+    });
+  }
+
   const storeUser = await getViStoreUser(request, env);
   if (!storeUser || !storeUser.email) {
     return new Response(JSON.stringify({
@@ -53,6 +70,14 @@ export async function onRequestPost(context) {
       error: 'Please create an account or sign in before checkout.'
     }), {
       status: 401,
+      headers: jsonHeaders
+    });
+  }
+
+  const allowed = await checkAuthRateLimit(request, env, 'checkout');
+  if (!allowed) {
+    return new Response(JSON.stringify({ ok: false, error: 'Too many checkout attempts. Please wait a few minutes.' }), {
+      status: 429,
       headers: jsonHeaders
     });
   }
