@@ -3577,6 +3577,29 @@
         return copy;
       }
 
+      function curateCatalogOrder(arr) {
+        const plates = shuffleArray(arr.filter(p => (p.productType || 'plate') === 'plate'));
+        const tees = shuffleArray(arr.filter(p => p.productType === 'tshirt'));
+        const accs = shuffleArray(arr.filter(p => p.productType && p.productType !== 'plate' && p.productType !== 'tshirt'));
+
+        const result = [];
+        const pick = (pool) => pool.length ? pool.shift() : null;
+
+        const topPattern = [tees, plates, accs, accs, tees, plates];
+        topPattern.forEach(pool => {
+          const item = pick(pool);
+          if (item) result.push(item);
+        });
+
+        const restNonPlates = shuffleArray([...tees, ...accs]);
+        while (plates.length || restNonPlates.length) {
+          if (restNonPlates.length) result.push(restNonPlates.shift());
+          if (plates.length) result.push(plates.shift());
+          if (plates.length && !restNonPlates.length) result.push(plates.shift());
+        }
+        return result;
+      }
+
       async function loadProducts() {
         try {
           const res = await fetch('/api/plates/products?v=15');
@@ -3584,7 +3607,7 @@
           if (!res.ok || !data.ok) {
             throw new Error(data.error || 'Failed to load catalog');
           }
-          allProducts = Array.isArray(data.products) ? shuffleArray(data.products) : [];
+          allProducts = Array.isArray(data.products) ? curateCatalogOrder(data.products) : [];
           renderGrid();
           const targetProductId = (params.get('product') || '').trim();
           if (targetProductId) {
