@@ -2860,6 +2860,17 @@
         btns.forEach((b, i) => b.classList.toggle('active', i === activeGalleryIdx));
       }
 
+      function inferViewLabel(src, idx, total) {
+        const s = String(src || '').toLowerCase();
+        if (s.includes('camera_label=back') || s.includes('-back.') || s.endsWith('/back.webp')) return 'Back';
+        if (s.includes('camera_label=side') || s.includes('camera_label=left') || s.includes('camera_label=right') || s.includes('-side.')) return 'Side';
+        if (s.includes('camera_label=front') || s.includes('-front.')) return 'Front';
+        if (s.includes('camera_label=context') || s.includes('context')) return 'Preview';
+        if (idx === 0) return 'Front';
+        if (idx === 1 && total === 2) return 'Back';
+        return 'View ' + (idx + 1);
+      }
+
       function renderModalGallery(galleryUrls, isPlate) {
         activeGallery = (galleryUrls || []).filter(isSafeImgUrl);
         if (!activeGallery.length) activeGallery = [BACK_IMAGE];
@@ -2868,16 +2879,16 @@
           thumbsWrap.style.display = 'none';
         } else {
           thumbsWrap.style.display = 'flex';
-          const labels = isPlate ? ['Front', 'Back'] : ['Front', 'Side', 'Back', 'Detail'];
           activeGallery.forEach((src, i) => {
+            const lbl = isPlate ? (i === 0 ? 'Front' : 'Back') : inferViewLabel(src, i, activeGallery.length);
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'vcp-thumb-btn' + (i === 0 ? ' active' : '');
             const im = document.createElement('img');
             im.src = src;
-            im.alt = labels[i] || ('View ' + (i + 1));
+            im.alt = lbl;
             const sp = document.createElement('span');
-            sp.textContent = labels[i] || ('View ' + (i + 1));
+            sp.textContent = lbl;
             btn.appendChild(im);
             btn.appendChild(sp);
             btn.addEventListener('click', () => setGalleryIndex(i));
