@@ -597,7 +597,7 @@
     .vcp-price-now {
       font-family: "Plus Jakarta Sans", sans-serif;
       color: #27272a;
-      font-size: 15px;
+      font-size: 17px;
       font-weight: 600;
       letter-spacing: -0.01em;
     }
@@ -1001,14 +1001,14 @@
       margin-bottom: 6px;
     }
     .vcp-modal-price-old {
-      font-size: 18px;
+      font-size: 17px;
       color: #a1a1aa;
       text-decoration: line-through;
       font-weight: 500;
     }
     .vcp-modal-price-now {
       font-family: "Plus Jakarta Sans", sans-serif;
-      font-size: 17px;
+      font-size: 19px;
       font-weight: 600;
       color: #27272a;
     }
@@ -3543,7 +3543,7 @@
 
       async function loadProducts() {
         try {
-          const res = await fetch('/api/plates/products?v=10');
+          const res = await fetch('/api/plates/products?v=11');
           const data = await res.json();
           if (!res.ok || !data.ok) {
             throw new Error(data.error || 'Failed to load catalog');

@@ -154,6 +154,11 @@ const CATALOG_COPY_OVERRIDES = [
     description: 'Vice City graphic print on a heavyweight 203 g/m2 (6.0 oz) 100% preshrunk combed ring-spun cotton tee with a modern-classic fit.'
   },
   {
+    test: (t, type) => type === 'tshirt' && t.includes('trust'),
+    title: 'Trust No One Heavyweight Tee',
+    description: 'Streetwear Trust No One graphic print on a heavyweight 203 g/m2 (6.0 oz) 100% preshrunk combed ring-spun cotton unisex t-shirt with soft DTG finish.'
+  },
+  {
     test: (t, type) => type === 'hat',
     title: 'Vice City Embroidered Trucker Hat',
     description: 'Structured 5-panel Otto foam trucker hat with breathable mesh back, pre-curved visor, embroidered front graphic, and adjustable snapback fit.'
@@ -225,6 +230,20 @@ function matchLocalVariantAssets(productType, title, colorTitle, sizeTitle) {
       return {
         image: '/assets/images/plates/shop/tee-lucia-black.webp',
         gallery: ['/assets/images/plates/shop/tee-lucia-black.webp', '/assets/images/plates/shop/tee-black-back.webp?v=2']
+      };
+    }
+  }
+  if (productType === 'tshirt' && t.includes('trust')) {
+    if (c.includes('white')) {
+      return {
+        image: '/assets/images/plates/shop/tee-trust-white-front.webp',
+        gallery: ['/assets/images/plates/shop/tee-trust-white-front.webp', '/assets/images/plates/shop/tee-trust-white-back.webp']
+      };
+    }
+    if (c.includes('black')) {
+      return {
+        image: '/assets/images/plates/shop/tee-trust-black-front.webp',
+        gallery: ['/assets/images/plates/shop/tee-trust-black-front.webp', '/assets/images/plates/shop/tee-trust-black-back.webp']
       };
     }
   }
