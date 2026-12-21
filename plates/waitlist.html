@@ -188,6 +188,7 @@
     .wl-input {
       flex: 1;
       min-width: 0;
+      width: 100%;
       height: 52px;
       padding: 0 16px;
       border: 1.5px solid #111111;
@@ -195,7 +196,9 @@
       background: rgba(255, 255, 255, 0.96);
       color: #111111;
       font-family: inherit;
-      font-size: 15px;
+      font-size: 16px;
+      -webkit-appearance: none;
+      appearance: none;
       outline: none;
       transition: box-shadow 0.15s ease;
     }
@@ -324,24 +327,59 @@
       color: #8e8e93;
     }
     @media (max-width: 760px) {
+      .wl-top {
+        padding: 20px 18px 6px;
+      }
+      .wl-logo img {
+        height: 30px;
+      }
       .wl-hero {
-        padding: 48px 18px 60px;
-        min-height: 60vh;
+        padding: 36px 20px 56px;
+        min-height: 68svh;
       }
       .wl-bg-collage {
+        top: 42%;
+        transform: translate(-50%, -50%);
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 12px;
-        padding: 12px;
+        max-width: 340px;
+        gap: 10px;
+        padding: 0 12px;
+      }
+      .wl-bg-item:nth-child(3),
+      .wl-bg-item:nth-child(4) {
+        display: none;
       }
       .wl-bg-item {
-        max-width: 170px;
-        opacity: 0.12;
+        max-width: 160px;
+        opacity: 0.14;
+      }
+      .wl-title {
+        font-size: 32px;
+        line-height: 1.08;
+        margin-bottom: 12px;
+      }
+      .wl-sub {
+        font-size: 14.5px;
+        line-height: 1.55;
+        margin-bottom: 24px;
+        max-width: 320px;
       }
       .wl-form {
         flex-direction: column;
+        gap: 10px;
+        max-width: 100%;
+      }
+      .wl-input {
+        flex: none;
+        width: 100%;
+        height: 52px;
+        font-size: 16px;
+        text-align: center;
       }
       .wl-btn {
         width: 100%;
+        height: 52px;
+        font-size: 13.5px;
       }
       .wl-footer-grid {
         grid-template-columns: 1fr 1fr;
