@@ -4,7 +4,8 @@ import { getAuthenticatedUser } from './api/_turso.js';
 const ALLOWED_ORIGINS = [
   'https://vicecityhub.eu',
   'https://www.vicecityhub.eu',
-  'https://map.vicecityhub.eu'
+  'https://map.vicecityhub.eu',
+  'https://shop.vicecityhub.eu'
 ];
 
 const STRICT_CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' https://cmp.gatekeeperconsent.com https://the.gatekeeperconsent.com https://*.gatekeeperconsent.com https://www.ezojs.com https://*.ezojs.com https://*.ezoic.net https://*.ezoic.com https://ezoicanalytics.com https://*.ezoicanalytics.com https://cdnjs.cloudflare.com https://*.googletagmanager.com https://challenges.cloudflare.com https://*.googlesyndication.com https://*.googletagservices.com https://*.doubleclick.net https://static.cloudflareinsights.com https://*.adtrafficquality.google https://*.google.com https://*.gstatic.com https://*.adnxs.com https://*.amazon-adsystem.com https://*.criteo.com https://*.criteo.net https://*.pubmatic.com https://*.rubiconproject.com https://*.openx.net https://*.casalemedia.com https://*.id5-sync.com https://*.indexww.com; style-src 'self' 'unsafe-inline' https://*.gatekeeperconsent.com https://*.ezojs.com https://*.ezoic.net https://cdnjs.cloudflare.com; font-src 'self' data: https://cdnjs.cloudflare.com https://*.gatekeeperconsent.com; img-src 'self' data: blob: https://*.gatekeeperconsent.com https://*.ezojs.com https://*.ezoic.net https://*.ezoic.com https://*.ezoicanalytics.com https://*.google-analytics.com https://*.googletagmanager.com https://*.googlesyndication.com https://*.googletagservices.com https://*.adtrafficquality.google https://*.doubleclick.net https://*.google.com https://*.google.it https://*.googleusercontent.com https://*.gstatic.com https://*.adnxs.com https://*.amazon-adsystem.com https://*.criteo.com https://*.criteo.net https://*.pubmatic.com https://*.rubiconproject.com https://*.openx.net https://*.casalemedia.com https://images-api.printify.com https://images.printify.com https://gta6.fbritoferreira.com https://fbritoferreira.github.io https://images.unsplash.com https://i.pravatar.cc https://ui-avatars.com https://*.githubusercontent.com https://*.tile.openstreetmap.org https://img.youtube.com https://*.ytimg.com https://*.tiktokcdn.com https://*.tiktokcdn-eu.com https://*.tiktok.com https://*.cdninstagram.com https://*.fbcdn.net https://*.instagram.com; media-src 'self' data: blob: https://*.tiktokcdn.com https://*.tiktokcdn-eu.com https://*.tiktok.com https://*.googlevideo.com; connect-src 'self' data: blob: https://*.gatekeeperconsent.com https://*.ezojs.com https://*.ezoic.net https://*.ezoic.com https://ezoicanalytics.com https://*.ezoicanalytics.com https://challenges.cloudflare.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.googlesyndication.com https://*.googletagservices.com https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google https://cloudflareinsights.com https://*.adnxs.com https://*.amazon-adsystem.com https://*.criteo.com https://*.criteo.net https://*.pubmatic.com https://*.rubiconproject.com https://*.openx.net https://*.casalemedia.com https://*.id5-sync.com https://*.indexww.com; worker-src 'self' blob:; frame-src 'self' https://*.gatekeeperconsent.com https://*.ezojs.com https://*.ezoic.net https://*.ezoic.com https://map.vicecityhub.eu https://challenges.cloudflare.com https://*.googletagmanager.com https://*.doubleclick.net https://*.googlesyndication.com https://*.googletagservices.com https://*.adtrafficquality.google https://*.google.com https://*.adnxs.com https://*.amazon-adsystem.com https://*.criteo.com https://*.criteo.net https://*.pubmatic.com https://*.rubiconproject.com https://*.openx.net https://*.casalemedia.com https://*.tiktok.com https://www.youtube.com https://www.youtube-nocookie.com https://*.instagram.com; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://accounts.google.com; upgrade-insecure-requests;";
@@ -101,11 +102,25 @@ export async function onRequest(context) {
     }
   }
 
-  const isDiscordActivityRoot = (reqUrl.pathname === '/' || reqUrl.pathname === '/index.html') && reqUrl.searchParams.has('frame_id');
+  const isShopSubdomain = reqUrl.hostname.toLowerCase() === 'shop.vicecityhub.eu';
+  const isShopAsset = reqUrl.pathname.startsWith('/api/') || reqUrl.pathname.startsWith('/assets/') || reqUrl.pathname.startsWith('/fonts/') || reqUrl.pathname === '/favicon.ico';
+  const isDiscordActivityRoot = !isShopSubdomain && (reqUrl.pathname === '/' || reqUrl.pathname === '/index.html') && reqUrl.searchParams.has('frame_id');
   const isDiscordActivity = isDiscordActivityRoot || normPath === '/discord-activity' || normPath === '/discord-activity.html';
 
   let response;
-  if (reqUrl.pathname === '/sitemap.xml') {
+  if (isShopSubdomain && reqUrl.pathname === '/robots.txt') {
+    response = new Response('User-agent: *\nAllow: /\nSitemap: https://shop.vicecityhub.eu/sitemap.xml\n', {
+      status: 200,
+      headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' }
+    });
+  } else if (isShopSubdomain && reqUrl.pathname === '/sitemap.xml') {
+    response = new Response(
+      '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://shop.vicecityhub.eu/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url></urlset>',
+      { status: 200, headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } }
+    );
+  } else if (isShopSubdomain && !isShopAsset && context.env && context.env.ASSETS) {
+    response = await context.env.ASSETS.fetch(new Request(new URL('/plates/waitlist.html', reqUrl.origin), request));
+  } else if (reqUrl.pathname === '/sitemap.xml') {
     response = await serveDynamicSitemap(context);
   } else if (isDiscordActivityRoot && context.env && context.env.ASSETS) {
     response = await context.env.ASSETS.fetch(new Request(new URL('/discord-activity.html', reqUrl.origin), request));
@@ -142,7 +157,7 @@ export async function onRequest(context) {
     newHeaders.set('Content-Security-Policy', cspValue);
   }
 
-  if (normPath === '/plates' || normPath === '/plates.html' || normPath.startsWith('/plates/')) {
+  if (!isShopSubdomain && (normPath === '/plates' || normPath === '/plates.html' || normPath.startsWith('/plates/'))) {
     newHeaders.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
   }
 
@@ -150,7 +165,7 @@ export async function onRequest(context) {
     if (origin && isAllowedOrigin) {
       newHeaders.set('Access-Control-Allow-Origin', origin);
       newHeaders.set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-      newHeaders.set('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-CSRF-Token');
+      newHeaders.set('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-CSRF-Token, X-Requested-With');
       newHeaders.set('Vary', 'Origin');
     } else if (!origin) {
       newHeaders.set('Access-Control-Allow-Origin', 'https://vicecityhub.eu');

@@ -13,7 +13,12 @@ document.addEventListener('DOMContentLoaded', () => {
       const contestFilterSelect = document.getElementById('admin-contest-filter');
       const btnExportContestCsv = document.getElementById('btn-export-contest-csv');
       const btnClearHoneypot = document.getElementById('btn-clear-honeypot-logs');
+      const waitlistList = document.getElementById('admin-waitlist-list');
+      const waitlistSearchInput = document.getElementById('admin-waitlist-search');
+      const btnCopyWaitlist = document.getElementById('btn-copy-waitlist-emails');
+      const btnExportWaitlistCsv = document.getElementById('btn-export-waitlist-csv');
       let cachedContestEntries = [];
+      let cachedWaitlistEntries = [];
       const userSearchInput = document.getElementById('admin-user-search');
 
       let cachedUsers = [];
@@ -852,7 +857,140 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       if (userSearchInput) userSearchInput.addEventListener('input', renderUsersList);
-      if (btnRefresh) btnRefresh.addEventListener('click', loadAdminData);
+      if (btnRefresh) btnRefresh.addEventListener('click', () => {
+        loadAdminData();
+        loadWaitlistEntries();
+      });
+
+      function safeCsvCell(v) {
+        let s = String(v === null || v === undefined ? '' : v).replace(/\r?\n/g, ' ').trim();
+        if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+        return '"' + s.replace(/"/g, '""') + '"';
+      }
+
+      function renderWaitlistEntries() {
+        const countEl = document.getElementById('count-waitlist-entries');
+        if (countEl) countEl.textContent = String(cachedWaitlistEntries.length);
+        if (!waitlistList) return;
+        const q = waitlistSearchInput ? waitlistSearchInput.value.trim().toLowerCase() : '';
+        const list = cachedWaitlistEntries.filter(item => !q || String(item.email || '').toLowerCase().includes(q));
+        if (list.length === 0) {
+          waitlistList.innerHTML = '<div class="empty-feed-state" style="padding: 24px 0;"><p style="color: var(--text-muted); font-size: 0.85rem;">No waitlist emails yet.</p></div>';
+          return;
+        }
+        waitlistList.innerHTML = '';
+        list.forEach(item => {
+          const row = document.createElement('div');
+          row.className = 'admin-row-item';
+
+          const info = document.createElement('div');
+          info.className = 'admin-row-info';
+          const top = document.createElement('div');
+          top.style.display = 'flex';
+          top.style.alignItems = 'center';
+          top.style.gap = '10px';
+          top.style.flexWrap = 'wrap';
+
+          const em = document.createElement('strong');
+          em.textContent = item.email || '';
+          const src = document.createElement('span');
+          src.className = 'badge-pill verified';
+          src.textContent = item.source || 'shop.vicecityhub.eu';
+          const dt = document.createElement('span');
+          dt.style.fontSize = '0.76rem';
+          dt.style.color = 'var(--text-dim)';
+          dt.textContent = (item.createdAt || '').replace('T', ' ').slice(0, 19);
+
+          top.appendChild(em);
+          top.appendChild(src);
+          top.appendChild(dt);
+          info.appendChild(top);
+
+          const actions = document.createElement('div');
+          actions.className = 'admin-row-actions';
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn-secondary';
+          delBtn.style.height = '34px';
+          delBtn.style.minHeight = '34px';
+          delBtn.style.padding = '0 10px';
+          delBtn.style.fontSize = '0.76rem';
+          delBtn.style.color = '#fca5a5';
+          delBtn.textContent = 'Delete';
+          delBtn.addEventListener('click', async () => {
+            if (!window.confirm('Remove ' + item.email + ' from waitlist?')) return;
+            try {
+              const res = await fetch('/api/plates/waitlist', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'ViStoreAdmin' },
+                body: JSON.stringify({ action: 'delete', id: item.id })
+              });
+              if (res.ok) {
+                showToast('Waitlist email removed');
+                await loadWaitlistEntries();
+              } else {
+                showToast('Failed to delete entry');
+              }
+            } catch (e) {
+              showToast('Network error');
+            }
+          });
+          actions.appendChild(delBtn);
+
+          row.appendChild(info);
+          row.appendChild(actions);
+          waitlistList.appendChild(row);
+        });
+      }
+
+      async function loadWaitlistEntries() {
+        try {
+          const res = await fetch('/api/plates/waitlist', { credentials: 'same-origin' });
+          if (!res.ok) return;
+          const data = await res.json();
+          if (data && data.ok && Array.isArray(data.entries)) {
+            cachedWaitlistEntries = data.entries;
+            renderWaitlistEntries();
+          }
+        } catch (e) {}
+      }
+
+      if (waitlistSearchInput) {
+        waitlistSearchInput.addEventListener('input', renderWaitlistEntries);
+      }
+
+      if (btnCopyWaitlist) {
+        btnCopyWaitlist.addEventListener('click', async () => {
+          const all = cachedWaitlistEntries.map(e => e.email).filter(Boolean).join(', ');
+          if (!all) { showToast('No emails to copy'); return; }
+          try {
+            await navigator.clipboard.writeText(all);
+            showToast('Copied ' + cachedWaitlistEntries.length + ' emails');
+          } catch (e) {
+            showToast('Copy failed');
+          }
+        });
+      }
+
+      if (btnExportWaitlistCsv) {
+        btnExportWaitlistCsv.addEventListener('click', () => {
+          const rows = [['Email', 'Source', 'Joined At (ISO)'].map(safeCsvCell).join(',')];
+          cachedWaitlistEntries.forEach(e => {
+            rows.push([e.email || '', e.source || '', e.createdAt || ''].map(safeCsvCell).join(','));
+          });
+          const blob = new Blob([rows.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'vistore-waitlist-' + new Date().toISOString().slice(0, 10) + '.csv';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+        });
+      }
 
       loadAdminData();
+      loadWaitlistEntries();
     });
