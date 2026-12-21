@@ -155,6 +155,11 @@ const CATALOG_COPY_OVERRIDES = [
     description: 'Vice City graphic print on a heavyweight 203 g/m2 (6.0 oz) 100% preshrunk combed ring-spun cotton tee with a modern-classic fit.'
   },
   {
+    test: (t, type) => type === 'tshirt' && (t.includes('mamita') || t.includes('do it')),
+    title: "C'mon, Do It, Mamita Heavyweight Tee",
+    description: '"C\'mon, do it, mamita" - Bold blood-splatter graphic printed on a heavyweight 203 g/m2 (6.0 oz) 100% preshrunk combed ring-spun cotton unisex t-shirt with soft DTG finish.'
+  },
+  {
     test: (t, type) => type === 'tshirt' && (t.includes('juicy') || t.includes("wasn't you") || t.includes('nate')),
     title: "It Wasn't You, Juicy? Heavyweight Tee",
     description: '"It wasn\'t you, Juicy, was it?" - Inspired by Nate\'s unforgettable final moment. Printed on a heavyweight 203 g/m2 (6.0 oz) 100% preshrunk combed ring-spun cotton unisex t-shirt with soft DTG finish.'
@@ -241,6 +246,20 @@ function matchLocalVariantAssets(productType, title, colorTitle, sizeTitle) {
       return {
         image: '/assets/images/plates/shop/tee-lucia-black.webp',
         gallery: ['/assets/images/plates/shop/tee-lucia-black.webp', '/assets/images/plates/shop/tee-black-back.webp?v=2']
+      };
+    }
+  }
+  if (productType === 'tshirt' && (t.includes('mamita') || t.includes('do it'))) {
+    if (c.includes('white')) {
+      return {
+        image: '/assets/images/plates/shop/tee-mamita-white-front.webp',
+        gallery: ['/assets/images/plates/shop/tee-mamita-white-front.webp', '/assets/images/plates/shop/tee-mamita-white-back.webp']
+      };
+    }
+    if (c.includes('black')) {
+      return {
+        image: '/assets/images/plates/shop/tee-mamita-black-front.webp',
+        gallery: ['/assets/images/plates/shop/tee-mamita-black-front.webp', '/assets/images/plates/shop/tee-mamita-black-back.webp']
       };
     }
   }
