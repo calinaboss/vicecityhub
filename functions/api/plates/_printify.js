@@ -180,6 +180,12 @@ function matchLocalVariantAssets(productType, title, colorTitle) {
   const t = String(title || '').toLowerCase();
   const c = String(colorTitle || '').toLowerCase();
   if (productType === 'case') {
+    if (c.includes('transparent') || c.includes('clear')) {
+      return {
+        image: '/assets/images/plates/shop/case-vicecity-transparent.webp',
+        gallery: ['/assets/images/plates/shop/case-vicecity-transparent.webp']
+      };
+    }
     return {
       image: '/assets/images/plates/shop/case-vicecity-black.webp',
       gallery: ['/assets/images/plates/shop/case-vicecity-black.webp']

@@ -3465,7 +3465,7 @@
 
       async function loadProducts() {
         try {
-          const res = await fetch('/api/plates/products?v=6');
+          const res = await fetch('/api/plates/products?v=7');
           const data = await res.json();
           if (!res.ok || !data.ok) {
             throw new Error(data.error || 'Failed to load catalog');
