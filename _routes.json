@@ -1,6 +1,11 @@
 {
   "version": 1,
   "include": [
+    "/",
+    "/robots.txt",
+    "/plates",
+    "/plates.html",
+    "/plates/*",
     "/api/*",
     "/d/*",
     "/discussion",

@@ -119,7 +119,7 @@ export async function onRequest(context) {
       { status: 200, headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } }
     );
   } else if (isShopSubdomain && !isShopAsset && context.env && context.env.ASSETS) {
-    response = await context.env.ASSETS.fetch(new Request(new URL('/plates/waitlist.html', reqUrl.origin), request));
+    response = await context.env.ASSETS.fetch(new Request(new URL('/plates/waitlist', reqUrl.origin), request));
   } else if (reqUrl.pathname === '/sitemap.xml') {
     response = await serveDynamicSitemap(context);
   } else if (isDiscordActivityRoot && context.env && context.env.ASSETS) {
