@@ -10,6 +10,7 @@ const TYPE_STORE_PRICE_CENTS = {
   plate: 2299,
   tshirt: 2699,
   sweatshirt: 3699,
+  blanket: 5499,
   hat: 2699,
   beanie: 2699,
   case: 1699,
@@ -208,6 +209,11 @@ const CATALOG_COPY_OVERRIDES = [
     description: 'Streetwear Trust No One graphic print on a heavyweight 203 g/m2 (6.0 oz) 100% preshrunk combed ring-spun cotton unisex t-shirt with soft DTG finish.'
   },
   {
+    test: (t, type) => type === 'blanket',
+    title: 'Vice City Sunset Fleece Blanket',
+    description: 'Ultra-soft 315gsm Arctic fleece throw blanket (50" x 60" / 127 x 152 cm) with vivid, fade-resistant dye-sublimation Vice City sunset artwork and hemmed edges for beds, sofas, and gaming rooms.'
+  },
+  {
     test: (t, type) => type === 'beanie',
     title: 'Vice City Embroidered Knit Beanie',
     description: 'Soft breathable 60% cotton / 40% acrylic cuffed knit beanie (OTTO 82-480) with crisp embroidered front emblem and comfortable one-size form-fitting shape.'
@@ -399,6 +405,12 @@ function matchLocalVariantAssets(productType, title, colorTitle, sizeTitle) {
       };
     }
   }
+  if (productType === 'blanket') {
+    return {
+      image: '/assets/images/plates/shop/blanket-sunset-front.webp',
+      gallery: ['/assets/images/plates/shop/blanket-sunset-front.webp', '/assets/images/plates/shop/blanket-sunset-folded.webp']
+    };
+  }
   if (productType === 'beanie') {
     if (c.includes('gray') || c.includes('grey')) {
       return {
@@ -469,6 +481,13 @@ function detectProductType(p, sizeTitles) {
     matchLocalPlateWebp(p.title)
   ) {
     return 'plate';
+  }
+  if (
+    titleLower.includes('blanket') ||
+    hay.includes('fleece blanket') ||
+    String(p.id || '') === '6b2abc71dc8bbe2a9d09fa01'
+  ) {
+    return 'blanket';
   }
   if (
     titleLower.includes('sweatshirt') ||
