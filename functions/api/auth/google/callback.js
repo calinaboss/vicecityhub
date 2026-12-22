@@ -183,11 +183,21 @@ export async function onRequest(context) {
       if (Number(user.is_banned) === 1) {
         return Response.redirect(`${url.origin}/login.html?error=account_suspended`, 302);
       }
-      await runTursoSql(
-        env,
-        'UPDATE users SET google_id = ?, avatar_url = COALESCE(avatar_url, ?) WHERE id = ?',
-        [googleId, picture || null, user.id]
-      );
+      if (!user.google_id) {
+        const oauthPlaceholder = `oauth:google:${await sha256Hex(googleId + ':' + Date.now())}`;
+        await runTursoSql(env, 'DELETE FROM sessions WHERE user_id = ?', [user.id]).catch(() => {});
+        await runTursoSql(
+          env,
+          'UPDATE users SET google_id = ?, password_hash = ?, avatar_url = COALESCE(avatar_url, ?) WHERE id = ?',
+          [googleId, oauthPlaceholder, picture || null, user.id]
+        );
+      } else {
+        await runTursoSql(
+          env,
+          'UPDATE users SET avatar_url = COALESCE(avatar_url, ?) WHERE id = ?',
+          [picture || null, user.id]
+        );
+      }
       const rawToken = generateRandomSessionToken();
       const tokenHash = await sha256Hex(rawToken);
       const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().replace('T', ' ').slice(0, 19);
@@ -198,6 +208,7 @@ export async function onRequest(context) {
       );
 
       const headers = new Headers();
+      headers.set('Cache-Control', 'no-store, private');
       headers.set('Location', `${url.origin}/thank-you.html?oauth_success=1`);
       headers.append('Set-Cookie', `vicecityhub_session=${rawToken}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000`);
       headers.append('Set-Cookie', 'vch_auth=1; Path=/; Secure; SameSite=Lax; Max-Age=2592000');

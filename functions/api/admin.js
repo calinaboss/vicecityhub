@@ -217,6 +217,16 @@ export async function onRequest(context) {
     }
 
     if (request.method === 'POST') {
+      const origin = (request.headers.get('Origin') || '').trim();
+      if (origin) {
+        try {
+          if (new URL(origin).origin !== new URL(request.url).origin) {
+            return jsonResponse({ error: 'Forbidden origin' }, 403);
+          }
+        } catch (e) {
+          return jsonResponse({ error: 'Forbidden origin' }, 403);
+        }
+      }
       let body;
       try {
         body = await request.json();

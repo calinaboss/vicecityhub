@@ -264,8 +264,8 @@ export async function onRequest(context) {
 
       if (!isTursoConfigured(env)) {
         return jsonResponse({
-          error: 'Database token not found in environment. Please verify TURSO_AUTH_TOKEN is saved in Cloudflare Pages variables and redeploy.'
-        }, 500);
+          error: 'Authentication service temporarily unavailable.'
+        }, 503);
       }
 
       if (action === 'register') {
@@ -291,6 +291,11 @@ export async function onRequest(context) {
           [userId, email, username, pwHash, role]
         );
 
+        const prevCookies = parseCookies(request.headers.get('Cookie'));
+        if (prevCookies.vicecityhub_session && prevCookies.vicecityhub_session.length >= 32) {
+          const prevHash = await sha256Hex(prevCookies.vicecityhub_session);
+          await runTursoSql(env, 'DELETE FROM sessions WHERE token_hash = ?', [prevHash]).catch(() => {});
+        }
         const rawToken = generateRandomToken();
         const tokenHash = await sha256Hex(rawToken);
         const sessionId = generateUuid();
@@ -302,7 +307,11 @@ export async function onRequest(context) {
           [sessionId, userId, tokenHash, ipHash, expiresAt]
         );
 
-        const signupHeaders = new Headers({ 'Content-Type': 'application/json' });
+        const signupHeaders = new Headers({
+          'Content-Type': 'application/json',
+          'Cache-Control': 'no-store, private',
+          'X-Content-Type-Options': 'nosniff'
+        });
         signupHeaders.append('Set-Cookie', `vicecityhub_session=${rawToken}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000`);
         signupHeaders.append('Set-Cookie', 'vch_auth=1; Path=/; Secure; SameSite=Lax; Max-Age=2592000');
         return new Response(JSON.stringify({ ok: true, user: { id: userId, username, email, role } }), { status: 201, headers: signupHeaders });
@@ -343,13 +352,18 @@ export async function onRequest(context) {
           return jsonResponse({ error: 'This account has been suspended.' }, 403);
         }
         if (typeof user.password_hash === 'string' && user.password_hash.startsWith('oauth:')) {
-          return jsonResponse({ error: 'This account uses Google Sign-In. Click "Continue with Google" or set a password in Account Settings.' }, 401);
+          return jsonResponse({ error: 'Invalid email or password. If you signed up with Google, use Continue with Google.' }, 401);
         }
         const valid = await verifyPassword(password, user.password_hash);
         if (!valid) {
           return jsonResponse({ error: 'Invalid email or password' }, 401);
         }
 
+        const prevCookies = parseCookies(request.headers.get('Cookie'));
+        if (prevCookies.vicecityhub_session && prevCookies.vicecityhub_session.length >= 32) {
+          const prevHash = await sha256Hex(prevCookies.vicecityhub_session);
+          await runTursoSql(env, 'DELETE FROM sessions WHERE token_hash = ?', [prevHash]).catch(() => {});
+        }
         const rawToken = generateRandomToken();
         const tokenHash = await sha256Hex(rawToken);
         const sessionId = generateUuid();
@@ -361,7 +375,11 @@ export async function onRequest(context) {
           [sessionId, user.id, tokenHash, ipHash, expiresAt]
         );
 
-        const loginHeaders = new Headers({ 'Content-Type': 'application/json' });
+        const loginHeaders = new Headers({
+          'Content-Type': 'application/json',
+          'Cache-Control': 'no-store, private',
+          'X-Content-Type-Options': 'nosniff'
+        });
         loginHeaders.append('Set-Cookie', `vicecityhub_session=${rawToken}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000`);
         loginHeaders.append('Set-Cookie', 'vch_auth=1; Path=/; Secure; SameSite=Lax; Max-Age=2592000');
         return new Response(JSON.stringify({

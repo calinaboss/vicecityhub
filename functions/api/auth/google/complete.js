@@ -91,7 +91,7 @@ export async function onRequest(context) {
 
     const { rows: existingAccount } = await runTursoSql(
       env,
-      'SELECT id, username, email, role, avatar_url, banner_color, is_banned FROM users WHERE google_id = ? OR LOWER(email) = LOWER(?) LIMIT 1',
+      'SELECT id, username, email, role, avatar_url, banner_color, google_id, is_banned FROM users WHERE google_id = ? OR LOWER(email) = LOWER(?) LIMIT 1',
       [googleId, email]
     );
 
@@ -101,11 +101,15 @@ export async function onRequest(context) {
       if (Number(user.is_banned) === 1) {
         return jsonResponse({ error: 'This account has been suspended.' }, 403);
       }
-      await runTursoSql(
-        env,
-        'UPDATE users SET google_id = ? WHERE id = ?',
-        [googleId, user.id]
-      );
+      if (!user.google_id) {
+        const oauthPlaceholder = `oauth:google:${await sha256Hex(googleId + ':' + Date.now())}`;
+        await runTursoSql(env, 'DELETE FROM sessions WHERE user_id = ?', [user.id]).catch(() => {});
+        await runTursoSql(
+          env,
+          'UPDATE users SET google_id = ?, password_hash = ? WHERE id = ?',
+          [googleId, oauthPlaceholder, user.id]
+        );
+      }
     } else {
       const newUserId = generateUuid();
       const role = (env.ADMIN_EMAIL && email === env.ADMIN_EMAIL.trim().toLowerCase()) ? 'admin' : 'user';
@@ -140,6 +144,8 @@ export async function onRequest(context) {
 
     const headers = new Headers();
     headers.set('Content-Type', 'application/json');
+    headers.set('Cache-Control', 'no-store, private');
+    headers.set('X-Content-Type-Options', 'nosniff');
     headers.append('Set-Cookie', `vicecityhub_session=${rawToken}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000`);
     headers.append('Set-Cookie', 'vch_auth=1; Path=/; Secure; SameSite=Lax; Max-Age=2592000');
     headers.append('Set-Cookie', 'vch_oauth_pending=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0');
