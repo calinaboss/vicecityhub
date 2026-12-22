@@ -284,7 +284,7 @@ export async function onRequestPost(context) {
 
       const user = rows[0];
       if (!user.password_hash) {
-        return new Response(JSON.stringify({ ok: false, error: 'This account uses Google Sign-In. Please click Continue with Google.' }), { status: 401, headers: NO_CACHE_HEADERS });
+        return new Response(JSON.stringify({ ok: false, error: 'Invalid email or password. If you joined with Google, use Continue with Google.' }), { status: 401, headers: NO_CACHE_HEADERS });
       }
 
       const valid = await verifyPassword(password, user.password_hash);

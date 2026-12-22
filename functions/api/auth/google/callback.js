@@ -77,8 +77,8 @@ export async function onRequest(context) {
       headers: { Authorization: `Bearer ${tokenData.access_token}` }
     });
     userInfo = await userRes.json();
-    if (!userRes.ok || !userInfo || !userInfo.sub || !userInfo.email) {
-      return Response.redirect(`${url.origin}/login.html?error=userinfo_failed`, 302);
+    if (!userRes.ok || !userInfo || !userInfo.sub || !userInfo.email || userInfo.email_verified !== true) {
+      return Response.redirect(`${failTarget}?error=userinfo_failed`, 302);
     }
   } catch (err) {
     return Response.redirect(`${url.origin}/login.html?error=userinfo_failed`, 302);
@@ -98,18 +98,28 @@ export async function onRequest(context) {
       await ensureViStoreAuthTables(env);
       const { rows: existing } = await runTursoSql(
         env,
-        'SELECT id, email, full_name FROM vistore_users WHERE google_id = ? OR LOWER(email) = LOWER(?) LIMIT 1',
+        'SELECT id, email, full_name, google_id FROM vistore_users WHERE google_id = ? OR LOWER(email) = LOWER(?) LIMIT 1',
         [googleId, email]
       );
       let userId;
       const now = new Date().toISOString();
       if (existing && existing.length > 0) {
         userId = existing[0].id;
-        await runTursoSql(
-          env,
-          'UPDATE vistore_users SET google_id = ?, avatar_url = COALESCE(?, avatar_url), full_name = COALESCE(NULLIF(full_name, \'\'), ?), last_login_at = ? WHERE id = ?',
-          [googleId, picture || null, name || email.split('@')[0], now, userId]
-        );
+        const wasUnlinked = !existing[0].google_id;
+        if (wasUnlinked) {
+          await runTursoSql(env, 'DELETE FROM vistore_sessions WHERE user_id = ?', [userId]);
+          await runTursoSql(
+            env,
+            'UPDATE vistore_users SET google_id = ?, password_hash = NULL, avatar_url = COALESCE(?, avatar_url), full_name = COALESCE(NULLIF(full_name, \'\'), ?), last_login_at = ? WHERE id = ?',
+            [googleId, picture || null, name || email.split('@')[0], now, userId]
+          );
+        } else {
+          await runTursoSql(
+            env,
+            'UPDATE vistore_users SET avatar_url = COALESCE(?, avatar_url), full_name = COALESCE(NULLIF(full_name, \'\'), ?), last_login_at = ? WHERE id = ?',
+            [picture || null, name || email.split('@')[0], now, userId]
+          );
+        }
       } else {
         userId = generateUuid();
         await runTursoSql(

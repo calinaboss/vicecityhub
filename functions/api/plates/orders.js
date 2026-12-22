@@ -126,12 +126,18 @@ export async function onRequestGet(context) {
       if (!/^cs_(test|live)_[a-zA-Z0-9]{10,120}$/.test(sessionId)) {
         return new Response(JSON.stringify({ ok: false, error: 'Invalid session ID' }), { status: 400, headers: jsonHeaders });
       }
+      const storeUser = await getViStoreUser(request, env);
+      if (!storeUser || !storeUser.email) {
+        return new Response(JSON.stringify({ ok: false, error: 'Sign in required to view order details' }), { status: 401, headers: jsonHeaders });
+      }
       const { rows } = await runTursoSql(env, `SELECT * FROM plate_orders WHERE stripe_session_id = ? LIMIT 1`, [sessionId]);
       if (rows && rows.length > 0) {
-        const fresh = await refreshPrintifyStatus(env, rows[0]);
-        const storeUser = await getViStoreUser(request, env);
-        const isOwner = Boolean(storeUser && fresh.customer_email && storeUser.email.toLowerCase() === fresh.customer_email.toLowerCase());
-        return new Response(JSON.stringify({ ok: true, found: true, order: formatPublicOrder(fresh, isOwner) }), { status: 200, headers: jsonHeaders });
+        const row = rows[0];
+        if (row.customer_email && row.customer_email.toLowerCase() !== storeUser.email.toLowerCase()) {
+          return new Response(JSON.stringify({ ok: false, error: 'Forbidden' }), { status: 403, headers: jsonHeaders });
+        }
+        const fresh = await refreshPrintifyStatus(env, row);
+        return new Response(JSON.stringify({ ok: true, found: true, order: formatPublicOrder(fresh, true) }), { status: 200, headers: jsonHeaders });
       }
       return new Response(JSON.stringify({
         ok: true,

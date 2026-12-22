@@ -133,6 +133,13 @@ export async function checkAuthRateLimit(request, env, actionName) {
 
 export async function createViStoreSession(request, env, userId) {
   await ensureViStoreAuthTables(env);
+  const cookies = parseCookies(request.headers.get('Cookie'));
+  const prevToken = (cookies.vistore_session || '').trim();
+  if (prevToken && /^[a-f0-9]{64}$/i.test(prevToken)) {
+    const prevHash = await sha256Hex(prevToken);
+    await runTursoSql(env, `DELETE FROM vistore_sessions WHERE token_hash = ?`, [prevHash]).catch(() => {});
+  }
+  await runTursoSql(env, `DELETE FROM vistore_sessions WHERE expires_at < ?`, [new Date().toISOString()]).catch(() => {});
   const rawToken = generateSessionToken();
   const tokenHash = await sha256Hex(rawToken);
   const ipHash = await sha256Hex(getClientIp(request));
