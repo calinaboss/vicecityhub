@@ -840,6 +840,11 @@
     .vcp-zoom-stage.zoomed {
       cursor: zoom-out;
     }
+    #vcp-modal-expand {
+      top: 10px;
+      left: 10px;
+      right: auto;
+    }
     .vcp-zoom-hint {
       position: absolute;
       bottom: 10px;
@@ -3056,6 +3061,7 @@
         lightbox.classList.remove('open');
         lightbox.setAttribute('aria-hidden', 'true');
         lbDragging = false;
+        lbPointers.clear();
         lbStage.classList.remove('dragging');
       }
 
@@ -3090,30 +3096,88 @@
         }
       });
 
+      const lbPointers = new Map();
+      let lbPinchDist = 0;
+      let lbPinchScale = 1;
+      let lbPinchMidX = 0;
+      let lbPinchMidY = 0;
+      let lbPinchX = 0;
+      let lbPinchY = 0;
+
+      function getPinchMetrics() {
+        const pts = Array.from(lbPointers.values());
+        const dx = pts[1].x - pts[0].x;
+        const dy = pts[1].y - pts[0].y;
+        return {
+          dist: Math.hypot(dx, dy) || 1,
+          midX: (pts[0].x + pts[1].x) / 2,
+          midY: (pts[0].y + pts[1].y) / 2
+        };
+      }
+
       lbStage.addEventListener('pointerdown', (e) => {
-        lbDragging = true;
-        lbStartX = e.clientX - lbX;
-        lbStartY = e.clientY - lbY;
-        lbStage.classList.add('dragging');
-        lbStage.setPointerCapture(e.pointerId);
+        lbPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        try { lbStage.setPointerCapture(e.pointerId); } catch (err) {}
+        if (lbPointers.size === 1) {
+          lbDragging = true;
+          lbStartX = e.clientX - lbX;
+          lbStartY = e.clientY - lbY;
+          lbStage.classList.add('dragging');
+        } else if (lbPointers.size === 2) {
+          lbDragging = false;
+          const m = getPinchMetrics();
+          lbPinchDist = m.dist;
+          lbPinchScale = lbScale;
+          lbPinchMidX = m.midX;
+          lbPinchMidY = m.midY;
+          lbPinchX = lbX;
+          lbPinchY = lbY;
+        }
       });
 
       lbStage.addEventListener('pointermove', (e) => {
-        if (!lbDragging) return;
-        lbX = e.clientX - lbStartX;
-        lbY = e.clientY - lbStartY;
-        updateLbTransform();
+        if (!lbPointers.has(e.pointerId)) return;
+        lbPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (lbPointers.size === 2) {
+          const m = getPinchMetrics();
+          const nextScale = Math.max(1, Math.min(4, lbPinchScale * (m.dist / lbPinchDist)));
+          lbScale = nextScale;
+          if (lbScale <= 1.02) {
+            lbX = 0;
+            lbY = 0;
+          } else {
+            lbX = lbPinchX + (m.midX - lbPinchMidX);
+            lbY = lbPinchY + (m.midY - lbPinchMidY);
+          }
+          updateLbTransform();
+        } else if (lbPointers.size === 1 && lbDragging) {
+          lbX = e.clientX - lbStartX;
+          lbY = e.clientY - lbStartY;
+          updateLbTransform();
+        }
       });
 
-      lbStage.addEventListener('pointerup', () => {
-        lbDragging = false;
-        lbStage.classList.remove('dragging');
-      });
+      function onLbPointerEnd(e) {
+        lbPointers.delete(e.pointerId);
+        if (lbPointers.size === 1) {
+          const rem = Array.from(lbPointers.values())[0];
+          lbDragging = true;
+          lbStartX = rem.x - lbX;
+          lbStartY = rem.y - lbY;
+        } else {
+          lbDragging = false;
+          lbStage.classList.remove('dragging');
+          if (lbScale <= 1.02) {
+            lbScale = 1;
+            lbX = 0;
+            lbY = 0;
+            updateLbTransform();
+          }
+        }
+      }
 
-      lbStage.addEventListener('pointercancel', () => {
-        lbDragging = false;
-        lbStage.classList.remove('dragging');
-      });
+      lbStage.addEventListener('pointerup', onLbPointerEnd);
+      lbStage.addEventListener('pointercancel', onLbPointerEnd);
 
       modalExpandBtn.addEventListener('click', (e) => {
         e.stopPropagation();
