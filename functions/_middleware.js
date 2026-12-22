@@ -8,6 +8,8 @@ const ALLOWED_ORIGINS = [
   'https://shop.vicecityhub.eu'
 ];
 
+const STORE_PRELAUNCH_LOCK = true;
+
 const STRICT_CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' https://cmp.gatekeeperconsent.com https://the.gatekeeperconsent.com https://*.gatekeeperconsent.com https://www.ezojs.com https://*.ezojs.com https://*.ezoic.net https://*.ezoic.com https://ezoicanalytics.com https://*.ezoicanalytics.com https://cdnjs.cloudflare.com https://*.googletagmanager.com https://challenges.cloudflare.com https://*.googlesyndication.com https://*.googletagservices.com https://*.doubleclick.net https://static.cloudflareinsights.com https://*.adtrafficquality.google https://*.google.com https://*.gstatic.com https://*.adnxs.com https://*.amazon-adsystem.com https://*.criteo.com https://*.criteo.net https://*.pubmatic.com https://*.rubiconproject.com https://*.openx.net https://*.casalemedia.com https://*.id5-sync.com https://*.indexww.com; style-src 'self' 'unsafe-inline' https://*.gatekeeperconsent.com https://*.ezojs.com https://*.ezoic.net https://cdnjs.cloudflare.com; font-src 'self' data: https://cdnjs.cloudflare.com https://*.gatekeeperconsent.com; img-src 'self' data: blob: https://*.gatekeeperconsent.com https://*.ezojs.com https://*.ezoic.net https://*.ezoic.com https://*.ezoicanalytics.com https://*.google-analytics.com https://*.googletagmanager.com https://*.googlesyndication.com https://*.googletagservices.com https://*.adtrafficquality.google https://*.doubleclick.net https://*.google.com https://*.google.it https://*.googleusercontent.com https://*.gstatic.com https://*.adnxs.com https://*.amazon-adsystem.com https://*.criteo.com https://*.criteo.net https://*.pubmatic.com https://*.rubiconproject.com https://*.openx.net https://*.casalemedia.com https://images-api.printify.com https://images.printify.com https://gta6.fbritoferreira.com https://fbritoferreira.github.io https://images.unsplash.com https://i.pravatar.cc https://ui-avatars.com https://*.githubusercontent.com https://*.tile.openstreetmap.org https://img.youtube.com https://*.ytimg.com https://*.tiktokcdn.com https://*.tiktokcdn-eu.com https://*.tiktok.com https://*.cdninstagram.com https://*.fbcdn.net https://*.instagram.com; media-src 'self' data: blob: https://*.tiktokcdn.com https://*.tiktokcdn-eu.com https://*.tiktok.com https://*.googlevideo.com; connect-src 'self' data: blob: https://*.gatekeeperconsent.com https://*.ezojs.com https://*.ezoic.net https://*.ezoic.com https://ezoicanalytics.com https://*.ezoicanalytics.com https://challenges.cloudflare.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.googlesyndication.com https://*.googletagservices.com https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google https://cloudflareinsights.com https://*.adnxs.com https://*.amazon-adsystem.com https://*.criteo.com https://*.criteo.net https://*.pubmatic.com https://*.rubiconproject.com https://*.openx.net https://*.casalemedia.com https://*.id5-sync.com https://*.indexww.com; worker-src 'self' blob:; frame-src 'self' https://*.gatekeeperconsent.com https://*.ezojs.com https://*.ezoic.net https://*.ezoic.com https://map.vicecityhub.eu https://challenges.cloudflare.com https://*.googletagmanager.com https://*.doubleclick.net https://*.googlesyndication.com https://*.googletagservices.com https://*.adtrafficquality.google https://*.google.com https://*.adnxs.com https://*.amazon-adsystem.com https://*.criteo.com https://*.criteo.net https://*.pubmatic.com https://*.rubiconproject.com https://*.openx.net https://*.casalemedia.com https://*.tiktok.com https://www.youtube.com https://www.youtube-nocookie.com https://*.instagram.com; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://accounts.google.com; upgrade-insecure-requests;";
 
 const STRICT_PERMISSIONS = 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), autoplay=(self), accelerometer=(), gyroscope=(), magnetometer=(), fullscreen=(self)';
@@ -112,6 +114,25 @@ export async function onRequest(context) {
   }
 
   const isShopSubdomain = reqUrl.hostname.toLowerCase() === 'shop.vicecityhub.eu';
+
+  if (STORE_PRELAUNCH_LOCK) {
+    const isPlatesAdminPath = normPath === '/plates/admin' || normPath === '/plates/admin.html';
+    const isPublicPlatesPage = !isShopSubdomain && (normPath === '/plates' || normPath === '/plates.html' || (normPath.startsWith('/plates/') && !isPlatesAdminPath));
+    if (isPublicPlatesPage) {
+      return Response.redirect('https://shop.vicecityhub.eu/', 302);
+    }
+    const isAllowedPrelaunchApi =
+      normPath === '/api/plates/waitlist' ||
+      normPath === '/api/plates/admin' ||
+      normPath === '/api/plates/webhook';
+    if (normPath.startsWith('/api/plates/') && !isAllowedPrelaunchApi) {
+      return new Response(JSON.stringify({ ok: false, error: 'Store is launching soon. Join the waitlist at https://shop.vicecityhub.eu/' }), {
+        status: 503,
+        headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }
+      });
+    }
+  }
+
   const isShopAsset = reqUrl.pathname.startsWith('/api/') || reqUrl.pathname.startsWith('/assets/') || reqUrl.pathname.startsWith('/fonts/') || reqUrl.pathname === '/favicon.ico';
   const isDiscordActivityRoot = !isShopSubdomain && (reqUrl.pathname === '/' || reqUrl.pathname === '/index.html') && reqUrl.searchParams.has('frame_id');
   const isDiscordActivity = isDiscordActivityRoot || normPath === '/discord-activity' || normPath === '/discord-activity.html';
