@@ -2049,7 +2049,7 @@
     <button type="button" class="vcp-mob-pill active" data-cat="all">All Products</button>
     <button type="button" class="vcp-mob-pill" data-cat="type:plate">All Plates</button>
     <button type="button" class="vcp-mob-pill" data-cat="type:tshirt">T-Shirts</button>
-    <button type="button" class="vcp-mob-pill" data-cat="type:sweatshirt">Sweatshirts</button>
+    <button type="button" class="vcp-mob-pill" data-cat="type:sweatshirt">Hoodies &amp; Crewnecks</button>
     <button type="button" class="vcp-mob-pill" data-cat="type:accessories">Accessories</button>
   </div>
 
@@ -2100,7 +2100,7 @@
 
         <button type="button" class="vcp-side-btn" data-cat="type:sweatshirt">
           <svg class="vcp-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 3a4 4 0 0 1-12 0L2 7l2 13h4v-8h8v8h4l2-13-4-4z"/></svg>
-          <span>Sweatshirts</span>
+          <span>Hoodies &amp; Crewnecks</span>
         </button>
 
         <button type="button" class="vcp-side-btn" data-cat="type:accessories">
@@ -3535,7 +3535,7 @@
         'plate:school': 'School & College Plates',
         'plate:wildlife': 'Wildlife Plates',
         'type:tshirt': 'Heavyweight T-Shirts',
-        'type:sweatshirt': 'Crewneck Sweatshirts',
+        'type:sweatshirt': 'Hoodies & Crewnecks',
         'type:accessories': 'Accessories'
       };
 
@@ -3561,7 +3561,10 @@
 
       function getMetaLabel(p) {
         if (p.productType === 'tshirt') return '203g Combed Cotton - ' + ((p.sizes && p.sizes.length) ? p.sizes.join(' / ') : 'S - XL');
-        if (p.productType === 'sweatshirt') return p.doubleSided ? '271g Crewneck - Front & Back Print' : ('271g Heavy Blend Crewneck - ' + ((p.sizes && p.sizes.length) ? p.sizes.join(' / ') : 'S - XL'));
+        if (p.productType === 'sweatshirt') {
+          if (p.isHoodie) return '271g Hoodie - Front & Back Print';
+          return p.doubleSided ? '271g Crewneck - Front & Back Print' : ('271g Heavy Blend Crewneck - ' + ((p.sizes && p.sizes.length) ? p.sizes.join(' / ') : 'S - XL'));
+        }
         if (p.productType === 'blanket') return '50" x 60" 315gsm Arctic Fleece';
         if (p.productType === 'beanie') return '60% Cotton Knit Beanie - One Size';
         if (p.productType === 'hat') return 'Otto Foam Trucker Hat - One Size';
@@ -3753,7 +3756,7 @@
         return result;
       }
 
-      const CATALOG_CACHE_KEY = 'vcp_catalog_cache_v22';
+      const CATALOG_CACHE_KEY = 'vcp_catalog_cache_v23';
       const CATALOG_CACHE_TTL_MS = 10 * 60 * 1000;
 
       function catalogSignature(list) {
@@ -3784,7 +3787,7 @@
         } catch (e) {}
 
         try {
-          const res = await fetch('/api/plates/products?v=22');
+          const res = await fetch('/api/plates/products?v=23');
           const data = await res.json();
           if (!res.ok || !data.ok) {
             throw new Error(data.error || 'Failed to load catalog');

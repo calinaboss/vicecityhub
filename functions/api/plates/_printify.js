@@ -19,7 +19,8 @@ const TYPE_STORE_PRICE_CENTS = {
 };
 
 const PRODUCT_PRICE_OVERRIDES = {
-  '6b2ab2940c6a7798000e2950': 4299
+  '6b2ab2940c6a7798000e2950': 4299,
+  '6b2ac4a45a56572120046a0d': 4999
 };
 
 const PRODUCT_CARD_OVERRIDES = {
@@ -27,6 +28,12 @@ const PRODUCT_CARD_OVERRIDES = {
     cardImage: '/assets/images/plates/shop/crewneck-ahshit-black-combo.webp',
     badge: 'Front & Back',
     doubleSided: true
+  },
+  '6b2ac4a45a56572120046a0d': {
+    cardImage: '/assets/images/plates/shop/hoodie-overwrite-black-combo.webp',
+    badge: 'Front & Back',
+    doubleSided: true,
+    isHoodie: true
   }
 };
 
@@ -159,6 +166,11 @@ const CATALOG_COPY_OVERRIDES = [
     description: 'Coastal Leonida Diving Institute edition plate on rigid matte aluminum with crisp full-color artwork.'
   },
   {
+    test: (t, type, id) => id === '6b2ac4a45a56572120046a0d' || (type === 'sweatshirt' && (t.includes('overwrite') || t.includes('lester') || t.includes('hooded'))),
+    title: 'OVERWRITE/ Hacker Hoodie',
+    description: 'Old era meets new era: neon green ØVERWRITE/ terminal print on the chest with a half-Lester, half-Karim ASCII art hacker crest on the back. Medium-heavy 271 g/m2 (8.0 oz) 50/50 cotton-poly hooded sweatshirt (Gildan 18500) with double-lined hood and pouch pocket.'
+  },
+  {
     test: (t, type) => type === 'sweatshirt' && (t.includes('here we go again') || t.includes('ah sh')),
     title: 'Here We Go Again CJ Crewneck',
     description: '"Ah sh*t, here we go again." - Minimal chest quote with full retro CJ graphic printed on the back. Medium-heavy 271 g/m2 (8.0 oz) 50/50 cotton-polyester unisex crewneck sweatshirt (Gildan 18000) with double-sided DTG print.'
@@ -230,10 +242,11 @@ const CATALOG_COPY_OVERRIDES = [
   }
 ];
 
-function resolveStoreCopy(rawTitle, rawDesc, productType) {
+function resolveStoreCopy(rawTitle, rawDesc, productType, productId) {
   const lower = String(rawTitle || '').toLowerCase();
+  const pid = String(productId || '');
   for (const rule of CATALOG_COPY_OVERRIDES) {
-    if (rule.test(lower, productType)) {
+    if (rule.test(lower, productType, pid)) {
       return { title: rule.title, description: rule.description };
     }
   }
@@ -243,10 +256,11 @@ function resolveStoreCopy(rawTitle, rawDesc, productType) {
   };
 }
 
-function matchLocalVariantAssets(productType, title, colorTitle, sizeTitle) {
+function matchLocalVariantAssets(productType, title, colorTitle, sizeTitle, productId) {
   const t = String(title || '').toLowerCase();
   const c = String(colorTitle || '').toLowerCase();
   const s = String(sizeTitle || '').toLowerCase();
+  const pid = String(productId || '');
   if (productType === 'case') {
     if (c.includes('transparent') || c.includes('clear')) {
       return {
@@ -263,6 +277,12 @@ function matchLocalVariantAssets(productType, title, colorTitle, sizeTitle) {
     return {
       image: '/assets/images/plates/shop/case-vicecity-black.webp',
       gallery: ['/assets/images/plates/shop/case-vicecity-black.webp']
+    };
+  }
+  if (productType === 'sweatshirt' && (pid === '6b2ac4a45a56572120046a0d' || t.includes('overwrite') || t.includes('lester') || t.includes('hooded'))) {
+    return {
+      image: '/assets/images/plates/shop/hoodie-overwrite-black-front.webp',
+      gallery: ['/assets/images/plates/shop/hoodie-overwrite-black-front.webp', '/assets/images/plates/shop/hoodie-overwrite-black-back.webp']
     };
   }
   if (productType === 'sweatshirt' && (t.includes('here we go again') || t.includes('ah sh'))) {
@@ -639,7 +659,7 @@ export function normalizeProduct(p) {
 
   const productType = detectProductType(p, rawSizeTitles);
   const rawTitle = String(p.title || 'ViStore Collectible');
-  const copy = resolveStoreCopy(rawTitle, p.description, productType);
+  const copy = resolveStoreCopy(rawTitle, p.description, productType, p.id);
   const title = copy.title;
   const localPlateWebp = productType === 'plate' ? matchLocalPlateWebp(rawTitle) : '';
   const images = Array.isArray(p.images) ? p.images : [];
@@ -687,7 +707,7 @@ export function normalizeProduct(p) {
     const remoteVariantImg = frontImg ? frontImg.src : fallbackRemote;
     const remoteGallery = matchingImgs.map(i => i.src).filter(Boolean);
 
-    const localOverride = matchLocalVariantAssets(productType, rawTitle, color, size);
+    const localOverride = matchLocalVariantAssets(productType, rawTitle, color, size, p.id);
     const finalImg = localPlateWebp || (localOverride ? localOverride.image : '') || remoteVariantImg;
     const finalGallery = localPlateWebp
       ? [localPlateWebp, '/assets/images/plates/shop/back.webp']
@@ -743,6 +763,7 @@ export function normalizeProduct(p) {
     cardImage: (cardMeta && cardMeta.cardImage) || '',
     badge: (cardMeta && cardMeta.badge) || '',
     doubleSided: Boolean(cardMeta && cardMeta.doubleSided),
+    isHoodie: Boolean(cardMeta && cardMeta.isHoodie),
     remoteImage: (defaultVariant && defaultVariant.remoteImage) || fallbackRemote,
     images: (defaultVariant && defaultVariant.gallery) || (fallbackRemote ? [fallbackRemote] : []),
     variantId: defaultVariant ? defaultVariant.id : null,
