@@ -763,7 +763,7 @@ export function normalizeProduct(p) {
 
     const labelParts = [];
     if (productType !== 'plate') {
-      if (color) labelParts.push(color);
+      if (color && productType !== 'airpods') labelParts.push(color);
       if (size && size.toLowerCase() !== 'one size') labelParts.push(size);
       else if (size && !color) labelParts.push(size);
     }
