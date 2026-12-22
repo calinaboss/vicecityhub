@@ -230,15 +230,16 @@
     }
     .vcp-order-prod-imgwrap {
       width: 100%;
-      aspect-ratio: 16 / 10;
+      aspect-ratio: 4 / 3;
       position: relative;
       overflow: hidden;
       background: #ffffff;
+      padding: 6px;
     }
     .vcp-order-prod-imgwrap img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
       object-position: center;
       display: block;
     }
@@ -414,7 +415,7 @@
 
       async function loadCatalog() {
         try {
-          const res = await fetch('/api/plates/products');
+          const res = await fetch('/api/plates/products?v=15');
           const data = await res.json();
           if (data && data.ok && Array.isArray(data.products)) {
             catalogProducts = data.products;
@@ -524,9 +525,14 @@
 
         itemsArr.forEach(item => {
           const matched = matchProduct(item);
+          let variantImg = '';
+          if (matched && Array.isArray(matched.variants) && item.variantId) {
+            const mv = matched.variants.find(v => Number(v.id) === Number(item.variantId));
+            if (mv && isSafeImgUrl(mv.image)) variantImg = mv.image;
+          }
           const frontSrc = (item.image && isSafeImgUrl(item.image))
             ? item.image
-            : (matched && isSafeImgUrl(matched.image) ? matched.image : (catalogProducts[0]?.image || BACK_IMAGE));
+            : (variantImg || (matched && isSafeImgUrl(matched.image) ? matched.image : (catalogProducts[0]?.image || BACK_IMAGE)));
           const targetId = item.productId || (matched && matched.id) || '';
 
           const link = document.createElement('a');
@@ -646,7 +652,8 @@
           listEl.appendChild(renderOrderCard(o));
         });
 
-        for (const entry of saved.slice(0, 10)) {
+        if (!isSignedIn) {
+          for (const entry of saved.slice(0, 10)) {
           if (entry.orderCode && renderedCodes.has(entry.orderCode)) continue;
           const fallbackItems = Array.isArray(entry.items) ? entry.items : [];
           try {
@@ -680,6 +687,7 @@
               items: fallbackItems
             }));
           }
+        }
         }
 
         if (!listEl.children.length) {

@@ -473,8 +473,13 @@
       });
 
       logoutBtn.addEventListener('click', async () => {
+        try {
+          localStorage.removeItem('vcp_orders_v1');
+          localStorage.removeItem('vcp_last_checkout_v1');
+        } catch (e) {}
         await fetch('/api/plates/auth', {
           method: 'POST',
+          credentials: 'same-origin',
           headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'ViStoreAuth' },
           body: JSON.stringify({ action: 'logout' })
         });

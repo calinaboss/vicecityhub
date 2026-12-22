@@ -261,7 +261,8 @@
       grid-template-columns: 1fr 1fr;
       gap: 10px;
     }
-    .vcp-edit-form input {
+    .vcp-edit-form input,
+    .vcp-edit-form select {
       width: 100%;
       height: 40px;
       padding: 0 12px;
@@ -350,7 +351,32 @@
           </div>
           <div class="vcp-edit-row">
             <input id="ed-zip" type="text" placeholder="ZIP / Postal code" required>
-            <input id="ed-country" type="text" placeholder="Country (e.g. US, IT)" maxlength="2" required>
+            <select id="ed-country" required aria-label="Country">
+              <option value="US">United States (US)</option>
+              <option value="IT">Italy (IT)</option>
+              <option value="GB">United Kingdom (GB)</option>
+              <option value="CA">Canada (CA)</option>
+              <option value="DE">Germany (DE)</option>
+              <option value="FR">France (FR)</option>
+              <option value="ES">Spain (ES)</option>
+              <option value="NL">Netherlands (NL)</option>
+              <option value="BE">Belgium (BE)</option>
+              <option value="AT">Austria (AT)</option>
+              <option value="PT">Portugal (PT)</option>
+              <option value="IE">Ireland (IE)</option>
+              <option value="PL">Poland (PL)</option>
+              <option value="SE">Sweden (SE)</option>
+              <option value="DK">Denmark (DK)</option>
+              <option value="FI">Finland (FI)</option>
+              <option value="CH">Switzerland (CH)</option>
+              <option value="NO">Norway (NO)</option>
+              <option value="CZ">Czechia (CZ)</option>
+              <option value="GR">Greece (GR)</option>
+              <option value="RO">Romania (RO)</option>
+              <option value="HU">Hungary (HU)</option>
+              <option value="AU">Australia (AU)</option>
+              <option value="NZ">New Zealand (NZ)</option>
+            </select>
           </div>
           <button type="submit" id="vcp-save-send-btn" class="vcp-btn-primary">Save Address &amp; Send Order</button>
         </form>
@@ -375,6 +401,9 @@
 
       const params = new URLSearchParams(window.location.search);
       const sessionId = (params.get('session_id') || '').trim();
+      if (sessionId && window.history && window.history.replaceState) {
+        try { window.history.replaceState({}, '', '/plates/thank-you'); } catch (e) {}
+      }
 
       const codeEl = document.getElementById('vcp-order-code');
       const copyBtn = document.getElementById('vcp-copy-btn');
@@ -437,7 +466,7 @@
           const arr = Array.isArray(list) ? list : [];
           const existing = arr.find(o => o.sessionId === sid);
           const finalItems = (Array.isArray(itemsList) && itemsList.length) ? itemsList : (existing?.items || []);
-          const totalCents = finalItems.reduce((sum, i) => sum + ((i.priceCents || 2900) * (i.quantity || 1)), 0);
+          const totalCents = finalItems.reduce((sum, i) => sum + ((i.priceCents || 2299) * (i.quantity || 1)), 0);
           if (existing) {
             existing.orderCode = orderCode;
             if (finalItems.length) existing.items = finalItems;
@@ -522,6 +551,7 @@
         try {
           const res = await fetch('/api/plates/confirm', {
             method: 'POST',
+            credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ sessionId, action, address: newAddr || undefined })
           });
@@ -588,7 +618,7 @@
           return;
         }
         try {
-          const res = await fetch('/api/plates/orders?session_id=' + encodeURIComponent(sessionId));
+          const res = await fetch('/api/plates/orders?session_id=' + encodeURIComponent(sessionId), { credentials: 'same-origin' });
           const data = await res.json();
           if (data && data.ok && data.order) {
             if (data.order.orderCode) {

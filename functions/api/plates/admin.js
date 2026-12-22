@@ -116,8 +116,21 @@ export async function onRequestGet(context) {
   }
 }
 
+function isSameOrigin(request) {
+  const origin = (request.headers.get('Origin') || '').trim();
+  if (!origin) return true;
+  try {
+    return new URL(origin).origin === new URL(request.url).origin;
+  } catch (e) {
+    return false;
+  }
+}
+
 export async function onRequestPost(context) {
   const { request, env } = context;
+  if (!isSameOrigin(request)) {
+    return new Response(JSON.stringify({ ok: false, error: 'Forbidden origin' }), { status: 403, headers: NO_CACHE_HEADERS });
+  }
   const admin = await requireAdmin(request, env);
   if (!admin) {
     return new Response(JSON.stringify({ ok: false, error: 'Forbidden' }), { status: 403, headers: NO_CACHE_HEADERS });
