@@ -9,7 +9,7 @@ export const PLATE_CURRENCY = 'usd';
 const TYPE_STORE_PRICE_CENTS = {
   plate: 2299,
   tshirt: 2699,
-  sweatshirt: 3999,
+  sweatshirt: 3699,
   hat: 2699,
   beanie: 2699,
   case: 1699,
