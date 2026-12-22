@@ -167,7 +167,7 @@ const CATALOG_COPY_OVERRIDES = [
   },
   {
     test: (t, type, id) => id === '6b2ac4a45a56572120046a0d' || (type === 'sweatshirt' && (t.includes('overwrite') || t.includes('lester') || t.includes('hooded'))),
-    title: 'OVERWRITE/ Hacker Hoodie',
+    title: 'OVERWRITE/ Lester x Karim Hoodie',
     description: 'Old era meets new era: neon green ØVERWRITE/ terminal print on the chest with a half-Lester, half-Karim ASCII art hacker crest on the back. Medium-heavy 271 g/m2 (8.0 oz) 50/50 cotton-poly hooded sweatshirt (Gildan 18500) with double-lined hood and pouch pocket.'
   },
   {
