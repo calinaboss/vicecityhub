@@ -17,6 +17,10 @@ const TYPE_STORE_PRICE_CENTS = {
   other: 1999
 };
 
+const PRODUCT_PRICE_OVERRIDES = {
+  '6b2ab2940c6a7798000e2950': 4299
+};
+
 const SIZE_ORDER = ['XXS', 'XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL', 'ONE SIZE'];
 
 export async function printifyFetch(env, path, options = {}) {
@@ -146,6 +150,11 @@ const CATALOG_COPY_OVERRIDES = [
     description: 'Coastal Leonida Diving Institute edition plate on rigid matte aluminum with crisp full-color artwork.'
   },
   {
+    test: (t, type) => type === 'sweatshirt' && (t.includes('here we go again') || t.includes('ah sh')),
+    title: 'Here We Go Again CJ Crewneck',
+    description: '"Ah sh*t, here we go again." - Minimal chest quote with full retro CJ graphic printed on the back. Medium-heavy 271 g/m2 (8.0 oz) 50/50 cotton-polyester unisex crewneck sweatshirt (Gildan 18000) with double-sided DTG print.'
+  },
+  {
     test: (t, type) => type === 'sweatshirt' && (t.includes('karim') || t.includes('hdmi')),
     title: "Switching HDMI's Karim Crewneck",
     description: '"how i feel after switching hdmi\'s" - Inspired by Karim, Vice City\'s sharpest hacker. Printed on a medium-heavy 271 g/m2 (8.0 oz) 50/50 cotton-polyester unisex crewneck sweatshirt (Gildan 18000) with ribbed knit collar and soft DTG finish.'
@@ -240,6 +249,18 @@ function matchLocalVariantAssets(productType, title, colorTitle, sizeTitle) {
     return {
       image: '/assets/images/plates/shop/case-vicecity-black.webp',
       gallery: ['/assets/images/plates/shop/case-vicecity-black.webp']
+    };
+  }
+  if (productType === 'sweatshirt' && (t.includes('here we go again') || t.includes('ah sh'))) {
+    if (c.includes('white')) {
+      return {
+        image: '/assets/images/plates/shop/crewneck-ahshit-white-front.webp',
+        gallery: ['/assets/images/plates/shop/crewneck-ahshit-white-front.webp', '/assets/images/plates/shop/crewneck-ahshit-white-back.webp']
+      };
+    }
+    return {
+      image: '/assets/images/plates/shop/crewneck-ahshit-black-front.webp',
+      gallery: ['/assets/images/plates/shop/crewneck-ahshit-black-front.webp', '/assets/images/plates/shop/crewneck-ahshit-black-back.webp']
     };
   }
   if (productType === 'sweatshirt' && (t.includes('karim') || t.includes('hdmi'))) {
@@ -516,7 +537,10 @@ function detectPlateSubcat(title) {
   return 'standard';
 }
 
-function computeVariantPriceCents(productType, rawPriceCents) {
+function computeVariantPriceCents(productType, rawPriceCents, productId) {
+  if (productId && PRODUCT_PRICE_OVERRIDES[String(productId)]) {
+    return PRODUCT_PRICE_OVERRIDES[String(productId)];
+  }
   if (TYPE_STORE_PRICE_CENTS[productType]) {
     return TYPE_STORE_PRICE_CENTS[productType];
   }
@@ -656,7 +680,7 @@ export function normalizeProduct(p) {
       color,
       colorHex: colorHex || (color ? guessHexFromColorName(color) : ''),
       size,
-      priceCents: computeVariantPriceCents(productType, v.price),
+      priceCents: computeVariantPriceCents(productType, v.price, p.id),
       image: finalImg,
       remoteImage: remoteVariantImg,
       gallery: finalGallery
