@@ -176,6 +176,11 @@ const CATALOG_COPY_OVERRIDES = [
     description: '"It wasn\'t you, Juicy, was it?" - Inspired by Nate\'s unforgettable final moment. Printed on a heavyweight 203 g/m2 (6.0 oz) 100% preshrunk combed ring-spun cotton unisex t-shirt with soft DTG finish.'
   },
   {
+    test: (t, type) => type === 'tshirt' && (t.includes('realest') || t.includes('cal ')),
+    title: 'Realest MF Cal Heavyweight Tee',
+    description: '"Realest mf yk rn:" - Featuring Cal Hampton living his best Leonida pool life. Printed on a heavyweight 203 g/m2 (6.0 oz) 100% preshrunk combed ring-spun cotton unisex t-shirt with soft DTG finish.'
+  },
+  {
     test: (t, type) => type === 'tshirt' && t.includes('trust'),
     title: 'Trust No One Heavyweight Tee',
     description: 'Streetwear Trust No One graphic print on a heavyweight 203 g/m2 (6.0 oz) 100% preshrunk combed ring-spun cotton unisex t-shirt with soft DTG finish.'
@@ -315,6 +320,20 @@ function matchLocalVariantAssets(productType, title, colorTitle, sizeTitle) {
       return {
         image: '/assets/images/plates/shop/tee-juicy-black-front.webp',
         gallery: ['/assets/images/plates/shop/tee-juicy-black-front.webp', '/assets/images/plates/shop/tee-juicy-black-back.webp']
+      };
+    }
+  }
+  if (productType === 'tshirt' && (t.includes('realest') || t.includes('cal '))) {
+    if (c.includes('white')) {
+      return {
+        image: '/assets/images/plates/shop/tee-realest-white-front.webp',
+        gallery: ['/assets/images/plates/shop/tee-realest-white-front.webp', '/assets/images/plates/shop/tee-realest-white-back.webp']
+      };
+    }
+    if (c.includes('black')) {
+      return {
+        image: '/assets/images/plates/shop/tee-realest-black-front.webp',
+        gallery: ['/assets/images/plates/shop/tee-realest-black-front.webp', '/assets/images/plates/shop/tee-realest-black-back.webp']
       };
     }
   }
