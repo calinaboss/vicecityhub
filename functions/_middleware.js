@@ -97,8 +97,17 @@ export async function onRequest(context) {
     );
     const isAdmin = Boolean(authUser && (authUser.role === 'admin' || isAdminEmail));
     if (!isAdmin) {
-      const redirectTo = normPath.startsWith('/plates/') ? '/plates' : '/hp';
-      return Response.redirect(`${reqUrl.origin}${redirectTo}`, 302);
+      if (normPath.startsWith('/plates/')) {
+        if (context.env && context.env.ASSETS) {
+          const nf = await context.env.ASSETS.fetch(new Request(new URL('/404.html', reqUrl.origin), request));
+          const nfHeaders = new Headers(nf.headers);
+          nfHeaders.set('Cache-Control', 'no-store');
+          nfHeaders.set('X-Robots-Tag', 'noindex, nofollow');
+          return new Response(nf.body, { status: 404, headers: nfHeaders });
+        }
+        return new Response('Not Found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
+      }
+      return Response.redirect(`${reqUrl.origin}/hp`, 302);
     }
   }
 
