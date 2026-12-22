@@ -11,7 +11,7 @@ const TYPE_STORE_PRICE_CENTS = {
   tshirt: 2699,
   sweatshirt: 3699,
   blanket: 5499,
-  tote: 1999,
+  tote: 2599,
   airpods: 2299,
   hat: 2699,
   beanie: 2699,
@@ -229,8 +229,8 @@ const CATALOG_COPY_OVERRIDES = [
   },
   {
     test: (t, type) => type === 'tote',
-    title: 'Vice City Palm VI Canvas Tote Bag',
-    description: 'Heavyweight 407 g/m2 (12 oz) 100% cotton canvas tote bag (15" x 16") featuring crisp white palm-silhouette VI artwork and durable 20" reinforced self-fabric handles.'
+    title: 'Vice City Palm VI Organic Tote Bag',
+    description: '100% certified organic cotton twill tote bag (272 g/m2 / 8 oz, 16" x 14.5" x 5" gusseted base) featuring crisp white palm-silhouette VI artwork, 24.5" handles, and 30 lbs (13.6 kg) carrying capacity.'
   },
   {
     test: (t, type) => type === 'blanket',
@@ -453,8 +453,8 @@ function matchLocalVariantAssets(productType, title, colorTitle, sizeTitle, prod
   }
   if (productType === 'tote') {
     return {
-      image: '/assets/images/plates/shop/tote-vicecity-black-front.webp',
-      gallery: ['/assets/images/plates/shop/tote-vicecity-black-front.webp', '/assets/images/plates/shop/tote-vicecity-black-back.webp']
+      image: '/assets/images/plates/shop/tote-vicecity-black-front.webp?v=2',
+      gallery: ['/assets/images/plates/shop/tote-vicecity-black-front.webp?v=2', '/assets/images/plates/shop/tote-vicecity-black-back.webp?v=2']
     };
   }
   if (productType === 'blanket') {

@@ -174,7 +174,7 @@ export async function onRequestPost(context) {
       tshirt: 'Heavyweight 203g 100% Combed Ring-Spun Cotton T-Shirt',
       sweatshirt: 'Medium-Heavy 271g 50/50 Cotton-Polyester Sweatshirt / Hoodie',
       blanket: '50" x 60" 315gsm Arctic Fleece Blanket',
-      tote: '15" x 16" Heavyweight 12oz Cotton Canvas Tote Bag',
+      tote: '16" x 14.5" Certified Organic Cotton Twill Tote Bag',
       airpods: '3D Full-Wrap Glossy Polycarbonate AirPods Case (Carabiner Included)',
       hat: 'Otto Foam 5-Panel Trucker Hat (One Size Adjustable)',
       beanie: 'OTTO 60% Cotton / 40% Acrylic Embroidered Knit Beanie (One Size)',
