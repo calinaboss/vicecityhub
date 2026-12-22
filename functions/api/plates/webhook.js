@@ -286,12 +286,14 @@ export async function onRequestPost(context) {
     } catch (e) {}
 
 function summarizeOrderItems(items) {
-  const counts = { plate: 0, tshirt: 0, hat: 0, phonecase: 0, mug: 0, item: 0 };
+  const counts = { plate: 0, tshirt: 0, sweatshirt: 0, beanie: 0, hat: 0, phonecase: 0, mug: 0, item: 0 };
   (items || []).forEach(i => {
     const qty = Math.max(1, Number(i.quantity || 1));
     const t = String(i.title || '').toLowerCase();
     if (t.includes('case') || t.includes('iphone') || t.includes('galaxy') || t.includes('samsung')) counts.phonecase += qty;
+    else if (t.includes('beanie') || t.includes('knit')) counts.beanie += qty;
     else if (t.includes('hat') || t.includes('cap') || t.includes('trucker')) counts.hat += qty;
+    else if (t.includes('sweatshirt') || t.includes('crewneck') || t.includes('hoodie')) counts.sweatshirt += qty;
     else if (t.includes('tee') || t.includes('shirt') || t.includes('wasted') || t.includes('lucia') || t.includes('trust')) counts.tshirt += qty;
     else if (t.includes('mug')) counts.mug += qty;
     else if (t.includes('plate') || t.includes('leonida') || t.includes('vice') || t.includes('gator') || t.includes('flamingo') || t.includes('gloriana') || t.includes('jackal') || t.includes('copperhead')) counts.plate += qty;
@@ -299,7 +301,9 @@ function summarizeOrderItems(items) {
   });
   const parts = [];
   if (counts.plate) parts.push(`${counts.plate}x ${counts.plate === 1 ? 'Plate' : 'Plates'}`);
+  if (counts.sweatshirt) parts.push(`${counts.sweatshirt}x ${counts.sweatshirt === 1 ? 'Sweatshirt' : 'Sweatshirts'}`);
   if (counts.tshirt) parts.push(`${counts.tshirt}x ${counts.tshirt === 1 ? 'T-Shirt' : 'T-Shirts'}`);
+  if (counts.beanie) parts.push(`${counts.beanie}x ${counts.beanie === 1 ? 'Beanie' : 'Beanies'}`);
   if (counts.hat) parts.push(`${counts.hat}x ${counts.hat === 1 ? 'Hat' : 'Hats'}`);
   if (counts.phonecase) parts.push(`${counts.phonecase}x ${counts.phonecase === 1 ? 'Phone Case' : 'Phone Cases'}`);
   if (counts.mug) parts.push(`${counts.mug}x ${counts.mug === 1 ? 'Mug' : 'Mugs'}`);

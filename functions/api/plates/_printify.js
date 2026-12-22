@@ -9,6 +9,7 @@ export const PLATE_CURRENCY = 'usd';
 const TYPE_STORE_PRICE_CENTS = {
   plate: 2299,
   tshirt: 2699,
+  sweatshirt: 3999,
   hat: 2699,
   beanie: 2699,
   case: 1699,
@@ -145,6 +146,11 @@ const CATALOG_COPY_OVERRIDES = [
     description: 'Coastal Leonida Diving Institute edition plate on rigid matte aluminum with crisp full-color artwork.'
   },
   {
+    test: (t, type) => type === 'sweatshirt' && t.includes('wasted'),
+    title: 'Wasted Classic Crewneck Sweatshirt',
+    description: 'Iconic red WASTED chest print on a medium-heavy 271 g/m2 (8.0 oz) 50/50 cotton-polyester unisex crewneck sweatshirt (Gildan 18000) with ribbed knit collar, double-needle stitching, and soft DTG finish.'
+  },
+  {
     test: (t, type) => type === 'tshirt' && t.includes('wasted'),
     title: 'Wasted Classic Heavyweight Tee',
     description: 'Iconic red WASTED chest print on a heavyweight 203 g/m2 (6.0 oz) 100% combed ring-spun cotton unisex t-shirt with a soft, durable DTG finish.'
@@ -219,6 +225,24 @@ function matchLocalVariantAssets(productType, title, colorTitle, sizeTitle) {
     return {
       image: '/assets/images/plates/shop/case-vicecity-black.webp',
       gallery: ['/assets/images/plates/shop/case-vicecity-black.webp']
+    };
+  }
+  if (productType === 'sweatshirt') {
+    if (c.includes('white')) {
+      return {
+        image: '/assets/images/plates/shop/crewneck-wasted-white-front.webp',
+        gallery: ['/assets/images/plates/shop/crewneck-wasted-white-front.webp', '/assets/images/plates/shop/crewneck-wasted-white-back.webp']
+      };
+    }
+    if (c.includes('gray') || c.includes('grey')) {
+      return {
+        image: '/assets/images/plates/shop/crewneck-wasted-gray-front.webp',
+        gallery: ['/assets/images/plates/shop/crewneck-wasted-gray-front.webp', '/assets/images/plates/shop/crewneck-wasted-gray-back.webp']
+      };
+    }
+    return {
+      image: '/assets/images/plates/shop/crewneck-wasted-black-front.webp',
+      gallery: ['/assets/images/plates/shop/crewneck-wasted-black-front.webp', '/assets/images/plates/shop/crewneck-wasted-black-back.webp']
     };
   }
   if (productType === 'tshirt' && t.includes('wasted')) {
@@ -363,12 +387,20 @@ function detectProductType(p, sizeTitles) {
     return 'plate';
   }
   if (
+    titleLower.includes('sweatshirt') ||
+    titleLower.includes('crewneck') ||
+    titleLower.includes('hoodie') ||
+    hay.includes('18000') ||
+    hay.includes('crewneck sweatshirt') ||
+    String(p.id || '') === '6b2a9646dc8bbe2a9d09de1a'
+  ) {
+    return 'sweatshirt';
+  }
+  if (
     titleLower.includes('t-shirt') ||
     titleLower.includes('tshirt') ||
     titleLower.includes('tee') ||
     titleLower.includes('shirt') ||
-    titleLower.includes('hoodie') ||
-    titleLower.includes('sweatshirt') ||
     /\b(s|m|l|xl|2xl)\b/.test(sizesStr)
   ) {
     return 'tshirt';
@@ -576,13 +608,14 @@ export function normalizeProduct(p) {
     };
   });
 
-  const ALLOWED_TEE_SIZES = new Set(['S', 'M', 'L', 'XL']);
-  const filteredNormalizedVariants = productType === 'tshirt'
-    ? normalizedVariants.filter(v => !v.size || ALLOWED_TEE_SIZES.has(String(v.size).toUpperCase()))
+  const ALLOWED_APPAREL_SIZES = new Set(['S', 'M', 'L', 'XL']);
+  const isSizedApparel = productType === 'tshirt' || productType === 'sweatshirt';
+  const filteredNormalizedVariants = isSizedApparel
+    ? normalizedVariants.filter(v => !v.size || ALLOWED_APPAREL_SIZES.has(String(v.size).toUpperCase()))
     : normalizedVariants;
   const finalVariants = filteredNormalizedVariants.length ? filteredNormalizedVariants : normalizedVariants;
-  const finalSizes = productType === 'tshirt'
-    ? sortSizes(Array.from(sizeSet).filter(sz => ALLOWED_TEE_SIZES.has(String(sz).toUpperCase())))
+  const finalSizes = isSizedApparel
+    ? sortSizes(Array.from(sizeSet).filter(sz => ALLOWED_APPAREL_SIZES.has(String(sz).toUpperCase())))
     : sortSizes(Array.from(sizeSet));
 
   const defaultVariant = finalVariants.find(v => v.color.toLowerCase().includes('black')) || finalVariants[0] || null;

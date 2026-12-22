@@ -2003,6 +2003,7 @@
     <button type="button" class="vcp-mob-pill active" data-cat="all">All Products</button>
     <button type="button" class="vcp-mob-pill" data-cat="type:plate">All Plates</button>
     <button type="button" class="vcp-mob-pill" data-cat="type:tshirt">T-Shirts</button>
+    <button type="button" class="vcp-mob-pill" data-cat="type:sweatshirt">Sweatshirts</button>
     <button type="button" class="vcp-mob-pill" data-cat="type:accessories">Accessories</button>
   </div>
 
@@ -2049,6 +2050,11 @@
         <button type="button" class="vcp-side-btn" data-cat="type:tshirt">
           <svg class="vcp-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>
           <span>T-Shirts</span>
+        </button>
+
+        <button type="button" class="vcp-side-btn" data-cat="type:sweatshirt">
+          <svg class="vcp-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 3a4 4 0 0 1-12 0L2 7l2 13h4v-8h8v8h4l2-13-4-4z"/></svg>
+          <span>Sweatshirts</span>
         </button>
 
         <button type="button" class="vcp-side-btn" data-cat="type:accessories">
@@ -3127,6 +3133,16 @@
             '</tbody></table></details>' +
             '<details><summary>Material &amp; Care</summary><p>100% preshrunk combed ring-spun cotton, heavyweight 203 g/m2 (6.0 oz/yd2), modern-classic fit, durable DTG print (50+ washes). Machine wash cold, tumble dry low.</p></details>' +
             '<details><summary>Shipping &amp; Delivery</summary><p>Free tracked shipping worldwide. Printed on demand in 2 to 4 business days with tracked delivery.</p></details>';
+        } else if (type === 'sweatshirt') {
+          accordionsWrap.innerHTML =
+            '<details open><summary>Size Guide</summary><table class="vcp-size-table"><thead><tr><th>Size</th><th>Width</th><th>Length</th><th>Sleeve</th></tr></thead><tbody>' +
+            '<tr><td>S</td><td>20.0" (50.8 cm)</td><td>27.0" (68.6 cm)</td><td>33.5"</td></tr>' +
+            '<tr><td>M</td><td>22.0" (55.9 cm)</td><td>28.0" (71.1 cm)</td><td>34.5"</td></tr>' +
+            '<tr><td>L</td><td>24.0" (61.0 cm)</td><td>29.0" (73.7 cm)</td><td>35.5"</td></tr>' +
+            '<tr><td>XL</td><td>26.0" (66.0 cm)</td><td>30.0" (76.2 cm)</td><td>36.5"</td></tr>' +
+            '</tbody></table></details>' +
+            '<details><summary>Material &amp; Care</summary><p>Medium-heavy 271 g/m2 (8.0 oz/yd2) 50% cotton / 50% polyester unisex crewneck sweatshirt (Gildan 18000) with ribbed knit collar, double-needle stitching, and durable DTG print (50+ washes). Machine wash cold, tumble dry low.</p></details>' +
+            '<details><summary>Shipping &amp; Delivery</summary><p>Tracked shipping worldwide ($5.99 flat rate, FREE on orders $55+). Printed on demand in 2 to 4 business days.</p></details>';
         } else if (type === 'beanie') {
           accordionsWrap.innerHTML =
             '<details open><summary>Size Guide</summary><table class="vcp-size-table"><thead><tr><th>Fit</th><th>Circumference</th><th>Height</th><th>Cuff</th></tr></thead><tbody>' +
@@ -3285,6 +3301,7 @@
         const defaultDescs = {
           plate: 'Lightweight durable 11.8" x 6.1" matte aluminum novelty plate with vibrant 300 DPI full-color print and 4 pre-drilled holes for wall or setup display.',
           tshirt: 'Heavyweight 203 g/m2 100% combed ring-spun cotton unisex tee with crisp direct-to-garment print.',
+          sweatshirt: 'Medium-heavy 271 g/m2 50/50 cotton-polyester unisex crewneck sweatshirt with ribbed knit collar and crisp direct-to-garment print.',
           hat: 'Structured 5-panel Otto foam trucker hat with breathable mesh back and adjustable snapback closure.',
           case: 'Slim protective UV-printed phone case with sharp full-color artwork and precision cutouts.'
         };
@@ -3386,6 +3403,7 @@
         'plate:school': 'School & College Plates',
         'plate:wildlife': 'Wildlife Plates',
         'type:tshirt': 'Heavyweight T-Shirts',
+        'type:sweatshirt': 'Crewneck Sweatshirts',
         'type:accessories': 'Accessories'
       };
 
@@ -3411,6 +3429,7 @@
 
       function getMetaLabel(p) {
         if (p.productType === 'tshirt') return '203g Combed Cotton - ' + ((p.sizes && p.sizes.length) ? p.sizes.join(' / ') : 'S - XL');
+        if (p.productType === 'sweatshirt') return '271g Heavy Blend Crewneck - ' + ((p.sizes && p.sizes.length) ? p.sizes.join(' / ') : 'S - XL');
         if (p.productType === 'beanie') return '60% Cotton Knit Beanie - One Size';
         if (p.productType === 'hat') return 'Otto Foam Trucker Hat - One Size';
         if (p.productType === 'case') return 'Protective Phone Case - iPhone & Galaxy';
@@ -3421,7 +3440,7 @@
         const list = allProducts.filter(p => {
           const pType = p.productType || 'plate';
           if (activeCat === 'all') return true;
-          if (activeCat === 'type:accessories') return pType !== 'plate' && pType !== 'tshirt';
+          if (activeCat === 'type:accessories') return pType !== 'plate' && pType !== 'tshirt' && pType !== 'sweatshirt';
           if (activeCat.startsWith('type:')) return pType === activeCat.slice(5);
           if (activeCat.startsWith('plate:')) return pType === 'plate' && inferPlateSubcat(p) === activeCat.slice(6);
           return true;
@@ -3579,8 +3598,8 @@
 
       function curateCatalogOrder(arr) {
         const plates = shuffleArray(arr.filter(p => (p.productType || 'plate') === 'plate'));
-        const tees = shuffleArray(arr.filter(p => p.productType === 'tshirt'));
-        const accs = shuffleArray(arr.filter(p => p.productType && p.productType !== 'plate' && p.productType !== 'tshirt'));
+        const tees = shuffleArray(arr.filter(p => p.productType === 'tshirt' || p.productType === 'sweatshirt'));
+        const accs = shuffleArray(arr.filter(p => p.productType && p.productType !== 'plate' && p.productType !== 'tshirt' && p.productType !== 'sweatshirt'));
 
         const result = [];
         const pick = (pool) => pool.length ? pool.shift() : null;
@@ -3602,7 +3621,7 @@
 
       async function loadProducts() {
         try {
-          const res = await fetch('/api/plates/products?v=15');
+          const res = await fetch('/api/plates/products?v=16');
           const data = await res.json();
           if (!res.ok || !data.ok) {
             throw new Error(data.error || 'Failed to load catalog');
