@@ -3013,6 +3013,7 @@
       function inferViewLabel(src, idx, total) {
         const s = String(src || '').toLowerCase();
         if (s.includes('camera_label=back') || s.includes('-back.') || s.endsWith('/back.webp')) return 'Back';
+        if (s.includes('-open.')) return 'Open';
         if (s.includes('-folded.')) return 'Folded';
         if (s.includes('camera_label=side') || s.includes('camera_label=left') || s.includes('camera_label=right') || s.includes('-side.')) return 'Side';
         if (s.includes('camera_label=front') || s.includes('-front.')) return 'Front';
@@ -3254,6 +3255,10 @@
             '</tbody></table></details>' +
             '<details><summary>Material &amp; Care</summary><p>Medium-heavy 271 g/m2 (8.0 oz/yd2) 50% cotton / 50% polyester unisex crewneck sweatshirt (Gildan 18000) with ribbed knit collar, double-needle stitching, and durable DTG print (50+ washes). Machine wash cold, tumble dry low.</p></details>' +
             '<details><summary>Shipping &amp; Delivery</summary><p>Tracked shipping worldwide ($5.99 flat rate, FREE on orders $55+). Printed on demand in 2 to 4 business days.</p></details>';
+        } else if (type === 'airpods') {
+          accordionsWrap.innerHTML =
+            '<details open><summary>Material &amp; Fit</summary><p>100% durable polycarbonate with 3D full-wrap glossy dye-sublimation print, scratch-resistant finish, Qi wireless charging compatibility, and carabiner clip included. Available for AirPods Gen 1-4 and AirPods Pro Gen 1-3.</p></details>' +
+            '<details><summary>Shipping &amp; Delivery</summary><p>Packed in a protective felt pouch inside a padded mailer. Fast tracked delivery: 2 to 5 business days (US), 2 to 3 business days (UK), 5 to 10 business days (EU).</p></details>';
         } else if (type === 'tote') {
           accordionsWrap.innerHTML =
             '<details open><summary>Size Guide</summary><table class="vcp-size-table"><thead><tr><th>Format</th><th>Width</th><th>Length</th><th>Handles</th></tr></thead><tbody>' +
@@ -3379,7 +3384,7 @@
         sizePillsWrap.innerHTML = '';
         if (!isPlate && sizes.length > 0) {
           optSizeWrap.style.display = 'block';
-          optSizeTitle.textContent = product.productType === 'case' ? 'Phone Model' : 'Size';
+          optSizeTitle.textContent = product.productType === 'case' ? 'Phone Model' : (product.productType === 'airpods' ? 'AirPods Model' : 'Size');
           sizes.forEach(sz => {
             const btn = document.createElement('button');
             btn.type = 'button';
@@ -3431,6 +3436,7 @@
           sweatshirt: 'Medium-heavy 271 g/m2 50/50 cotton-polyester unisex crewneck sweatshirt with ribbed knit collar and crisp direct-to-garment print.',
           blanket: 'Ultra-soft 315gsm Arctic fleece throw blanket (50" x 60") with vivid fade-resistant dye-sublimation artwork.',
           tote: 'Heavyweight 407 g/m2 (12 oz) 100% cotton canvas tote bag (15" x 16") with reinforced 20" handles.',
+          airpods: '3D full-wrap polycarbonate AirPods case with glossy Vice City sunset artwork, wireless charging support, and carabiner included.',
           hat: 'Structured 5-panel Otto foam trucker hat with breathable mesh back and adjustable snapback closure.',
           case: 'Slim protective UV-printed phone case with sharp full-color artwork and precision cutouts.'
         };
@@ -3576,6 +3582,7 @@
         }
         if (p.productType === 'blanket') return '50" x 60" 315gsm Arctic Fleece';
         if (p.productType === 'tote') return '15" x 16" Heavy 12oz Cotton Canvas';
+        if (p.productType === 'airpods') return '3D Full-Wrap Case - Gen 1-4 & Pro 1-3';
         if (p.productType === 'beanie') return '60% Cotton Knit Beanie - One Size';
         if (p.productType === 'hat') return 'Otto Foam Trucker Hat - One Size';
         if (p.productType === 'case') return 'Protective Phone Case - iPhone & Galaxy';
@@ -3766,7 +3773,7 @@
         return result;
       }
 
-      const CATALOG_CACHE_KEY = 'vcp_catalog_cache_v25';
+      const CATALOG_CACHE_KEY = 'vcp_catalog_cache_v26';
       const CATALOG_CACHE_TTL_MS = 10 * 60 * 1000;
 
       function catalogSignature(list) {
@@ -3797,7 +3804,7 @@
         } catch (e) {}
 
         try {
-          const res = await fetch('/api/plates/products?v=25');
+          const res = await fetch('/api/plates/products?v=26');
           const data = await res.json();
           if (!res.ok || !data.ok) {
             throw new Error(data.error || 'Failed to load catalog');

@@ -12,6 +12,7 @@ const TYPE_STORE_PRICE_CENTS = {
   sweatshirt: 3699,
   blanket: 5499,
   tote: 1999,
+  airpods: 2299,
   hat: 2699,
   beanie: 2699,
   case: 1699,
@@ -220,6 +221,11 @@ const CATALOG_COPY_OVERRIDES = [
     test: (t, type) => type === 'tshirt' && t.includes('trust'),
     title: 'Trust No One Heavyweight Tee',
     description: 'Streetwear Trust No One graphic print on a heavyweight 203 g/m2 (6.0 oz) 100% preshrunk combed ring-spun cotton unisex t-shirt with soft DTG finish.'
+  },
+  {
+    test: (t, type) => type === 'airpods',
+    title: 'Vice City Sunset AirPods Case',
+    description: '3D full-wrap polycarbonate AirPods case featuring vivid Vice City sunset palm artwork, glossy scratch-resistant finish, Qi wireless charging support, and carabiner clip included. Available for AirPods Gen 1-4 and Pro 1-3.'
   },
   {
     test: (t, type) => type === 'tote',
@@ -431,6 +437,20 @@ function matchLocalVariantAssets(productType, title, colorTitle, sizeTitle, prod
       };
     }
   }
+  if (productType === 'airpods') {
+    let key = 'pro3';
+    if (s.includes('pro') && s.includes('2')) key = 'pro2';
+    else if (s.includes('pro') && s.includes('1')) key = 'pro1';
+    else if (s.includes('pro') && s.includes('3')) key = 'pro3';
+    else if (s.includes('4')) key = 'gen4';
+    else if (s.includes('3')) key = 'gen3';
+    else if (s.includes('2')) key = 'gen2';
+    else if (s.includes('1')) key = 'gen1';
+    return {
+      image: `/assets/images/plates/shop/airpods-${key}-front.webp`,
+      gallery: [`/assets/images/plates/shop/airpods-${key}-front.webp`, `/assets/images/plates/shop/airpods-${key}-open.webp`]
+    };
+  }
   if (productType === 'tote') {
     return {
       image: '/assets/images/plates/shop/tote-vicecity-black-front.webp',
@@ -495,6 +515,13 @@ function detectProductType(p, sizeTitles) {
     ...(Array.isArray(p.tags) ? p.tags.map(t => String(t).toLowerCase()) : [])
   ].join(' ');
 
+  if (
+    titleLower.includes('airpod') ||
+    sizesStr.includes('airpod') ||
+    String(p.id || '') === '6b2ad17ebfc9ab52b30b404e'
+  ) {
+    return 'airpods';
+  }
   if (
     titleLower.includes('phone case') ||
     titleLower.includes('iphone') ||
@@ -765,8 +792,10 @@ export function normalizeProduct(p) {
     ? sortSizes(Array.from(sizeSet).filter(sz => ALLOWED_APPAREL_SIZES.has(String(sz).toUpperCase())))
     : sortSizes(Array.from(sizeSet));
 
-  const defaultVariant = finalVariants.find(v => v.color.toLowerCase().includes('black')) || finalVariants[0] || null;
-  const colors = Array.from(colorMap.values());
+  const defaultVariant = productType === 'airpods'
+    ? (finalVariants.find(v => String(v.size || '').toLowerCase().includes('pro') && String(v.size || '').includes('3')) || finalVariants[0] || null)
+    : (finalVariants.find(v => v.color.toLowerCase().includes('black')) || finalVariants[0] || null);
+  const colors = productType === 'airpods' ? [] : Array.from(colorMap.values());
   const sizes = finalSizes;
   const minPriceCents = finalVariants.length
     ? Math.min(...finalVariants.map(v => v.priceCents))
