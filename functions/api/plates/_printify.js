@@ -21,6 +21,14 @@ const PRODUCT_PRICE_OVERRIDES = {
   '6b2ab2940c6a7798000e2950': 4299
 };
 
+const PRODUCT_CARD_OVERRIDES = {
+  '6b2ab2940c6a7798000e2950': {
+    cardImage: '/assets/images/plates/shop/crewneck-ahshit-black-combo.webp',
+    badge: 'Front & Back',
+    doubleSided: true
+  }
+};
+
 const SIZE_ORDER = ['XXS', 'XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL', 'ONE SIZE'];
 
 export async function printifyFetch(env, path, options = {}) {
@@ -704,6 +712,8 @@ export function normalizeProduct(p) {
     ? Math.min(...finalVariants.map(v => v.priceCents))
     : (TYPE_STORE_PRICE_CENTS[productType] || 1999);
 
+  const cardMeta = PRODUCT_CARD_OVERRIDES[String(p.id)] || null;
+
   return {
     id: String(p.id),
     title,
@@ -711,6 +721,9 @@ export function normalizeProduct(p) {
     plateSubcat: productType === 'plate' ? detectPlateSubcat(rawTitle) : '',
     description: copy.description,
     image: (defaultVariant && defaultVariant.image) || localPlateWebp || fallbackRemote,
+    cardImage: (cardMeta && cardMeta.cardImage) || '',
+    badge: (cardMeta && cardMeta.badge) || '',
+    doubleSided: Boolean(cardMeta && cardMeta.doubleSided),
     remoteImage: (defaultVariant && defaultVariant.remoteImage) || fallbackRemote,
     images: (defaultVariant && defaultVariant.gallery) || (fallbackRemote ? [fallbackRemote] : []),
     variantId: defaultVariant ? defaultVariant.id : null,

@@ -3551,7 +3551,7 @@
 
       function getMetaLabel(p) {
         if (p.productType === 'tshirt') return '203g Combed Cotton - ' + ((p.sizes && p.sizes.length) ? p.sizes.join(' / ') : 'S - XL');
-        if (p.productType === 'sweatshirt') return '271g Heavy Blend Crewneck - ' + ((p.sizes && p.sizes.length) ? p.sizes.join(' / ') : 'S - XL');
+        if (p.productType === 'sweatshirt') return p.doubleSided ? '271g Crewneck - Front & Back Print' : ('271g Heavy Blend Crewneck - ' + ((p.sizes && p.sizes.length) ? p.sizes.join(' / ') : 'S - XL'));
         if (p.productType === 'beanie') return '60% Cotton Knit Beanie - One Size';
         if (p.productType === 'hat') return 'Otto Foam Trucker Hat - One Size';
         if (p.productType === 'case') return 'Protective Phone Case - iPhone & Galaxy';
@@ -3587,7 +3587,8 @@
           media.className = 'vcp-card-media';
 
           const img = document.createElement('img');
-          img.src = isSafeImgUrl(p.image) ? p.image : BACK_IMAGE;
+          const cardSrc = (p.cardImage && isSafeImgUrl(p.cardImage)) ? p.cardImage : p.image;
+          img.src = isSafeImgUrl(cardSrc) ? cardSrc : BACK_IMAGE;
           img.alt = p.title;
           img.loading = idx < 6 ? 'eager' : 'lazy';
           if (idx < 3) img.fetchPriority = 'high';
@@ -3741,7 +3742,7 @@
         return result;
       }
 
-      const CATALOG_CACHE_KEY = 'vcp_catalog_cache_v20';
+      const CATALOG_CACHE_KEY = 'vcp_catalog_cache_v21';
       const CATALOG_CACHE_TTL_MS = 10 * 60 * 1000;
 
       function catalogSignature(list) {
@@ -3772,7 +3773,7 @@
         } catch (e) {}
 
         try {
-          const res = await fetch('/api/plates/products?v=20');
+          const res = await fetch('/api/plates/products?v=21');
           const data = await res.json();
           if (!res.ok || !data.ok) {
             throw new Error(data.error || 'Failed to load catalog');
