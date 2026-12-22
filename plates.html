@@ -3431,11 +3431,23 @@
         backdrop.setAttribute('aria-hidden', 'false');
       }
 
+      function clearProductUrlParam() {
+        try {
+          const u = new URL(window.location.href);
+          if (u.searchParams.has('product')) {
+            u.searchParams.delete('product');
+            const qs = u.searchParams.toString();
+            window.history.replaceState({}, '', u.pathname + (qs ? '?' + qs : '') + (u.hash || ''));
+          }
+        } catch (e) {}
+      }
+
       function closeModal() {
         backdrop.classList.remove('open');
         backdrop.setAttribute('aria-hidden', 'true');
         activeProduct = null;
         activeVariant = null;
+        clearProductUrlParam();
       }
 
       modalClose.addEventListener('click', closeModal);
@@ -3750,10 +3762,11 @@
               renderGrid();
               renderedFromCache = true;
               const targetProductId = (params.get('product') || '').trim();
-              if (targetProductId) {
+              if (targetProductId && /^[a-zA-Z0-9_-]{1,64}$/.test(targetProductId)) {
                 const target = allProducts.find(p => p.id === targetProductId);
                 if (target) openModal(target);
               }
+              if (targetProductId) clearProductUrlParam();
             }
           }
         } catch (e) {}
@@ -3775,10 +3788,11 @@
             renderGrid();
             if (!renderedFromCache) {
               const targetProductId = (params.get('product') || '').trim();
-              if (targetProductId) {
+              if (targetProductId && /^[a-zA-Z0-9_-]{1,64}$/.test(targetProductId)) {
                 const target = allProducts.find(p => p.id === targetProductId);
                 if (target) openModal(target);
               }
+              if (targetProductId) clearProductUrlParam();
             }
           }
         } catch (err) {
