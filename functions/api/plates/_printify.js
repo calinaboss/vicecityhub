@@ -146,6 +146,11 @@ const CATALOG_COPY_OVERRIDES = [
     description: 'Coastal Leonida Diving Institute edition plate on rigid matte aluminum with crisp full-color artwork.'
   },
   {
+    test: (t, type) => type === 'sweatshirt' && (t.includes('karim') || t.includes('hdmi')),
+    title: "Switching HDMI's Karim Crewneck",
+    description: '"how i feel after switching hdmi\'s" - Inspired by Karim, Vice City\'s sharpest hacker. Printed on a medium-heavy 271 g/m2 (8.0 oz) 50/50 cotton-polyester unisex crewneck sweatshirt (Gildan 18000) with ribbed knit collar and soft DTG finish.'
+  },
+  {
     test: (t, type) => type === 'sweatshirt' && t.includes('wasted'),
     title: 'Wasted Classic Crewneck Sweatshirt',
     description: 'Iconic red WASTED chest print on a medium-heavy 271 g/m2 (8.0 oz) 50/50 cotton-polyester unisex crewneck sweatshirt (Gildan 18000) with ribbed knit collar, double-needle stitching, and soft DTG finish.'
@@ -227,7 +232,19 @@ function matchLocalVariantAssets(productType, title, colorTitle, sizeTitle) {
       gallery: ['/assets/images/plates/shop/case-vicecity-black.webp']
     };
   }
-  if (productType === 'sweatshirt') {
+  if (productType === 'sweatshirt' && (t.includes('karim') || t.includes('hdmi'))) {
+    if (c.includes('white')) {
+      return {
+        image: '/assets/images/plates/shop/crewneck-karim-white-front.webp',
+        gallery: ['/assets/images/plates/shop/crewneck-karim-white-front.webp', '/assets/images/plates/shop/crewneck-karim-white-back.webp']
+      };
+    }
+    return {
+      image: '/assets/images/plates/shop/crewneck-karim-black-front.webp',
+      gallery: ['/assets/images/plates/shop/crewneck-karim-black-front.webp', '/assets/images/plates/shop/crewneck-karim-black-back.webp']
+    };
+  }
+  if (productType === 'sweatshirt' && t.includes('wasted')) {
     if (c.includes('white')) {
       return {
         image: '/assets/images/plates/shop/crewneck-wasted-white-front.webp',
