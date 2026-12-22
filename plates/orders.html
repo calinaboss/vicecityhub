@@ -151,6 +151,16 @@
       display: none;
     }
     .vcp-lookup-msg.show { display: block; }
+    @keyframes vcpShimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .vcp-skel-block {
+      background: linear-gradient(90deg, #f3f3f5 25%, #e8e8ec 50%, #f3f3f5 75%);
+      background-size: 200% 100%;
+      animation: vcpShimmer 1.35s ease-in-out infinite;
+      border-radius: 8px;
+    }
     .vcp-orders-list {
       display: flex;
       flex-direction: column;
@@ -386,7 +396,33 @@
     </div>
 
     <div id="vcp-orders-list" class="vcp-orders-list">
-      <div class="vcp-empty">Loading your orders...</div>
+      <div class="vcp-order-card" aria-hidden="true">
+        <div class="vcp-order-top">
+          <div style="display:flex;flex-direction:column;gap:8px;width:180px;">
+            <div class="vcp-skel-block" style="height:20px;width:130px;"></div>
+            <div class="vcp-skel-block" style="height:12px;width:96px;"></div>
+          </div>
+          <div class="vcp-skel-block" style="height:26px;width:92px;border-radius:999px;"></div>
+        </div>
+        <div style="display:flex;gap:14px;margin-bottom:16px;">
+          <div class="vcp-skel-block" style="width:128px;height:96px;border-radius:10px;"></div>
+          <div class="vcp-skel-block" style="width:128px;height:96px;border-radius:10px;"></div>
+        </div>
+        <div class="vcp-skel-block" style="height:10px;width:100%;border-radius:999px;"></div>
+      </div>
+      <div class="vcp-order-card" aria-hidden="true">
+        <div class="vcp-order-top">
+          <div style="display:flex;flex-direction:column;gap:8px;width:180px;">
+            <div class="vcp-skel-block" style="height:20px;width:140px;"></div>
+            <div class="vcp-skel-block" style="height:12px;width:88px;"></div>
+          </div>
+          <div class="vcp-skel-block" style="height:26px;width:84px;border-radius:999px;"></div>
+        </div>
+        <div style="display:flex;gap:14px;margin-bottom:16px;">
+          <div class="vcp-skel-block" style="width:128px;height:96px;border-radius:10px;"></div>
+        </div>
+        <div class="vcp-skel-block" style="height:10px;width:100%;border-radius:999px;"></div>
+      </div>
     </div>
   </main>
 
@@ -415,7 +451,7 @@
 
       async function loadCatalog() {
         try {
-          const res = await fetch('/api/plates/products?v=15');
+          const res = await fetch('/api/plates/products?v=17');
           const data = await res.json();
           if (data && data.ok && Array.isArray(data.products)) {
             catalogProducts = data.products;

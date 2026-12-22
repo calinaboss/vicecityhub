@@ -421,10 +421,41 @@
       background: #f4f4f6;
       border-color: #ececef;
     }
+    @keyframes vcpShimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .vcp-skel-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: none;
+    }
+    .vcp-skel-block {
+      background: linear-gradient(90deg, #f3f3f5 25%, #e8e8ec 50%, #f3f3f5 75%);
+      background-size: 200% 100%;
+      animation: vcpShimmer 1.35s ease-in-out infinite;
+      border-radius: 8px;
+    }
+    .vcp-skel-media {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 12px;
+      margin-bottom: 2px;
+    }
+    .vcp-skel-title { height: 15px; width: 78%; }
+    .vcp-skel-meta { height: 12px; width: 54%; }
+    .vcp-skel-price { height: 18px; width: 42%; margin-top: 2px; }
+    .vcp-skel-btn { height: 40px; width: 100%; border-radius: 10px; margin-top: 4px; }
     .vcp-card-media {
       width: 100%;
       aspect-ratio: 4 / 3;
-      background: transparent;
+      background: linear-gradient(90deg, #f4f4f6 25%, #ececef 50%, #f4f4f6 75%);
+      background-size: 200% 100%;
+      animation: vcpShimmer 1.35s ease-in-out infinite;
       border-radius: 12px;
       padding: 10px;
       display: flex;
@@ -436,6 +467,7 @@
     }
     .vcp-card-media.loaded {
       background: transparent;
+      animation: none;
     }
     .vcp-card-media::after {
       display: none;
@@ -447,6 +479,15 @@
       object-position: center;
       display: block;
       mix-blend-mode: multiply;
+      opacity: 0;
+      filter: blur(10px);
+      transform: scale(1.03);
+      transition: opacity 0.26s ease-out, filter 0.3s ease-out, transform 0.3s ease-out;
+    }
+    .vcp-card-media.loaded img {
+      opacity: 1;
+      filter: blur(0);
+      transform: scale(1);
     }
     .vcp-card-colors {
       display: flex;
@@ -2107,8 +2148,13 @@
 
         <div id="vcp-banner" class="vcp-banner" role="status"></div>
 
-        <section id="vcp-grid" class="vcp-grid" aria-live="polite">
-          <div class="vcp-empty">Loading plates...</div>
+        <section id="vcp-grid" class="vcp-grid" aria-live="polite" aria-busy="true">
+          <div class="vcp-skel-card" aria-hidden="true"><div class="vcp-skel-block vcp-skel-media"></div><div class="vcp-skel-block vcp-skel-title"></div><div class="vcp-skel-block vcp-skel-meta"></div><div class="vcp-skel-block vcp-skel-price"></div><div class="vcp-skel-block vcp-skel-btn"></div></div>
+          <div class="vcp-skel-card" aria-hidden="true"><div class="vcp-skel-block vcp-skel-media"></div><div class="vcp-skel-block vcp-skel-title"></div><div class="vcp-skel-block vcp-skel-meta"></div><div class="vcp-skel-block vcp-skel-price"></div><div class="vcp-skel-block vcp-skel-btn"></div></div>
+          <div class="vcp-skel-card" aria-hidden="true"><div class="vcp-skel-block vcp-skel-media"></div><div class="vcp-skel-block vcp-skel-title"></div><div class="vcp-skel-block vcp-skel-meta"></div><div class="vcp-skel-block vcp-skel-price"></div><div class="vcp-skel-block vcp-skel-btn"></div></div>
+          <div class="vcp-skel-card" aria-hidden="true"><div class="vcp-skel-block vcp-skel-media"></div><div class="vcp-skel-block vcp-skel-title"></div><div class="vcp-skel-block vcp-skel-meta"></div><div class="vcp-skel-block vcp-skel-price"></div><div class="vcp-skel-block vcp-skel-btn"></div></div>
+          <div class="vcp-skel-card" aria-hidden="true"><div class="vcp-skel-block vcp-skel-media"></div><div class="vcp-skel-block vcp-skel-title"></div><div class="vcp-skel-block vcp-skel-meta"></div><div class="vcp-skel-block vcp-skel-price"></div><div class="vcp-skel-block vcp-skel-btn"></div></div>
+          <div class="vcp-skel-card" aria-hidden="true"><div class="vcp-skel-block vcp-skel-media"></div><div class="vcp-skel-block vcp-skel-title"></div><div class="vcp-skel-block vcp-skel-meta"></div><div class="vcp-skel-block vcp-skel-price"></div><div class="vcp-skel-block vcp-skel-btn"></div></div>
         </section>
 
         <section class="vcp-showcase" aria-label="In-Game Garage Showcase">
@@ -3683,22 +3729,63 @@
         return result;
       }
 
+      const CATALOG_CACHE_KEY = 'vcp_catalog_cache_v17';
+      const CATALOG_CACHE_TTL_MS = 10 * 60 * 1000;
+
+      function catalogSignature(list) {
+        return (list || []).map(p => p.id + ':' + p.priceCents + ':' + p.image + ':' + (p.variants ? p.variants.length : 0)).sort().join('|');
+      }
+
       async function loadProducts() {
+        let renderedFromCache = false;
+        let cachedSig = '';
+        try {
+          const raw = sessionStorage.getItem(CATALOG_CACHE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.products) && parsed.products.length && (Date.now() - (parsed.ts || 0)) < CATALOG_CACHE_TTL_MS) {
+              allProducts = curateCatalogOrder(parsed.products);
+              cachedSig = catalogSignature(parsed.products);
+              grid.setAttribute('aria-busy', 'false');
+              renderGrid();
+              renderedFromCache = true;
+              const targetProductId = (params.get('product') || '').trim();
+              if (targetProductId) {
+                const target = allProducts.find(p => p.id === targetProductId);
+                if (target) openModal(target);
+              }
+            }
+          }
+        } catch (e) {}
+
         try {
           const res = await fetch('/api/plates/products?v=17');
           const data = await res.json();
           if (!res.ok || !data.ok) {
             throw new Error(data.error || 'Failed to load catalog');
           }
-          allProducts = Array.isArray(data.products) ? curateCatalogOrder(data.products) : [];
-          renderGrid();
-          const targetProductId = (params.get('product') || '').trim();
-          if (targetProductId) {
-            const target = allProducts.find(p => p.id === targetProductId);
-            if (target) openModal(target);
+          const fresh = Array.isArray(data.products) ? data.products : [];
+          try {
+            sessionStorage.setItem(CATALOG_CACHE_KEY, JSON.stringify({ ts: Date.now(), products: fresh }));
+          } catch (e) {}
+          const freshSig = catalogSignature(fresh);
+          if (!renderedFromCache || freshSig !== cachedSig) {
+            allProducts = curateCatalogOrder(fresh);
+            grid.setAttribute('aria-busy', 'false');
+            renderGrid();
+            if (!renderedFromCache) {
+              const targetProductId = (params.get('product') || '').trim();
+              if (targetProductId) {
+                const target = allProducts.find(p => p.id === targetProductId);
+                if (target) openModal(target);
+              }
+            }
           }
         } catch (err) {
-          grid.innerHTML = '<div class="vcp-empty">Unable to load plates right now.</div>';
+          if (!renderedFromCache) {
+            grid.setAttribute('aria-busy', 'false');
+            grid.innerHTML = '<div class="vcp-empty">Unable to load products right now.</div>';
+          }
         }
       }
 
