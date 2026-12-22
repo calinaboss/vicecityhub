@@ -11,6 +11,7 @@ const TYPE_STORE_PRICE_CENTS = {
   tshirt: 2699,
   sweatshirt: 3699,
   blanket: 5499,
+  tote: 1999,
   hat: 2699,
   beanie: 2699,
   case: 1699,
@@ -221,6 +222,11 @@ const CATALOG_COPY_OVERRIDES = [
     description: 'Streetwear Trust No One graphic print on a heavyweight 203 g/m2 (6.0 oz) 100% preshrunk combed ring-spun cotton unisex t-shirt with soft DTG finish.'
   },
   {
+    test: (t, type) => type === 'tote',
+    title: 'Vice City Palm VI Canvas Tote Bag',
+    description: 'Heavyweight 407 g/m2 (12 oz) 100% cotton canvas tote bag (15" x 16") featuring crisp white palm-silhouette VI artwork and durable 20" reinforced self-fabric handles.'
+  },
+  {
     test: (t, type) => type === 'blanket',
     title: 'Vice City Sunset Fleece Blanket',
     description: 'Ultra-soft 315gsm Arctic fleece throw blanket (50" x 60" / 127 x 152 cm) with vivid, fade-resistant dye-sublimation Vice City sunset artwork and hemmed edges for beds, sofas, and gaming rooms.'
@@ -425,6 +431,12 @@ function matchLocalVariantAssets(productType, title, colorTitle, sizeTitle, prod
       };
     }
   }
+  if (productType === 'tote') {
+    return {
+      image: '/assets/images/plates/shop/tote-vicecity-black-front.webp',
+      gallery: ['/assets/images/plates/shop/tote-vicecity-black-front.webp', '/assets/images/plates/shop/tote-vicecity-black-back.webp']
+    };
+  }
   if (productType === 'blanket') {
     return {
       image: '/assets/images/plates/shop/blanket-sunset-front.webp',
@@ -503,6 +515,15 @@ function detectProductType(p, sizeTitles) {
     return 'plate';
   }
   if (
+    titleLower.includes('tote') ||
+    titleLower.includes('bag') ||
+    hay.includes('tote bag') ||
+    hay.includes('oad113') ||
+    String(p.id || '') === '6b2acb9ead8015ce61012510'
+  ) {
+    return 'tote';
+  }
+  if (
     titleLower.includes('blanket') ||
     hay.includes('fleece blanket') ||
     String(p.id || '') === '6b2abc71dc8bbe2a9d09fa01'
@@ -543,7 +564,7 @@ function detectProductType(p, sizeTitles) {
     titleLower.includes('trucker') ||
     hay.includes('trucker hat') ||
     hay.includes('foam hat') ||
-    hay.includes('otto')
+    /\botto\b/.test(hay)
   ) {
     return 'hat';
   }

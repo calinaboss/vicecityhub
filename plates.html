@@ -3254,6 +3254,14 @@
             '</tbody></table></details>' +
             '<details><summary>Material &amp; Care</summary><p>Medium-heavy 271 g/m2 (8.0 oz/yd2) 50% cotton / 50% polyester unisex crewneck sweatshirt (Gildan 18000) with ribbed knit collar, double-needle stitching, and durable DTG print (50+ washes). Machine wash cold, tumble dry low.</p></details>' +
             '<details><summary>Shipping &amp; Delivery</summary><p>Tracked shipping worldwide ($5.99 flat rate, FREE on orders $55+). Printed on demand in 2 to 4 business days.</p></details>';
+        } else if (type === 'tote') {
+          accordionsWrap.innerHTML =
+            '<details open><summary>Size Guide</summary><table class="vcp-size-table"><thead><tr><th>Format</th><th>Width</th><th>Length</th><th>Handles</th></tr></thead><tbody>' +
+            '<tr><td>Imperial</td><td>15.0"</td><td>16.0"</td><td>20.0"</td></tr>' +
+            '<tr><td>Metric</td><td>38.1 cm</td><td>40.6 cm</td><td>50.8 cm</td></tr>' +
+            '</tbody></table></details>' +
+            '<details><summary>Material &amp; Care</summary><p>Heavyweight 407 g/m2 (12 oz) 100% cotton canvas with reinforced stitched handles and soft DTG print. Spot clean only, line dry, do not iron directly over print.</p></details>' +
+            '<details><summary>Shipping &amp; Delivery</summary><p>Tracked shipping worldwide ($5.99 flat rate, FREE on orders $55+). Printed on demand in 2 to 4 business days.</p></details>';
         } else if (type === 'blanket') {
           accordionsWrap.innerHTML =
             '<details open><summary>Size Guide</summary><table class="vcp-size-table"><thead><tr><th>Format</th><th>Width</th><th>Length</th><th>Weight</th></tr></thead><tbody>' +
@@ -3422,6 +3430,7 @@
           tshirt: 'Heavyweight 203 g/m2 100% combed ring-spun cotton unisex tee with crisp direct-to-garment print.',
           sweatshirt: 'Medium-heavy 271 g/m2 50/50 cotton-polyester unisex crewneck sweatshirt with ribbed knit collar and crisp direct-to-garment print.',
           blanket: 'Ultra-soft 315gsm Arctic fleece throw blanket (50" x 60") with vivid fade-resistant dye-sublimation artwork.',
+          tote: 'Heavyweight 407 g/m2 (12 oz) 100% cotton canvas tote bag (15" x 16") with reinforced 20" handles.',
           hat: 'Structured 5-panel Otto foam trucker hat with breathable mesh back and adjustable snapback closure.',
           case: 'Slim protective UV-printed phone case with sharp full-color artwork and precision cutouts.'
         };
@@ -3566,6 +3575,7 @@
           return p.doubleSided ? '271g Crewneck - Front & Back Print' : ('271g Heavy Blend Crewneck - ' + ((p.sizes && p.sizes.length) ? p.sizes.join(' / ') : 'S - XL'));
         }
         if (p.productType === 'blanket') return '50" x 60" 315gsm Arctic Fleece';
+        if (p.productType === 'tote') return '15" x 16" Heavy 12oz Cotton Canvas';
         if (p.productType === 'beanie') return '60% Cotton Knit Beanie - One Size';
         if (p.productType === 'hat') return 'Otto Foam Trucker Hat - One Size';
         if (p.productType === 'case') return 'Protective Phone Case - iPhone & Galaxy';
@@ -3756,7 +3766,7 @@
         return result;
       }
 
-      const CATALOG_CACHE_KEY = 'vcp_catalog_cache_v24';
+      const CATALOG_CACHE_KEY = 'vcp_catalog_cache_v25';
       const CATALOG_CACHE_TTL_MS = 10 * 60 * 1000;
 
       function catalogSignature(list) {
@@ -3787,7 +3797,7 @@
         } catch (e) {}
 
         try {
-          const res = await fetch('/api/plates/products?v=24');
+          const res = await fetch('/api/plates/products?v=25');
           const data = await res.json();
           if (!res.ok || !data.ok) {
             throw new Error(data.error || 'Failed to load catalog');
