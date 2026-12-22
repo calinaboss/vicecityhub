@@ -189,8 +189,8 @@ export async function onRequestPost(context) {
         const rawSingle = await printifyFetch(env, `/shops/${encodeURIComponent(shopId)}/products/${encodeURIComponent(productId)}.json`);
         product = normalizeProduct(rawSingle);
       }
-      if (!product || !product.variantId || !product.visible) {
-        return new Response(JSON.stringify({ ok: false, error: 'One or more products are currently unavailable' }), {
+      if (!product || !product.variantId || !product.visible || product.inStock === false) {
+        return new Response(JSON.stringify({ ok: false, error: 'One or more products are currently out of stock' }), {
           status: 400,
           headers: jsonHeaders
         });
@@ -198,8 +198,8 @@ export async function onRequestPost(context) {
       const matchedVariant = requestedVid
         ? (product.variants || []).find(v => v.id === requestedVid)
         : (product.variants || [])[0];
-      if (!matchedVariant) {
-        return new Response(JSON.stringify({ ok: false, error: 'Selected product option is currently unavailable' }), {
+      if (!matchedVariant || matchedVariant.inStock === false) {
+        return new Response(JSON.stringify({ ok: false, error: 'Selected product option is currently out of stock' }), {
           status: 400,
           headers: jsonHeaders
         });

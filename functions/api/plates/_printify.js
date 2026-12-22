@@ -673,10 +673,12 @@ function guessHexFromColorName(name) {
 
 export function normalizeProduct(p) {
   const allVariants = Array.isArray(p.variants) ? p.variants : [];
-  const enabledVariants = allVariants.filter(v => v.is_enabled && v.is_available !== false);
-  const activeVariants = enabledVariants.length > 0
-    ? enabledVariants
-    : (allVariants.filter(v => v.is_enabled).length > 0 ? allVariants.filter(v => v.is_enabled) : allVariants);
+  const enabledAll = allVariants.filter(v => v.is_enabled);
+  const enabledAvailable = enabledAll.filter(v => v.is_available !== false);
+  const productInStock = enabledAvailable.length > 0;
+  const activeVariants = productInStock
+    ? enabledAvailable
+    : (enabledAll.length > 0 ? enabledAll : allVariants);
 
   const optionValMap = new Map();
   const options = Array.isArray(p.options) ? p.options : [];
@@ -776,6 +778,7 @@ export function normalizeProduct(p) {
       colorHex: colorHex || (color ? guessHexFromColorName(color) : ''),
       size,
       priceCents: computeVariantPriceCents(productType, v.price, p.id),
+      inStock: v.is_available !== false,
       image: finalImg,
       remoteImage: remoteVariantImg,
       gallery: finalGallery
@@ -816,11 +819,12 @@ export function normalizeProduct(p) {
     isHoodie: Boolean(cardMeta && cardMeta.isHoodie),
     remoteImage: (defaultVariant && defaultVariant.remoteImage) || fallbackRemote,
     images: (defaultVariant && defaultVariant.gallery) || (fallbackRemote ? [fallbackRemote] : []),
-    variantId: defaultVariant ? defaultVariant.id : null,
-    variants: finalVariants,
+    variantId: productInStock && defaultVariant ? defaultVariant.id : null,
+    variants: productInStock ? finalVariants : [],
     colors,
     sizes,
-    hasOptions: productType !== 'plate' && (colors.length > 1 || sizes.length > 1),
+    hasOptions: productInStock && productType !== 'plate' && (colors.length > 1 || sizes.length > 1),
+    inStock: productInStock,
     priceCents: minPriceCents,
     shippingCents: PLATE_SHIPPING_CENTS,
     currency: PLATE_CURRENCY,
