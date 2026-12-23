@@ -222,8 +222,8 @@ const CATALOG_COPY_OVERRIDES = [
   },
   {
     test: (t, type) => type === 'tshirt' && (t.includes('juicy') || t.includes("wasn't you") || t.includes('nate')),
-    title: "It Wasn't You, Juicy? Heavyweight Tee",
-    description: '"It wasn\'t you, Juicy, was it?" - Inspired by Nate\'s unforgettable final moment. Printed on a heavyweight 203 g/m2 (6.0 oz) 100% preshrunk combed ring-spun cotton unisex t-shirt with soft DTG finish.'
+    title: "It Wasn't You, Juicy? Softstyle Tee",
+    description: '"It wasn\'t you, Juicy, was it?" - Inspired by Nate\'s unforgettable final moment. Printed on an ultra-soft 153 g/m2 (4.5 oz) 100% ring-spun cotton unisex Softstyle t-shirt (Gildan 64000) with durable DTG finish.'
   },
   {
     test: (t, type) => type === 'tshirt' && (t.includes('here we go again') || t.includes('ah sh')),
@@ -402,14 +402,14 @@ function matchLocalVariantAssets(productType, title, colorTitle, sizeTitle, prod
   if (productType === 'tshirt' && (t.includes('juicy') || t.includes("wasn't you") || t.includes('nate'))) {
     if (c.includes('white')) {
       return {
-        image: '/assets/images/plates/shop/tee-juicy-white-front.webp',
-        gallery: ['/assets/images/plates/shop/tee-juicy-white-front.webp', '/assets/images/plates/shop/tee-juicy-white-back.webp']
+        image: '/assets/images/plates/shop/tee-juicy64-white-front.webp',
+        gallery: ['/assets/images/plates/shop/tee-juicy64-white-front.webp', '/assets/images/plates/shop/tee-lucia64-white-back.webp']
       };
     }
     if (c.includes('black')) {
       return {
-        image: '/assets/images/plates/shop/tee-juicy-black-front.webp',
-        gallery: ['/assets/images/plates/shop/tee-juicy-black-front.webp', '/assets/images/plates/shop/tee-juicy-black-back.webp']
+        image: '/assets/images/plates/shop/tee-juicy64-black-front.webp',
+        gallery: ['/assets/images/plates/shop/tee-juicy64-black-front.webp', '/assets/images/plates/shop/tee-lucia64-black-back.webp']
       };
     }
   }
