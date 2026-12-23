@@ -9,6 +9,13 @@ const ALLOWED_ORIGINS = [
 ];
 
 const STORE_PRELAUNCH_LOCK = true;
+const SECRET_SHOP_PATH = '/vc-preview-94k7m';
+const PREVIEW_COOKIE_TOKEN = '94k7m';
+
+function hasPreviewAccess(request) {
+  const cookieHeader = request.headers.get('Cookie') || '';
+  return cookieHeader.split(';').some(part => part.trim() === `vistore_preview=${PREVIEW_COOKIE_TOKEN}`);
+}
 
 const STRICT_CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' https://cmp.gatekeeperconsent.com https://the.gatekeeperconsent.com https://*.gatekeeperconsent.com https://www.ezojs.com https://*.ezojs.com https://*.ezoic.net https://*.ezoic.com https://ezoicanalytics.com https://*.ezoicanalytics.com https://cdnjs.cloudflare.com https://*.googletagmanager.com https://challenges.cloudflare.com https://*.googlesyndication.com https://*.googletagservices.com https://*.doubleclick.net https://static.cloudflareinsights.com https://*.adtrafficquality.google https://*.google.com https://*.gstatic.com https://*.adnxs.com https://*.amazon-adsystem.com https://*.criteo.com https://*.criteo.net https://*.pubmatic.com https://*.rubiconproject.com https://*.openx.net https://*.casalemedia.com https://*.id5-sync.com https://*.indexww.com; style-src 'self' 'unsafe-inline' https://*.gatekeeperconsent.com https://*.ezojs.com https://*.ezoic.net https://cdnjs.cloudflare.com; font-src 'self' data: https://cdnjs.cloudflare.com https://*.gatekeeperconsent.com; img-src 'self' data: blob: https://*.gatekeeperconsent.com https://*.ezojs.com https://*.ezoic.net https://*.ezoic.com https://*.ezoicanalytics.com https://*.google-analytics.com https://*.googletagmanager.com https://*.googlesyndication.com https://*.googletagservices.com https://*.adtrafficquality.google https://*.doubleclick.net https://*.google.com https://*.google.it https://*.googleusercontent.com https://*.gstatic.com https://*.adnxs.com https://*.amazon-adsystem.com https://*.criteo.com https://*.criteo.net https://*.pubmatic.com https://*.rubiconproject.com https://*.openx.net https://*.casalemedia.com https://images-api.printify.com https://images.printify.com https://gta6.fbritoferreira.com https://fbritoferreira.github.io https://images.unsplash.com https://i.pravatar.cc https://ui-avatars.com https://*.githubusercontent.com https://*.tile.openstreetmap.org https://img.youtube.com https://*.ytimg.com https://*.tiktokcdn.com https://*.tiktokcdn-eu.com https://*.tiktok.com https://*.cdninstagram.com https://*.fbcdn.net https://*.instagram.com; media-src 'self' data: blob: https://*.tiktokcdn.com https://*.tiktokcdn-eu.com https://*.tiktok.com https://*.googlevideo.com; connect-src 'self' data: blob: https://*.gatekeeperconsent.com https://*.ezojs.com https://*.ezoic.net https://*.ezoic.com https://ezoicanalytics.com https://*.ezoicanalytics.com https://challenges.cloudflare.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.googlesyndication.com https://*.googletagservices.com https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google https://cloudflareinsights.com https://*.adnxs.com https://*.amazon-adsystem.com https://*.criteo.com https://*.criteo.net https://*.pubmatic.com https://*.rubiconproject.com https://*.openx.net https://*.casalemedia.com https://*.id5-sync.com https://*.indexww.com; worker-src 'self' blob:; frame-src 'self' https://*.gatekeeperconsent.com https://*.ezojs.com https://*.ezoic.net https://*.ezoic.com https://map.vicecityhub.eu https://challenges.cloudflare.com https://*.googletagmanager.com https://*.doubleclick.net https://*.googlesyndication.com https://*.googletagservices.com https://*.adtrafficquality.google https://*.google.com https://*.adnxs.com https://*.amazon-adsystem.com https://*.criteo.com https://*.criteo.net https://*.pubmatic.com https://*.rubiconproject.com https://*.openx.net https://*.casalemedia.com https://*.tiktok.com https://www.youtube.com https://www.youtube-nocookie.com https://*.instagram.com; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://accounts.google.com; upgrade-insecure-requests;";
 
@@ -114,8 +121,10 @@ export async function onRequest(context) {
   }
 
   const isShopSubdomain = reqUrl.hostname.toLowerCase() === 'shop.vicecityhub.eu';
+  const isSecretPreviewEntry = !isShopSubdomain && normPath === SECRET_SHOP_PATH;
+  const previewUnlocked = isSecretPreviewEntry || hasPreviewAccess(request);
 
-  if (STORE_PRELAUNCH_LOCK) {
+  if (STORE_PRELAUNCH_LOCK && !previewUnlocked) {
     const isPlatesAdminPath = normPath === '/plates/admin' || normPath === '/plates/admin.html';
     const isPublicPlatesPage = !isShopSubdomain && (normPath === '/plates' || normPath === '/plates.html' || (normPath.startsWith('/plates/') && !isPlatesAdminPath));
     if (isPublicPlatesPage) {
@@ -148,6 +157,8 @@ export async function onRequest(context) {
       '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://shop.vicecityhub.eu/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url></urlset>',
       { status: 200, headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } }
     );
+  } else if (isSecretPreviewEntry && context.env && context.env.ASSETS) {
+    response = await context.env.ASSETS.fetch(new Request(new URL('/plates.html', reqUrl.origin), request));
   } else if (isShopSubdomain && !isShopAsset && context.env && context.env.ASSETS) {
     response = await context.env.ASSETS.fetch(new Request(new URL('/plates/waitlist', reqUrl.origin), request));
   } else if (reqUrl.pathname === '/sitemap.xml') {
@@ -187,7 +198,11 @@ export async function onRequest(context) {
     newHeaders.set('Content-Security-Policy', cspValue);
   }
 
-  if (!isShopSubdomain && (normPath === '/plates' || normPath === '/plates.html' || normPath.startsWith('/plates/'))) {
+  if (isSecretPreviewEntry) {
+    newHeaders.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+    newHeaders.set('Cache-Control', 'no-store');
+    newHeaders.append('Set-Cookie', `vistore_preview=${PREVIEW_COOKIE_TOKEN}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=86400`);
+  } else if (!isShopSubdomain && (normPath === '/plates' || normPath === '/plates.html' || normPath.startsWith('/plates/'))) {
     newHeaders.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
   }
 

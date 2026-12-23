@@ -12,7 +12,7 @@ export async function onRequestGet(context) {
   const { request, env } = context;
   const cacheUrl = new URL(request.url);
   const bypassCache = cacheUrl.searchParams.get('fresh') === '1';
-  cacheUrl.search = '?v=15';
+  cacheUrl.search = '?v=29';
   const cacheKey = new Request(cacheUrl.toString(), { method: 'GET' });
   const cache = caches.default;
 
@@ -34,7 +34,7 @@ export async function onRequestGet(context) {
     const rawList = Array.isArray(payload?.data) ? payload.data : (Array.isArray(payload) ? payload : []);
     const products = rawList
       .map(normalizeProduct)
-      .filter(p => p.visible && p.variantId && p.image);
+      .filter(p => p.visible && (p.variantId || p.inStock === false) && p.image);
 
     const response = new Response(JSON.stringify({
       ok: true,

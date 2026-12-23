@@ -39,6 +39,20 @@ const PRODUCT_CARD_OVERRIDES = {
   }
 };
 
+const BLOCKED_COPYRIGHT_PRODUCT_IDS = new Set([
+  '6b2927adfd4aab7ddb0e65e8',
+  '6b292d52dbbb207d4f0374a9',
+  '6b29394db7dd3703dc060126',
+  '6b29682cc883b81827098fa6',
+  '6b2a9b5d1902acb664069fb0',
+  '6b2aa5f96d5a5e886a08c675',
+  '6b2aad594ae6b123fe076cb5',
+  '6b2ab2940c6a7798000e2950',
+  '6b2abc71dc8bbe2a9d09fa01',
+  '6b2ac4a45a56572120046a0d',
+  '6b2ad17ebfc9ab52b30b404e'
+]);
+
 const SIZE_ORDER = ['XXS', 'XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL', 'ONE SIZE'];
 
 export async function printifyFetch(env, path, options = {}) {
@@ -828,6 +842,6 @@ export function normalizeProduct(p) {
     priceCents: minPriceCents,
     shippingCents: PLATE_SHIPPING_CENTS,
     currency: PLATE_CURRENCY,
-    visible: p.visible !== false
+    visible: p.visible !== false && !BLOCKED_COPYRIGHT_PRODUCT_IDS.has(String(p.id))
   };
 }
