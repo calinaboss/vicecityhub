@@ -8,7 +8,7 @@ export const PLATE_CURRENCY = 'usd';
 
 const TYPE_STORE_PRICE_CENTS = {
   plate: 2299,
-  tshirt: 2699,
+  tshirt: 2499,
   sweatshirt: 3699,
   blanket: 5499,
   tote: 2599,
@@ -207,9 +207,9 @@ const CATALOG_COPY_OVERRIDES = [
     description: 'Iconic red WASTED chest print on a heavyweight 203 g/m2 (6.0 oz) 100% combed ring-spun cotton unisex t-shirt with a soft, durable DTG finish.'
   },
   {
-    test: (t, type) => type === 'tshirt' && t.includes('lucia'),
+    test: (t, type, id) => id === '6b2c2472c7e088bfa50214b8' || (type === 'tshirt' && t.includes('lucia')),
     title: 'How Me & Lucia Be Moving Tee',
-    description: 'Vice City graphic print on a heavyweight 203 g/m2 (6.0 oz) 100% preshrunk combed ring-spun cotton tee with a modern-classic fit.'
+    description: 'Viral meme graphic printed on an ultra-soft 153 g/m2 (4.5 oz) 100% ring-spun cotton unisex Softstyle t-shirt (Gildan 64000) with classic fit and durable DTG finish.'
   },
   {
     test: (t, type) => type === 'tshirt' && (t.includes('mamita') || t.includes('do it') || t.includes('raul')),
@@ -367,17 +367,17 @@ function matchLocalVariantAssets(productType, title, colorTitle, sizeTitle, prod
       };
     }
   }
-  if (productType === 'tshirt' && t.includes('lucia')) {
+  if (productType === 'tshirt' && (pid === '6b2c2472c7e088bfa50214b8' || t.includes('lucia'))) {
     if (c.includes('white')) {
       return {
-        image: '/assets/images/plates/shop/tee-lucia-white.webp',
-        gallery: ['/assets/images/plates/shop/tee-lucia-white.webp', '/assets/images/plates/shop/tee-white-back.webp?v=2']
+        image: '/assets/images/plates/shop/tee-lucia64-white-front.webp',
+        gallery: ['/assets/images/plates/shop/tee-lucia64-white-front.webp', '/assets/images/plates/shop/tee-lucia64-white-back.webp']
       };
     }
     if (c.includes('black')) {
       return {
-        image: '/assets/images/plates/shop/tee-lucia-black.webp',
-        gallery: ['/assets/images/plates/shop/tee-lucia-black.webp', '/assets/images/plates/shop/tee-black-back.webp?v=2']
+        image: '/assets/images/plates/shop/tee-lucia64-black-front.webp',
+        gallery: ['/assets/images/plates/shop/tee-lucia64-black-front.webp', '/assets/images/plates/shop/tee-lucia64-black-back.webp']
       };
     }
   }
