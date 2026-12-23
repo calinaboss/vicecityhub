@@ -50,7 +50,11 @@ const BLOCKED_COPYRIGHT_PRODUCT_IDS = new Set([
   '6b2ab2940c6a7798000e2950',
   '6b2abc71dc8bbe2a9d09fa01',
   '6b2ac4a45a56572120046a0d',
-  '6b2ad17ebfc9ab52b30b404e'
+  '6b2ad17ebfc9ab52b30b404e',
+  '6b2930e553f5f73fb7053c63',
+  '6b29538871d166d35c0a8eb0',
+  '6b29622e36811fe7c80912ed',
+  '6b29813d4580ca3604007c0b'
 ]);
 
 const SIZE_ORDER = ['XXS', 'XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL', 'ONE SIZE'];
