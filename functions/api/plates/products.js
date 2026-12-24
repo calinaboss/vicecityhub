@@ -2,17 +2,18 @@ import {
   printifyFetch,
   resolveShopId,
   normalizeProduct,
+  resolveShippingConfig,
   PLATE_PRICE_CENTS,
-  FLAT_SHIPPING_CENTS,
-  FREE_SHIPPING_THRESHOLD_CENTS,
   PLATE_CURRENCY
 } from './_printify.js';
 
 export async function onRequestGet(context) {
   const { request, env } = context;
+  const cfCountry = String(request.cf?.country || '').toUpperCase();
+  const shipCfg = resolveShippingConfig(cfCountry);
   const cacheUrl = new URL(request.url);
   const bypassCache = cacheUrl.searchParams.get('fresh') === '1';
-  cacheUrl.search = '?v=40';
+  cacheUrl.search = `?v=41&z=${shipCfg.zone}`;
   const cacheKey = new Request(cacheUrl.toString(), { method: 'GET' });
   const cache = caches.default;
 
@@ -25,7 +26,8 @@ export async function onRequestGet(context) {
 
   const headers = {
     'Content-Type': 'application/json; charset=utf-8',
-    'Cache-Control': 'public, max-age=30, s-maxage=60, stale-while-revalidate=120'
+    'Cache-Control': 'private, max-age=30',
+    'Vary': 'CF-IPCountry'
   };
 
   try {
@@ -40,8 +42,9 @@ export async function onRequestGet(context) {
       ok: true,
       currency: PLATE_CURRENCY,
       priceCents: PLATE_PRICE_CENTS,
-      shippingCents: FLAT_SHIPPING_CENTS,
-      freeShippingThresholdCents: FREE_SHIPPING_THRESHOLD_CENTS,
+      shippingZone: shipCfg.zone,
+      shippingCents: shipCfg.shippingCents,
+      freeShippingThresholdCents: shipCfg.freeThresholdCents,
       count: products.length,
       products
     }), { status: 200, headers });

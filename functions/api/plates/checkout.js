@@ -2,9 +2,8 @@ import {
   printifyFetch,
   resolveShopId,
   normalizeProduct,
+  resolveShippingConfig,
   PLATE_PRICE_CENTS,
-  FLAT_SHIPPING_CENTS,
-  FREE_SHIPPING_THRESHOLD_CENTS,
   PLATE_CURRENCY
 } from './_printify.js';
 import { getViStoreUser, checkAuthRateLimit } from './_auth.js';
@@ -229,7 +228,10 @@ export async function onRequestPost(context) {
     params.set('billing_address_collection', 'auto');
     params.set('customer_email', storeUser.email);
 
-    ALLOWED_COUNTRIES.forEach((c, idx) => {
+    const cfCountry = String(request.cf?.country || '').toUpperCase();
+    const shipCfg = resolveShippingConfig(cfCountry);
+    const checkoutCountries = shipCfg.zone === 'US' ? ['US'] : ALLOWED_COUNTRIES;
+    checkoutCountries.forEach((c, idx) => {
       params.set(`shipping_address_collection[allowed_countries][${idx}]`, c);
     });
 
@@ -245,16 +247,16 @@ export async function onRequestPost(context) {
     });
 
     const subtotalCents = verifiedItems.reduce((sum, item) => sum + (item.priceCents * item.quantity), 0);
-    const shippingCents = subtotalCents >= FREE_SHIPPING_THRESHOLD_CENTS ? 0 : FLAT_SHIPPING_CENTS;
+    const shippingCents = subtotalCents >= shipCfg.freeThresholdCents ? 0 : shipCfg.shippingCents;
 
     params.set('shipping_options[0][shipping_rate_data][type]', 'fixed_amount');
     params.set('shipping_options[0][shipping_rate_data][fixed_amount][amount]', String(shippingCents));
     params.set('shipping_options[0][shipping_rate_data][fixed_amount][currency]', PLATE_CURRENCY);
-    params.set('shipping_options[0][shipping_rate_data][display_name]', shippingCents === 0 ? 'Free Tracked Shipping' : 'Tracked Shipping');
+    params.set('shipping_options[0][shipping_rate_data][display_name]', shippingCents === 0 ? shipCfg.freeLabel : shipCfg.paidLabel);
     params.set('shipping_options[0][shipping_rate_data][delivery_estimate][minimum][unit]', 'business_day');
-    params.set('shipping_options[0][shipping_rate_data][delivery_estimate][minimum][value]', '5');
+    params.set('shipping_options[0][shipping_rate_data][delivery_estimate][minimum][value]', String(shipCfg.minDays));
     params.set('shipping_options[0][shipping_rate_data][delivery_estimate][maximum][unit]', 'business_day');
-    params.set('shipping_options[0][shipping_rate_data][delivery_estimate][maximum][value]', '15');
+    params.set('shipping_options[0][shipping_rate_data][delivery_estimate][maximum][value]', String(shipCfg.maxDays));
 
     const packedItems = verifiedItems.map(i => `${i.productId}:${i.variantId}:${i.quantity}`).join('|');
     const itemChunks = splitMetaChunks(packedItems, 460);

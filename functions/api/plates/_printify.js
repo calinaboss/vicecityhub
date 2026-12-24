@@ -1,10 +1,38 @@
 export const PRINTIFY_BASE = 'https://api.printify.com/v1';
 export const PRINTIFY_USER_AGENT = 'ViceCityHub/1.0 (info@vicecityhub.eu)';
 export const PLATE_PRICE_CENTS = 2299;
-export const FLAT_SHIPPING_CENTS = 599;
-export const FREE_SHIPPING_THRESHOLD_CENTS = 5500;
+export const US_SHIPPING_CENTS = 599;
+export const US_FREE_SHIPPING_THRESHOLD_CENTS = 6500;
+export const INTL_SHIPPING_CENTS = 1099;
+export const INTL_FREE_SHIPPING_THRESHOLD_CENTS = 8500;
+export const FLAT_SHIPPING_CENTS = US_SHIPPING_CENTS;
+export const FREE_SHIPPING_THRESHOLD_CENTS = US_FREE_SHIPPING_THRESHOLD_CENTS;
 export const PLATE_SHIPPING_CENTS = FLAT_SHIPPING_CENTS;
 export const PLATE_CURRENCY = 'usd';
+
+export function resolveShippingConfig(countryCode) {
+  const cc = String(countryCode || '').trim().toUpperCase();
+  if (cc === 'US') {
+    return {
+      zone: 'US',
+      shippingCents: US_SHIPPING_CENTS,
+      freeThresholdCents: US_FREE_SHIPPING_THRESHOLD_CENTS,
+      minDays: 3,
+      maxDays: 8,
+      paidLabel: 'US Tracked Shipping',
+      freeLabel: 'Free US Tracked Shipping'
+    };
+  }
+  return {
+    zone: 'INTL',
+    shippingCents: INTL_SHIPPING_CENTS,
+    freeThresholdCents: INTL_FREE_SHIPPING_THRESHOLD_CENTS,
+    minDays: 7,
+    maxDays: 20,
+    paidLabel: 'International Tracked Shipping',
+    freeLabel: 'Free International Tracked Shipping'
+  };
+}
 
 const TYPE_STORE_PRICE_CENTS = {
   plate: 2299,

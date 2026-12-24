@@ -2312,8 +2312,8 @@
   </style>
 </head>
 <body>
-  <div class="vcp-announce">
-    <strong>FREE Tracked Shipping</strong> on orders $55+ &nbsp;|&nbsp; Worldwide Tracked Delivery
+  <div id="vcp-announce" class="vcp-announce">
+    <strong>FREE Tracked Shipping</strong> on orders $65+ &nbsp;|&nbsp; Worldwide Tracked Delivery
   </div>
   <div class="vcp-mobile-bar">
     <button type="button" id="vcp-menu-toggle" class="vcp-icon-btn" aria-label="Open menu">
@@ -2546,7 +2546,7 @@
           <span id="vcp-modal-price-now" class="vcp-modal-price-now">$29.00</span>
           <span class="vcp-save-tag">-20%</span>
         </div>
-        <div class="vcp-modal-ship">$5.99 flat tracked shipping - FREE on orders $55+</div>
+        <div id="vcp-modal-ship" class="vcp-modal-ship">$5.99 flat tracked shipping - FREE on orders $65+</div>
         <p id="vcp-modal-desc" class="vcp-modal-desc"></p>
 
         <div id="vcp-opt-color-wrap" class="vcp-opt-group" style="display:none;">
@@ -2748,8 +2748,34 @@
       const CART_KEY = 'vcp_cart_v1';
       const UNIT_PRICE_CENTS = 2299;
       const COMPARE_PRICE_CENTS = 2900;
-      const FLAT_SHIPPING_CENTS = 599;
-      const FREE_SHIPPING_THRESHOLD_CENTS = 5500;
+      let FLAT_SHIPPING_CENTS = 599;
+      let FREE_SHIPPING_THRESHOLD_CENTS = 6500;
+      let SHIPPING_ZONE = 'US';
+
+      function applyShippingConfig(cfg) {
+        if (!cfg) return;
+        if (Number.isFinite(Number(cfg.shippingCents)) && Number(cfg.shippingCents) > 0) {
+          FLAT_SHIPPING_CENTS = Number(cfg.shippingCents);
+        }
+        if (Number.isFinite(Number(cfg.freeShippingThresholdCents)) && Number(cfg.freeShippingThresholdCents) > 0) {
+          FREE_SHIPPING_THRESHOLD_CENTS = Number(cfg.freeShippingThresholdCents);
+        }
+        if (cfg.shippingZone) {
+          SHIPPING_ZONE = String(cfg.shippingZone);
+        }
+        const freeDollars = Math.round(FREE_SHIPPING_THRESHOLD_CENTS / 100);
+        const flatStr = '$' + (FLAT_SHIPPING_CENTS / 100).toFixed(2);
+        const zoneLabel = SHIPPING_ZONE === 'US' ? 'US' : 'EU & Intl';
+        const ann = document.getElementById('vcp-announce');
+        if (ann) {
+          ann.innerHTML = '<strong>FREE Tracked Shipping</strong> on orders $' + freeDollars + '+ &nbsp;|&nbsp; ' + flatStr + ' Flat ' + zoneLabel + ' Delivery';
+        }
+        const mShip = document.getElementById('vcp-modal-ship');
+        if (mShip) {
+          mShip.textContent = flatStr + ' flat ' + zoneLabel + ' tracked shipping - FREE on orders $' + freeDollars + '+';
+        }
+        renderCart();
+      }
       const CART_SVG = '<svg class="vcp-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>';
       const EXPAND_SVG = '<svg class="vcp-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>';
 
@@ -4125,7 +4151,7 @@
         return result;
       }
 
-      const CATALOG_CACHE_KEY = 'vcp_catalog_cache_v40';
+      const CATALOG_CACHE_KEY = 'vcp_catalog_cache_v41';
       const CATALOG_CACHE_TTL_MS = 10 * 60 * 1000;
 
       function catalogSignature(list) {
@@ -4155,6 +4181,7 @@
           if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed && Array.isArray(parsed.products) && parsed.products.length && (Date.now() - (parsed.ts || 0)) < CATALOG_CACHE_TTL_MS) {
+              applyShippingConfig(parsed);
               allProducts = curateCatalogOrder(parsed.products);
               pruneOosFromCart(allProducts);
               cachedSig = catalogSignature(parsed.products);
@@ -4172,14 +4199,21 @@
         } catch (e) {}
 
         try {
-          const res = await fetch('/api/plates/products?v=40');
+          const res = await fetch('/api/plates/products?v=41');
           const data = await res.json();
           if (!res.ok || !data.ok) {
             throw new Error(data.error || 'Failed to load catalog');
           }
+          applyShippingConfig(data);
           const fresh = Array.isArray(data.products) ? data.products : [];
           try {
-            sessionStorage.setItem(CATALOG_CACHE_KEY, JSON.stringify({ ts: Date.now(), products: fresh }));
+            sessionStorage.setItem(CATALOG_CACHE_KEY, JSON.stringify({
+              ts: Date.now(),
+              shippingZone: data.shippingZone,
+              shippingCents: data.shippingCents,
+              freeShippingThresholdCents: data.freeShippingThresholdCents,
+              products: fresh
+            }));
           } catch (e) {}
           const freshSig = catalogSignature(fresh);
           if (!renderedFromCache || freshSig !== cachedSig) {
