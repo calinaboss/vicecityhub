@@ -132,6 +132,7 @@ export async function onRequest(context) {
     }
     const isAllowedPrelaunchApi =
       normPath === '/api/plates/waitlist' ||
+      normPath === '/api/plates/feedback' ||
       normPath === '/api/plates/admin' ||
       normPath === '/api/plates/webhook';
     if (normPath.startsWith('/api/plates/') && !isAllowedPrelaunchApi) {

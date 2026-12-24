@@ -109,6 +109,9 @@
       <button class="filter-chip" data-admin-tab="waitlist">
         <i class="fa-solid fa-envelope-open-text"></i> Shop Waitlist (<span id="count-waitlist-entries">0</span>)
       </button>
+      <button class="filter-chip" data-admin-tab="feedback">
+        <i class="fa-solid fa-lightbulb"></i> Shop Feedback (<span id="count-feedback-entries">0</span>)
+      </button>
     </div>
 
     <section id="admin-tab-official" class="admin-tab-panel">
@@ -267,6 +270,19 @@
         </div>
       </div>
       <div id="admin-waitlist-list" class="admin-flat-list"></div>
+    </section>
+
+    <section id="admin-tab-feedback" class="admin-tab-panel" style="display: none;">
+      <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
+        <h2 class="settings-section-title" style="margin-bottom: 0;">
+          <i class="fa-solid fa-lightbulb" style="color: var(--accent-pink);"></i> ViStore Merch Ideas &amp; Feedback
+        </h2>
+        <div class="search-box" style="max-width: 240px; width: 100%;">
+          <i class="fa-solid fa-magnifying-glass search-icon"></i>
+          <input type="text" id="admin-feedback-search" class="search-input" placeholder="Search feedback...">
+        </div>
+      </div>
+      <div id="admin-feedback-list" class="admin-flat-list"></div>
     </section>
   </main>
 

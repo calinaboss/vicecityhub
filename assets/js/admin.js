@@ -17,8 +17,11 @@ document.addEventListener('DOMContentLoaded', () => {
       const waitlistSearchInput = document.getElementById('admin-waitlist-search');
       const btnCopyWaitlist = document.getElementById('btn-copy-waitlist-emails');
       const btnExportWaitlistCsv = document.getElementById('btn-export-waitlist-csv');
+      const feedbackList = document.getElementById('admin-feedback-list');
+      const feedbackSearchInput = document.getElementById('admin-feedback-search');
       let cachedContestEntries = [];
       let cachedWaitlistEntries = [];
+      let cachedFeedbackEntries = [];
       const userSearchInput = document.getElementById('admin-user-search');
 
       let cachedUsers = [];
@@ -860,6 +863,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (btnRefresh) btnRefresh.addEventListener('click', () => {
         loadAdminData();
         loadWaitlistEntries();
+        loadFeedbackEntries();
       });
 
       function safeCsvCell(v) {
@@ -991,6 +995,120 @@ document.addEventListener('DOMContentLoaded', () => {
         });
       }
 
+      function renderFeedbackEntries() {
+        const countEl = document.getElementById('count-feedback-entries');
+        if (countEl) countEl.textContent = String(cachedFeedbackEntries.length);
+        if (!feedbackList) return;
+        const q = feedbackSearchInput ? feedbackSearchInput.value.trim().toLowerCase() : '';
+        const list = cachedFeedbackEntries.filter(item =>
+          !q ||
+          String(item.message || '').toLowerCase().includes(q) ||
+          String(item.email || '').toLowerCase().includes(q) ||
+          String(item.category || '').toLowerCase().includes(q)
+        );
+        if (list.length === 0) {
+          feedbackList.innerHTML = '<div class="empty-feed-state" style="padding: 24px 0;"><p style="color: var(--text-muted); font-size: 0.85rem;">No shop feedback yet.</p></div>';
+          return;
+        }
+        feedbackList.innerHTML = '';
+        list.forEach(item => {
+          const row = document.createElement('div');
+          row.className = 'admin-row-item';
+
+          const info = document.createElement('div');
+          info.className = 'admin-row-info';
+
+          const top = document.createElement('div');
+          top.style.display = 'flex';
+          top.style.alignItems = 'center';
+          top.style.gap = '8px';
+          top.style.flexWrap = 'wrap';
+
+          const cat = document.createElement('span');
+          cat.className = 'badge-pill verified';
+          cat.textContent = item.category === 'merch' ? 'Merch Idea' : (item.category === 'design' ? 'Design Request' : 'Store Feedback');
+
+          const dt = document.createElement('span');
+          dt.style.fontSize = '0.76rem';
+          dt.style.color = 'var(--text-dim)';
+          dt.textContent = (item.createdAt || '').replace('T', ' ').slice(0, 19);
+
+          top.appendChild(cat);
+          if (item.email) {
+            const em = document.createElement('span');
+            em.style.fontSize = '0.78rem';
+            em.style.color = 'var(--text-muted)';
+            em.textContent = item.email;
+            top.appendChild(em);
+          }
+          top.appendChild(dt);
+
+          const msg = document.createElement('div');
+          msg.style.marginTop = '6px';
+          msg.style.fontSize = '0.88rem';
+          msg.style.lineHeight = '1.45';
+          msg.style.whiteSpace = 'pre-wrap';
+          msg.style.wordBreak = 'break-word';
+          msg.textContent = item.message || '';
+
+          info.appendChild(top);
+          info.appendChild(msg);
+
+          const actions = document.createElement('div');
+          actions.className = 'admin-row-actions';
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn-secondary';
+          delBtn.style.height = '34px';
+          delBtn.style.minHeight = '34px';
+          delBtn.style.padding = '0 10px';
+          delBtn.style.fontSize = '0.76rem';
+          delBtn.style.color = '#fca5a5';
+          delBtn.textContent = 'Delete';
+          delBtn.addEventListener('click', async () => {
+            if (!window.confirm('Delete this feedback entry?')) return;
+            try {
+              const res = await fetch('/api/plates/feedback', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'ViStoreAdmin' },
+                body: JSON.stringify({ action: 'delete', id: item.id })
+              });
+              if (res.ok) {
+                showToast('Feedback deleted');
+                await loadFeedbackEntries();
+              } else {
+                showToast('Failed to delete feedback');
+              }
+            } catch (e) {
+              showToast('Network error');
+            }
+          });
+          actions.appendChild(delBtn);
+
+          row.appendChild(info);
+          row.appendChild(actions);
+          feedbackList.appendChild(row);
+        });
+      }
+
+      async function loadFeedbackEntries() {
+        try {
+          const res = await fetch('/api/plates/feedback', { credentials: 'same-origin' });
+          if (!res.ok) return;
+          const data = await res.json();
+          if (data && data.ok && Array.isArray(data.entries)) {
+            cachedFeedbackEntries = data.entries;
+            renderFeedbackEntries();
+          }
+        } catch (e) {}
+      }
+
+      if (feedbackSearchInput) {
+        feedbackSearchInput.addEventListener('input', renderFeedbackEntries);
+      }
+
       loadAdminData();
       loadWaitlistEntries();
+      loadFeedbackEntries();
     });

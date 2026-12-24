@@ -2187,6 +2187,128 @@
       height: 15px;
       accent-color: #111111;
     }
+    .vcp-fb-cta {
+      margin-top: 44px;
+      padding: 26px 24px;
+      border: 1px solid #ececef;
+      border-radius: 16px;
+      background: #fafafa;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .vcp-fb-cta h3 {
+      margin: 0 0 4px;
+      font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      color: #111111;
+    }
+    .vcp-fb-cta p {
+      margin: 0;
+      font-size: 13.5px;
+      color: #52525b;
+    }
+    .vcp-fb-open-btn {
+      height: 42px;
+      padding: 0 20px;
+      border: 0;
+      border-radius: 10px;
+      background: #111111;
+      color: #ffffff;
+      font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .vcp-fb-open-btn:hover { background: #27272a; }
+    .vcp-fb-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 17, 17, 0.5);
+      backdrop-filter: blur(4px);
+      z-index: 220;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .vcp-fb-backdrop.open { display: flex; }
+    .vcp-fb-card {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 26px 24px 24px;
+      position: relative;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.2);
+    }
+    .vcp-fb-card h3 {
+      margin: 0 0 6px;
+      font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      color: #111111;
+    }
+    .vcp-fb-card p {
+      margin: 0 0 16px;
+      font-size: 13px;
+      color: #52525b;
+      line-height: 1.5;
+    }
+    .vcp-fb-cats {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .vcp-fb-cat {
+      border: 1px solid #e4e4e7;
+      background: #ffffff;
+      color: #52525b;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .vcp-fb-cat.active {
+      background: #111111;
+      border-color: #111111;
+      color: #ffffff;
+    }
+    .vcp-fb-card textarea,
+    .vcp-fb-card input[type="email"] {
+      width: 100%;
+      border: 1px solid #d4d4d8;
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: #111111;
+      background: #ffffff;
+      margin-bottom: 10px;
+    }
+    .vcp-fb-card textarea { min-height: 100px; resize: vertical; }
+    .vcp-fb-card textarea:focus,
+    .vcp-fb-card input[type="email"]:focus { outline: none; border-color: #111111; }
+    .vcp-fb-hp { position: absolute; left: -9999px; opacity: 0; pointer-events: none; }
+    .vcp-fb-status {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .vcp-fb-status.show { display: block; }
+    .vcp-fb-status.ok { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+    .vcp-fb-status.err { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
   </style>
 </head>
 <body>
@@ -2287,6 +2409,10 @@
           <svg class="vcp-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
           <span>Contact</span>
         </a>
+        <a href="#suggest-merch" id="vcp-side-feedback-link">
+          <svg class="vcp-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+          <span>Suggest Merch</span>
+        </a>
         <a href="/plates/terms">
           <svg class="vcp-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
           <span>Terms</span>
@@ -2316,6 +2442,14 @@
           <div class="vcp-skel-card" aria-hidden="true"><div class="vcp-skel-block vcp-skel-media"></div><div class="vcp-skel-block vcp-skel-title"></div><div class="vcp-skel-block vcp-skel-meta"></div><div class="vcp-skel-block vcp-skel-price"></div><div class="vcp-skel-block vcp-skel-btn"></div></div>
           <div class="vcp-skel-card" aria-hidden="true"><div class="vcp-skel-block vcp-skel-media"></div><div class="vcp-skel-block vcp-skel-title"></div><div class="vcp-skel-block vcp-skel-meta"></div><div class="vcp-skel-block vcp-skel-price"></div><div class="vcp-skel-block vcp-skel-btn"></div></div>
           <div class="vcp-skel-card" aria-hidden="true"><div class="vcp-skel-block vcp-skel-media"></div><div class="vcp-skel-block vcp-skel-title"></div><div class="vcp-skel-block vcp-skel-meta"></div><div class="vcp-skel-block vcp-skel-price"></div><div class="vcp-skel-block vcp-skel-btn"></div></div>
+        </section>
+
+        <section id="suggest-merch" class="vcp-fb-cta" aria-label="Suggest Merch or Feedback">
+          <div>
+            <h3>Want a specific design or item next?</h3>
+            <p>Tell us what merch, quote, or store upgrade you would like to see in the next drop.</p>
+          </div>
+          <button type="button" id="vcp-open-fb-btn" class="vcp-fb-open-btn">Suggest Merch</button>
         </section>
 
         <section id="faq" class="vcp-faq-section" aria-label="Frequently Asked Questions">
@@ -2558,6 +2692,26 @@
       <button type="button" id="vcp-lb-front" class="vcp-lb-btn active">Front</button>
       <button type="button" id="vcp-lb-backview" class="vcp-lb-btn">Back</button>
       <span>Scroll or click +/- to zoom, drag to pan</span>
+    </div>
+  </div>
+
+  <div id="vcp-fb-backdrop" class="vcp-fb-backdrop" aria-hidden="true">
+    <div class="vcp-fb-card" role="dialog" aria-modal="true" aria-labelledby="vcp-fb-title">
+      <button type="button" id="vcp-fb-close" class="vcp-modal-close" aria-label="Close">&times;</button>
+      <h3 id="vcp-fb-title">Suggest Merch or Feedback</h3>
+      <p>Have an idea for a new design, product, or store improvement? Send it straight to our team.</p>
+      <div class="vcp-fb-cats" id="vcp-fb-cats">
+        <button type="button" class="vcp-fb-cat active" data-fb-cat="merch">Merch Idea</button>
+        <button type="button" class="vcp-fb-cat" data-fb-cat="design">Design Request</button>
+        <button type="button" class="vcp-fb-cat" data-fb-cat="feedback">Store Feedback</button>
+      </div>
+      <form id="vcp-fb-form" novalidate>
+        <input type="text" id="vcp-fb-hp" name="website" class="vcp-fb-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <textarea id="vcp-fb-msg" maxlength="600" placeholder="What merch, quote, color, or update would you love to see?" required></textarea>
+        <input type="email" id="vcp-fb-email" maxlength="120" placeholder="Email (optional, if you want a reply)">
+        <button type="submit" id="vcp-fb-submit" class="vcp-btn-primary">Send Suggestion</button>
+      </form>
+      <div id="vcp-fb-status" class="vcp-fb-status" role="status" aria-live="polite"></div>
     </div>
   </div>
 
@@ -4168,6 +4322,87 @@
           }
         })
         .catch(() => {});
+
+      const fbBackdrop = document.getElementById('vcp-fb-backdrop');
+      const fbOpenBtn = document.getElementById('vcp-open-fb-btn');
+      const fbSideLink = document.getElementById('vcp-side-feedback-link');
+      const fbCloseBtn = document.getElementById('vcp-fb-close');
+      const fbForm = document.getElementById('vcp-fb-form');
+      const fbMsg = document.getElementById('vcp-fb-msg');
+      const fbEmail = document.getElementById('vcp-fb-email');
+      const fbHp = document.getElementById('vcp-fb-hp');
+      const fbSubmit = document.getElementById('vcp-fb-submit');
+      const fbStatus = document.getElementById('vcp-fb-status');
+      const fbCatBtns = Array.from(document.querySelectorAll('.vcp-fb-cat'));
+      let activeFbCat = 'merch';
+
+      function openFbModal() {
+        if (!fbBackdrop) return;
+        fbStatus.className = 'vcp-fb-status';
+        fbStatus.textContent = '';
+        fbBackdrop.classList.add('open');
+        fbBackdrop.setAttribute('aria-hidden', 'false');
+        if (fbMsg) fbMsg.focus();
+      }
+
+      function closeFbModal() {
+        if (!fbBackdrop) return;
+        fbBackdrop.classList.remove('open');
+        fbBackdrop.setAttribute('aria-hidden', 'true');
+      }
+
+      if (fbOpenBtn) fbOpenBtn.addEventListener('click', openFbModal);
+      if (fbSideLink) fbSideLink.addEventListener('click', (e) => { e.preventDefault(); toggleSidebar(false); openFbModal(); });
+      if (fbCloseBtn) fbCloseBtn.addEventListener('click', closeFbModal);
+      if (fbBackdrop) fbBackdrop.addEventListener('click', (e) => { if (e.target === fbBackdrop) closeFbModal(); });
+      fbCatBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeFbCat = btn.getAttribute('data-fb-cat') || 'merch';
+          fbCatBtns.forEach(b => b.classList.toggle('active', b === btn));
+        });
+      });
+
+      if (fbForm) {
+        fbForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const msgVal = (fbMsg.value || '').trim();
+          const emailVal = (fbEmail.value || '').trim();
+          if (msgVal.length < 4) {
+            fbStatus.className = 'vcp-fb-status show err';
+            fbStatus.textContent = 'Please write at least a few words.';
+            return;
+          }
+          fbSubmit.disabled = true;
+          fbSubmit.textContent = 'Sending...';
+          fbStatus.className = 'vcp-fb-status';
+          try {
+            const res = await fetch('/api/plates/feedback', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'ViStoreFeedback' },
+              body: JSON.stringify({
+                category: activeFbCat,
+                message: msgVal,
+                email: emailVal,
+                website: fbHp ? fbHp.value : '',
+                source: 'vistore'
+              })
+            });
+            const data = await res.json();
+            if (!res.ok || !data.ok) {
+              throw new Error(data.error || 'Unable to send right now.');
+            }
+            fbForm.reset();
+            fbStatus.className = 'vcp-fb-status show ok';
+            fbStatus.textContent = data.message || 'Thank you! Your suggestion has been sent.';
+          } catch (err) {
+            fbStatus.className = 'vcp-fb-status show err';
+            fbStatus.textContent = err.message || 'Unable to send right now.';
+          } finally {
+            fbSubmit.disabled = false;
+            fbSubmit.textContent = 'Send Suggestion';
+          }
+        });
+      }
     })();
   </script>
 </body>
