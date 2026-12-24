@@ -22,12 +22,19 @@ const TYPE_STORE_PRICE_CENTS = {
 
 const PRODUCT_PRICE_OVERRIDES = {
   '6b2ac4a45a56572120046a0d': 4999,
+  '6b2d237b73217c9797080cdc': 4999,
   '6b2d196eeddbd3ef5708e43c': 2999
 };
 
 const PRODUCT_CARD_OVERRIDES = {
   '6b2ac4a45a56572120046a0d': {
     cardImage: '/assets/images/plates/shop/hoodie-overwrite-black-combo.webp',
+    badge: 'Front & Back',
+    doubleSided: true,
+    isHoodie: true
+  },
+  '6b2d237b73217c9797080cdc': {
+    cardImage: '/assets/images/plates/shop/hoodie-palmvi-black-combo.webp',
     badge: 'Front & Back',
     doubleSided: true,
     isHoodie: true
@@ -185,7 +192,12 @@ const CATALOG_COPY_OVERRIDES = [
     description: 'Coastal Leonida Diving Institute edition plate on rigid matte aluminum with crisp full-color artwork.'
   },
   {
-    test: (t, type, id) => id === '6b2ac4a45a56572120046a0d' || (type === 'sweatshirt' && (t.includes('overwrite') || t.includes('lester') || t.includes('hooded'))),
+    test: (t, type, id) => id === '6b2d237b73217c9797080cdc' || (type === 'sweatshirt' && (t.includes('palm tree vi') || t.includes('palm vi'))),
+    title: 'Vice City Script x Palm VI Hoodie',
+    description: 'Neon pink cursive Vice City chest print paired with a bold monochrome palm-silhouette VI back graphic. Medium-heavy 271 g/m2 (8.0 oz) 50/50 cotton-poly hooded sweatshirt (Gildan 18500) with double-lined hood, pouch pocket, and double-sided DTG print.'
+  },
+  {
+    test: (t, type, id) => id === '6b2ac4a45a56572120046a0d' || (type === 'sweatshirt' && (t.includes('overwrite') || t.includes('lester'))),
     title: 'OVERWRITE/ Lester x Karim Hoodie',
     description: 'Old era meets new era: neon green ØVERWRITE/ terminal print on the chest with a half-Lester, half-Karim ASCII art hacker crest on the back. Medium-heavy 271 g/m2 (8.0 oz) 50/50 cotton-poly hooded sweatshirt (Gildan 18500) with double-lined hood and pouch pocket.'
   },
@@ -318,7 +330,19 @@ function matchLocalVariantAssets(productType, title, colorTitle, sizeTitle, prod
       gallery: ['/assets/images/plates/shop/case-vicecity-black.webp']
     };
   }
-  if (productType === 'sweatshirt' && (pid === '6b2ac4a45a56572120046a0d' || t.includes('overwrite') || t.includes('lester') || t.includes('hooded'))) {
+  if (productType === 'sweatshirt' && (pid === '6b2d237b73217c9797080cdc' || t.includes('palm tree vi') || t.includes('palm vi'))) {
+    if (c.includes('white')) {
+      return {
+        image: '/assets/images/plates/shop/hoodie-palmvi-white-front.webp',
+        gallery: ['/assets/images/plates/shop/hoodie-palmvi-white-front.webp', '/assets/images/plates/shop/hoodie-palmvi-white-back.webp']
+      };
+    }
+    return {
+      image: '/assets/images/plates/shop/hoodie-palmvi-black-front.webp',
+      gallery: ['/assets/images/plates/shop/hoodie-palmvi-black-front.webp', '/assets/images/plates/shop/hoodie-palmvi-black-back.webp']
+    };
+  }
+  if (productType === 'sweatshirt' && (pid === '6b2ac4a45a56572120046a0d' || t.includes('overwrite') || t.includes('lester'))) {
     return {
       image: '/assets/images/plates/shop/hoodie-overwrite-black-front.webp',
       gallery: ['/assets/images/plates/shop/hoodie-overwrite-black-front.webp', '/assets/images/plates/shop/hoodie-overwrite-black-back.webp']
