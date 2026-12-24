@@ -1827,9 +1827,89 @@
       }
     }
     @media (max-width: 640px) {
+      .vcp-main {
+        padding: 14px 10px 48px;
+      }
+      .vcp-page-head {
+        margin-bottom: 14px;
+        padding-bottom: 10px;
+      }
       .vcp-grid {
-        grid-template-columns: 1fr;
-        gap: 32px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px 10px;
+      }
+      .vcp-card,
+      .vcp-skel-card {
+        padding: 8px;
+        border-radius: 12px;
+      }
+      .vcp-card-media,
+      .vcp-skel-media {
+        aspect-ratio: 1 / 1;
+        padding: 6px;
+        margin-bottom: 8px;
+        border-radius: 10px;
+      }
+      .vcp-card-tag {
+        top: 6px;
+        left: 6px;
+        font-size: 9px;
+        padding: 3px 6px;
+      }
+      .vcp-expand-btn {
+        top: 6px;
+        right: 6px;
+        width: 26px;
+        height: 26px;
+      }
+      .vcp-card-title {
+        font-size: 13.5px;
+        line-height: 1.25;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        min-height: 34px;
+      }
+      .vcp-card-meta {
+        font-size: 10.5px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .vcp-card-colors {
+        gap: 5px;
+      }
+      .vcp-card-dot {
+        width: 11px;
+        height: 11px;
+      }
+      .vcp-price-line {
+        gap: 5px;
+        margin-top: 4px;
+      }
+      .vcp-price-old {
+        font-size: 11px;
+      }
+      .vcp-price-now {
+        font-size: 14px;
+      }
+      .vcp-save-tag {
+        font-size: 9.5px;
+        padding: 2px 5px;
+      }
+      .vcp-card-add {
+        min-height: 36px;
+        padding: 7px 8px;
+        font-size: 11px;
+        letter-spacing: 0.05em;
+        border-radius: 8px;
+        margin-top: 8px;
+        gap: 5px;
+      }
+      .vcp-card-add svg {
+        width: 13px;
+        height: 13px;
       }
       .vcp-modal-backdrop {
         padding: 0;
@@ -1845,6 +1925,44 @@
       .vcp-zoom-hint {
         display: none;
       }
+    }
+    .vcp-announce {
+      background: #111111;
+      color: #ffffff;
+      text-align: center;
+      padding: 8px 14px;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      line-height: 1.35;
+    }
+    .vcp-announce strong {
+      font-weight: 800;
+      color: #ffffff;
+    }
+    .vcp-trust-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid #f0f0f2;
+    }
+    .vcp-trust-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #52525b;
+      line-height: 1.25;
+    }
+    .vcp-trust-item svg {
+      width: 16px;
+      height: 16px;
+      color: #111111;
     }
     .vcp-vch-backdrop {
       position: fixed;
@@ -2055,6 +2173,9 @@
   </style>
 </head>
 <body>
+  <div class="vcp-announce">
+    <strong>FREE Tracked Shipping</strong> on orders $55+ &nbsp;|&nbsp; 30-Day Print &amp; Damage Guarantee
+  </div>
   <div class="vcp-mobile-bar">
     <button type="button" id="vcp-menu-toggle" class="vcp-icon-btn" aria-label="Open menu">
       <svg class="vcp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
@@ -2318,6 +2439,21 @@
             <svg class="vcp-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
             <span id="vcp-share-label">Share Plate</span>
           </button>
+        </div>
+
+        <div class="vcp-trust-strip" aria-label="Store Guarantees">
+          <div class="vcp-trust-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+            <span>Tracked US &amp; EU</span>
+          </div>
+          <div class="vcp-trust-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+            <span>30-Day Guarantee</span>
+          </div>
+          <div class="vcp-trust-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span>Stripe Encrypted</span>
+          </div>
         </div>
 
         <div id="vcp-accordions" class="vcp-accordions">
@@ -3450,7 +3586,11 @@
         preloadProductImages(product);
         activeProduct = product;
         const variants = Array.isArray(product.variants) ? product.variants : [];
-        activeVariant = variants.find(v => v.id === product.variantId) || variants[0] || null;
+        const isSizedApparel = product.productType === 'tshirt' || product.productType === 'sweatshirt';
+        const preferredApparel = isSizedApparel
+          ? (variants.find(v => v.color.toLowerCase().includes('black') && String(v.size).toUpperCase() === 'L') || variants.find(v => String(v.size).toUpperCase() === 'L'))
+          : null;
+        activeVariant = preferredApparel || variants.find(v => v.id === product.variantId) || variants[0] || null;
         selectedColor = activeVariant ? (activeVariant.color || '') : '';
         selectedSize = activeVariant ? (activeVariant.size || '') : '';
 
