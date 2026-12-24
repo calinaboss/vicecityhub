@@ -146,6 +146,10 @@ export async function onRequest(context) {
     const isPlatesAdminPath = normPath === '/plates/admin' || normPath === '/plates/admin.html';
     const isPublicPlatesPage = !isShopSubdomain && (normPath === '/plates' || normPath === '/plates.html' || (normPath.startsWith('/plates/') && !isPlatesAdminPath));
     if (isPublicPlatesPage) {
+      const legalMatch = normPath.match(/^\/plates\/(contact|terms|privacy|cookies)(?:\.html)?$/);
+      if (legalMatch) {
+        return Response.redirect(`https://shop.vicecityhub.eu/${legalMatch[1]}`, 301);
+      }
       return Response.redirect('https://shop.vicecityhub.eu/', 302);
     }
     const isAllowedPrelaunchApi =
@@ -173,13 +177,15 @@ export async function onRequest(context) {
     });
   } else if (isShopSubdomain && reqUrl.pathname === '/sitemap.xml') {
     response = new Response(
-      '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://shop.vicecityhub.eu/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url></urlset>',
+      '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://shop.vicecityhub.eu/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url><url><loc>https://shop.vicecityhub.eu/contact</loc><changefreq>monthly</changefreq><priority>0.5</priority></url><url><loc>https://shop.vicecityhub.eu/terms</loc><changefreq>monthly</changefreq><priority>0.4</priority></url><url><loc>https://shop.vicecityhub.eu/privacy</loc><changefreq>monthly</changefreq><priority>0.4</priority></url><url><loc>https://shop.vicecityhub.eu/cookies</loc><changefreq>monthly</changefreq><priority>0.4</priority></url></urlset>',
       { status: 200, headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } }
     );
   } else if (isSecretPreviewEntry && context.env && context.env.ASSETS) {
     response = await context.env.ASSETS.fetch(new Request(new URL('/plates.html', reqUrl.origin), request));
   } else if (isShopSubdomain && !isShopAsset && context.env && context.env.ASSETS) {
-    response = await context.env.ASSETS.fetch(new Request(new URL('/plates/waitlist', reqUrl.origin), request));
+    const shopLegalMatch = normPath.match(/^\/(contact|terms|privacy|cookies)(?:\.html)?$/);
+    const targetAsset = shopLegalMatch ? `/plates/${shopLegalMatch[1]}.html` : '/plates/waitlist';
+    response = await context.env.ASSETS.fetch(new Request(new URL(targetAsset, reqUrl.origin), request));
   } else if (reqUrl.pathname === '/sitemap.xml') {
     response = await serveDynamicSitemap(context);
   } else if (isDiscordActivityRoot && context.env && context.env.ASSETS) {
