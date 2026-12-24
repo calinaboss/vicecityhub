@@ -4125,7 +4125,7 @@
         return result;
       }
 
-      const CATALOG_CACHE_KEY = 'vcp_catalog_cache_v39';
+      const CATALOG_CACHE_KEY = 'vcp_catalog_cache_v40';
       const CATALOG_CACHE_TTL_MS = 10 * 60 * 1000;
 
       function catalogSignature(list) {
@@ -4172,7 +4172,7 @@
         } catch (e) {}
 
         try {
-          const res = await fetch('/api/plates/products?v=39');
+          const res = await fetch('/api/plates/products?v=40');
           const data = await res.json();
           if (!res.ok || !data.ok) {
             throw new Error(data.error || 'Failed to load catalog');

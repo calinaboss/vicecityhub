@@ -111,7 +111,8 @@ export async function resolveShopId(env) {
 
 const LOCAL_PLATE_MATCHERS = [
   { test: t => t.includes('oranges') || (t.includes('goodtime') && !t.includes('1969') && !t.includes('1968')), path: '/assets/images/plates/shop/leonida-goodtime-state.webp' },
-  { test: t => t.includes('1969') || t.includes('1968') || t.includes('gloriana'), path: '/assets/images/plates/shop/leonida-1969-vintage.webp' },
+  { test: t => t.includes('1969'), path: '/assets/images/plates/shop/leonida-1969-vintage.webp' },
+  { test: t => t.includes('1968') || t.includes('gloriana'), path: '/assets/images/plates/shop/gloriana-1968-classic.webp' },
   { test: t => t.includes('flamingo'), path: '/assets/images/plates/shop/vice-city-flamingos.webp' },
   { test: t => t.includes('copperhead') || t.includes('snake'), path: '/assets/images/plates/shop/ambrosia-copperheads.webp' },
   { test: t => t.includes('narco') || t.includes('basketball'), path: '/assets/images/plates/shop/vice-city-narcos.webp' },
