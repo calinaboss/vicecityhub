@@ -43,7 +43,7 @@ const TYPE_STORE_PRICE_CENTS = {
   tote: 2599,
   airpods: 2299,
   hat: 2699,
-  beanie: 2699,
+  beanie: 2799,
   case: 1699,
   mug: 1499,
   other: 1999
@@ -317,8 +317,8 @@ const CATALOG_COPY_OVERRIDES = [
   },
   {
     test: (t, type) => type === 'beanie',
-    title: 'Vice City Embroidered Knit Beanie',
-    description: 'Soft breathable 60% cotton / 40% acrylic cuffed knit beanie (OTTO 82-480) with crisp embroidered front emblem and comfortable one-size form-fitting shape.'
+    title: 'Vice City Script Embroidered Beanie',
+    description: 'Neon pink cursive Vice City embroidery on a soft breathable 60% cotton / 40% acrylic cuffed knit beanie (OTTO 82-480) with comfortable one-size form-fitting shape. Available in Black and White.'
   },
   {
     test: (t, type) => type === 'hat',
@@ -614,13 +614,13 @@ function matchLocalVariantAssets(productType, title, colorTitle, sizeTitle, prod
     }
     if (c.includes('white')) {
       return {
-        image: '/assets/images/plates/shop/beanie-white-front.webp',
-        gallery: ['/assets/images/plates/shop/beanie-white-front.webp', '/assets/images/plates/shop/beanie-white-back.webp']
+        image: '/assets/images/plates/shop/beanie-white-front.webp?v=2',
+        gallery: ['/assets/images/plates/shop/beanie-white-front.webp?v=2', '/assets/images/plates/shop/beanie-white-back.webp?v=2']
       };
     }
     return {
-      image: '/assets/images/plates/shop/beanie-black-front.webp',
-      gallery: ['/assets/images/plates/shop/beanie-black-front.webp', '/assets/images/plates/shop/beanie-black-back.webp']
+      image: '/assets/images/plates/shop/beanie-black-front.webp?v=2',
+      gallery: ['/assets/images/plates/shop/beanie-black-front.webp?v=2', '/assets/images/plates/shop/beanie-black-back.webp?v=2']
     };
   }
   if (productType === 'hat') {

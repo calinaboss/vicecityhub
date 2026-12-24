@@ -13,7 +13,7 @@ export async function onRequestGet(context) {
   const shipCfg = resolveShippingConfig(cfCountry);
   const cacheUrl = new URL(request.url);
   const bypassCache = cacheUrl.searchParams.get('fresh') === '1';
-  cacheUrl.search = `?v=42&z=${shipCfg.zone}`;
+  cacheUrl.search = `?v=43&z=${shipCfg.zone}`;
   const cacheKey = new Request(cacheUrl.toString(), { method: 'GET' });
   const cache = caches.default;
 
