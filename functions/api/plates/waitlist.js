@@ -27,9 +27,17 @@ async function ensureWaitlistTable(env) {
       email TEXT UNIQUE NOT NULL,
       ip_hash TEXT,
       source TEXT,
+      consent_at TEXT,
+      consent_version TEXT,
       created_at TEXT NOT NULL
     )`
   );
+  try {
+    await runTursoSql(env, `ALTER TABLE vistore_waitlist ADD COLUMN consent_at TEXT`);
+  } catch (e) {}
+  try {
+    await runTursoSql(env, `ALTER TABLE vistore_waitlist ADD COLUMN consent_version TEXT`);
+  } catch (e) {}
   waitlistTableReady = true;
 }
 
@@ -149,6 +157,10 @@ export async function onRequestPost(context) {
     return new Response(JSON.stringify({ ok: false, error: 'Please enter a valid email address.' }), { status: 400, headers: NO_CACHE_HEADERS });
   }
 
+  if (body?.consent !== true) {
+    return new Response(JSON.stringify({ ok: false, error: 'Please accept the Privacy Policy to join the waitlist.' }), { status: 400, headers: NO_CACHE_HEADERS });
+  }
+
   try {
     const allowed = await checkAuthRateLimit(request, env, 'waitlist');
     if (!allowed) {
@@ -162,16 +174,17 @@ export async function onRequestPost(context) {
       sourceHost = new URL(request.url).hostname.slice(0, 64);
     } catch (e) {}
 
+    const nowIso = new Date().toISOString();
     await runTursoSql(
       env,
-      `INSERT OR IGNORE INTO vistore_waitlist (id, email, ip_hash, source, created_at)
-       VALUES (?, ?, ?, ?, ?)`,
-      [generateUuid(), email, ipHash, sourceHost, new Date().toISOString()]
+      `INSERT OR IGNORE INTO vistore_waitlist (id, email, ip_hash, source, consent_at, consent_version, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [generateUuid(), email, ipHash, sourceHost, nowIso, 'gdpr-v1', nowIso]
     );
 
     return new Response(JSON.stringify({
       ok: true,
-      message: "You're on the list. We will notify you as soon as the collection drops."
+      message: "You're on the list! We will send your promo code by email at release."
     }), { status: 200, headers: NO_CACHE_HEADERS });
   } catch (err) {
     return new Response(JSON.stringify({ ok: false, error: 'Unable to save your email right now. Please try again.' }), { status: 500, headers: NO_CACHE_HEADERS });

@@ -266,6 +266,32 @@
       color: #111111;
       text-decoration: underline;
     }
+    .wl-consent {
+      width: 100%;
+      max-width: 470px;
+      margin: 14px 0 0;
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      text-align: left;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #52525b;
+      cursor: pointer;
+    }
+    .wl-consent input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin-top: 2px;
+      accent-color: #111111;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .wl-consent a {
+      color: #111111;
+      text-decoration: underline;
+      font-weight: 600;
+    }
     .wl-footer {
       border-top: 1px solid #ececef;
       background: #ffffff;
@@ -431,6 +457,11 @@
           <button type="submit" id="wl-btn" class="wl-btn">Get Promo Code</button>
         </form>
 
+        <label class="wl-consent" for="wl-consent">
+          <input type="checkbox" id="wl-consent" required>
+          <span>I agree to receive the launch notification and release promo code by email from ViStore, and I accept the <a href="https://shop.vicecityhub.eu/privacy">Privacy Policy</a> and <a href="https://shop.vicecityhub.eu/terms">Terms</a>. No spam, unsubscribe anytime.</span>
+        </label>
+
         <div id="wl-status" class="wl-status" role="status" aria-live="polite"></div>
       </div>
       </section>
@@ -490,6 +521,7 @@
     (function () {
       const form = document.getElementById('wl-form');
       const emailInput = document.getElementById('wl-email');
+      const consentInput = document.getElementById('wl-consent');
       const hpInput = document.getElementById('wl-hp');
       const btn = document.getElementById('wl-btn');
       const statusEl = document.getElementById('wl-status');
@@ -507,6 +539,11 @@
           emailInput.focus();
           return;
         }
+        if (!consentInput || !consentInput.checked) {
+          showStatus('Please check the consent box to receive your promo code by email.', false);
+          if (consentInput) consentInput.focus();
+          return;
+        }
         btn.disabled = true;
         btn.textContent = 'Joining...';
         statusEl.className = 'wl-status';
@@ -519,6 +556,7 @@
             },
             body: JSON.stringify({
               email,
+              consent: true,
               website: hpInput.value
             })
           });
@@ -527,6 +565,7 @@
             throw new Error(data.error || 'Unable to join waitlist right now.');
           }
           emailInput.value = '';
+          if (consentInput) consentInput.checked = false;
           showStatus("You're on the list! We will send your promo code by email at release.", true);
         } catch (err) {
           showStatus(err.message || 'Unable to join waitlist right now.', false);
