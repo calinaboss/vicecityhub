@@ -115,6 +115,8 @@
       font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       -webkit-font-smoothing: antialiased;
       min-height: 100vh;
+      width: 100%;
+      overflow-x: clip;
     }
     a {
       color: inherit;
@@ -406,6 +408,7 @@
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 40px 28px;
+      align-items: stretch;
     }
     .vcp-card {
       background: #ffffff;
@@ -414,6 +417,8 @@
       padding: 12px;
       display: flex;
       flex-direction: column;
+      height: 100%;
+      min-width: 0;
       cursor: pointer;
       transition: background 0.18s ease, border-color 0.18s ease;
     }
@@ -638,6 +643,7 @@
       flex-direction: column;
       gap: 6px;
       flex: 1;
+      min-width: 0;
     }
     .vcp-card-title {
       margin: 0;
@@ -656,9 +662,11 @@
     .vcp-price-line {
       display: flex;
       align-items: baseline;
+      flex-wrap: wrap;
       gap: 8px;
-      margin-top: 2px;
-      margin-bottom: 12px;
+      margin-top: auto;
+      padding-top: 6px;
+      margin-bottom: 10px;
     }
     .vcp-price-old {
       color: #a1a1aa;
@@ -1828,7 +1836,7 @@
     }
     @media (max-width: 640px) {
       .vcp-main {
-        padding: 14px 10px 48px;
+        padding: 14px 12px 48px;
       }
       .vcp-page-head {
         margin-bottom: 14px;
@@ -1836,12 +1844,16 @@
       }
       .vcp-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 16px 10px;
+        gap: 14px 10px;
+        width: 100%;
       }
       .vcp-card,
       .vcp-skel-card {
         padding: 8px;
         border-radius: 12px;
+        width: 100%;
+        height: 100%;
+        min-width: 0;
       }
       .vcp-card-media,
       .vcp-skel-media {
@@ -1862,14 +1874,17 @@
         width: 26px;
         height: 26px;
       }
+      .vcp-card-info {
+        gap: 4px;
+      }
       .vcp-card-title {
-        font-size: 13.5px;
+        font-size: 13px;
         line-height: 1.25;
         display: -webkit-box;
         -webkit-line-clamp: 2;
         -webkit-box-orient: vertical;
         overflow: hidden;
-        min-height: 34px;
+        min-height: 32px;
       }
       .vcp-card-meta {
         font-size: 10.5px;
@@ -1885,27 +1900,29 @@
         height: 11px;
       }
       .vcp-price-line {
-        gap: 5px;
-        margin-top: 4px;
+        gap: 4px;
+        margin-top: auto;
+        padding-top: 6px;
+        margin-bottom: 8px;
       }
       .vcp-price-old {
-        font-size: 11px;
+        font-size: 10.5px;
       }
       .vcp-price-now {
         font-size: 14px;
       }
       .vcp-save-tag {
-        font-size: 9.5px;
+        font-size: 9px;
         padding: 2px 5px;
       }
       .vcp-card-add {
         min-height: 36px;
-        padding: 7px 8px;
-        font-size: 11px;
-        letter-spacing: 0.05em;
+        padding: 7px 6px;
+        font-size: 10.5px;
+        letter-spacing: 0.04em;
         border-radius: 8px;
-        margin-top: 8px;
-        gap: 5px;
+        margin-top: 0;
+        gap: 4px;
       }
       .vcp-card-add svg {
         width: 13px;
