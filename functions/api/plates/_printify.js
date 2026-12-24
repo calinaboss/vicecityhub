@@ -9,6 +9,7 @@ export const PLATE_CURRENCY = 'usd';
 const TYPE_STORE_PRICE_CENTS = {
   plate: 2299,
   tshirt: 2499,
+  polo: 3899,
   sweatshirt: 3699,
   blanket: 5499,
   tote: 2599,
@@ -237,6 +238,11 @@ const CATALOG_COPY_OVERRIDES = [
     description: '"C\'mon, do it, mamita" - Inspired by Raul\'s iconic final cutscene line. Bold blood-splatter graphic printed on a heavyweight 203 g/m2 (6.0 oz) 100% preshrunk combed ring-spun cotton unisex t-shirt with soft DTG finish.'
   },
   {
+    test: (t, type) => type === 'polo',
+    title: 'Vice City Script Pique Polo',
+    description: 'Minimalist neon pink cursive Vice City chest print on a classic unisex pique knit polo shirt with ribbed collar, clean placket, and timeless Miami retro fit.'
+  },
+  {
     test: (t, type, id) => id === '6b2d196eeddbd3ef5708e43c' || (type === 'tshirt' && (t.includes('palm tree vi') || t.includes('tropical graphic'))),
     title: 'Vice City Script x Palm VI Tee',
     description: 'Neon pink cursive Vice City chest print paired with a bold monochrome palm-silhouette VI back graphic. Printed on an ultra-soft 153 g/m2 (4.5 oz) 100% ring-spun cotton unisex Softstyle t-shirt (Gildan 64000) with double-sided DTG print.'
@@ -449,6 +455,18 @@ function matchLocalVariantAssets(productType, title, colorTitle, sizeTitle, prod
       };
     }
   }
+  if (productType === 'polo') {
+    if (c.includes('white')) {
+      return {
+        image: '/assets/images/plates/shop/polo-vicecity-white-front.webp',
+        gallery: ['/assets/images/plates/shop/polo-vicecity-white-front.webp', '/assets/images/plates/shop/polo-vicecity-white-back.webp']
+      };
+    }
+    return {
+      image: '/assets/images/plates/shop/polo-vicecity-black-front.webp',
+      gallery: ['/assets/images/plates/shop/polo-vicecity-black-front.webp', '/assets/images/plates/shop/polo-vicecity-black-back.webp']
+    };
+  }
   if (productType === 'tshirt' && (pid === '6b2d196eeddbd3ef5708e43c' || t.includes('palm tree vi') || t.includes('tropical graphic'))) {
     if (c.includes('white')) {
       return {
@@ -652,6 +670,12 @@ function detectProductType(p, sizeTitles) {
     String(p.id || '') === '6b2abc71dc8bbe2a9d09fa01'
   ) {
     return 'blanket';
+  }
+  if (
+    titleLower.includes('polo') ||
+    hay.includes('pique polo')
+  ) {
+    return 'polo';
   }
   if (
     titleLower.includes('sweatshirt') ||
@@ -887,7 +911,7 @@ export function normalizeProduct(p) {
   });
 
   const ALLOWED_APPAREL_SIZES = new Set(['S', 'M', 'L', 'XL']);
-  const isSizedApparel = productType === 'tshirt' || productType === 'sweatshirt';
+  const isSizedApparel = productType === 'tshirt' || productType === 'sweatshirt' || productType === 'polo';
   const filteredNormalizedVariants = isSizedApparel
     ? normalizedVariants.filter(v => !v.size || ALLOWED_APPAREL_SIZES.has(String(v.size).toUpperCase()))
     : normalizedVariants;

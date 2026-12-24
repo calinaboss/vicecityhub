@@ -172,6 +172,7 @@ export async function onRequestPost(context) {
     const TYPE_DESCRIPTIONS = {
       plate: '11.8" x 6.1" Matte Aluminum Novelty Plate',
       tshirt: 'Softstyle 153g 100% Ring-Spun Cotton T-Shirt',
+      polo: 'Classic Unisex Pique Knit Polo Shirt',
       sweatshirt: 'Medium-Heavy 271g 50/50 Cotton-Polyester Sweatshirt / Hoodie',
       blanket: '50" x 60" 315gsm Arctic Fleece Blanket',
       tote: '16" x 14.5" Certified Organic Cotton Twill Tote Bag',

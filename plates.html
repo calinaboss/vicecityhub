@@ -2209,7 +2209,7 @@
   <div id="vcp-mobile-cats" class="vcp-mobile-cats" aria-label="Categories">
     <button type="button" class="vcp-mob-pill active" data-cat="all">All Products</button>
     <button type="button" class="vcp-mob-pill" data-cat="type:plate">All Plates</button>
-    <button type="button" class="vcp-mob-pill" data-cat="type:tshirt">T-Shirts</button>
+    <button type="button" class="vcp-mob-pill" data-cat="type:tshirt">T-Shirts &amp; Polos</button>
     <button type="button" class="vcp-mob-pill" data-cat="type:sweatshirt">Hoodies &amp; Crewnecks</button>
     <button type="button" class="vcp-mob-pill" data-cat="type:accessories">Accessories</button>
   </div>
@@ -2256,7 +2256,7 @@
 
         <button type="button" class="vcp-side-btn" data-cat="type:tshirt">
           <svg class="vcp-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>
-          <span>T-Shirts</span>
+          <span>T-Shirts &amp; Polos</span>
         </button>
 
         <button type="button" class="vcp-side-btn" data-cat="type:sweatshirt">
@@ -3410,6 +3410,16 @@
             '</tbody></table></details>' +
             '<details><summary>Material &amp; Care</summary><p>100% ring-spun cotton Softstyle tee (153 g/m2 / 4.5 oz, Gildan 64000), classic fit, ribbed collar, durable DTG print (50+ washes). Machine wash cold, tumble dry low.</p></details>' +
             '<details><summary>Shipping &amp; Delivery</summary><p>Tracked shipping worldwide ($5.99 flat rate, FREE on orders $55+). Printed on demand in 2 to 4 business days.</p></details>';
+        } else if (type === 'polo') {
+          accordionsWrap.innerHTML =
+            '<details open><summary>Size Guide</summary><table class="vcp-size-table"><thead><tr><th>Size</th><th>Width</th><th>Length</th></tr></thead><tbody>' +
+            '<tr><td>S</td><td>18.0" (45.7 cm)</td><td>28.0" (71.1 cm)</td></tr>' +
+            '<tr><td>M</td><td>20.0" (50.8 cm)</td><td>29.0" (73.7 cm)</td></tr>' +
+            '<tr><td>L</td><td>22.0" (55.9 cm)</td><td>30.0" (76.2 cm)</td></tr>' +
+            '<tr><td>XL</td><td>24.0" (61.0 cm)</td><td>31.0" (78.7 cm)</td></tr>' +
+            '</tbody></table></details>' +
+            '<details><summary>Material &amp; Care</summary><p>Classic breathable pique knit unisex polo shirt with ribbed collar, reinforced placket, and crisp chest print. Machine wash cold, tumble dry low.</p></details>' +
+            '<details><summary>Shipping &amp; Delivery</summary><p>Tracked shipping worldwide ($5.99 flat rate, FREE on orders $55+). Printed on demand in 2 to 4 business days.</p></details>';
         } else if (type === 'sweatshirt') {
           accordionsWrap.innerHTML =
             '<details open><summary>Size Guide</summary><table class="vcp-size-table"><thead><tr><th>Size</th><th>Width</th><th>Length</th><th>Sleeve</th></tr></thead><tbody>' +
@@ -3591,7 +3601,7 @@
         preloadProductImages(product);
         activeProduct = product;
         const variants = Array.isArray(product.variants) ? product.variants : [];
-        const isSizedApparel = product.productType === 'tshirt' || product.productType === 'sweatshirt';
+        const isSizedApparel = product.productType === 'tshirt' || product.productType === 'sweatshirt' || product.productType === 'polo';
         const preferredApparel = isSizedApparel
           ? (variants.find(v => v.color.toLowerCase().includes('black') && String(v.size).toUpperCase() === 'L') || variants.find(v => String(v.size).toUpperCase() === 'L'))
           : null;
@@ -3603,6 +3613,7 @@
         const defaultDescs = {
           plate: 'Lightweight durable 11.8" x 6.1" matte aluminum novelty plate with vibrant 300 DPI full-color print and 4 pre-drilled holes for wall or setup display.',
           tshirt: 'Heavyweight 203 g/m2 100% combed ring-spun cotton unisex tee with crisp direct-to-garment print.',
+          polo: 'Classic unisex pique knit polo shirt with ribbed collar and minimalist Vice City chest print.',
           sweatshirt: 'Medium-heavy 271 g/m2 50/50 cotton-polyester unisex crewneck sweatshirt with ribbed knit collar and crisp direct-to-garment print.',
           blanket: 'Ultra-soft 315gsm Arctic fleece throw blanket (50" x 60") with vivid fade-resistant dye-sublimation artwork.',
           tote: 'Heavyweight 407 g/m2 (12 oz) 100% cotton canvas tote bag (15" x 16") with reinforced 20" handles.',
@@ -3719,7 +3730,7 @@
         'plate:sport': 'Sport Plates',
         'plate:school': 'School & College Plates',
         'plate:wildlife': 'Wildlife Plates',
-        'type:tshirt': 'Heavyweight T-Shirts',
+        'type:tshirt': 'T-Shirts & Polos',
         'type:sweatshirt': 'Hoodies & Crewnecks',
         'type:accessories': 'Accessories'
       };
@@ -3746,6 +3757,7 @@
 
       function getMetaLabel(p) {
         if (p.productType === 'tshirt') return p.doubleSided ? '100% Ring-Spun Cotton - Front & Back Print' : ('100% Ring-Spun Cotton - ' + ((p.sizes && p.sizes.length) ? p.sizes.join(' / ') : 'S - XL'));
+        if (p.productType === 'polo') return 'Classic Pique Polo - ' + ((p.sizes && p.sizes.length) ? p.sizes.join(' / ') : 'S - XL');
         if (p.productType === 'sweatshirt') {
           if (p.isHoodie) return '271g Hoodie - Front & Back Print';
           return p.doubleSided ? '271g Crewneck - Front & Back Print' : ('271g Heavy Blend Crewneck - ' + ((p.sizes && p.sizes.length) ? p.sizes.join(' / ') : 'S - XL'));
@@ -3763,7 +3775,8 @@
         const list = allProducts.filter(p => {
           const pType = p.productType || 'plate';
           if (activeCat === 'all') return true;
-          if (activeCat === 'type:accessories') return pType !== 'plate' && pType !== 'tshirt' && pType !== 'sweatshirt';
+          if (activeCat === 'type:tshirt') return pType === 'tshirt' || pType === 'polo';
+          if (activeCat === 'type:accessories') return pType !== 'plate' && pType !== 'tshirt' && pType !== 'polo' && pType !== 'sweatshirt';
           if (activeCat.startsWith('type:')) return pType === activeCat.slice(5);
           if (activeCat.startsWith('plate:')) return pType === 'plate' && inferPlateSubcat(p) === activeCat.slice(6);
           return true;
@@ -3937,8 +3950,8 @@
 
       function curateCatalogOrder(arr) {
         const plates = shuffleArray(arr.filter(p => (p.productType || 'plate') === 'plate'));
-        const tees = shuffleArray(arr.filter(p => p.productType === 'tshirt' || p.productType === 'sweatshirt'));
-        const accs = shuffleArray(arr.filter(p => p.productType && p.productType !== 'plate' && p.productType !== 'tshirt' && p.productType !== 'sweatshirt'));
+        const tees = shuffleArray(arr.filter(p => p.productType === 'tshirt' || p.productType === 'polo' || p.productType === 'sweatshirt'));
+        const accs = shuffleArray(arr.filter(p => p.productType && p.productType !== 'plate' && p.productType !== 'tshirt' && p.productType !== 'polo' && p.productType !== 'sweatshirt'));
 
         const result = [];
         const pick = (pool) => pool.length ? pool.shift() : null;
@@ -3958,7 +3971,7 @@
         return result;
       }
 
-      const CATALOG_CACHE_KEY = 'vcp_catalog_cache_v38';
+      const CATALOG_CACHE_KEY = 'vcp_catalog_cache_v39';
       const CATALOG_CACHE_TTL_MS = 10 * 60 * 1000;
 
       function catalogSignature(list) {
@@ -4005,7 +4018,7 @@
         } catch (e) {}
 
         try {
-          const res = await fetch('/api/plates/products?v=38');
+          const res = await fetch('/api/plates/products?v=39');
           const data = await res.json();
           if (!res.ok || !data.ok) {
             throw new Error(data.error || 'Failed to load catalog');

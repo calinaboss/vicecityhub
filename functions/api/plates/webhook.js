@@ -286,7 +286,7 @@ export async function onRequestPost(context) {
     } catch (e) {}
 
 function summarizeOrderItems(items) {
-  const counts = { plate: 0, tshirt: 0, sweatshirt: 0, blanket: 0, tote: 0, airpods: 0, beanie: 0, hat: 0, phonecase: 0, mug: 0, item: 0 };
+  const counts = { plate: 0, tshirt: 0, polo: 0, sweatshirt: 0, blanket: 0, tote: 0, airpods: 0, beanie: 0, hat: 0, phonecase: 0, mug: 0, item: 0 };
   (items || []).forEach(i => {
     const qty = Math.max(1, Number(i.quantity || 1));
     const t = String(i.title || '').toLowerCase();
@@ -296,6 +296,7 @@ function summarizeOrderItems(items) {
     else if (t.includes('blanket') || t.includes('fleece')) counts.blanket += qty;
     else if (t.includes('beanie') || t.includes('knit')) counts.beanie += qty;
     else if (t.includes('hat') || t.includes('cap') || t.includes('trucker')) counts.hat += qty;
+    else if (t.includes('polo')) counts.polo += qty;
     else if (t.includes('sweatshirt') || t.includes('crewneck') || t.includes('hoodie')) counts.sweatshirt += qty;
     else if (t.includes('tee') || t.includes('shirt') || t.includes('wasted') || t.includes('lucia') || t.includes('trust')) counts.tshirt += qty;
     else if (t.includes('mug')) counts.mug += qty;
@@ -305,6 +306,7 @@ function summarizeOrderItems(items) {
   const parts = [];
   if (counts.plate) parts.push(`${counts.plate}x ${counts.plate === 1 ? 'Plate' : 'Plates'}`);
   if (counts.sweatshirt) parts.push(`${counts.sweatshirt}x ${counts.sweatshirt === 1 ? 'Sweatshirt' : 'Sweatshirts'}`);
+  if (counts.polo) parts.push(`${counts.polo}x ${counts.polo === 1 ? 'Polo' : 'Polos'}`);
   if (counts.tshirt) parts.push(`${counts.tshirt}x ${counts.tshirt === 1 ? 'T-Shirt' : 'T-Shirts'}`);
   if (counts.blanket) parts.push(`${counts.blanket}x ${counts.blanket === 1 ? 'Blanket' : 'Blankets'}`);
   if (counts.tote) parts.push(`${counts.tote}x ${counts.tote === 1 ? 'Tote Bag' : 'Tote Bags'}`);
