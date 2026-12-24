@@ -12,7 +12,7 @@ export async function onRequestGet(context) {
   const { request, env } = context;
   const cacheUrl = new URL(request.url);
   const bypassCache = cacheUrl.searchParams.get('fresh') === '1';
-  cacheUrl.search = '?v=32';
+  cacheUrl.search = '?v=33';
   const cacheKey = new Request(cacheUrl.toString(), { method: 'GET' });
   const cache = caches.default;
 

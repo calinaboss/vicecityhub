@@ -221,6 +221,11 @@ const CATALOG_COPY_OVERRIDES = [
     description: '"C\'mon, do it, mamita" - Inspired by Raul\'s iconic final cutscene line. Bold blood-splatter graphic printed on a heavyweight 203 g/m2 (6.0 oz) 100% preshrunk combed ring-spun cotton unisex t-shirt with soft DTG finish.'
   },
   {
+    test: (t, type) => type === 'tshirt' && (t.includes('professional') || t.includes('adapts')),
+    title: 'A Professional Adapts Softstyle Tee',
+    description: '"A professional adapts. Are you a professional?" - Minimalist quote inspired by Raul Bautista. Printed on an ultra-soft 153 g/m2 (4.5 oz) 100% ring-spun cotton unisex Softstyle t-shirt (Gildan 64000) with durable DTG finish.'
+  },
+  {
     test: (t, type) => type === 'tshirt' && (t.includes('juicy') || t.includes("wasn't you") || t.includes('nate')),
     title: "It Wasn't You, Juicy? Softstyle Tee",
     description: '"It wasn\'t you, Juicy, was it?" - Inspired by Nate\'s unforgettable final moment. Printed on an ultra-soft 153 g/m2 (4.5 oz) 100% ring-spun cotton unisex Softstyle t-shirt (Gildan 64000) with durable DTG finish.'
@@ -396,6 +401,20 @@ function matchLocalVariantAssets(productType, title, colorTitle, sizeTitle, prod
       return {
         image: '/assets/images/plates/shop/tee-mamita-black-front.webp',
         gallery: ['/assets/images/plates/shop/tee-mamita-black-front.webp', '/assets/images/plates/shop/tee-mamita-black-back.webp']
+      };
+    }
+  }
+  if (productType === 'tshirt' && (t.includes('professional') || t.includes('adapts'))) {
+    if (c.includes('white')) {
+      return {
+        image: '/assets/images/plates/shop/tee-professional64-white-front.webp',
+        gallery: ['/assets/images/plates/shop/tee-professional64-white-front.webp', '/assets/images/plates/shop/tee-lucia64-white-back.webp']
+      };
+    }
+    if (c.includes('black')) {
+      return {
+        image: '/assets/images/plates/shop/tee-professional64-black-front.webp',
+        gallery: ['/assets/images/plates/shop/tee-professional64-black-front.webp', '/assets/images/plates/shop/tee-lucia64-black-back.webp']
       };
     }
   }
