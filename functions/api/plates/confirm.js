@@ -113,6 +113,10 @@ export async function onRequestPost(context) {
       if (!ALLOWED_COUNTRIES.has(updatedAddr.country)) {
         return new Response(JSON.stringify({ ok: false, error: 'Selected shipping country is not supported' }), { status: 400, headers: jsonHeaders });
       }
+      const origCountry = cleanStr(finalAddress?.country || row.shipping_country, 4).toUpperCase();
+      if (origCountry && updatedAddr.country !== origCountry) {
+        return new Response(JSON.stringify({ ok: false, error: 'Shipping country cannot be changed after checkout. You can still update your street, city, or ZIP code.' }), { status: 400, headers: jsonHeaders });
+      }
 
       let storedItems = [];
       try {
