@@ -21,16 +21,10 @@ const TYPE_STORE_PRICE_CENTS = {
 };
 
 const PRODUCT_PRICE_OVERRIDES = {
-  '6b2ab2940c6a7798000e2950': 4299,
   '6b2ac4a45a56572120046a0d': 4999
 };
 
 const PRODUCT_CARD_OVERRIDES = {
-  '6b2ab2940c6a7798000e2950': {
-    cardImage: '/assets/images/plates/shop/crewneck-ahshit-black-combo.webp',
-    badge: 'Front & Back',
-    doubleSided: true
-  },
   '6b2ac4a45a56572120046a0d': {
     cardImage: '/assets/images/plates/shop/hoodie-overwrite-black-combo.webp',
     badge: 'Front & Back',
@@ -47,7 +41,6 @@ const BLOCKED_COPYRIGHT_PRODUCT_IDS = new Set([
   '6b2a9b5d1902acb664069fb0',
   '6b2aa5f96d5a5e886a08c675',
   '6b2aad594ae6b123fe076cb5',
-  '6b2ab2940c6a7798000e2950',
   '6b2abc71dc8bbe2a9d09fa01',
   '6b2ac4a45a56572120046a0d',
   '6b2ad17ebfc9ab52b30b404e',
@@ -192,8 +185,8 @@ const CATALOG_COPY_OVERRIDES = [
   },
   {
     test: (t, type) => type === 'sweatshirt' && (t.includes('here we go again') || t.includes('ah sh')),
-    title: 'Here We Go Again CJ Crewneck',
-    description: '"Ah sh*t, here we go again." - Minimal chest quote with full retro CJ graphic printed on the back. Medium-heavy 271 g/m2 (8.0 oz) 50/50 cotton-polyester unisex crewneck sweatshirt (Gildan 18000) with double-sided DTG print.'
+    title: 'Here We Go Again Crewneck',
+    description: '"Ah sh*t, here we go again." - Minimalist retro chest quote printed on a medium-heavy 271 g/m2 (8.0 oz) 50/50 cotton-polyester unisex crewneck sweatshirt (Gildan 18000) with ribbed knit collar and soft DTG finish.'
   },
   {
     test: (t, type) => type === 'sweatshirt' && (t.includes('karim') || t.includes('hdmi')),
@@ -323,13 +316,13 @@ function matchLocalVariantAssets(productType, title, colorTitle, sizeTitle, prod
   if (productType === 'sweatshirt' && (t.includes('here we go again') || t.includes('ah sh'))) {
     if (c.includes('white')) {
       return {
-        image: '/assets/images/plates/shop/crewneck-ahshit-white-front.webp',
-        gallery: ['/assets/images/plates/shop/crewneck-ahshit-white-front.webp', '/assets/images/plates/shop/crewneck-ahshit-white-back.webp']
+        image: '/assets/images/plates/shop/crewneck-ahshit-white-front.webp?v=2',
+        gallery: ['/assets/images/plates/shop/crewneck-ahshit-white-front.webp?v=2', '/assets/images/plates/shop/crewneck-wasted-white-back.webp']
       };
     }
     return {
-      image: '/assets/images/plates/shop/crewneck-ahshit-black-front.webp',
-      gallery: ['/assets/images/plates/shop/crewneck-ahshit-black-front.webp', '/assets/images/plates/shop/crewneck-ahshit-black-back.webp']
+      image: '/assets/images/plates/shop/crewneck-ahshit-black-front.webp?v=2',
+      gallery: ['/assets/images/plates/shop/crewneck-ahshit-black-front.webp?v=2', '/assets/images/plates/shop/crewneck-wasted-black-back.webp']
     };
   }
   if (productType === 'sweatshirt' && (t.includes('karim') || t.includes('hdmi'))) {
