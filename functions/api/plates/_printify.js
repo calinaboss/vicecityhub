@@ -192,9 +192,14 @@ const CATALOG_COPY_OVERRIDES = [
     description: 'Coastal Leonida Diving Institute edition plate on rigid matte aluminum with crisp full-color artwork.'
   },
   {
-    test: (t, type, id) => id === '6b2d237b73217c9797080cdc' || (type === 'sweatshirt' && (t.includes('palm tree vi') || t.includes('palm vi'))),
+    test: (t, type, id) => id === '6b2d237b73217c9797080cdc',
     title: 'Vice City Script x Palm VI Hoodie',
     description: 'Neon pink cursive Vice City chest print paired with a bold monochrome palm-silhouette VI back graphic. Medium-heavy 271 g/m2 (8.0 oz) 50/50 cotton-poly hooded sweatshirt (Gildan 18500) with double-lined hood, pouch pocket, and double-sided DTG print.'
+  },
+  {
+    test: (t, type, id) => type === 'sweatshirt' && id !== '6b2d237b73217c9797080cdc' && (t.includes('palm tree') || t.includes('palm vi') || (t.includes('vice city') && t.includes('sweatshirt'))),
+    title: 'Vice City Script x Palm VI Crewneck',
+    description: 'Neon pink cursive Vice City chest print paired with a bold monochrome palm-silhouette VI back graphic. Medium-heavy 271 g/m2 (8.0 oz) 50/50 cotton-polyester unisex crewneck sweatshirt (Gildan 18000) with ribbed knit collar and double-sided DTG print.'
   },
   {
     test: (t, type, id) => id === '6b2ac4a45a56572120046a0d' || (type === 'sweatshirt' && (t.includes('overwrite') || t.includes('lester'))),
@@ -330,7 +335,7 @@ function matchLocalVariantAssets(productType, title, colorTitle, sizeTitle, prod
       gallery: ['/assets/images/plates/shop/case-vicecity-black.webp']
     };
   }
-  if (productType === 'sweatshirt' && (pid === '6b2d237b73217c9797080cdc' || t.includes('palm tree vi') || t.includes('palm vi'))) {
+  if (productType === 'sweatshirt' && pid === '6b2d237b73217c9797080cdc') {
     if (c.includes('white')) {
       return {
         image: '/assets/images/plates/shop/hoodie-palmvi-white-front.webp',
@@ -340,6 +345,18 @@ function matchLocalVariantAssets(productType, title, colorTitle, sizeTitle, prod
     return {
       image: '/assets/images/plates/shop/hoodie-palmvi-black-front.webp',
       gallery: ['/assets/images/plates/shop/hoodie-palmvi-black-front.webp', '/assets/images/plates/shop/hoodie-palmvi-black-back.webp']
+    };
+  }
+  if (productType === 'sweatshirt' && pid !== '6b2d237b73217c9797080cdc' && (t.includes('palm tree') || t.includes('palm vi') || (t.includes('vice city') && t.includes('sweatshirt')))) {
+    if (c.includes('white')) {
+      return {
+        image: '/assets/images/plates/shop/crewneck-palmvi-white-front.webp',
+        gallery: ['/assets/images/plates/shop/crewneck-palmvi-white-front.webp', '/assets/images/plates/shop/crewneck-palmvi-white-back.webp']
+      };
+    }
+    return {
+      image: '/assets/images/plates/shop/crewneck-palmvi-black-front.webp',
+      gallery: ['/assets/images/plates/shop/crewneck-palmvi-black-front.webp', '/assets/images/plates/shop/crewneck-palmvi-black-back.webp']
     };
   }
   if (productType === 'sweatshirt' && (pid === '6b2ac4a45a56572120046a0d' || t.includes('overwrite') || t.includes('lester'))) {
@@ -711,9 +728,14 @@ function detectPlateSubcat(title) {
   return 'standard';
 }
 
-function computeVariantPriceCents(productType, rawPriceCents, productId) {
-  if (productId && PRODUCT_PRICE_OVERRIDES[String(productId)]) {
-    return PRODUCT_PRICE_OVERRIDES[String(productId)];
+function computeVariantPriceCents(productType, rawPriceCents, productId, rawTitle) {
+  const pid = String(productId || '');
+  const tLow = String(rawTitle || '').toLowerCase();
+  if (pid && PRODUCT_PRICE_OVERRIDES[pid]) {
+    return PRODUCT_PRICE_OVERRIDES[pid];
+  }
+  if (productType === 'sweatshirt' && pid !== '6b2d237b73217c9797080cdc' && (tLow.includes('palm tree') || tLow.includes('palm vi'))) {
+    return 4299;
   }
   if (TYPE_STORE_PRICE_CENTS[productType]) {
     return TYPE_STORE_PRICE_CENTS[productType];
@@ -856,7 +878,7 @@ export function normalizeProduct(p) {
       color,
       colorHex: colorHex || (color ? guessHexFromColorName(color) : ''),
       size,
-      priceCents: computeVariantPriceCents(productType, v.price, p.id),
+      priceCents: computeVariantPriceCents(productType, v.price, p.id, rawTitle),
       inStock: v.is_available !== false,
       image: finalImg,
       remoteImage: remoteVariantImg,
@@ -883,7 +905,13 @@ export function normalizeProduct(p) {
     ? Math.min(...finalVariants.map(v => v.priceCents))
     : (TYPE_STORE_PRICE_CENTS[productType] || 1999);
 
-  const cardMeta = PRODUCT_CARD_OVERRIDES[String(p.id)] || null;
+  const rawLow = rawTitle.toLowerCase();
+  const isPalmViCrewneck = productType === 'sweatshirt' && String(p.id) !== '6b2d237b73217c9797080cdc' && (rawLow.includes('palm tree') || rawLow.includes('palm vi'));
+  const cardMeta = PRODUCT_CARD_OVERRIDES[String(p.id)] || (isPalmViCrewneck ? {
+    cardImage: '/assets/images/plates/shop/crewneck-palmvi-black-combo.webp',
+    badge: 'Front & Back',
+    doubleSided: true
+  } : null);
 
   return {
     id: String(p.id),
