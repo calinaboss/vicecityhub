@@ -2768,7 +2768,11 @@
         const zoneLabel = SHIPPING_ZONE === 'US' ? 'US' : 'EU & Intl';
         const ann = document.getElementById('vcp-announce');
         if (ann) {
-          ann.innerHTML = '<strong>FREE Tracked Shipping</strong> on orders $' + freeDollars + '+ &nbsp;|&nbsp; ' + flatStr + ' Flat ' + zoneLabel + ' Delivery';
+          ann.textContent = '';
+          const st = document.createElement('strong');
+          st.textContent = 'FREE Tracked Shipping';
+          ann.appendChild(st);
+          ann.appendChild(document.createTextNode(' on orders $' + freeDollars + '+  |  ' + flatStr + ' Flat ' + zoneLabel + ' Delivery'));
         }
         const mShip = document.getElementById('vcp-modal-ship');
         if (mShip) {

@@ -89,6 +89,30 @@ export async function onRequest(context) {
   }
 
   const normPath = reqUrl.pathname.toLowerCase().replace(/\/+$/, '');
+  const isShopSubdomain = reqUrl.hostname.toLowerCase() === 'shop.vicecityhub.eu';
+  const isSecretPreviewEntry = !isShopSubdomain && normPath === SECRET_SHOP_PATH;
+  const needsAdminCheck =
+    normPath === '/admin' ||
+    normPath === '/admin.html' ||
+    normPath === '/guesser-admin' ||
+    normPath === '/guesser-admin.html' ||
+    normPath === '/plates/admin' ||
+    normPath === '/plates/admin.html' ||
+    isSecretPreviewEntry ||
+    (STORE_PRELAUNCH_LOCK && hasPreviewAccess(request) && (normPath === '/plates' || normPath === '/plates.html' || normPath.startsWith('/plates/') || normPath.startsWith('/api/plates/')));
+
+  let isAdmin = false;
+  if (needsAdminCheck) {
+    const authUser = await getAuthenticatedUser(request, context.env);
+    const isAdminEmail = Boolean(
+      authUser &&
+      context.env?.ADMIN_EMAIL &&
+      authUser.email &&
+      authUser.email.toLowerCase() === context.env.ADMIN_EMAIL.trim().toLowerCase()
+    );
+    isAdmin = Boolean(authUser && (authUser.role === 'admin' || isAdminEmail));
+  }
+
   if (
     normPath === '/admin' ||
     normPath === '/admin.html' ||
@@ -97,14 +121,6 @@ export async function onRequest(context) {
     normPath === '/plates/admin' ||
     normPath === '/plates/admin.html'
   ) {
-    const authUser = await getAuthenticatedUser(request, context.env);
-    const isAdminEmail = Boolean(
-      authUser &&
-      context.env?.ADMIN_EMAIL &&
-      authUser.email &&
-      authUser.email.toLowerCase() === context.env.ADMIN_EMAIL.trim().toLowerCase()
-    );
-    const isAdmin = Boolean(authUser && (authUser.role === 'admin' || isAdminEmail));
     if (!isAdmin) {
       if (normPath.startsWith('/plates/')) {
         if (context.env && context.env.ASSETS) {
@@ -120,9 +136,11 @@ export async function onRequest(context) {
     }
   }
 
-  const isShopSubdomain = reqUrl.hostname.toLowerCase() === 'shop.vicecityhub.eu';
-  const isSecretPreviewEntry = !isShopSubdomain && normPath === SECRET_SHOP_PATH;
-  const previewUnlocked = isSecretPreviewEntry || hasPreviewAccess(request);
+  if (isSecretPreviewEntry && !isAdmin) {
+    return Response.redirect('https://shop.vicecityhub.eu/', 302);
+  }
+
+  const previewUnlocked = isAdmin && (isSecretPreviewEntry || hasPreviewAccess(request));
 
   if (STORE_PRELAUNCH_LOCK && !previewUnlocked) {
     const isPlatesAdminPath = normPath === '/plates/admin' || normPath === '/plates/admin.html';
