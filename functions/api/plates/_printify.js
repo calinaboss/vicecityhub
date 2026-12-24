@@ -78,7 +78,6 @@ const PRODUCT_CARD_OVERRIDES = {
 const BLOCKED_COPYRIGHT_PRODUCT_IDS = new Set([
   '6b2927adfd4aab7ddb0e65e8',
   '6b292d52dbbb207d4f0374a9',
-  '6b29394db7dd3703dc060126',
   '6b29682cc883b81827098fa6',
   '6b2a9b5d1902acb664069fb0',
   '6b2aa5f96d5a5e886a08c675',
@@ -323,8 +322,8 @@ const CATALOG_COPY_OVERRIDES = [
   },
   {
     test: (t, type) => type === 'hat',
-    title: 'Vice City Embroidered Trucker Hat',
-    description: 'Structured 5-panel Otto foam trucker hat with breathable mesh back, pre-curved visor, embroidered front graphic, and adjustable snapback fit.'
+    title: 'Vice City Script Trucker Hat',
+    description: 'Neon pink cursive Vice City script on a structured 5-panel Otto foam trucker hat with breathable mesh back, pre-curved visor, and adjustable snapback fit. Available in Black, White, and Hot Pink / White.'
   },
   {
     test: (t, type) => type === 'case',
@@ -627,24 +626,32 @@ function matchLocalVariantAssets(productType, title, colorTitle, sizeTitle, prod
   if (productType === 'hat') {
     if (c.includes('pink') || c.includes('rose') || c.includes('magenta') || c.includes('neon')) {
       return {
-        image: '/assets/images/plates/shop/hat-pink-front.webp',
+        image: '/assets/images/plates/shop/hat-pink-front.webp?v=2',
         gallery: [
-          '/assets/images/plates/shop/hat-pink-front.webp',
-          '/assets/images/plates/shop/hat-pink-side.webp',
-          '/assets/images/plates/shop/hat-pink-back.webp'
+          '/assets/images/plates/shop/hat-pink-front.webp?v=2',
+          '/assets/images/plates/shop/hat-pink-side.webp?v=2',
+          '/assets/images/plates/shop/hat-pink-back.webp?v=2'
         ]
       };
     }
-    if (c.includes('black')) {
+    if (c.includes('white') && !c.includes('black')) {
       return {
-        image: '/assets/images/plates/shop/hat-black-front.webp',
+        image: '/assets/images/plates/shop/hat-white-front.webp?v=2',
         gallery: [
-          '/assets/images/plates/shop/hat-black-front.webp',
-          '/assets/images/plates/shop/hat-black-side.webp',
-          '/assets/images/plates/shop/hat-black-back.webp'
+          '/assets/images/plates/shop/hat-white-front.webp?v=2',
+          '/assets/images/plates/shop/hat-white-side.webp?v=2',
+          '/assets/images/plates/shop/hat-white-back.webp?v=2'
         ]
       };
     }
+    return {
+      image: '/assets/images/plates/shop/hat-black-front.webp?v=2',
+      gallery: [
+        '/assets/images/plates/shop/hat-black-front.webp?v=2',
+        '/assets/images/plates/shop/hat-black-side.webp?v=2',
+        '/assets/images/plates/shop/hat-black-back.webp?v=2'
+      ]
+    };
   }
   return null;
 }
