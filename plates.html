@@ -3600,7 +3600,7 @@
       }
 
       function getMetaLabel(p) {
-        if (p.productType === 'tshirt') return '100% Ring-Spun Cotton - ' + ((p.sizes && p.sizes.length) ? p.sizes.join(' / ') : 'S - XL');
+        if (p.productType === 'tshirt') return p.doubleSided ? '100% Ring-Spun Cotton - Front & Back Print' : ('100% Ring-Spun Cotton - ' + ((p.sizes && p.sizes.length) ? p.sizes.join(' / ') : 'S - XL'));
         if (p.productType === 'sweatshirt') {
           if (p.isHoodie) return '271g Hoodie - Front & Back Print';
           return p.doubleSided ? '271g Crewneck - Front & Back Print' : ('271g Heavy Blend Crewneck - ' + ((p.sizes && p.sizes.length) ? p.sizes.join(' / ') : 'S - XL'));
@@ -3813,7 +3813,7 @@
         return result;
       }
 
-      const CATALOG_CACHE_KEY = 'vcp_catalog_cache_v34';
+      const CATALOG_CACHE_KEY = 'vcp_catalog_cache_v35';
       const CATALOG_CACHE_TTL_MS = 10 * 60 * 1000;
 
       function catalogSignature(list) {
@@ -3860,7 +3860,7 @@
         } catch (e) {}
 
         try {
-          const res = await fetch('/api/plates/products?v=34');
+          const res = await fetch('/api/plates/products?v=35');
           const data = await res.json();
           if (!res.ok || !data.ok) {
             throw new Error(data.error || 'Failed to load catalog');

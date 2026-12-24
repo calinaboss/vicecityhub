@@ -21,7 +21,8 @@ const TYPE_STORE_PRICE_CENTS = {
 };
 
 const PRODUCT_PRICE_OVERRIDES = {
-  '6b2ac4a45a56572120046a0d': 4999
+  '6b2ac4a45a56572120046a0d': 4999,
+  '6b2d196eeddbd3ef5708e43c': 2999
 };
 
 const PRODUCT_CARD_OVERRIDES = {
@@ -30,6 +31,11 @@ const PRODUCT_CARD_OVERRIDES = {
     badge: 'Front & Back',
     doubleSided: true,
     isHoodie: true
+  },
+  '6b2d196eeddbd3ef5708e43c': {
+    cardImage: '/assets/images/plates/shop/tee-palmvi64-black-combo.webp',
+    badge: 'Front & Back',
+    doubleSided: true
   }
 };
 
@@ -214,6 +220,11 @@ const CATALOG_COPY_OVERRIDES = [
     description: '"C\'mon, do it, mamita" - Inspired by Raul\'s iconic final cutscene line. Bold blood-splatter graphic printed on a heavyweight 203 g/m2 (6.0 oz) 100% preshrunk combed ring-spun cotton unisex t-shirt with soft DTG finish.'
   },
   {
+    test: (t, type, id) => id === '6b2d196eeddbd3ef5708e43c' || (type === 'tshirt' && (t.includes('palm tree vi') || t.includes('tropical graphic'))),
+    title: 'Vice City Script x Palm VI Tee',
+    description: 'Neon pink cursive Vice City chest print paired with a bold monochrome palm-silhouette VI back graphic. Printed on an ultra-soft 153 g/m2 (4.5 oz) 100% ring-spun cotton unisex Softstyle t-shirt (Gildan 64000) with double-sided DTG print.'
+  },
+  {
     test: (t, type) => type === 'tshirt' && (t.includes('professional') || t.includes('adapts')),
     title: 'A Professional Adapts Softstyle Tee',
     description: '"A professional adapts. Are you a professional?" - Minimalist quote inspired by Raul Bautista. Printed on an ultra-soft 153 g/m2 (4.5 oz) 100% ring-spun cotton unisex Softstyle t-shirt (Gildan 64000) with durable DTG finish.'
@@ -394,6 +405,20 @@ function matchLocalVariantAssets(productType, title, colorTitle, sizeTitle, prod
       return {
         image: '/assets/images/plates/shop/tee-mamita-black-front.webp',
         gallery: ['/assets/images/plates/shop/tee-mamita-black-front.webp', '/assets/images/plates/shop/tee-mamita-black-back.webp']
+      };
+    }
+  }
+  if (productType === 'tshirt' && (pid === '6b2d196eeddbd3ef5708e43c' || t.includes('palm tree vi') || t.includes('tropical graphic'))) {
+    if (c.includes('white')) {
+      return {
+        image: '/assets/images/plates/shop/tee-palmvi64-white-front.webp',
+        gallery: ['/assets/images/plates/shop/tee-palmvi64-white-front.webp', '/assets/images/plates/shop/tee-palmvi64-white-back.webp']
+      };
+    }
+    if (c.includes('black')) {
+      return {
+        image: '/assets/images/plates/shop/tee-palmvi64-black-front.webp',
+        gallery: ['/assets/images/plates/shop/tee-palmvi64-black-front.webp', '/assets/images/plates/shop/tee-palmvi64-black-back.webp']
       };
     }
   }
