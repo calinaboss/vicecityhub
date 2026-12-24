@@ -130,7 +130,8 @@ export async function onRequestPost(context) {
           quantity: Math.max(1, Math.min(10, parseInt(i.quantity, 10) || 1))
         }));
 
-      if (shopId && activeOrderId && lineItems.length > 0) {
+      const isTestSession = sessionId.startsWith('cs_test_');
+      if (!isTestSession && shopId && activeOrderId && lineItems.length > 0) {
         try {
           await printifyFetch(env, `/shops/${encodeURIComponent(shopId)}/orders/${encodeURIComponent(activeOrderId)}/cancel.json`, {
             method: 'POST'
@@ -159,7 +160,7 @@ export async function onRequestPost(context) {
     }
 
     let nextStatus = 'confirmed';
-    if (String(env.PRINTIFY_AUTO_SUBMIT || '').toLowerCase() === 'true' && shopId && activeOrderId) {
+    if (!sessionId.startsWith('cs_test_') && String(env.PRINTIFY_AUTO_SUBMIT || '').toLowerCase() === 'true' && shopId && activeOrderId) {
       await printifyFetch(env, `/shops/${encodeURIComponent(shopId)}/orders/${encodeURIComponent(activeOrderId)}/send_to_production.json`, {
         method: 'POST'
       });

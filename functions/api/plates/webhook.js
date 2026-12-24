@@ -283,6 +283,25 @@ export async function onRequestPost(context) {
     } catch (e) {}
   }
 
+  const isTestOrder = event.livemode !== true || sessionId.startsWith('cs_test_');
+  if (isTestOrder) {
+    try {
+      await upsertPlateOrder(env, {
+        ...baseDbOrder,
+        printifyStatus: 'test-mode-blocked',
+        printifyError: 'Stripe Test Mode order blocked from Printify'
+      });
+    } catch (e) {}
+    await sendAdminAlert(env, {
+      title: `[TEST MODE] ${orderCode}`,
+      body: `Ordine di test Stripe NON inviato a Printify (${baseDbOrder.customerName}, ${country})`
+    });
+    return new Response(JSON.stringify({ received: true, orderCode, testModeBlocked: true }), {
+      status: 200,
+      headers: jsonHeaders
+    });
+  }
+
   const orderPayload = {
     external_id: sessionId,
     label: orderCode,
