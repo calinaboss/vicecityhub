@@ -240,7 +240,7 @@ const CATALOG_COPY_OVERRIDES = [
   {
     test: (t, type) => type === 'polo',
     title: 'Vice City Script Pique Polo',
-    description: 'Minimalist neon pink cursive Vice City chest print on a classic unisex pique knit polo shirt with ribbed collar, clean placket, and timeless Miami retro fit.'
+    description: 'Minimalist neon pink cursive Vice City chest print on a heavyweight 220 g/m2 (6.5 oz) 100% ring-spun US cotton Hammer double pique polo with contoured welt collar, dyed-to-match buttons, and side vents.'
   },
   {
     test: (t, type, id) => id === '6b2d196eeddbd3ef5708e43c' || (type === 'tshirt' && (t.includes('palm tree vi') || t.includes('tropical graphic'))),
