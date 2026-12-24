@@ -7,6 +7,54 @@ import {
   PLATE_CURRENCY
 } from './_printify.js';
 import { getViStoreUser, checkAuthRateLimit } from './_auth.js';
+import { runTursoSql } from '../_turso.js';
+
+const PROMO_DROP5_CODE = 'DROP5';
+const PROMO_DROP5_STRIPE_COUPON = 'VISTORE_DROP5';
+const PROMO_DROP5_DISCOUNT_CENTS = 500;
+const PROMO_DROP5_MIN_QTY = 2;
+const PROMO_DROP5_MIN_SUBTOTAL_CENTS = 4500;
+
+let promoTableReady = false;
+async function ensurePromoTable(env) {
+  if (promoTableReady) return;
+  await runTursoSql(
+    env,
+    `CREATE TABLE IF NOT EXISTS vistore_promo_redemptions (
+      id TEXT PRIMARY KEY,
+      promo_code TEXT NOT NULL,
+      email_lower TEXT NOT NULL,
+      stripe_session_id TEXT,
+      created_at TEXT NOT NULL,
+      UNIQUE(promo_code, email_lower)
+    )`
+  );
+  promoTableReady = true;
+}
+
+async function ensureStripeDrop5Coupon(stripeKey) {
+  const cParams = new URLSearchParams();
+  cParams.set('id', PROMO_DROP5_STRIPE_COUPON);
+  cParams.set('amount_off', String(PROMO_DROP5_DISCOUNT_CENTS));
+  cParams.set('currency', PLATE_CURRENCY);
+  cParams.set('duration', 'once');
+  cParams.set('name', 'DROP5 (-$5 on 2+ Items)');
+  const res = await fetch('https://api.stripe.com/v1/coupons', {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${stripeKey}`,
+      'Content-Type': 'application/x-www-form-urlencoded'
+    },
+    body: cParams.toString()
+  });
+  if (res.ok) return true;
+  const errData = await res.json().catch(() => ({}));
+  const msg = String(errData?.error?.message || '').toLowerCase();
+  if (errData?.error?.code === 'resource_already_exists' || msg.includes('already exists')) {
+    return true;
+  }
+  return false;
+}
 
 function isSameOrigin(request) {
   const origin = (request.headers.get('Origin') || '').trim();
@@ -247,7 +295,51 @@ export async function onRequestPost(context) {
     });
 
     const subtotalCents = verifiedItems.reduce((sum, item) => sum + (item.priceCents * item.quantity), 0);
-    const shippingCents = subtotalCents >= shipCfg.freeThresholdCents ? 0 : shipCfg.shippingCents;
+    const rawPromo = String(body?.promoCode || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 24);
+    let appliedPromo = '';
+    let discountCents = 0;
+
+    if (rawPromo) {
+      if (rawPromo !== PROMO_DROP5_CODE) {
+        return new Response(JSON.stringify({ ok: false, error: 'Invalid promo code.' }), {
+          status: 400,
+          headers: jsonHeaders
+        });
+      }
+      if (totalQty < PROMO_DROP5_MIN_QTY || subtotalCents < PROMO_DROP5_MIN_SUBTOTAL_CENTS) {
+        return new Response(JSON.stringify({ ok: false, error: 'Code DROP5 requires at least 2 items and a $45.00+ subtotal.' }), {
+          status: 400,
+          headers: jsonHeaders
+        });
+      }
+      await ensurePromoTable(env);
+      const emailLower = String(storeUser.email || '').trim().toLowerCase();
+      const existing = await runTursoSql(
+        env,
+        `SELECT id FROM vistore_promo_redemptions WHERE promo_code = ? AND email_lower = ? LIMIT 1`,
+        [PROMO_DROP5_CODE, emailLower]
+      );
+      if (existing?.rows && existing.rows.length > 0) {
+        return new Response(JSON.stringify({ ok: false, error: 'You have already used code DROP5 on a previous order.' }), {
+          status: 400,
+          headers: jsonHeaders
+        });
+      }
+      const couponReady = await ensureStripeDrop5Coupon(stripeKey);
+      if (!couponReady) {
+        return new Response(JSON.stringify({ ok: false, error: 'Unable to apply promo code right now.' }), {
+          status: 500,
+          headers: jsonHeaders
+        });
+      }
+      appliedPromo = PROMO_DROP5_CODE;
+      discountCents = PROMO_DROP5_DISCOUNT_CENTS;
+      params.set('discounts[0][coupon]', PROMO_DROP5_STRIPE_COUPON);
+      params.set('metadata[promo_code]', PROMO_DROP5_CODE);
+    }
+
+    const discountedSubtotal = Math.max(0, subtotalCents - discountCents);
+    const shippingCents = discountedSubtotal >= shipCfg.freeThresholdCents ? 0 : shipCfg.shippingCents;
 
     params.set('shipping_options[0][shipping_rate_data][type]', 'fixed_amount');
     params.set('shipping_options[0][shipping_rate_data][fixed_amount][amount]', String(shippingCents));

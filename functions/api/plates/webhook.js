@@ -1,6 +1,7 @@
 import { printifyFetch } from './_printify.js';
 import { buildOrderCode, upsertPlateOrder } from './_orders-db.js';
 import { sendAdminAlert } from './_notify.js';
+import { runTursoSql, generateUuid } from '../_turso.js';
 
 function timingSafeEqual(a, b) {
   if (a.length !== b.length) return false;
@@ -258,6 +259,29 @@ export async function onRequestPost(context) {
   try {
     await upsertPlateOrder(env, baseDbOrder);
   } catch (e) {}
+
+  const appliedPromo = cleanStr(meta.promo_code, 24).toUpperCase();
+  const buyerEmailLower = cleanStr(baseDbOrder.customerEmail, 120).toLowerCase();
+  if (appliedPromo && buyerEmailLower) {
+    try {
+      await runTursoSql(
+        env,
+        `CREATE TABLE IF NOT EXISTS vistore_promo_redemptions (
+          id TEXT PRIMARY KEY,
+          promo_code TEXT NOT NULL,
+          email_lower TEXT NOT NULL,
+          stripe_session_id TEXT,
+          created_at TEXT NOT NULL,
+          UNIQUE(promo_code, email_lower)
+        )`
+      );
+      await runTursoSql(
+        env,
+        `INSERT OR IGNORE INTO vistore_promo_redemptions (id, promo_code, email_lower, stripe_session_id, created_at) VALUES (?, ?, ?, ?, ?)`,
+        [generateUuid(), appliedPromo, buyerEmailLower, sessionId, new Date().toISOString()]
+      );
+    } catch (e) {}
+  }
 
   const orderPayload = {
     external_id: sessionId,

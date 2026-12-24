@@ -2309,6 +2309,93 @@
     .vcp-fb-status.show { display: block; }
     .vcp-fb-status.ok { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
     .vcp-fb-status.err { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+    .vcp-promo-box {
+      margin-bottom: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #f0f0f2;
+    }
+    .vcp-promo-hint {
+      font-size: 11.5px;
+      color: #52525b;
+      background: #f8f8fa;
+      border: 1px solid #ececef;
+      border-radius: 9px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .vcp-promo-hint.unlocked {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+      color: #166534;
+      font-weight: 600;
+    }
+    .vcp-promo-copy {
+      border: 1px solid #166534;
+      background: #ffffff;
+      color: #166534;
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .vcp-promo-copy:hover {
+      background: #166534;
+      color: #ffffff;
+    }
+    .vcp-promo-row {
+      display: flex;
+      gap: 6px;
+    }
+    .vcp-promo-input {
+      flex: 1;
+      height: 36px;
+      border: 1px solid #d4d4d8;
+      border-radius: 8px;
+      padding: 0 10px;
+      font-family: inherit;
+      font-size: 12.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #111111;
+      background: #ffffff;
+    }
+    .vcp-promo-input:focus { outline: none; border-color: #111111; }
+    .vcp-promo-apply {
+      height: 36px;
+      padding: 0 14px;
+      border: 0;
+      border-radius: 8px;
+      background: #111111;
+      color: #ffffff;
+      font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .vcp-promo-apply:hover { background: #27272a; }
+    .vcp-promo-msg {
+      margin-top: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      display: none;
+    }
+    .vcp-promo-msg.show { display: block; }
+    .vcp-promo-msg.ok { color: #15803d; }
+    .vcp-promo-msg.err { color: #b91c1c; }
+    .vcp-summary-row.discount {
+      color: #15803d;
+      font-weight: 700;
+    }
   </style>
 </head>
 <body>
@@ -2624,9 +2711,24 @@
     </div>
     <div id="vcp-cart-body" class="vcp-cart-body"></div>
     <div class="vcp-cart-foot">
+      <div class="vcp-promo-box">
+        <div id="vcp-promo-hint" class="vcp-promo-hint">
+          <span id="vcp-promo-hint-txt">Add 2+ items ($45+) to unlock $5 OFF</span>
+          <button type="button" id="vcp-promo-copy" class="vcp-promo-copy" style="display:none;">Copy</button>
+        </div>
+        <div class="vcp-promo-row">
+          <input type="text" id="vcp-promo-input" class="vcp-promo-input" maxlength="20" placeholder="Promo code" autocomplete="off">
+          <button type="button" id="vcp-promo-apply" class="vcp-promo-apply">Apply</button>
+        </div>
+        <div id="vcp-promo-msg" class="vcp-promo-msg" role="status"></div>
+      </div>
       <div class="vcp-summary-row">
         <span>Subtotal</span>
         <span id="vcp-cart-subtotal">$0.00</span>
+      </div>
+      <div id="vcp-cart-discount-row" class="vcp-summary-row discount" style="display:none;">
+        <span>Promo (DROP5)</span>
+        <span id="vcp-cart-discount">-$5.00</span>
       </div>
       <div class="vcp-summary-row">
         <span>Tracked Shipping</span>
@@ -2831,8 +2933,20 @@
       const cartClose = document.getElementById('vcp-cart-close');
       const cartBody = document.getElementById('vcp-cart-body');
       const cartSubtotalEl = document.getElementById('vcp-cart-subtotal');
+      const cartDiscountRow = document.getElementById('vcp-cart-discount-row');
+      const cartDiscountEl = document.getElementById('vcp-cart-discount');
       const cartShippingEl = document.getElementById('vcp-cart-shipping');
       const cartTotalEl = document.getElementById('vcp-cart-total');
+      const promoHintEl = document.getElementById('vcp-promo-hint');
+      const promoHintTxt = document.getElementById('vcp-promo-hint-txt');
+      const promoCopyBtn = document.getElementById('vcp-promo-copy');
+      const promoInput = document.getElementById('vcp-promo-input');
+      const promoApplyBtn = document.getElementById('vcp-promo-apply');
+      const promoMsg = document.getElementById('vcp-promo-msg');
+      let appliedPromoCode = '';
+      const PROMO_DROP5_MIN_QTY = 2;
+      const PROMO_DROP5_MIN_SUBTOTAL = 4500;
+      const PROMO_DROP5_DISCOUNT = 500;
       const cartCheckoutBtn = document.getElementById('vcp-cart-checkout-btn');
       const shipMeter = document.getElementById('vcp-ship-meter');
       const shipMeterTxt = document.getElementById('vcp-ship-meter-txt');
@@ -3039,6 +3153,7 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               idempotencyKey: currentReviewIdemKey || newIdempotencyKey(),
+              promoCode: appliedPromoCode || '',
               items: items.map(i => ({ productId: i.id, variantId: i.variantId || 0, quantity: i.qty }))
             })
           });
@@ -3067,8 +3182,43 @@
       function renderCart() {
         const totalQty = getCartCount();
         const subtotal = cart.reduce((sum, i) => sum + (i.priceCents * i.qty), 0);
-        const shipping = calcShippingCents(subtotal);
-        const total = subtotal + shipping;
+        const promoEligible = totalQty >= PROMO_DROP5_MIN_QTY && subtotal >= PROMO_DROP5_MIN_SUBTOTAL;
+        if (!promoEligible && appliedPromoCode) {
+          appliedPromoCode = '';
+          if (promoInput) promoInput.value = '';
+          if (promoMsg) { promoMsg.className = 'vcp-promo-msg'; promoMsg.textContent = ''; }
+        }
+        const discountCents = (appliedPromoCode === 'DROP5' && promoEligible) ? PROMO_DROP5_DISCOUNT : 0;
+        const discountedSubtotal = Math.max(0, subtotal - discountCents);
+        const shipping = calcShippingCents(discountedSubtotal);
+        const total = discountedSubtotal + shipping;
+
+        if (promoHintEl && promoHintTxt && promoCopyBtn) {
+          if (promoEligible) {
+            promoHintEl.classList.add('unlocked');
+            promoHintTxt.textContent = 'Unlocked $5 OFF - Code: DROP5';
+            promoCopyBtn.style.display = 'inline-block';
+          } else {
+            promoHintEl.classList.remove('unlocked');
+            const needQty = Math.max(0, PROMO_DROP5_MIN_QTY - totalQty);
+            const needAmt = Math.max(0, PROMO_DROP5_MIN_SUBTOTAL - subtotal);
+            if (needQty > 0 && needAmt > 0) {
+              promoHintTxt.textContent = 'Add ' + needQty + ' more item & ' + formatUsd(needAmt) + ' to unlock $5 OFF';
+            } else if (needQty > 0) {
+              promoHintTxt.textContent = 'Add 1 more item to unlock $5 OFF (2+ items)';
+            } else {
+              promoHintTxt.textContent = 'Add ' + formatUsd(needAmt) + ' more to unlock $5 OFF';
+            }
+            promoCopyBtn.style.display = 'none';
+          }
+        }
+        if (promoApplyBtn) {
+          promoApplyBtn.textContent = appliedPromoCode ? 'Remove' : 'Apply';
+        }
+        if (cartDiscountRow && cartDiscountEl) {
+          cartDiscountRow.style.display = discountCents > 0 ? 'flex' : 'none';
+          cartDiscountEl.textContent = '-' + formatUsd(discountCents);
+        }
 
         cartSubtotalEl.textContent = formatUsd(subtotal);
         cartShippingEl.textContent = totalQty === 0 ? '$0.00' : (shipping === 0 ? 'FREE' : formatUsd(shipping));
@@ -3076,14 +3226,14 @@
         cartCheckoutBtn.disabled = totalQty === 0;
 
         if (shipMeter && shipMeterTxt && shipFill) {
-          const pct = Math.min(100, Math.round((subtotal / FREE_SHIPPING_THRESHOLD_CENTS) * 100));
+          const pct = Math.min(100, Math.round((discountedSubtotal / FREE_SHIPPING_THRESHOLD_CENTS) * 100));
           shipFill.style.width = pct + '%';
-          if (subtotal >= FREE_SHIPPING_THRESHOLD_CENTS) {
+          if (discountedSubtotal >= FREE_SHIPPING_THRESHOLD_CENTS) {
             shipMeter.classList.add('unlocked');
             shipMeterTxt.textContent = 'FREE Tracked Shipping unlocked';
           } else {
             shipMeter.classList.remove('unlocked');
-            const rem = FREE_SHIPPING_THRESHOLD_CENTS - subtotal;
+            const rem = FREE_SHIPPING_THRESHOLD_CENTS - discountedSubtotal;
             shipMeterTxt.textContent = 'Add ' + formatUsd(rem) + ' more for FREE Tracked Shipping';
           }
         }
@@ -3307,9 +3457,12 @@
           row.appendChild(price);
           reviewItemsEl.appendChild(row);
         });
-        const revShipping = calcShippingCents(subtotal);
-        const revTotal = subtotal + revShipping;
-        reviewSubtotalEl.textContent = formatUsd(subtotal);
+        const revQty = pendingCheckoutItems.reduce((sum, i) => sum + i.qty, 0);
+        const revDiscount = (appliedPromoCode === 'DROP5' && revQty >= PROMO_DROP5_MIN_QTY && subtotal >= PROMO_DROP5_MIN_SUBTOTAL) ? PROMO_DROP5_DISCOUNT : 0;
+        const revAfterDiscount = Math.max(0, subtotal - revDiscount);
+        const revShipping = calcShippingCents(revAfterDiscount);
+        const revTotal = revAfterDiscount + revShipping;
+        reviewSubtotalEl.textContent = revDiscount > 0 ? (formatUsd(subtotal) + ' (-$5.00 DROP5)') : formatUsd(subtotal);
         if (reviewShippingEl) reviewShippingEl.textContent = revShipping === 0 ? 'FREE' : formatUsd(revShipping);
         reviewTotalEl.textContent = formatUsd(revTotal);
         reviewConfirmBtn.disabled = false;
@@ -3338,6 +3491,43 @@
       });
 
       cartCheckoutBtn.addEventListener('click', () => openReview(cart));
+
+      if (promoCopyBtn) {
+        promoCopyBtn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText('DROP5');
+            promoCopyBtn.textContent = 'Copied';
+            setTimeout(() => { promoCopyBtn.textContent = 'Copy'; }, 1600);
+          } catch (e) {}
+          if (promoInput) promoInput.value = 'DROP5';
+        });
+      }
+
+      if (promoApplyBtn && promoInput) {
+        promoApplyBtn.addEventListener('click', () => {
+          if (appliedPromoCode) {
+            appliedPromoCode = '';
+            promoInput.value = '';
+            if (promoMsg) { promoMsg.className = 'vcp-promo-msg'; promoMsg.textContent = ''; }
+            renderCart();
+            return;
+          }
+          const code = (promoInput.value || '').trim().toUpperCase();
+          const totalQty = getCartCount();
+          const subtotal = cart.reduce((sum, i) => sum + (i.priceCents * i.qty), 0);
+          if (code !== 'DROP5') {
+            if (promoMsg) { promoMsg.className = 'vcp-promo-msg show err'; promoMsg.textContent = 'Invalid promo code.'; }
+            return;
+          }
+          if (totalQty < PROMO_DROP5_MIN_QTY || subtotal < PROMO_DROP5_MIN_SUBTOTAL) {
+            if (promoMsg) { promoMsg.className = 'vcp-promo-msg show err'; promoMsg.textContent = 'Requires at least 2 items and $45.00+ subtotal.'; }
+            return;
+          }
+          appliedPromoCode = 'DROP5';
+          if (promoMsg) { promoMsg.className = 'vcp-promo-msg show ok'; promoMsg.textContent = 'DROP5 applied: -$5.00 off your order.'; }
+          renderCart();
+        });
+      }
 
       function setModalQty(nextQty) {
         activeQty = Math.max(1, Math.min(10, nextQty));
