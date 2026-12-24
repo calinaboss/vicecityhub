@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ViStore by ViceCityHub | GTA 6 Collection Merch Waitlist (Leonida Plates, Tees &amp; Accessories)</title>
-  <meta name="description" content="Join the official ViStore waitlist by ViceCityHub. Leonida aluminum license plates, heavyweight 203g streetwear tees, embroidered hats, knit beanies, and phone cases are dropping soon with tracked US &amp; EU shipping.">
+  <meta name="description" content="Join the official ViStore waitlist by ViceCityHub. Enter your email to get an exclusive promo code at release when our Vice City streetwear &amp; Leonida plates drop.">
   <meta name="keywords" content="gta 6 merch, gta 6 collection, leonida license plate, vice city merch, vistore, vicecityhub shop, wasted t-shirt, vice city beanie, gta collectibles">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://shop.vicecityhub.eu/">
@@ -12,7 +12,7 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:site_name" content="ViStore by ViceCityHub">
   <meta property="og:title" content="ViStore | GTA Collection Merch is Coming">
-  <meta property="og:description" content="Insert your email to get notified when we drop the ViStore Leonida Collection: aluminum plates, heavyweight tees, embroidered hats, beanies, and phone cases.">
+  <meta property="og:description" content="Enter your email to get an exclusive promo code at release. We will send you an email as soon as the ViStore collection drops.">
   <meta property="og:url" content="https://shop.vicecityhub.eu/">
   <meta property="og:image" content="https://vicecityhub.eu/assets/images/plates/shop/og-banner.jpg">
   <meta property="og:image:secure_url" content="https://vicecityhub.eu/assets/images/plates/shop/og-banner.jpg">
@@ -408,27 +408,27 @@
       <section class="wl-hero" aria-labelledby="wl-heading">
       <div class="wl-bg-collage" aria-hidden="true">
         <div class="wl-bg-item">
-          <img src="/assets/images/plates/shop/tee-wasted-black.webp" alt="" loading="eager" decoding="async">
+          <img src="/assets/images/plates/shop/hoodie-palmvi-black-front.webp" alt="" loading="eager" decoding="async">
         </div>
         <div class="wl-bg-item">
           <img src="/assets/images/plates/shop/tote-vicecity-black-front.webp?v=2" alt="" loading="eager" decoding="async">
         </div>
         <div class="wl-bg-item">
-          <img src="/assets/images/plates/shop/leonida-goodtime-state.webp" alt="" loading="eager" decoding="async">
+          <img src="/assets/images/plates/shop/vice-city-flamingos.webp" alt="" loading="eager" decoding="async">
         </div>
         <div class="wl-bg-item">
-          <img src="/assets/images/plates/shop/tee-trust-black-front.webp" alt="" loading="eager" decoding="async">
+          <img src="/assets/images/plates/shop/tee-palmvi64-black-back.webp" alt="" loading="eager" decoding="async">
         </div>
       </div>
 
       <div class="wl-content">
-        <h1 id="wl-heading" class="wl-title">GTA Collection Merch is Coming</h1>
-        <p class="wl-sub">Insert your email down here to get notified when we drop it.</p>
+        <h1 id="wl-heading" class="wl-title">Vice City Collection is Coming</h1>
+        <p class="wl-sub">Enter your email to get a promo code at release. We will send you an email as soon as we drop.</p>
 
         <form id="wl-form" class="wl-form" novalidate>
           <input type="text" name="website" id="wl-hp" class="wl-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
           <input type="email" id="wl-email" class="wl-input" placeholder="Enter your email address..." autocomplete="email" maxlength="120" required aria-label="Email address">
-          <button type="submit" id="wl-btn" class="wl-btn">Notify Me</button>
+          <button type="submit" id="wl-btn" class="wl-btn">Get Promo Code</button>
         </form>
 
         <div id="wl-status" class="wl-status" role="status" aria-live="polite"></div>
@@ -527,12 +527,12 @@
             throw new Error(data.error || 'Unable to join waitlist right now.');
           }
           emailInput.value = '';
-          showStatus(data.message || "You're on the list. We will notify you when we drop.", true);
+          showStatus("You're on the list! We will send your promo code by email at release.", true);
         } catch (err) {
           showStatus(err.message || 'Unable to join waitlist right now.', false);
         } finally {
           btn.disabled = false;
-          btn.textContent = 'Notify Me';
+          btn.textContent = 'Get Promo Code';
         }
       });
     })();
