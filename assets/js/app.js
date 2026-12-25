@@ -2872,9 +2872,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 (function initMedalGiveaway() {
-  const MEDAL_REF = 'https://ref.medal.tv/vice-city-hub';
-  const DISCORD_URL = 'https://discord.gg/Dtgqh9EC7F';
-  const DISMISS_KEY = 'vch_medal_gw_seen_v1';
+  const DISMISS_KEY = 'vch_vistore_drop_seen_v1';
   const DISMISS_MS = 24 * 60 * 60 * 1000;
 
   function mountGiveaway() {
@@ -2885,28 +2883,39 @@ document.addEventListener('DOMContentLoaded', () => {
     const ticker = document.createElement('div');
     ticker.id = 'vch-gw-ticker';
     ticker.className = 'vch-gw-ticker';
-    ticker.setAttribute('role', 'button');
+    ticker.setAttribute('role', 'link');
     ticker.setAttribute('tabindex', '0');
-    ticker.setAttribute('aria-label', 'Open $150 GTA Edit Giveaway details');
+    ticker.setAttribute('aria-label', 'Open $150 GTA Edit Giveaway page');
     ticker.innerHTML = '<div class="vch-gw-mini"><span class="vch-gw-money">$150 Giveaway</span><span>Sponsored by <span class="vch-gw-accent">Medal.tv</span></span><i class="fa-solid fa-chevron-right vch-gw-arrow"></i></div>';
     document.body.prepend(ticker);
     document.body.classList.add('has-vch-gw-bar');
+
+    ticker.addEventListener('click', () => { window.location.href = '/giveaway'; });
+    ticker.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        window.location.href = '/giveaway';
+      }
+    });
 
     const backdrop = document.createElement('div');
     backdrop.id = 'vch-gw-backdrop';
     backdrop.className = 'vch-gw-backdrop';
     backdrop.setAttribute('role', 'dialog');
     backdrop.setAttribute('aria-modal', 'true');
-    backdrop.setAttribute('aria-labelledby', 'vch-gw-title');
+    backdrop.setAttribute('aria-labelledby', 'vch-drop-title');
     backdrop.innerHTML = ''
-      + '<div class="vch-gw-modal">'
-      + '  <button type="button" class="vch-gw-close" id="vch-gw-close" aria-label="Close">&times;</button>'
-      + '  <img src="/assets/brand/medal/medal-logotype-white.svg" alt="Medal.tv" width="93" height="22" style="height:22px;width:auto;display:block;margin:0 auto 12px;opacity:0.95;">'
-      + '  <div class="vch-gw-prize">$150</div>'
-      + '  <h2 class="vch-gw-title" id="vch-gw-title">GTA EDIT &amp; CLIPS GIVEAWAY</h2>'
-      + '  <p class="vch-gw-sub">1st: $75 &bull; 2nd: $50 &bull; 3rd: $25 + 1 Month Medal Premium</p>'
-      + '  <div class="vch-gw-actions" style="margin-bottom:0;">'
-      + '    <a href="/giveaway" class="vch-gw-btn-medal"><i class="fa-solid fa-trophy"></i> View Instructions &amp; Enter ($150)</a>'
+      + '<div class="vch-drop-modal">'
+      + '  <button type="button" class="vch-drop-close" id="vch-gw-close" aria-label="Close">&times;</button>'
+      + '  <div class="vch-drop-bg" aria-hidden="true">'
+      + '    <img src="/assets/images/plates/shop/hoodie-palmvi-black-front.webp" alt="" loading="lazy" decoding="async">'
+      + '    <img src="/assets/images/plates/shop/tote-vicecity-black-front.webp" alt="" loading="lazy" decoding="async">'
+      + '  </div>'
+      + '  <div class="vch-drop-content">'
+      + '    <img src="/assets/images/plates/shop/vistore-logo.webp" alt="ViStore" class="vch-drop-logo" width="104" height="30" decoding="async">'
+      + '    <h2 class="vch-drop-title" id="vch-drop-title">We are dropping Vice City merch real soon</h2>'
+      + '    <p class="vch-drop-sub">Redeem your discount code for the drop.</p>'
+      + '    <a href="https://shop.vicecityhub.eu/" class="vch-drop-btn" id="vch-drop-cta">Claim Discount Code &rarr;</a>'
       + '  </div>'
       + '</div>';
     document.body.appendChild(backdrop);
@@ -2920,64 +2929,15 @@ document.addEventListener('DOMContentLoaded', () => {
       try { localStorage.setItem(DISMISS_KEY, String(Date.now())); } catch (e) {}
     }
 
-    ticker.addEventListener('click', openModal);
-    ticker.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        openModal();
-      }
-    });
-
     const closeBtn = document.getElementById('vch-gw-close');
     if (closeBtn) closeBtn.addEventListener('click', closeModal);
+    const ctaBtn = document.getElementById('vch-drop-cta');
+    if (ctaBtn) ctaBtn.addEventListener('click', () => {
+      try { localStorage.setItem(DISMISS_KEY, String(Date.now())); } catch (e) {}
+    });
     backdrop.addEventListener('click', (e) => {
       if (e.target === backdrop) closeModal();
     });
-
-    const form = document.getElementById('vch-gw-form');
-    const msgEl = document.getElementById('vch-gw-msg');
-    const submitBtn = document.getElementById('vch-gw-submit-btn');
-    if (form) {
-      form.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const username = (document.getElementById('vch-gw-user')?.value || '').trim();
-        const platform = document.getElementById('vch-gw-platform')?.value || 'PC';
-        const medalUrl = (document.getElementById('vch-gw-url')?.value || '').trim();
-        const websiteUrl = (document.getElementById('vch-gw-hp')?.value || '').trim();
-        if (msgEl) {
-          msgEl.style.color = '#93c5fd';
-          msgEl.textContent = 'Submitting entry...';
-        }
-        if (submitBtn) submitBtn.disabled = true;
-        try {
-          const res = await fetch('/api/contest', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ username, platform, medalUrl, website_url: websiteUrl })
-          });
-          const data = await res.json().catch(() => ({}));
-          if (!res.ok || !data.ok) {
-            if (msgEl) {
-              msgEl.style.color = '#fca5a5';
-              msgEl.textContent = data.error || 'Could not submit entry.';
-            }
-          } else {
-            if (msgEl) {
-              msgEl.style.color = '#4ade80';
-              msgEl.textContent = 'Entry submitted! Make sure you signed up through our Medal link.';
-            }
-            form.reset();
-          }
-        } catch (err) {
-          if (msgEl) {
-            msgEl.style.color = '#fca5a5';
-            msgEl.textContent = 'Network error. Try again or DM @t1ron on Discord.';
-          }
-        } finally {
-          if (submitBtn) submitBtn.disabled = false;
-        }
-      });
-    }
 
     try {
       const lastSeen = Number(localStorage.getItem(DISMISS_KEY) || '0');
