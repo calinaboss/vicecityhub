@@ -10,7 +10,7 @@
 - [Hardware Benchmark Dataset (JSON)](https://vicecityhub.eu/assets/data/hardware.json): 131 desktop/laptop GPUs and 239 CPUs with VRAM and relative tier scores.
 - [Live Site Catalog Stats (JSON)](https://vicecityhub.eu/assets/data/site-stats.json): Current counts (131 GPUs, 239 CPUs, 623 vehicles, 61 cheats, 48+ Guesser spots, 16 guides).
 - [Live Community & Rockstar RSS Feed (XML)](https://vicecityhub.eu/api/feed): Standard RSS 2.0 feed.
-- [Dynamic XML Sitemap](https://vicecityhub.eu/sitemap.xml): All 795 indexable URLs (41 core hubs/guides + 131 GPU SSR + 623 vehicle SSR).
+- [Dynamic XML Sitemap](https://vicecityhub.eu/sitemap.xml): All 798 indexable URLs (44 core hubs/guides + 131 GPU SSR + 623 vehicle SSR).
 - [ViStore Collection Waitlist](https://shop.vicecityhub.eu/): Vice City fan-inspired streetwear and Leonida collectibles waitlist (with release promo code opt-in).
 
 ## Flagship Interactive Tools
@@ -21,6 +21,7 @@
 - [Interactive Leonida & Vice City Map](https://map.vicecityhub.eu/): Full-screen high-resolution Leonida map with POI filters and exact coordinates.
 - [GTA 6 Cheats (All 61 PS5 & Xbox D-Pad Codes)](https://vicecityhub.eu/cheats): All 61 unlocked phone D-Pad cheats (PS5 L1+R1 / Xbox LB+RB) with unlock challenges and progress checklist.
 - [GTA 6 Vehicles Database (623 Vehicles)](https://vicecityhub.eu/vehicles): Complete vehicle encyclopedia with in-game stats, real-world inspirations, and Standout Vehicle locations.
+- [GTA 6 Standout Vehicles Checklist (168 Verified Spawns)](https://vicecityhub.eu/standout-vehicles): Interactive tracker for Randy's Wish List (21), Moses Vehicle Thefts (11), Wyman's Classic Cars (5), and fixed Leonida spawns.
 - [GTA 6 Database Hub](https://vicecityhub.eu/database): Index for Characters (https://vicecityhub.eu/characters), Locations (https://vicecityhub.eu/locations), Weapons (https://vicecityhub.eu/weapons), and Radio Stations (https://vicecityhub.eu/radio).
 - [GTA 6 Map Size Comparison (Leonida vs San Andreas & RDR2)](https://vicecityhub.eu/gta-6-map-size-comparison): Quantitative km2 comparison (~125 km2 Leonida vs 75.8 km2 GTA 5 San Andreas, Lake Leonida vs Alamo Sea).
 - [GTA 6 Discord Servers Directory](https://vicecityhub.eu/discords): Verified RP, Heist LFG, and Modding Discord communities across 60+ countries (submit free at https://vicecityhub.eu/submit-discord).
@@ -48,8 +49,8 @@
 ## Popular Direct GPU Benchmark Pages (131 Total) & Localized Hubs
 
 - [RTX 4060 Laptop](https://vicecityhub.eu/can-i-run-it/rtx-4060-laptop) | [RTX 4060 8GB](https://vicecityhub.eu/can-i-run-it/rtx-4060) | [RTX 3060 12GB](https://vicecityhub.eu/can-i-run-it/rtx-3060) | [RTX 2050 4GB](https://vicecityhub.eu/can-i-run-it/rtx-2050-laptop) | [Intel Iris Xe](https://vicecityhub.eu/can-i-run-it/intel-iris-xe) | [RX 9060 XT 16GB](https://vicecityhub.eu/can-i-run-it/rx-9060-xt-16gb) | [Intel Arc B580](https://vicecityhub.eu/can-i-run-it/arc-b580)
-- Italian Hubs: https://vicecityhub.eu/it/can-i-run-it | https://vicecityhub.eu/it/guesser
-- Spanish Hubs: https://vicecityhub.eu/es/can-i-run-it | https://vicecityhub.eu/es/guesser
+- Italian Hubs: https://vicecityhub.eu/it/can-i-run-it | https://vicecityhub.eu/it/guesser | https://vicecityhub.eu/it/cheats
+- Spanish Hubs: https://vicecityhub.eu/es/can-i-run-it | https://vicecityhub.eu/es/guesser | https://vicecityhub.eu/es/cheats
 
 ## Trust, Embeds & Official Contact
 
