@@ -1,6 +1,6 @@
 # ViceCityHub.eu - GTA 6 Guesser (GeoGuessr / Guessr), GTA 6 FPS Test, Interactive Leonida Map & Database
 
-> ViceCityHub.eu is an independent, 100% free Grand Theft Auto VI (GTA 6) community portal, interactive game platform, and PC hardware reference hub (updated December 20, 2026). Its flagship tools are GTA 6 Guesser (https://vicecityhub.eu/guesser), a free 360-degree GTA 6 GeoGuessr / Guessr Leonida map game with 12-player multiplayer lobbies, and the GTA 6 FPS Test & Can My PC Run It Calculator (https://vicecityhub.eu/can-i-run-it), covering 131 GPUs and 239 CPUs anchored to the live 212 GB PS5 and Xbox Series X release.
+> ViceCityHub.eu is an independent, 100% free Grand Theft Auto VI (GTA 6) community portal, interactive game platform, and PC hardware reference hub (updated December 26, 2026). Its flagship tools are GTA 6 Guesser (https://vicecityhub.eu/guesser), a free 360-degree GTA 6 GeoGuessr / Guessr Leonida map game with 12-player multiplayer lobbies, and the GTA 6 FPS Test & Can My PC Run It Calculator (https://vicecityhub.eu/can-i-run-it), covering 131 GPUs and 239 CPUs anchored to the live 212 GB PS5 and Xbox Series X release.
 
 ## Machine-Readable Agent & Data Endpoints (Zero JS, No API Key)
 
@@ -10,7 +10,8 @@
 - [Hardware Benchmark Dataset (JSON)](https://vicecityhub.eu/assets/data/hardware.json): 131 desktop/laptop GPUs and 239 CPUs with VRAM and relative tier scores.
 - [Live Site Catalog Stats (JSON)](https://vicecityhub.eu/assets/data/site-stats.json): Current counts (131 GPUs, 239 CPUs, 623 vehicles, 61 cheats, 48+ Guesser spots, 16 guides).
 - [Live Community & Rockstar RSS Feed (XML)](https://vicecityhub.eu/api/feed): Standard RSS 2.0 feed.
-- [Dynamic XML Sitemap](https://vicecityhub.eu/sitemap.xml): All 801 indexable URLs (47 static + 131 GPU SSR + 623 vehicle SSR).
+- [Dynamic XML Sitemap](https://vicecityhub.eu/sitemap.xml): All 795 indexable URLs (41 core hubs/guides + 131 GPU SSR + 623 vehicle SSR).
+- [ViStore Collection Waitlist](https://shop.vicecityhub.eu/): Vice City fan-inspired streetwear and Leonida collectibles waitlist (with release promo code opt-in).
 
 ## Flagship Interactive Tools
 

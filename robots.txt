@@ -28,3 +28,4 @@ Disallow: /cdn-cgi/
 
 Sitemap: https://vicecityhub.eu/sitemap.xml
 Sitemap: https://map.vicecityhub.eu/sitemap.xml
+Sitemap: https://shop.vicecityhub.eu/sitemap.xml

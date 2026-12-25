@@ -112,7 +112,7 @@ export async function onRequest(context) {
         description: desc,
         keywords,
         datePublished: '2026-12-18',
-        dateModified: '2026-12-20',
+        dateModified: '2026-12-26',
         inLanguage: 'en',
         author: { '@type': 'Organization', name: 'ViceCityHub.eu Editorial Team', url: 'https://vicecityhub.eu/about' },
         publisher: {
@@ -176,8 +176,8 @@ export async function onRequest(context) {
   <meta name="twitter:image" content="${esc(imgUrl)}">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/brand/favicon-192x192.png?v=3">
   <link rel="stylesheet" href="/fonts/fonts.css">
-  <link rel="stylesheet" href="/assets/css/style.min.css?v=8.2">
-  <script type="application/ld+json">${JSON.stringify(schema)}</script>
+  <link rel="stylesheet" href="/assets/css/style.min.css?v=8.3">
+  <script type="application/ld+json">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script>
 </head>
 <body style="background:#0d1117;color:#f0f6fc;font-family:'Plus Jakarta Sans',system-ui,sans-serif;margin:0;padding:0;">
   <main style="max-width:880px;margin:0 auto;padding:28px 18px 72px;">
@@ -195,7 +195,7 @@ export async function onRequest(context) {
     ${v.summary ? `<p style="font-size:0.98rem;color:#cbd5e1;line-height:1.65;margin:0 0 20px;">${esc(v.summary)}</p>` : ''}
 
     ${v.image ? `<div style="margin-bottom:22px;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,0.08);background:#161b22;">
-      <img src="/${esc(String(v.image).replace(/^\//, ''))}" alt="${esc(v.name)} in GTA 6" style="width:100%;max-height:420px;object-fit:cover;display:block;">
+      <img src="/${esc(String(v.image).replace(/^\//, ''))}" alt="${esc(v.name)} in GTA 6" width="880" height="420" fetchpriority="high" decoding="async" style="width:100%;max-height:420px;object-fit:cover;display:block;">
     </div>` : ''}
 
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:24px;">
@@ -248,7 +248,7 @@ export async function onRequest(context) {
 
     <footer style="border-top:1px solid rgba(255,255,255,0.08);padding-top:18px;font-size:0.82rem;color:#94a3b8;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;">
       <span>&copy; 2026 ViceCityHub.eu &bull; GTA VI Vehicle Database</span>
-      <span><a href="/vehicles" style="color:#ff5ca1;text-decoration:none;font-weight:700;">All 620+ GTA 6 Vehicles</a> &bull; <a href="/guides/gta-6-best-vehicles-and-cars-guide" style="color:#cbd5e1;text-decoration:none;">Best GTA 6 Cars Guide</a> &bull; <a href="/can-i-run-it" style="color:#38bdf8;text-decoration:none;font-weight:700;">GTA 6 FPS Test</a> &bull; <a href="/guesser" style="color:#4ade80;text-decoration:none;font-weight:700;">GTA 6 Guesser (GeoGuessr)</a></span>
+      <span><a href="/vehicles" style="color:#ff5ca1;text-decoration:none;font-weight:700;">All 620+ GTA 6 Vehicles</a> &bull; <a href="/guides/gta-6-best-vehicles-and-cars-guide" style="color:#cbd5e1;text-decoration:none;">Best GTA 6 Cars Guide</a> &bull; <a href="/can-i-run-it" style="color:#38bdf8;text-decoration:none;font-weight:700;">GTA 6 FPS Test</a> &bull; <a href="/guesser" style="color:#4ade80;text-decoration:none;font-weight:700;">GTA 6 Guesser</a> &bull; <a href="https://shop.vicecityhub.eu/" style="color:#cbd5e1;text-decoration:none;">ViStore Shop</a></span>
     </footer>
   </main>
 </body>

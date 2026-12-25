@@ -135,7 +135,7 @@ export async function onRequest(context) {
         description: desc,
         keywords,
         datePublished: '2026-12-18',
-        dateModified: '2026-12-20',
+        dateModified: '2026-12-26',
         inLanguage: 'en',
         author: { '@type': 'Organization', name: 'ViceCityHub.eu Editorial Team', url: 'https://vicecityhub.eu/about' },
         publisher: {
@@ -202,8 +202,8 @@ export async function onRequest(context) {
   <meta name="twitter:image" content="https://vicecityhub.eu/assets/brand/og-banner.jpg?v=5">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/brand/favicon-192x192.png?v=3">
   <link rel="stylesheet" href="/fonts/fonts.css">
-  <link rel="stylesheet" href="/assets/css/style.min.css?v=8.2">
-  <script type="application/ld+json">${JSON.stringify(schema)}</script>
+  <link rel="stylesheet" href="/assets/css/style.min.css?v=8.3">
+  <script type="application/ld+json">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script>
 </head>
 <body style="background:#0d1117;color:#f0f6fc;font-family:'Plus Jakarta Sans',system-ui,sans-serif;margin:0;padding:0;">
   <main style="max-width:900px;margin:0 auto;padding:28px 18px 72px;">
@@ -273,7 +273,12 @@ export async function onRequest(context) {
     <section style="background:#161b22;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:20px;margin-bottom:24px;">
       <h2 style="font-size:1.15rem;font-weight:800;margin:0 0 10px;color:#ffffff;">VRAM &amp; Optimal Settings Guide</h2>
       <p style="font-size:0.92rem;color:#cbd5e1;line-height:1.65;margin:0 0 10px;">${esc(vramNote)}</p>
-      <p style="font-size:0.92rem;color:#94a3b8;line-height:1.65;margin:0;">Pair the ${esc(gpu.name)} with at least 16-32 GB dual-channel RAM, a 6-core/8-core modern CPU (Ryzen 5 5600 / Core i5-12400F or newer), and 220-250 GB of free NVMe SSD storage.</p>
+      <p style="font-size:0.92rem;color:#94a3b8;line-height:1.65;margin:0 0 12px;">Pair the ${esc(gpu.name)} with at least 16-32 GB dual-channel RAM, a 6-core/8-core modern CPU (Ryzen 5 5600 / Core i5-12400F or newer), and 220-250 GB of free NVMe SSD storage.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;font-size:0.82rem;">
+        <a href="/guides/gta-6-pc-release-date-specs" style="color:#38bdf8;text-decoration:none;font-weight:700;">GTA 6 PC Specs &amp; 250GB SSD Guide &rarr;</a> &bull;
+        <a href="/guides/gta-6-dlss-4-vs-dlss-5-frame-gen" style="color:#4ade80;text-decoration:none;font-weight:700;">DLSS 4 &amp; Frame Gen Guide &rarr;</a> &bull;
+        <a href="/guides/gta-6-cpu-bottleneck-and-ssd-guide" style="color:#cbd5e1;text-decoration:none;font-weight:700;">CPU Bottleneck &amp; 32GB RAM Guide &rarr;</a>
+      </div>
     </section>
 
     <section style="background:#161b22;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:20px;margin-bottom:24px;">
@@ -296,7 +301,7 @@ export async function onRequest(context) {
 
     <footer style="border-top:1px solid rgba(255,255,255,0.08);padding-top:18px;font-size:0.82rem;color:#94a3b8;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;">
       <span>&copy; 2026 ViceCityHub.eu &bull; GTA VI Hardware Benchmark Hub</span>
-      <span><a href="/can-i-run-it" style="color:#ff5ca1;text-decoration:none;font-weight:700;">GTA 6 FPS Test &amp; PC Calculator</a> &bull; <a href="/pc-compare" style="color:#38bdf8;text-decoration:none;">PC vs PS5 Pro Compare</a> &bull; <a href="/guides/best-gta-6-pc-settings-8gb-vram" style="color:#cbd5e1;text-decoration:none;">8GB VRAM Settings Guide</a> &bull; <a href="/guesser" style="color:#4ade80;text-decoration:none;font-weight:700;">GTA 6 Guesser (GeoGuessr)</a></span>
+      <span><a href="/can-i-run-it" style="color:#ff5ca1;text-decoration:none;font-weight:700;">GTA 6 FPS Test &amp; PC Calculator</a> &bull; <a href="/pc-compare" style="color:#38bdf8;text-decoration:none;">PC vs PS5 Pro Compare</a> &bull; <a href="/guides/best-gta-6-pc-settings-8gb-vram" style="color:#cbd5e1;text-decoration:none;">8GB VRAM Settings Guide</a> &bull; <a href="/guesser" style="color:#4ade80;text-decoration:none;font-weight:700;">GTA 6 Guesser</a> &bull; <a href="https://shop.vicecityhub.eu/" style="color:#cbd5e1;text-decoration:none;">ViStore Shop</a></span>
     </footer>
   </main>
 </body>
