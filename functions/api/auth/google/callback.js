@@ -131,6 +131,7 @@ export async function onRequest(context) {
 
       const rawToken = await createViStoreSession(request, env, userId);
       const headers = new Headers();
+      headers.set('Cache-Control', 'no-store, private');
       headers.set('Location', `${url.origin}${viStoreNext}`);
       headers.append('Set-Cookie', buildSessionCookie(rawToken, request.url));
       headers.append('Set-Cookie', 'vch_oauth_state=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0');
@@ -155,6 +156,10 @@ export async function onRequest(context) {
       if (Number(user.is_banned) === 1) {
         return Response.redirect(`${url.origin}/login.html?error=account_suspended`, 302);
       }
+      if (cookies.vicecityhub_session && cookies.vicecityhub_session.length >= 32) {
+        const prevHash = await sha256Hex(cookies.vicecityhub_session);
+        await runTursoSql(env, 'DELETE FROM sessions WHERE token_hash = ?', [prevHash]).catch(() => {});
+      }
       const rawToken = generateRandomSessionToken();
       const tokenHash = await sha256Hex(rawToken);
       const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().replace('T', ' ').slice(0, 19);
@@ -165,6 +170,7 @@ export async function onRequest(context) {
       );
 
       const headers = new Headers();
+      headers.set('Cache-Control', 'no-store, private');
       headers.set('Location', `${url.origin}/thank-you.html?oauth_success=1`);
       headers.append('Set-Cookie', `vicecityhub_session=${rawToken}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000`);
       headers.append('Set-Cookie', 'vch_auth=1; Path=/; Secure; SameSite=Lax; Max-Age=2592000');
@@ -232,6 +238,7 @@ export async function onRequest(context) {
     targetUrl.searchParams.set('suggested', suggested);
 
     const headers = new Headers();
+    headers.set('Cache-Control', 'no-store, private');
     headers.set('Location', targetUrl.toString());
     headers.append('Set-Cookie', `vch_oauth_pending=${pendingToken}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=900`);
     headers.append('Set-Cookie', 'vch_oauth_state=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0');

@@ -183,7 +183,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function renderPostCard(post, postIndex) {
     const isPinnedClass = post.pinned ? 'pinned' : '';
     const pinBadge = post.pinned ? `<span class="badge-pill mod" style="margin-right: 6px;"><i class="fa-solid fa-thumbtack"></i> Pinned</span>` : '';
-    const badgeHtml = post.badge ? `<span class="badge-pill ${post.badgeClass}">${post.badge}</span>` : '';
+    const badgeHtml = post.badge ? `<span class="badge-pill ${escapeHtml(post.badgeClass || '')}">${escapeHtml(post.badge)}</span>` : '';
 
     const currentUser = getCurrentUser();
     const isOwnPost = Boolean(
@@ -2514,7 +2514,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (data && data.authenticated && data.user) {
           localStorage.setItem('vicecityhub_user', JSON.stringify(data.user));
           renderNavbarAuthUser(data.user);
-        } else if (data && data.logout === true) {
+        } else if (data && data.authenticated === false) {
           localStorage.removeItem('vicecityhub_user');
         }
       })

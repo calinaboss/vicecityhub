@@ -743,12 +743,12 @@ export async function verifyTurnstileToken(env, token, remoteIp, expectedAction 
 
     if (result.hostname) {
       const host = result.hostname.toLowerCase();
+      const allowDevHosts = String(env?.ALLOW_LOCAL_TURNSTILE || '').toLowerCase() === 'true';
       const allowedHost =
         expectedHostnames.has(host) ||
-        host.endsWith('vicecityhub.eu') ||
-        host.endsWith('.pages.dev') ||
-        host === 'localhost' ||
-        host === '127.0.0.1';
+        host === 'vicecityhub.eu' ||
+        host.endsWith('.vicecityhub.eu') ||
+        (allowDevHosts && (host === 'localhost' || host === '127.0.0.1'));
       if (!allowedHost) {
         return { valid: false, error: `Turnstile hostname (${host}) is not authorized.` };
       }

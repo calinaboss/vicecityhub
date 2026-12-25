@@ -107,28 +107,40 @@ export async function verifyPassword(password, storedHash) {
   return timingSafeEqualStr(actualHex, expectedHex);
 }
 
-export async function checkAuthRateLimit(request, env, actionName) {
+export function canonicalizeEmail(email) {
+  const clean = String(email || '').trim().toLowerCase();
+  const at = clean.indexOf('@');
+  if (at <= 0) return clean;
+  let local = clean.slice(0, at);
+  let domain = clean.slice(at + 1);
+  const plusIdx = local.indexOf('+');
+  if (plusIdx > 0) local = local.slice(0, plusIdx);
+  if (domain === 'googlemail.com') domain = 'gmail.com';
+  if (domain === 'gmail.com') local = local.replace(/\./g, '');
+  return `${local}@${domain}`;
+}
+
+export async function checkAuthRateLimit(request, env, actionName, maxAttempts = 10, extraKey = '') {
   await ensureViStoreAuthTables(env);
   const ipHash = await sha256Hex(getClientIp(request));
+  const scope = extraKey ? (await sha256Hex(String(extraKey).toLowerCase())).slice(0, 16) : ipHash.slice(0, 24);
   const windowSlot = Math.floor(Date.now() / (15 * 60 * 1000));
-  const bucketKey = `${actionName}:${ipHash.slice(0, 24)}:${windowSlot}`;
+  const bucketKey = `${actionName}:${scope}:${windowSlot}`;
+  const nowIso = new Date().toISOString();
   const { rows } = await runTursoSql(
-    env,
-    `SELECT attempts FROM vistore_auth_attempts WHERE bucket_key = ? LIMIT 1`,
-    [bucketKey]
-  );
-  const current = rows && rows[0] ? Number(rows[0].attempts || 0) : 0;
-  if (current >= 10) {
-    return false;
-  }
-  await runTursoSql(
     env,
     `INSERT INTO vistore_auth_attempts (bucket_key, attempts, updated_at)
      VALUES (?, 1, ?)
-     ON CONFLICT(bucket_key) DO UPDATE SET attempts = attempts + 1, updated_at = excluded.updated_at`,
-    [bucketKey, new Date().toISOString()]
+     ON CONFLICT(bucket_key) DO UPDATE SET attempts = attempts + 1, updated_at = excluded.updated_at
+     RETURNING attempts`,
+    [bucketKey, nowIso]
   );
-  return true;
+  const count = rows && rows[0] ? Number(rows[0].attempts || 1) : 1;
+  if (Math.random() < 0.05) {
+    const cutoff = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+    await runTursoSql(env, `DELETE FROM vistore_auth_attempts WHERE updated_at < ?`, [cutoff]).catch(() => {});
+  }
+  return count <= maxAttempts;
 }
 
 export async function createViStoreSession(request, env, userId) {

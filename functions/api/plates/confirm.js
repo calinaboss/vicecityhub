@@ -72,7 +72,7 @@ export async function onRequestPost(context) {
     }
 
     const row = rows[0];
-    if (row.customer_email && row.customer_email.toLowerCase() !== storeUser.email.toLowerCase()) {
+    if (!row.customer_email || row.customer_email.toLowerCase() !== storeUser.email.toLowerCase()) {
       return new Response(JSON.stringify({ ok: false, error: 'Forbidden' }), { status: 403, headers: jsonHeaders });
     }
     const currentStatus = String(row.printify_status || '').toLowerCase();
@@ -92,6 +92,7 @@ export async function onRequestPost(context) {
       finalAddress = row.shipping_address_json ? JSON.parse(row.shipping_address_json) : null;
     } catch (e) {}
 
+    let validatedUpdatedAddr = null;
     if (action === 'update_and_confirm' && body?.address) {
       const a = body.address;
       const updatedAddr = {
@@ -117,7 +118,20 @@ export async function onRequestPost(context) {
       if (origCountry && updatedAddr.country !== origCountry) {
         return new Response(JSON.stringify({ ok: false, error: 'Shipping country cannot be changed after checkout. You can still update your street, city, or ZIP code.' }), { status: 400, headers: jsonHeaders });
       }
+      validatedUpdatedAddr = updatedAddr;
+    }
 
+    const lockRes = await runTursoSql(
+      env,
+      `UPDATE plate_orders SET printify_status = 'updating', updated_at = ? WHERE stripe_session_id = ? AND LOWER(COALESCE(printify_status, '')) IN ('on-hold', 'processing')`,
+      [new Date().toISOString(), sessionId]
+    );
+    if (!lockRes || Number(lockRes.affectedRowCount || 0) !== 1) {
+      return new Response(JSON.stringify({ ok: false, error: 'Order is already being processed or confirmed' }), { status: 409, headers: jsonHeaders });
+    }
+
+    if (validatedUpdatedAddr) {
+      const updatedAddr = validatedUpdatedAddr;
       let storedItems = [];
       try {
         storedItems = row.items_json ? JSON.parse(row.items_json) : [];
@@ -136,12 +150,27 @@ export async function onRequestPost(context) {
           await printifyFetch(env, `/shops/${encodeURIComponent(shopId)}/orders/${encodeURIComponent(activeOrderId)}/cancel.json`, {
             method: 'POST'
           });
-        } catch (e) {}
+        } catch (cancelErr) {
+          const cancelMsg = String(cancelErr?.message || JSON.stringify(cancelErr?.details || '')).toLowerCase();
+          if (!cancelMsg.includes('cancel')) {
+            await runTursoSql(
+              env,
+              `UPDATE plate_orders SET printify_status = 'pending-review', updated_at = ? WHERE stripe_session_id = ?`,
+              [new Date().toISOString(), sessionId]
+            ).catch(() => {});
+            await sendAdminAlert(env, {
+              title: `Address edit failed ${row.order_code}`,
+              body: `Could not cancel Printify order ${activeOrderId} before recreating with updated address.`,
+              isError: true
+            });
+            return new Response(JSON.stringify({ ok: false, error: 'Order is already locked for fulfillment. Please contact support to adjust the address.' }), { status: 409, headers: jsonHeaders });
+          }
+        }
 
         const recreated = await printifyFetch(env, `/shops/${encodeURIComponent(shopId)}/orders.json`, {
           method: 'POST',
           body: JSON.stringify({
-            external_id: `${sessionId}-rev-${Date.now().toString(36)}`,
+            external_id: `${sessionId}-rev-1`,
             label: row.order_code,
             line_items: lineItems,
             shipping_method: 1,

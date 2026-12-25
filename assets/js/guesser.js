@@ -1798,7 +1798,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (btnShareX) {
     btnShareX.addEventListener('click', () => {
       const txt = buildShareText();
-      window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(txt)}`, '_blank', 'noopener');
+      window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(txt)}`, '_blank', 'noopener,noreferrer');
     });
   }
 
@@ -2256,7 +2256,7 @@ document.addEventListener('DOMContentLoaded', () => {
         ? (p.roundDistM >= 1000 ? `${(p.roundDistM / 1000).toFixed(2)} km` : `${p.roundDistM} m`)
         : '';
       L.marker(gLL, { icon: pIcon, zIndexOffset: isMe ? 400 : 200 })
-        .bindTooltip(`${p.displayName}${distTxt ? ' (' + distTxt + ')' : ''}`, { direction: 'top', offset: [0, -12] })
+        .bindTooltip(`${escapeHtml(p.displayName)}${distTxt ? ' (' + escapeHtml(distTxt) + ')' : ''}`, { direction: 'top', offset: [0, -12] })
         .addTo(mpRevealLayerGroup);
     });
 
@@ -2876,7 +2876,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     mpPollTimer = setTimeout(async () => {
       try {
-        const res = await fetch(`/api/guesser-room?action=state&code=${encodeURIComponent(mpRoomCode)}&pid=${encodeURIComponent(mpPlayerId)}&pt=${encodeURIComponent(mpPlayerToken)}`, { cache: 'no-store' });
+        const res = await fetch(`/api/guesser-room?action=state&code=${encodeURIComponent(mpRoomCode)}&pid=${encodeURIComponent(mpPlayerId)}`, {
+          cache: 'no-store',
+          headers: mpPlayerToken ? { 'X-Player-Token': mpPlayerToken } : {}
+        });
         if (res.ok) {
           const data = await res.json();
           mpHandleState(data);

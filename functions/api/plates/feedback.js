@@ -168,8 +168,8 @@ export async function onRequestPost(context) {
   try {
     const ip = getClientIp(request);
     const ipHash = await sha256Hex(`fb:${ip}:${env?.SESSION_SECRET || ''}`);
-    const rl = await checkAuthRateLimit(env, ipHash, 'feedback_submit', 5, 900);
-    if (!rl.allowed) {
+    const allowed = await checkAuthRateLimit(request, env, 'feedback_submit', 5);
+    if (!allowed) {
       return new Response(JSON.stringify({ ok: false, error: 'Too many submissions. Please try again later.' }), { status: 429, headers: NO_CACHE_HEADERS });
     }
 

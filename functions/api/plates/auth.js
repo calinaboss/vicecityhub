@@ -139,11 +139,23 @@ export async function onRequestPost(context) {
 
       if (existing && existing.length > 0) {
         const row = existing[0];
-        if (row.password_hash) {
+        if (row.password_hash || row.google_id) {
           return new Response(JSON.stringify({
             ok: false,
-            error: 'A standalone ViStore account already exists for this email. Please sign in with your ViStore password.'
+            error: 'A ViStore account already exists for this email. Please sign in directly with Google or your ViStore password.'
           }), { status: 409, headers: NO_CACHE_HEADERS });
+        }
+        const { rows: vchRows } = await runTursoSql(
+          env,
+          `SELECT google_id, role FROM users WHERE id = ? LIMIT 1`,
+          [vchUser.id]
+        );
+        const vchVerified = Boolean(vchRows && vchRows[0] && (vchRows[0].google_id || vchRows[0].role === 'admin'));
+        if (!vchVerified) {
+          return new Response(JSON.stringify({
+            ok: false,
+            error: 'Please sign in with Google or create a ViStore password account.'
+          }), { status: 403, headers: NO_CACHE_HEADERS });
         }
         userId = row.id;
         finalName = row.full_name || fullName;
@@ -272,6 +284,12 @@ export async function onRequestPost(context) {
         return new Response(JSON.stringify({ ok: false, error: 'Invalid email or password.' }), { status: 401, headers: NO_CACHE_HEADERS });
       }
 
+      const acctAllowed = await checkAuthRateLimit(request, env, 'login_acct', 10, email);
+      if (!acctAllowed) {
+        return new Response(JSON.stringify({ ok: false, error: 'Too many login attempts. Please wait 15 minutes.' }), { status: 429, headers: NO_CACHE_HEADERS });
+      }
+
+      const DUMMY_HASH = 'pbkdf2$100000$0123456789abcdef0123456789abcdef$0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
       const { rows } = await runTursoSql(
         env,
         `SELECT id, email, full_name, password_hash, avatar_url, google_id, created_at
@@ -279,12 +297,14 @@ export async function onRequestPost(context) {
         [email]
       );
       if (!rows || rows.length === 0) {
+        await verifyPassword(password, DUMMY_HASH);
         return new Response(JSON.stringify({ ok: false, error: 'Invalid email or password.' }), { status: 401, headers: NO_CACHE_HEADERS });
       }
 
       const user = rows[0];
       if (!user.password_hash) {
-        return new Response(JSON.stringify({ ok: false, error: 'Invalid email or password. If you joined with Google, use Continue with Google.' }), { status: 401, headers: NO_CACHE_HEADERS });
+        await verifyPassword(password, DUMMY_HASH);
+        return new Response(JSON.stringify({ ok: false, error: 'Invalid email or password.' }), { status: 401, headers: NO_CACHE_HEADERS });
       }
 
       const valid = await verifyPassword(password, user.password_hash);

@@ -818,11 +818,18 @@ export async function onRequest(context) {
         return handlePlayCellGuess(parts[1], parts[2]);
       }
 
-      const dayKey = /^\d{4}-\d{2}-\d{2}$/.test(parts[1] || '') ? parts[1] : getUtcDayKey();
+      const todayKey = getUtcDayKey();
+      const dayKey = /^\d{4}-\d{2}-\d{2}$/.test(parts[1] || '') ? parts[1] : todayKey;
       if (action === 'vg_row') {
+        if (dayKey !== todayKey) {
+          return discordJson({ type: 4, data: { content: 'This daily challenge has expired. Run /daily for today\'s spot.', flags: EPHEMERAL_FLAG } });
+        }
         return await handleRowSelect(env, interaction, dayKey);
       }
       if (action === 'vg_cell' && parts[2]) {
+        if (dayKey !== todayKey) {
+          return discordJson({ type: 4, data: { content: 'This daily challenge has expired. Run /daily for today\'s spot.', flags: EPHEMERAL_FLAG } });
+        }
         return await handleCellGuess(env, interaction, dayKey, parts[2]);
       }
       if (action === 'vg_lb') {

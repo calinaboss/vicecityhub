@@ -71,10 +71,8 @@ document.querySelectorAll('[data-toggle-pw]').forEach(btn => {
           if (emailInput && data.user.email) emailInput.value = data.user.email;
           applyPasswordUiState(data.user.has_password !== false);
         } else {
-          const cached = localStorage.getItem('vicecityhub_user');
-          if (!cached) {
-            window.location.href = '/login';
-          }
+          localStorage.removeItem('vicecityhub_user');
+          window.location.href = '/login';
         }
       } catch (e) {}
     }

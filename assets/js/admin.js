@@ -423,7 +423,7 @@ document.addEventListener('DOMContentLoaded', () => {
               </div>
             </div>
             <div class="admin-row-actions">
-              <a href="index.html#post-${escapeHtml(p.id)}" target="_blank" class="btn-secondary" style="height: 34px; min-height: 34px; padding: 0 12px; font-size: 0.78rem; color: var(--text-main); text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+              <a href="index.html#post-${escapeHtml(p.id)}" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="height: 34px; min-height: 34px; padding: 0 12px; font-size: 0.78rem; color: var(--text-main); text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
                 <i class="fa-solid fa-arrow-up-right-from-square"></i> View on Feed
               </a>
               <button type="button" class="btn-secondary" style="height: 34px; min-height: 34px; padding: 0 12px; font-size: 0.78rem; color: #fca5a5;" data-act="delete_feedpost" data-id="${escapeHtml(p.id)}" data-confirm="Permanently delete this admin feed post?">
@@ -840,7 +840,7 @@ document.addEventListener('DOMContentLoaded', () => {
               e.created_at || ''
             ]);
           });
-          const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+          const csv = rows.map(r => r.map(safeCsvCell).join(',')).join('\n');
           const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');

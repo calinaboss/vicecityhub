@@ -312,15 +312,16 @@ export async function onRequest(context) {
         if (uRows[0].role === 'admin') {
           return jsonResponse({ error: 'Cannot delete an administrator profile' }, 403);
         }
-        const uname = uRows[0].username;
         await runTursoSql(env, 'DELETE FROM sessions WHERE user_id = ?', [targetId]).catch(() => {});
         await runTursoSql(env, 'DELETE FROM user_follows WHERE follower_id = ? OR following_id = ?', [targetId, targetId]).catch(() => {});
-        await runTursoSql(env, 'DELETE FROM community_comments WHERE user_id = ? OR LOWER(username) = LOWER(?)', [targetId, uname]).catch(() => {});
-        await runTursoSql(env, 'DELETE FROM community_posts WHERE user_id = ? OR LOWER(username) = LOWER(?)', [targetId, uname]).catch(() => {});
+        await runTursoSql(env, 'DELETE FROM community_comments WHERE user_id = ?', [targetId]).catch(() => {});
+        await runTursoSql(env, 'DELETE FROM community_posts WHERE user_id = ?', [targetId]).catch(() => {});
         await runTursoSql(env, 'DELETE FROM users WHERE id = ?', [targetId]);
       } else if (action === 'ban_user') {
-        await runTursoSql(env, "UPDATE users SET is_banned = 1 WHERE id = ? AND role != 'admin'", [targetId]);
-        await runTursoSql(env, 'DELETE FROM sessions WHERE user_id = ?', [targetId]);
+        const banRes = await runTursoSql(env, "UPDATE users SET is_banned = 1 WHERE id = ? AND role != 'admin'", [targetId]);
+        if (banRes && Number(banRes.affectedRowCount || 0) > 0) {
+          await runTursoSql(env, 'DELETE FROM sessions WHERE user_id = ?', [targetId]);
+        }
       } else if (action === 'unban_user') {
         await runTursoSql(env, 'UPDATE users SET is_banned = 0 WHERE id = ?', [targetId]);
       } else if (action === 'reply_ticket') {

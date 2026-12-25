@@ -6,13 +6,20 @@ import {
   PLATE_PRICE_CENTS,
   PLATE_CURRENCY
 } from './_printify.js';
+import { getAuthenticatedUser } from '../_turso.js';
 
 export async function onRequestGet(context) {
   const { request, env } = context;
   const cfCountry = String(request.cf?.country || '').toUpperCase();
   const shipCfg = resolveShippingConfig(cfCountry);
   const cacheUrl = new URL(request.url);
-  const bypassCache = cacheUrl.searchParams.get('fresh') === '1';
+  let bypassCache = false;
+  if (cacheUrl.searchParams.get('fresh') === '1') {
+    const authUser = await getAuthenticatedUser(request, env).catch(() => null);
+    const adminEmail = (env?.ADMIN_EMAIL || '').trim().toLowerCase();
+    const isAdmin = Boolean(authUser && (authUser.role === 'admin' || (adminEmail && authUser.email && authUser.email.toLowerCase() === adminEmail)));
+    bypassCache = isAdmin;
+  }
   cacheUrl.search = `?v=43&z=${shipCfg.zone}`;
   const cacheKey = new Request(cacheUrl.toString(), { method: 'GET' });
   const cache = caches.default;
@@ -26,7 +33,7 @@ export async function onRequestGet(context) {
 
   const headers = {
     'Content-Type': 'application/json; charset=utf-8',
-    'Cache-Control': 'private, max-age=30',
+    'Cache-Control': 'public, max-age=60, s-maxage=60',
     'Vary': 'CF-IPCountry'
   };
 

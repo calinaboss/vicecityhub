@@ -539,7 +539,7 @@ export async function onRequest(context) {
       if (action === 'state') {
         const code = normalizeRoomCode(url.searchParams.get('code'));
         const pid = sanitizePlainText(url.searchParams.get('pid') || '', 64);
-        const pt = String(url.searchParams.get('pt') || '').trim();
+        const pt = String(request.headers.get('X-Player-Token') || url.searchParams.get('pt') || '').trim();
         if (!code || code.length < 4) {
           return jsonResponse({ error: 'Invalid room code' }, 400, NO_STORE_HEADERS);
         }

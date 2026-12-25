@@ -70,6 +70,9 @@ if (oauthSetup === 'google' && standardContainer && oauthCard) {
     oauthUsernameInput.value = oauthSuggested;
     setTimeout(() => oauthUsernameInput.focus(), 100);
   }
+  try {
+    window.history.replaceState({}, document.title, window.location.pathname + '?oauth_setup=google');
+  } catch (e) {}
 } else {
   if (urlParams.get('tab') === 'signup' || urlParams.get('tab') === 'register') {
     setTab('signup');

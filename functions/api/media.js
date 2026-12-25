@@ -23,7 +23,7 @@ const ALLOWED_ORIGINS = new Set([
   'https://www.vicecityhub.eu'
 ]);
 
-const MAX_MEDIA_BYTES = 45 * 1024 * 1024;
+const MAX_MEDIA_BYTES = 15 * 1024 * 1024;
 
 function verifyMagicBytes(mime, b64Chunk) {
   let binStr;
@@ -260,11 +260,14 @@ export async function onRequest(context) {
           return jsonResponse({ error: 'Chunk index out of bounds.' }, 400);
         }
 
-        await runTursoSql(
+        const insertRes = await runTursoSql(
           env,
-          'INSERT OR REPLACE INTO media_chunks (media_id, chunk_index, data_b64) VALUES (?, ?, ?)',
+          'INSERT OR IGNORE INTO media_chunks (media_id, chunk_index, data_b64) VALUES (?, ?, ?)',
           [mediaId, chunkIndex, chunkB64]
         );
+        if (!insertRes || Number(insertRes.affectedRowCount || 0) !== 1) {
+          return jsonResponse({ error: 'Chunk already finalized and cannot be overwritten.' }, 409);
+        }
 
         return jsonResponse({ ok: true, chunk_index: chunkIndex });
       }

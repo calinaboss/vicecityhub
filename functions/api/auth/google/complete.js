@@ -67,6 +67,18 @@ export async function onRequest(context) {
       }, 400);
     }
 
+    const RESERVED_USERNAMES = new Set([
+      'admin', 'administrator', 'root', 'sysadmin', 'superuser', 'wp-admin',
+      'webmaster', 'moderator', 'mod', 'owner', 'staff', 'system', 'official',
+      'support', 'help', 'security', 'vicecityhub', 'vistore', 'rockstar',
+      'rockstargames', 'whatscr'
+    ]);
+    if (RESERVED_USERNAMES.has(rawUsername.toLowerCase())) {
+      return jsonResponse({
+        error: 'This username is reserved. Please choose a different one.'
+      }, 403);
+    }
+
     if (!isTursoConfigured(env)) {
       return jsonResponse({ error: 'Database temporarily unavailable. Please try again later.' }, 500);
     }

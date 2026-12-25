@@ -763,7 +763,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (shareWaBtn) {
     shareWaBtn.addEventListener('click', () => {
       const text = getBenchmarkShareText(true);
-      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
+      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
     });
   }
 
@@ -771,7 +771,7 @@ document.addEventListener('DOMContentLoaded', () => {
     shareXBtn.addEventListener('click', () => {
       const shareUrl = getBenchmarkShareUrl();
       const text = getBenchmarkShareText(false);
-      window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(shareUrl)}`, '_blank');
+      window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(shareUrl)}`, '_blank', 'noopener,noreferrer');
     });
   }
 

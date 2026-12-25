@@ -31,19 +31,14 @@ async function hashPassword(password) {
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const saltHex = Array.from(salt).map(b => b.toString(16).padStart(2, '0')).join('');
   const pwBuf = new TextEncoder().encode(password);
-  try {
-    const key = await crypto.subtle.importKey('raw', pwBuf, 'PBKDF2', false, ['deriveBits']);
-    const derived = await crypto.subtle.deriveBits(
-      { name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' },
-      key,
-      256
-    );
-    const hashHex = Array.from(new Uint8Array(derived)).map(b => b.toString(16).padStart(2, '0')).join('');
-    return `100000:${saltHex}:${hashHex}`;
-  } catch (e) {
-    const hashHex = await sha256Hex(`${saltHex}:${password}`);
-    return `sha256:${saltHex}:${hashHex}`;
-  }
+  const key = await crypto.subtle.importKey('raw', pwBuf, 'PBKDF2', false, ['deriveBits']);
+  const derived = await crypto.subtle.deriveBits(
+    { name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' },
+    key,
+    256
+  );
+  const hashHex = Array.from(new Uint8Array(derived)).map(b => b.toString(16).padStart(2, '0')).join('');
+  return `100000:${saltHex}:${hashHex}`;
 }
 
 async function verifyPassword(password, stored) {
@@ -186,10 +181,10 @@ export async function onRequest(context) {
           env,
           `SELECT id, category, category_label, title, content, media_url, media_type, likes_count, comments_count, created_at
            FROM community_posts
-           WHERE (user_id = ? OR LOWER(username) = LOWER(?)) AND status = 'approved'
+           WHERE user_id = ? AND status = 'approved'
            ORDER BY created_at DESC
            LIMIT 15`,
-          [targetUser.id, targetUser.username]
+          [targetUser.id]
         );
         recentPosts = pRows;
       } catch (e) {}
@@ -364,7 +359,7 @@ export async function onRequest(context) {
 
         const newUsername = (body.new_username || '').trim().replace(/[^\w-]/g, '').slice(0, 24);
         const currentPassword = body.current_password || '';
-        const reservedSet = new Set(['admin', 'administrator', 'root', 'sysadmin', 'superuser', 'wp-admin', 'webmaster', 'moderator', 'mod', 'owner', 'staff', 'system', 'vicecityhub', 'whatscr', 'support', 'official', 'rockstar']);
+        const reservedSet = new Set(['admin', 'administrator', 'root', 'sysadmin', 'superuser', 'wp-admin', 'webmaster', 'moderator', 'mod', 'owner', 'staff', 'system', 'vicecityhub', 'vistore', 'whatscr', 'support', 'help', 'security', 'official', 'rockstar', 'rockstargames']);
 
         if (newUsername.length < 3) {
           return jsonResponse({ error: 'New username must be between 3 and 24 characters (letters, numbers, _ -).' }, 400);
@@ -401,17 +396,16 @@ export async function onRequest(context) {
           return jsonResponse({ error: 'This username is already taken by another member.' }, 409);
         }
 
-        const oldUsername = viewer.username;
         await runTursoSql(env, 'UPDATE users SET username = ? WHERE id = ?', [newUsername, viewer.id]);
         await runTursoSql(
           env,
-          'UPDATE community_posts SET author = ?, username = ? WHERE user_id = ? OR LOWER(username) = LOWER(?)',
-          [newUsername, newUsername.toLowerCase(), viewer.id, oldUsername]
+          'UPDATE community_posts SET author = ?, username = ? WHERE user_id = ?',
+          [newUsername, newUsername.toLowerCase(), viewer.id]
         ).catch(() => {});
         await runTursoSql(
           env,
-          'UPDATE community_comments SET author = ?, username = ? WHERE user_id = ? OR LOWER(username) = LOWER(?)',
-          [newUsername, newUsername.toLowerCase(), viewer.id, oldUsername]
+          'UPDATE community_comments SET author = ?, username = ? WHERE user_id = ?',
+          [newUsername, newUsername.toLowerCase(), viewer.id]
         ).catch(() => {});
 
         return jsonResponse({

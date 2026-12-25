@@ -6,8 +6,8 @@ import {
   PLATE_PRICE_CENTS,
   PLATE_CURRENCY
 } from './_printify.js';
-import { getViStoreUser, checkAuthRateLimit } from './_auth.js';
-import { runTursoSql } from '../_turso.js';
+import { getViStoreUser, checkAuthRateLimit, canonicalizeEmail } from './_auth.js';
+import { runTursoSql, generateUuid, sha256Hex } from '../_turso.js';
 
 const PROMO_DROP5_CODE = 'DROP5';
 const PROMO_DROP5_STRIPE_COUPON = 'VISTORE_DROP5';
@@ -25,10 +25,18 @@ async function ensurePromoTable(env) {
       promo_code TEXT NOT NULL,
       email_lower TEXT NOT NULL,
       stripe_session_id TEXT,
+      status TEXT DEFAULT 'redeemed',
+      expires_at TEXT,
       created_at TEXT NOT NULL,
       UNIQUE(promo_code, email_lower)
     )`
   );
+  try {
+    await runTursoSql(env, `ALTER TABLE vistore_promo_redemptions ADD COLUMN status TEXT DEFAULT 'redeemed'`);
+  } catch (e) {}
+  try {
+    await runTursoSql(env, `ALTER TABLE vistore_promo_redemptions ADD COLUMN expires_at TEXT`);
+  } catch (e) {}
   promoTableReady = true;
 }
 
@@ -203,7 +211,9 @@ export async function onRequestPost(context) {
   }
 
   const rawIdemKey = String(body?.idempotencyKey || '').trim();
-  const safeIdemKey = /^[a-zA-Z0-9_-]{12,64}$/.test(rawIdemKey) ? `vcp_${rawIdemKey}` : '';
+  const safeIdemKey = /^[a-zA-Z0-9_-]{12,64}$/.test(rawIdemKey)
+    ? `vcp_${(await sha256Hex(`${storeUser.id}:${rawIdemKey}`)).slice(0, 48)}`
+    : '';
 
   try {
     const shopId = await resolveShopId(env);
@@ -298,6 +308,8 @@ export async function onRequestPost(context) {
     const rawPromo = String(body?.promoCode || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 24);
     let appliedPromo = '';
     let discountCents = 0;
+    let reservedPromoId = '';
+    const canonEmail = canonicalizeEmail(storeUser.email);
 
     if (rawPromo) {
       if (rawPromo !== PROMO_DROP5_CODE) {
@@ -313,18 +325,12 @@ export async function onRequestPost(context) {
         });
       }
       await ensurePromoTable(env);
-      const emailLower = String(storeUser.email || '').trim().toLowerCase();
-      const existing = await runTursoSql(
+      const nowIso = new Date().toISOString();
+      await runTursoSql(
         env,
-        `SELECT id FROM vistore_promo_redemptions WHERE promo_code = ? AND email_lower = ? LIMIT 1`,
-        [PROMO_DROP5_CODE, emailLower]
+        `DELETE FROM vistore_promo_redemptions WHERE promo_code = ? AND email_lower = ? AND status = 'pending' AND expires_at IS NOT NULL AND expires_at < ?`,
+        [PROMO_DROP5_CODE, canonEmail, nowIso]
       );
-      if (existing?.rows && existing.rows.length > 0) {
-        return new Response(JSON.stringify({ ok: false, error: 'You have already used code DROP5 on a previous order.' }), {
-          status: 400,
-          headers: jsonHeaders
-        });
-      }
       const couponReady = await ensureStripeDrop5Coupon(stripeKey);
       if (!couponReady) {
         return new Response(JSON.stringify({ ok: false, error: 'Unable to apply promo code right now.' }), {
@@ -332,10 +338,27 @@ export async function onRequestPost(context) {
           headers: jsonHeaders
         });
       }
+      const reserveId = generateUuid();
+      const expIso = new Date(Date.now() + 31 * 60 * 1000).toISOString();
+      const reserveRes = await runTursoSql(
+        env,
+        `INSERT OR IGNORE INTO vistore_promo_redemptions (id, promo_code, email_lower, stripe_session_id, status, expires_at, created_at)
+         VALUES (?, ?, ?, NULL, 'pending', ?, ?)`,
+        [reserveId, PROMO_DROP5_CODE, canonEmail, expIso, nowIso]
+      );
+      if (!reserveRes || Number(reserveRes.affectedRowCount || 0) !== 1) {
+        return new Response(JSON.stringify({ ok: false, error: 'Code DROP5 has already been used or is active in another checkout session.' }), {
+          status: 400,
+          headers: jsonHeaders
+        });
+      }
+      reservedPromoId = reserveId;
       appliedPromo = PROMO_DROP5_CODE;
       discountCents = PROMO_DROP5_DISCOUNT_CENTS;
       params.set('discounts[0][coupon]', PROMO_DROP5_STRIPE_COUPON);
       params.set('metadata[promo_code]', PROMO_DROP5_CODE);
+      params.set('metadata[promo_email_canon]', canonEmail);
+      params.set('expires_at', String(Math.floor(Date.now() / 1000) + 1860));
     }
 
     const discountedSubtotal = Math.max(0, subtotalCents - discountCents);
@@ -381,10 +404,17 @@ export async function onRequestPost(context) {
 
     const stripeData = await stripeRes.json();
     if (!stripeRes.ok || !stripeData?.url) {
+      if (reservedPromoId) {
+        await runTursoSql(env, `DELETE FROM vistore_promo_redemptions WHERE id = ? AND status = 'pending'`, [reservedPromoId]).catch(() => {});
+      }
       return new Response(JSON.stringify({ ok: false, error: 'Unable to start checkout session' }), {
         status: 502,
         headers: jsonHeaders
       });
+    }
+
+    if (reservedPromoId && stripeData?.id) {
+      await runTursoSql(env, `UPDATE vistore_promo_redemptions SET stripe_session_id = ? WHERE id = ?`, [String(stripeData.id), reservedPromoId]).catch(() => {});
     }
 
     return new Response(JSON.stringify({ ok: true, url: stripeData.url }), {

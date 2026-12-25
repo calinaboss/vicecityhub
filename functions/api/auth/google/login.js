@@ -24,6 +24,7 @@ export async function onRequest(context) {
   const isViStore = url.searchParams.get('app') === 'vistore';
   const nextCheckout = url.searchParams.get('next') === 'checkout';
   const headers = new Headers();
+  headers.set('Cache-Control', 'no-store, private');
   headers.set('Location', authUrl.toString());
   headers.append('Set-Cookie', `vch_oauth_state=${state}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=900`);
   if (isViStore) {

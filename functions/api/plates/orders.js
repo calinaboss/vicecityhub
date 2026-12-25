@@ -41,6 +41,10 @@ function formatPublicOrder(row, includeShippingAddress = false) {
 
 async function refreshPrintifyStatus(env, row) {
   if (!row || !row.printify_shop_id || !row.printify_order_id) return row;
+  const st = String(row.printify_status || '').toLowerCase();
+  if (st === 'delivered' || st === 'canceled' || st === 'test-mode-blocked') return row;
+  const lastUpd = row.updated_at ? new Date(row.updated_at).getTime() : 0;
+  if (Number.isFinite(lastUpd) && (Date.now() - lastUpd) < 60000) return row;
   try {
     const pOrder = await printifyFetch(
       env,
@@ -85,6 +89,10 @@ export async function onRequestGet(context) {
     const isAdminReq = url.searchParams.get('admin') === '1';
 
     if (isMine) {
+      const allowedMine = await checkAuthRateLimit(request, env, 'orders_read', 30);
+      if (!allowedMine) {
+        return new Response(JSON.stringify({ ok: false, error: 'Too many requests. Please wait a minute.' }), { status: 429, headers: jsonHeaders });
+      }
       const storeUser = await getViStoreUser(request, env);
       if (!storeUser) {
         return new Response(JSON.stringify({ ok: true, signedIn: false, orders: [] }), { status: 200, headers: jsonHeaders });
@@ -123,6 +131,10 @@ export async function onRequestGet(context) {
     }
 
     if (sessionId) {
+      const allowedSess = await checkAuthRateLimit(request, env, 'orders_read', 30);
+      if (!allowedSess) {
+        return new Response(JSON.stringify({ ok: false, error: 'Too many requests. Please wait a minute.' }), { status: 429, headers: jsonHeaders });
+      }
       if (!/^cs_(test|live)_[a-zA-Z0-9]{10,120}$/.test(sessionId)) {
         return new Response(JSON.stringify({ ok: false, error: 'Invalid session ID' }), { status: 400, headers: jsonHeaders });
       }
@@ -133,7 +145,7 @@ export async function onRequestGet(context) {
       const { rows } = await runTursoSql(env, `SELECT * FROM plate_orders WHERE stripe_session_id = ? LIMIT 1`, [sessionId]);
       if (rows && rows.length > 0) {
         const row = rows[0];
-        if (row.customer_email && row.customer_email.toLowerCase() !== storeUser.email.toLowerCase()) {
+        if (!row.customer_email || row.customer_email.toLowerCase() !== storeUser.email.toLowerCase()) {
           return new Response(JSON.stringify({ ok: false, error: 'Forbidden' }), { status: 403, headers: jsonHeaders });
         }
         const fresh = await refreshPrintifyStatus(env, row);

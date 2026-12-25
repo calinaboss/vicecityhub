@@ -28,19 +28,14 @@ async function hashPassword(password) {
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const saltHex = Array.from(salt).map(b => b.toString(16).padStart(2, '0')).join('');
   const pwBuf = new TextEncoder().encode(password);
-  try {
-    const key = await crypto.subtle.importKey('raw', pwBuf, 'PBKDF2', false, ['deriveBits']);
-    const derived = await crypto.subtle.deriveBits(
-      { name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' },
-      key,
-      256
-    );
-    const hashHex = Array.from(new Uint8Array(derived)).map(b => b.toString(16).padStart(2, '0')).join('');
-    return `100000:${saltHex}:${hashHex}`;
-  } catch (e) {
-    const hashHex = await sha256Hex(`${saltHex}:${password}`);
-    return `sha256:${saltHex}:${hashHex}`;
-  }
+  const key = await crypto.subtle.importKey('raw', pwBuf, 'PBKDF2', false, ['deriveBits']);
+  const derived = await crypto.subtle.deriveBits(
+    { name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' },
+    key,
+    256
+  );
+  const hashHex = Array.from(new Uint8Array(derived)).map(b => b.toString(16).padStart(2, '0')).join('');
+  return `100000:${saltHex}:${hashHex}`;
 }
 
 async function verifyPassword(password, stored) {
@@ -88,8 +83,18 @@ const ADMIN_TRAP_IDENTIFIERS = new Set([
   'wp-admin',
   'webmaster',
   'moderator',
+  'mod',
   'owner',
-  'staff'
+  'staff',
+  'system',
+  'official',
+  'support',
+  'help',
+  'security',
+  'vicecityhub',
+  'vistore',
+  'rockstar',
+  'rockstargames'
 ]);
 
 function isDomainTrap(val) {
@@ -283,7 +288,7 @@ export async function onRequest(context) {
 
         const userId = generateUuid();
         const pwHash = await hashPassword(password);
-        const role = isConfiguredAdminLogin ? 'admin' : 'user';
+        const role = 'user';
 
         await runTursoSql(
           env,
@@ -340,23 +345,26 @@ export async function onRequest(context) {
           );
           rows = res.rows || [];
         }
+        const DUMMY_VCH_HASH = '100000:0123456789abcdef0123456789abcdef:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
         if (rows.length === 0) {
+          await verifyPassword(password, DUMMY_VCH_HASH);
           return jsonResponse({ error: 'Invalid email or password' }, 401);
         }
         const user = rows[0];
-        if (isConfiguredAdminLogin && user.role !== 'admin') {
-          await runTursoSql(env, "UPDATE users SET role = 'admin' WHERE id = ?", [user.id]).catch(() => {});
-          user.role = 'admin';
-        }
-        if (Number(user.is_banned) === 1) {
-          return jsonResponse({ error: 'This account has been suspended.' }, 403);
-        }
         if (typeof user.password_hash === 'string' && user.password_hash.startsWith('oauth:')) {
-          return jsonResponse({ error: 'Invalid email or password. If you signed up with Google, use Continue with Google.' }, 401);
+          await verifyPassword(password, DUMMY_VCH_HASH);
+          return jsonResponse({ error: 'Invalid email or password' }, 401);
         }
         const valid = await verifyPassword(password, user.password_hash);
         if (!valid) {
           return jsonResponse({ error: 'Invalid email or password' }, 401);
+        }
+        if (Number(user.is_banned) === 1) {
+          return jsonResponse({ error: 'This account has been suspended.' }, 403);
+        }
+        if (isConfiguredAdminLogin && user.role !== 'admin') {
+          await runTursoSql(env, "UPDATE users SET role = 'admin' WHERE id = ?", [user.id]).catch(() => {});
+          user.role = 'admin';
         }
 
         const prevCookies = parseCookies(request.headers.get('Cookie'));

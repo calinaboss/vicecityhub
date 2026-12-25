@@ -27,9 +27,8 @@ function checkAllowedOrigin(origin) {
   try {
     const parsed = new URL(origin);
     const host = parsed.hostname.toLowerCase();
-    if (parsed.protocol === 'https:') {
-      if (host === 'vicecityhub.eu' || host.endsWith('.vicecityhub.eu')) return true;
-      if (host === 'vicecityhub.pages.dev' || host.endsWith('.vicecityhub.pages.dev')) return true;
+    if (parsed.protocol === 'https:' && (host === 'vicecityhub.eu' || host === 'www.vicecityhub.eu' || host === 'map.vicecityhub.eu' || host === 'shop.vicecityhub.eu')) {
+      return true;
     }
   } catch (e) {
     return false;
@@ -41,8 +40,16 @@ export async function onRequest(context) {
   const { request } = context;
   const reqUrl = new URL(request.url);
 
-  if (/^\/(\.git|\.env)/i.test(reqUrl.pathname)) {
-    return new Response('Not Found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+  let decodedPathname = reqUrl.pathname;
+  try {
+    decodedPathname = decodeURIComponent(reqUrl.pathname);
+  } catch (e) {
+    return new Response('Bad Request', { status: 400, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
+  }
+  const cleanPathname = decodedPathname.replace(/\/{2,}/g, '/');
+
+  if (/^\/(\.git|\.env)/i.test(cleanPathname)) {
+    return new Response('Not Found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
   }
 
   const origin = request.headers.get('Origin') || '';
@@ -88,9 +95,10 @@ export async function onRequest(context) {
     });
   }
 
-  const normPath = reqUrl.pathname.toLowerCase().replace(/\/+$/, '');
+  const normPath = cleanPathname.toLowerCase().replace(/\/+$/, '');
   const isShopSubdomain = reqUrl.hostname.toLowerCase() === 'shop.vicecityhub.eu';
   const isSecretPreviewEntry = !isShopSubdomain && normPath === SECRET_SHOP_PATH;
+  const isViStoreOAuthStart = normPath === '/api/auth/google/login' && (reqUrl.searchParams.get('app') || '').toLowerCase() === 'vistore';
   const needsAdminCheck =
     normPath === '/admin' ||
     normPath === '/admin.html' ||
@@ -99,6 +107,7 @@ export async function onRequest(context) {
     normPath === '/plates/admin' ||
     normPath === '/plates/admin.html' ||
     isSecretPreviewEntry ||
+    (STORE_PRELAUNCH_LOCK && isViStoreOAuthStart) ||
     (STORE_PRELAUNCH_LOCK && hasPreviewAccess(request) && (normPath === '/plates' || normPath === '/plates.html' || normPath.startsWith('/plates/') || normPath.startsWith('/api/plates/')));
 
   let isAdmin = false;
@@ -124,10 +133,12 @@ export async function onRequest(context) {
     if (!isAdmin) {
       if (normPath.startsWith('/plates/')) {
         if (context.env && context.env.ASSETS) {
-          const nf = await context.env.ASSETS.fetch(new Request(new URL('/404.html', reqUrl.origin), request));
+          const nf = await context.env.ASSETS.fetch(new Request(new URL('/404.html', reqUrl.origin), { method: 'GET' }));
           const nfHeaders = new Headers(nf.headers);
           nfHeaders.set('Cache-Control', 'no-store');
           nfHeaders.set('X-Robots-Tag', 'noindex, nofollow');
+          nfHeaders.set('X-Content-Type-Options', 'nosniff');
+          nfHeaders.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
           return new Response(nf.body, { status: 404, headers: nfHeaders });
         }
         return new Response('Not Found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
@@ -143,6 +154,9 @@ export async function onRequest(context) {
   const previewUnlocked = isAdmin && (isSecretPreviewEntry || hasPreviewAccess(request));
 
   if (STORE_PRELAUNCH_LOCK && !previewUnlocked) {
+    if (isViStoreOAuthStart) {
+      return Response.redirect('https://shop.vicecityhub.eu/', 302);
+    }
     const isPlatesAdminPath = normPath === '/plates/admin' || normPath === '/plates/admin.html';
     const isPublicPlatesPage = !isShopSubdomain && (normPath === '/plates' || normPath === '/plates.html' || (normPath.startsWith('/plates/') && !isPlatesAdminPath));
     if (isPublicPlatesPage) {
@@ -205,7 +219,7 @@ export async function onRequest(context) {
     newHeaders.delete('X-Frame-Options');
   }
   newHeaders.set('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
-  newHeaders.set('Cross-Origin-Resource-Policy', 'cross-origin');
+  newHeaders.set('Cross-Origin-Resource-Policy', cleanPathname.startsWith('/api/') ? 'same-origin' : 'cross-origin');
   newHeaders.set('X-Permitted-Cross-Domain-Policies', 'none');
   newHeaders.set('X-DNS-Prefetch-Control', 'on');
   newHeaders.set('Referrer-Policy', 'strict-origin-when-cross-origin');

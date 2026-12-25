@@ -1,7 +1,8 @@
 import { printifyFetch } from './_printify.js';
-import { buildOrderCode, upsertPlateOrder } from './_orders-db.js';
+import { buildOrderCode, upsertPlateOrder, ensurePlateOrdersTable } from './_orders-db.js';
 import { sendAdminAlert } from './_notify.js';
 import { runTursoSql, generateUuid } from '../_turso.js';
+import { canonicalizeEmail } from './_auth.js';
 
 function timingSafeEqual(a, b) {
   if (a.length !== b.length) return false;
@@ -102,6 +103,18 @@ export async function onRequestPost(context) {
   } catch (e) {
     return new Response(JSON.stringify({ error: 'Invalid payload' }), {
       status: 400,
+      headers: jsonHeaders
+    });
+  }
+
+  if (event.type === 'checkout.session.expired') {
+    const expSession = event.data?.object;
+    const expId = cleanStr(expSession?.id, 120);
+    if (expId) {
+      await runTursoSql(env, `DELETE FROM vistore_promo_redemptions WHERE stripe_session_id = ? AND status = 'pending'`, [expId]).catch(() => {});
+    }
+    return new Response(JSON.stringify({ received: true, released: true }), {
+      status: 200,
       headers: jsonHeaders
     });
   }
@@ -257,12 +270,31 @@ export async function onRequestPost(context) {
   };
 
   try {
+    await ensurePlateOrdersTable(env);
+    const existingCheck = await runTursoSql(
+      env,
+      `SELECT printify_order_id, printify_status FROM plate_orders WHERE stripe_session_id = ? LIMIT 1`,
+      [sessionId]
+    );
+    if (existingCheck?.rows && existingCheck.rows.length > 0) {
+      const ex = existingCheck.rows[0];
+      const exStatus = String(ex.printify_status || '').toLowerCase();
+      if (ex.printify_order_id || (exStatus && exStatus !== 'processing')) {
+        return new Response(JSON.stringify({ received: true, orderCode, duplicate: true }), {
+          status: 200,
+          headers: jsonHeaders
+        });
+      }
+    }
+  } catch (e) {}
+
+  try {
     await upsertPlateOrder(env, baseDbOrder);
   } catch (e) {}
 
   const appliedPromo = cleanStr(meta.promo_code, 24).toUpperCase();
-  const buyerEmailLower = cleanStr(baseDbOrder.customerEmail, 120).toLowerCase();
-  if (appliedPromo && buyerEmailLower) {
+  const buyerEmailCanon = cleanStr(meta.promo_email_canon, 120).toLowerCase() || canonicalizeEmail(baseDbOrder.customerEmail);
+  if (appliedPromo && buyerEmailCanon) {
     try {
       await runTursoSql(
         env,
@@ -271,14 +303,18 @@ export async function onRequestPost(context) {
           promo_code TEXT NOT NULL,
           email_lower TEXT NOT NULL,
           stripe_session_id TEXT,
+          status TEXT DEFAULT 'redeemed',
+          expires_at TEXT,
           created_at TEXT NOT NULL,
           UNIQUE(promo_code, email_lower)
         )`
       );
       await runTursoSql(
         env,
-        `INSERT OR IGNORE INTO vistore_promo_redemptions (id, promo_code, email_lower, stripe_session_id, created_at) VALUES (?, ?, ?, ?, ?)`,
-        [generateUuid(), appliedPromo, buyerEmailLower, sessionId, new Date().toISOString()]
+        `INSERT INTO vistore_promo_redemptions (id, promo_code, email_lower, stripe_session_id, status, expires_at, created_at)
+         VALUES (?, ?, ?, ?, 'redeemed', NULL, ?)
+         ON CONFLICT(promo_code, email_lower) DO UPDATE SET status = 'redeemed', stripe_session_id = excluded.stripe_session_id, expires_at = NULL`,
+        [generateUuid(), appliedPromo, buyerEmailCanon, sessionId, new Date().toISOString()]
       );
     } catch (e) {}
   }
@@ -395,7 +431,7 @@ function summarizeOrderItems(items) {
       body: `Cliente: ${baseDbOrder.customerName} (${country}) | Errore Printify: ${errText.slice(0, 220)}`,
       isError: true
     });
-    return new Response(JSON.stringify({ error: 'Failed to forward order to Printify', detail: errText }), {
+    return new Response(JSON.stringify({ error: 'Failed to forward order to Printify' }), {
       status: 500,
       headers: jsonHeaders
     });
