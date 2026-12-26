@@ -18,7 +18,7 @@
   <link rel="shortcut icon" href="favicon.ico">
 
   <link rel="stylesheet" href="../fonts/fonts.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer">
   <link rel="stylesheet" href="leaflet/leaflet.css">
 
   <style>
@@ -1043,7 +1043,7 @@
           <div class="promo-content">
             <div class="promo-title" id="promo-title">GTA 6 Discord Communities</div>
             <div class="promo-desc" id="promo-desc">Find active servers or advertise your own server for free.</div>
-            <a href="https://vicecityhub.eu/discords.html" id="promo-link" class="promo-action" target="_blank" rel="noopener">
+            <a href="https://vicecityhub.eu/discords.html" id="promo-link" class="promo-action" target="_blank" rel="noopener noreferrer">
               <span id="promo-btn-text">Explore Discords</span> <i class="fa-solid fa-arrow-right"></i>
             </a>
           </div>
@@ -1057,7 +1057,7 @@
 
   <div id="vch-cookie-banner" class="vch-cookie-banner">
     <div class="cookie-text">
-      We use cookies and storage to remember your map preferences and deliver our services. Learn more in our <a href="https://vicecityhub.eu/cookies.html" target="_blank" rel="noopener">Cookie Policy</a>.
+      We use cookies and storage to remember your map preferences and deliver our services. Learn more in our <a href="https://vicecityhub.eu/cookies.html" target="_blank" rel="noopener noreferrer">Cookie Policy</a>.
     </div>
     <div class="cookie-actions">
       <button type="button" class="cookie-btn" id="cookie-btn-decline">Essential Only</button>
@@ -1283,7 +1283,7 @@
         el.className = 'pop';
 
         const shotHtml = it.screenshot
-          ? '<a class="pop-shot" href="https://gta6.fbritoferreira.com/' + it.screenshot + '" target="_blank" rel="noopener">' +
+          ? '<a class="pop-shot" href="https://gta6.fbritoferreira.com/' + it.screenshot + '" target="_blank" rel="noopener noreferrer">' +
             '<img src="https://gta6.fbritoferreira.com/' + it.screenshot + '" alt="' + escapeHtml(it.name) + '" loading="lazy">' +
             '</a>'
           : '';
@@ -1296,7 +1296,7 @@
             '</div>' +
             '<div class="pop-title">' + escapeHtml(it.name) + '</div>' +
             (it.area ? '<div class="pop-row"><strong>Area:</strong> <span>' + escapeHtml(it.area) + '</span></div>' : (it.district ? '<div class="pop-row"><strong>District:</strong> <span>' + escapeHtml(it.district) + '</span></div>' : '')) +
-            (it.real_life ? '<div class="pop-row"><strong>Real life:</strong> <a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(it.real_life) + '" target="_blank" rel="noopener">' + escapeHtml(it.real_life) + '</a></div>' : '') +
+            (it.real_life ? '<div class="pop-row"><strong>Real life:</strong> <a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(it.real_life) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(it.real_life) + '</a></div>' : '') +
             (it.desc ? '<div class="pop-desc">' + escapeHtml(it.desc) + '</div>' : '') +
             '<div class="pop-actions">' +
               '<button type="button" class="pop-btn" onclick="copyText(\'X: ' + gx + ', Y: ' + gy + '\', \'Coordinates\')">' +
@@ -1748,7 +1748,8 @@
           .replace(/&/g, '&amp;')
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
       }
 
       const initialBounds = L.latLngBounds(items.map(it => [-it.y, it.x])).pad(0.04);

@@ -203,12 +203,23 @@ export async function onRequestPost(context) {
     const row = rows[0];
     const shopId = String(row.printify_shop_id || '').trim();
     const pOrderId = String(row.printify_order_id || '').trim();
-
-    if (!shopId || !pOrderId) {
-      return new Response(JSON.stringify({ ok: false, error: 'Missing Printify order ID' }), { status: 400, headers: NO_CACHE_HEADERS });
-    }
+    const sessionId = String(row.stripe_session_id || '').trim();
+    const currentStatus = String(row.printify_status || '').toLowerCase();
+    const isTestOrder = sessionId.startsWith('cs_test_') || currentStatus === 'test-mode-blocked';
 
     if (action === 'submit_order') {
+      if (String(env.PRINTIFY_FULFILLMENT_ENABLED || '').toLowerCase() !== 'true') {
+        return new Response(JSON.stringify({
+          ok: false,
+          error: 'Printify fulfillment is paused (set PRINTIFY_FULFILLMENT_ENABLED=true in Cloudflare env to enable)'
+        }), { status: 403, headers: NO_CACHE_HEADERS });
+      }
+      if (isTestOrder) {
+        return new Response(JSON.stringify({ ok: false, error: 'Test orders cannot be submitted to Printify' }), { status: 400, headers: NO_CACHE_HEADERS });
+      }
+      if (!shopId || !pOrderId) {
+        return new Response(JSON.stringify({ ok: false, error: 'Missing Printify order ID' }), { status: 400, headers: NO_CACHE_HEADERS });
+      }
       await printifyFetch(env, `/shops/${encodeURIComponent(shopId)}/orders/${encodeURIComponent(pOrderId)}/send_to_production.json`, {
         method: 'POST'
       });
@@ -221,6 +232,12 @@ export async function onRequestPost(context) {
     }
 
     if (action === 'cancel_order') {
+      if (isTestOrder) {
+        return new Response(JSON.stringify({ ok: false, error: 'Test orders cannot be canceled on Printify' }), { status: 400, headers: NO_CACHE_HEADERS });
+      }
+      if (!shopId || !pOrderId) {
+        return new Response(JSON.stringify({ ok: false, error: 'Missing Printify order ID' }), { status: 400, headers: NO_CACHE_HEADERS });
+      }
       await printifyFetch(env, `/shops/${encodeURIComponent(shopId)}/orders/${encodeURIComponent(pOrderId)}/cancel.json`, {
         method: 'POST'
       });
@@ -233,6 +250,9 @@ export async function onRequestPost(context) {
     }
 
     if (action === 'refresh_order') {
+      if (!shopId || !pOrderId) {
+        return new Response(JSON.stringify({ ok: false, error: 'Missing Printify order ID' }), { status: 400, headers: NO_CACHE_HEADERS });
+      }
       const pOrder = await printifyFetch(env, `/shops/${encodeURIComponent(shopId)}/orders/${encodeURIComponent(pOrderId)}.json`);
       const nextStatus = String(pOrder?.status || row.printify_status || 'on-hold');
       const shipment = Array.isArray(pOrder?.shipments) && pOrder.shipments.length > 0 ? pOrder.shipments[0] : null;

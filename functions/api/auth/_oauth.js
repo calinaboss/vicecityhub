@@ -16,11 +16,23 @@ export function getGoogleRedirectUri(request) {
   return 'https://vicecityhub.eu/api/auth/google/callback';
 }
 
+export function constantTimeEqual(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string') return false;
+  const aBuf = new TextEncoder().encode(a);
+  const bBuf = new TextEncoder().encode(b);
+  if (aBuf.byteLength !== bBuf.byteLength) return false;
+  let c = 0;
+  for (let i = 0; i < aBuf.byteLength; i++) {
+    c |= aBuf[i] ^ bBuf[i];
+  }
+  return c === 0;
+}
+
 export async function signOauthPayload(data, secret) {
   if (!secret || typeof secret !== 'string') {
     throw new Error('OAuth signing secret is not configured');
   }
-  const keySecret = secret;
+  const keySecret = 'vch-oauth-hmac-v2:' + secret;
   const enc = new TextEncoder();
   const key = await crypto.subtle.importKey(
     'raw',
@@ -43,7 +55,7 @@ export async function verifyOauthPayload(token, secret) {
   const [b64, sigHex] = parts;
   if (!sigHex || sigHex.length !== 64) return null;
   if (!secret || typeof secret !== 'string') return null;
-  const keySecret = secret;
+  const keySecret = 'vch-oauth-hmac-v2:' + secret;
   const enc = new TextEncoder();
   try {
     const key = await crypto.subtle.importKey(
@@ -58,7 +70,8 @@ export async function verifyOauthPayload(token, secret) {
     if (!valid) return null;
     const jsonStr = decodeURIComponent(escape(atob(b64)));
     const parsed = JSON.parse(jsonStr);
-    if (parsed.exp && Date.now() > parsed.exp) return null;
+    if (!parsed || typeof parsed !== 'object') return null;
+    if (typeof parsed.exp !== 'number' || !Number.isFinite(parsed.exp) || Date.now() > parsed.exp) return null;
     return parsed;
   } catch (e) {
     return null;

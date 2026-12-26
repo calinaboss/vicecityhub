@@ -12,7 +12,8 @@ import {
   sanitizePlainText,
   sanitizeHexColor,
   validateAndSanitizeAvatarDataUrl,
-  sanitizeSocialLinks
+  sanitizeSocialLinks,
+  verifyTurnstileToken
 } from './_turso.js';
 
 function constantTimeEqual(a, b) {
@@ -97,11 +98,20 @@ export async function onRequest(context) {
     await ensureTursoSchema(env);
 
     if (request.method === 'GET') {
+      const getAllowed = await checkRateLimit(env, `profile_get_${ipHash}`, 30, 60000);
+      if (!getAllowed) {
+        return jsonResponse({ error: 'Rate limit exceeded. Please wait a moment.' }, 429);
+      }
+
       const viewer = await getAuthenticatedUser(request, env);
 
       if (action === 'my_tickets') {
         if (!viewer) {
           return jsonResponse({ error: 'Authentication required' }, 401);
+        }
+        const ticketsAllowed = await checkRateLimit(env, `profile_tickets_${viewer.id}`, 30, 60000);
+        if (!ticketsAllowed) {
+          return jsonResponse({ error: 'Rate limit exceeded. Please wait a moment.' }, 429);
         }
         const { rows: tickets } = await runTursoSql(
           env,
@@ -113,18 +123,22 @@ export async function onRequest(context) {
           [viewer.id]
         );
 
-        const ticketIds = tickets.map(t => t.id);
+        const ticketIds = tickets.map(t => t.id).filter(Boolean);
         const messagesByTicket = {};
-        for (const tid of ticketIds) {
+        if (ticketIds.length > 0) {
+          const placeholders = ticketIds.map(() => '?').join(', ');
           const { rows: mRows } = await runTursoSql(
             env,
             `SELECT id, ticket_id, sender_role, sender_name, message, created_at
              FROM ticket_messages
-             WHERE ticket_id = ?
+             WHERE ticket_id IN (${placeholders})
              ORDER BY created_at ASC`,
-            [tid]
+            ticketIds
           );
-          messagesByTicket[tid] = mRows || [];
+          for (const m of (mRows || [])) {
+            if (!messagesByTicket[m.ticket_id]) messagesByTicket[m.ticket_id] = [];
+            messagesByTicket[m.ticket_id].push(m);
+          }
         }
 
         return jsonResponse({
@@ -356,6 +370,10 @@ export async function onRequest(context) {
         if (!viewer) {
           return jsonResponse({ error: 'Authentication required.' }, 401);
         }
+        const changeUserAllowed = await checkRateLimit(env, `profile_chguser_${viewer.id}`, 8, 900000, true, true);
+        if (!changeUserAllowed) {
+          return jsonResponse({ error: 'Too many username change attempts. Please wait 15 minutes.' }, 429);
+        }
 
         const newUsername = (body.new_username || '').trim().replace(/[^\w-]/g, '').slice(0, 24);
         const currentPassword = body.current_password || '';
@@ -384,6 +402,10 @@ export async function onRequest(context) {
           }
           if (!(await verifyPassword(currentPassword, storedHash))) {
             return jsonResponse({ error: 'Incorrect current password.' }, 403);
+          }
+          if (storedHash.startsWith('sha256:')) {
+            const upgradedHash = await hashPassword(currentPassword);
+            await runTursoSql(env, 'UPDATE users SET password_hash = ? WHERE id = ?', [upgradedHash, viewer.id]).catch(() => {});
           }
         }
 
@@ -417,6 +439,10 @@ export async function onRequest(context) {
       if (action === 'change_password') {
         if (!viewer) {
           return jsonResponse({ error: 'Authentication required.' }, 401);
+        }
+        const changePwAllowed = await checkRateLimit(env, `profile_chgpw_${viewer.id}`, 8, 900000, true, true);
+        if (!changePwAllowed) {
+          return jsonResponse({ error: 'Too many password change attempts. Please wait 15 minutes.' }, 429);
         }
 
         const currentPassword = body.current_password || '';
@@ -459,9 +485,23 @@ export async function onRequest(context) {
       }
 
       if (action === 'support') {
-        const supportAllowed = await checkRateLimit(env, `support_ticket_${viewer ? viewer.id : ipHash}`, 5, 3600000);
-        if (!supportAllowed) {
-          return jsonResponse({ error: 'Too many support tickets submitted. Please wait an hour.' }, 429);
+        if (!viewer) {
+          const unauthSupportAllowed = await checkRateLimit(env, `support_unauth_${ipHash}`, 3, 900000, true, true);
+          if (!unauthSupportAllowed) {
+            return jsonResponse({ error: 'Too many support tickets submitted. Please wait 15 minutes.' }, 429);
+          }
+          const turnstileToken = body.cfTurnstileResponse || body['cf-turnstile-response'] || '';
+          if (turnstileToken) {
+            const turnstileCheck = await verifyTurnstileToken(env, turnstileToken, ip, 'support_ticket');
+            if (!turnstileCheck.valid) {
+              return jsonResponse({ error: turnstileCheck.error || 'Security verification failed.' }, 403);
+            }
+          }
+        } else {
+          const supportAllowed = await checkRateLimit(env, `support_ticket_${viewer.id}`, 5, 3600000);
+          if (!supportAllowed) {
+            return jsonResponse({ error: 'Too many support tickets submitted. Please wait an hour.' }, 429);
+          }
         }
         const email = ((viewer && viewer.email) || body.email || '').trim().toLowerCase();
         const category = sanitizePlainText(body.category || 'account', 40);
@@ -492,7 +532,8 @@ export async function onRequest(context) {
 
         return jsonResponse({
           ok: true,
-          ticket_id: ticketId
+          ticket_id: ticketId,
+          verified_user: Boolean(viewer)
         }, 201);
       }
 

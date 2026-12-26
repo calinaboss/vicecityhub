@@ -39,6 +39,15 @@ document.addEventListener('DOMContentLoaded', () => {
       .replace(/'/g, '&#039;');
   }
 
+  function safeHttpsUrl(url) {
+    try {
+      const u = new URL(String(url || '').trim());
+      return u.protocol === 'https:' ? u.href : '';
+    } catch (e) {
+      return '';
+    }
+  }
+
   function showToast(message) {
     if (!toast) return;
     toastText.textContent = message;
@@ -210,10 +219,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const initialCommentsHtml = initialComments.map(renderComment).join('');
     const extraCommentsHtml = extraComments.length > 0 ? `
-      <div class="extra-comments-collapsed" id="extra-comments-${post.id}" style="display: none;">
+      <div class="extra-comments-collapsed" id="extra-comments-${escapeHtml(post.id)}" style="display: none;">
         ${extraComments.map(renderComment).join('')}
       </div>
-      <button type="button" class="btn-show-more-comments" data-id="${post.id}">
+      <button type="button" class="btn-show-more-comments" data-id="${escapeHtml(post.id)}">
         <i class="fa-solid fa-chevron-down"></i> View ${extraComments.length} more comments
       </button>
     ` : '';
@@ -225,10 +234,11 @@ document.addEventListener('DOMContentLoaded', () => {
       const mType = post.mediaType || post.media_type || '';
       const isVideo = mType === 'video' || /\.(mp4|webm)(\?.*)?$/i.test(mUrl);
       const isExternalLink = mType === 'link';
-      if (isExternalLink && /^https:\/\//i.test(mUrl)) {
+      const safeExternalUrl = isExternalLink ? safeHttpsUrl(mUrl) : '';
+      if (isExternalLink && safeExternalUrl) {
         mediaHtml = `
           <div style="margin: 10px 0 4px;">
-            <a href="${escapeHtml(mUrl)}" target="_blank" rel="ugc nofollow noopener noreferrer" style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 6px; background: rgba(255, 171, 0, 0.1); border: 1px solid rgba(255, 171, 0, 0.35); color: #fbbf24; font-size: 0.82rem; font-weight: 700; text-decoration: none;">
+            <a href="${escapeHtml(safeExternalUrl)}" target="_blank" rel="ugc nofollow noopener noreferrer" style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 6px; background: rgba(255, 171, 0, 0.1); border: 1px solid rgba(255, 171, 0, 0.35); color: #fbbf24; font-size: 0.82rem; font-weight: 700; text-decoration: none;">
               <i class="fa-solid fa-shield-check"></i>
               <span>Read Official Rockstar Newswire Source</span>
               <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.72rem;"></i>
@@ -262,7 +272,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const isLikeOnly = post.category === 'admin_feed' || post.badge === 'Admin Feed' || post.categoryLabel === 'Official Feed';
     if (isLikeOnly) {
       return `
-        <article class="post-card post-timeline-row ${isPinnedClass}" data-id="${post.id}">
+        <article class="post-card post-timeline-row ${isPinnedClass}" data-id="${escapeHtml(post.id)}">
           <a href="profile.html?u=${encodeURIComponent(post.username || 'vicecityhub')}" class="post-avatar-col" aria-label="View ${escapeHtml(post.author || 'ViceCityHub')} profile">
             <img class="post-avatar" src="${escapeHtml(safeAvatar)}" alt="${escapeHtml(post.author || 'ViceCityHub')}" width="40" height="40" loading="lazy">
           </a>
@@ -281,12 +291,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
             <div class="post-footer">
               <div class="post-actions-group">
-                <button class="action-btn btn-like ${post.isLiked ? 'active-like' : ''}" data-id="${post.id}" title="Like this post" aria-label="Like post">
+                <button class="action-btn btn-like ${post.isLiked ? 'active-like' : ''}" data-id="${escapeHtml(post.id)}" title="Like this post" aria-label="Like post">
                   <i class="${post.isLiked ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
                   <span>${post.likes || 0}</span>
                 </button>
                 ${isCurrentUserAdmin() ? `
-                  <button class="action-btn btn-admin-delete" data-id="${post.id}" title="Delete Post" aria-label="Delete post">
+                  <button class="action-btn btn-admin-delete" data-id="${escapeHtml(post.id)}" title="Delete Post" aria-label="Delete post">
                     <i class="fa-solid fa-trash-can" style="color: #fca5a5;"></i>
                   </button>
                 ` : ''}
@@ -306,7 +316,7 @@ document.addEventListener('DOMContentLoaded', () => {
       : '';
 
     return `
-      <article class="post-card post-timeline-row ${isPinnedClass}" data-id="${post.id}">
+      <article class="post-card post-timeline-row ${isPinnedClass}" data-id="${escapeHtml(post.id)}">
         <a href="${authorHref}" ${authorTargetAttrs} class="post-avatar-col" aria-label="View ${escapeHtml(post.author)}">
           <img class="post-avatar" src="${escapeHtml(safeAvatar)}" alt="${escapeHtml(post.author)}" width="40" height="40" loading="lazy">
         </a>
@@ -327,45 +337,45 @@ document.addEventListener('DOMContentLoaded', () => {
 
           <div class="post-footer">
             <div class="post-actions-group">
-              <button class="action-btn btn-like ${post.isLiked ? 'active-like' : ''}" data-id="${post.id}" aria-label="Like post">
+              <button class="action-btn btn-like ${post.isLiked ? 'active-like' : ''}" data-id="${escapeHtml(post.id)}" aria-label="Like post">
                 <i class="${post.isLiked ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
                 <span>${post.likes}</span>
               </button>
-              <button class="action-btn btn-comments-toggle" data-id="${post.id}" aria-label="Toggle comments">
+              <button class="action-btn btn-comments-toggle" data-id="${escapeHtml(post.id)}" aria-label="Toggle comments">
                 <i class="fa-regular fa-comment"></i>
                 <span>${post.comments.length}</span>
               </button>
               <a href="/d/${encodeURIComponent(post.id)}" class="action-btn" title="Open full discussion thread" aria-label="Open thread: ${escapeHtml(post.title)}">
                 <i class="fa-solid fa-arrow-up-right-from-square"></i>
               </a>
-              <button class="action-btn btn-share" data-id="${post.id}" data-title="${escapeHtml(post.title)}" title="Share post" aria-label="Share post">
+              <button class="action-btn btn-share" data-id="${escapeHtml(post.id)}" data-title="${escapeHtml(post.title)}" title="Share post" aria-label="Share post">
                 <i class="fa-solid fa-share-nodes"></i>
               </button>
               ${(!isOwnPost && !isOfficialRockstar) ? `
-                <button class="action-btn btn-report-post" data-id="${post.id}" data-title="${escapeHtml(post.title)}" title="Report Post" aria-label="Report post">
+                <button class="action-btn btn-report-post" data-id="${escapeHtml(post.id)}" data-title="${escapeHtml(post.title)}" title="Report Post" aria-label="Report post">
                   <i class="fa-regular fa-flag"></i>
                 </button>
               ` : ''}
               ${isCurrentUserAdmin() ? `
-                <button class="action-btn btn-admin-pin" data-id="${post.id}" title="${post.pinned ? 'Unpin Post' : 'Pin Post'}" aria-label="${post.pinned ? 'Unpin post' : 'Pin post'}">
+                <button class="action-btn btn-admin-pin" data-id="${escapeHtml(post.id)}" title="${post.pinned ? 'Unpin Post' : 'Pin Post'}" aria-label="${post.pinned ? 'Unpin post' : 'Pin post'}">
                   <i class="fa-solid fa-thumbtack" style="color: ${post.pinned ? 'var(--accent-pink)' : 'inherit'};"></i>
                 </button>
-                <button class="action-btn btn-admin-delete" data-id="${post.id}" title="Delete Post" aria-label="Delete post">
+                <button class="action-btn btn-admin-delete" data-id="${escapeHtml(post.id)}" title="Delete Post" aria-label="Delete post">
                   <i class="fa-solid fa-trash-can" style="color: #fca5a5;"></i>
                 </button>
               ` : ''}
             </div>
-            <button class="action-btn btn-bookmark ${post.isBookmarked ? 'active-bookmark' : ''}" data-id="${post.id}" title="Bookmark post" aria-label="Bookmark post">
+            <button class="action-btn btn-bookmark ${post.isBookmarked ? 'active-bookmark' : ''}" data-id="${escapeHtml(post.id)}" title="Bookmark post" aria-label="Bookmark post">
               <i class="${post.isBookmarked ? 'fa-solid' : 'fa-regular'} fa-bookmark"></i>
             </button>
           </div>
 
-          <div class="post-comments-drawer" id="comments-${post.id}">
+          <div class="post-comments-drawer" id="comments-${escapeHtml(post.id)}">
             <div class="comment-input-row">
               <input type="text" class="comment-input-field" placeholder="Write a comment..." maxlength="280">
-              <button class="comment-submit-btn" data-id="${post.id}">Post</button>
+              <button class="comment-submit-btn" data-id="${escapeHtml(post.id)}">Post</button>
             </div>
-            <div class="comments-list" id="comments-list-${post.id}">
+            <div class="comments-list" id="comments-list-${escapeHtml(post.id)}">
               ${initialCommentsHtml}
               ${extraCommentsHtml}
             </div>
@@ -901,10 +911,11 @@ document.addEventListener('DOMContentLoaded', () => {
           renderFeed();
 
           if (window.location.hash) {
-            const targetId = window.location.hash.replace('#post-', '');
-            if (targetId) {
+            const targetId = window.location.hash.replace(/^#post-/, '');
+            if (targetId && /^[a-zA-Z0-9_-]{1,64}$/.test(targetId)) {
+              const escapedTargetId = typeof CSS !== 'undefined' && typeof CSS.escape === 'function' ? CSS.escape(targetId) : targetId;
               setTimeout(() => {
-                const targetCard = document.querySelector(`.post-card[data-id="${targetId}"]`);
+                const targetCard = document.querySelector(`.post-card[data-id="${escapedTargetId}"]`);
                 if (targetCard) {
                   targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
                   const drawer = document.getElementById(`comments-${targetId}`);
@@ -1489,6 +1500,8 @@ document.addEventListener('DOMContentLoaded', () => {
         descMarkup = `<p class="discord-list-desc">${escapeHtml(rawDesc)}</p>`;
       }
 
+      const safeInviteHref = safeHttpsUrl(s.inviteUrl || s.invite_url);
+
       return `
       <div class="discord-list-item">
         <div class="discord-list-left">
@@ -1506,9 +1519,9 @@ document.addEventListener('DOMContentLoaded', () => {
         </div>
         <div class="discord-list-right">
           <span class="discord-members-count"><i class="fa-solid fa-users"></i> ${escapeHtml(s.members)}</span>
-          <a href="${escapeHtml(s.inviteUrl)}" target="_blank" rel="ugc nofollow noopener noreferrer" class="btn-discord-join">
+          ${safeInviteHref ? `<a href="${escapeHtml(safeInviteHref)}" target="_blank" rel="ugc nofollow noopener noreferrer" class="btn-discord-join">
             <i class="fa-brands fa-discord"></i> Join Server
-          </a>
+          </a>` : ''}
         </div>
       </div>
     `;

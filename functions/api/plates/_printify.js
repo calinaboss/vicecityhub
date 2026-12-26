@@ -106,7 +106,8 @@ export async function printifyFetch(env, path, options = {}) {
   };
   const res = await fetch(`${PRINTIFY_BASE}${path}`, {
     ...options,
-    headers
+    headers,
+    signal: options.signal || AbortSignal.timeout(8000)
   });
   const text = await res.text();
   let data = null;

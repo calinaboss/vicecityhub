@@ -15,8 +15,16 @@ export async function onRequest(context) {
   const upstream = `https://gta6.fbritoferreira.com/tiles/${raw}`;
   try {
     const res = await fetch(upstream, {
+      redirect: 'manual',
+      signal: AbortSignal.timeout(5000),
       cf: { cacheEverything: true, cacheTtl: 604800 }
     });
+    if (res.status >= 300 && res.status < 400) {
+      return new Response('Upstream redirect rejected', {
+        status: 502,
+        headers: { 'Cache-Control': 'no-store' }
+      });
+    }
     if (!res.ok) {
       return new Response(null, {
         status: res.status === 404 ? 404 : 502,

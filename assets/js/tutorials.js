@@ -35,6 +35,15 @@ document.addEventListener('DOMContentLoaded', () => {
       .replace(/'/g, '&#039;');
   }
 
+  function safeHttpsUrl(url) {
+    try {
+      const u = new URL(String(url || '').trim());
+      return u.protocol === 'https:' ? u.href : '';
+    } catch (e) {
+      return '';
+    }
+  }
+
   function getPlatformIcon(platform) {
     if (platform === 'youtube') return '<i class="fa-brands fa-youtube"></i> YouTube';
     if (platform === 'tiktok') return '<i class="fa-brands fa-tiktok"></i> TikTok';
@@ -125,8 +134,12 @@ document.addEventListener('DOMContentLoaded', () => {
       container.style.display = 'grid';
       container.innerHTML = items.map(tut => {
         const platform = (tut.platform || 'youtube').toLowerCase();
-        const videoUrl = tut.video_url || '#';
+        const videoUrl = safeHttpsUrl(tut.video_url);
+        const safeVideoHref = videoUrl || '#';
         let thumbUrl = tut.thumbnail_url || '';
+        if (thumbUrl && !thumbUrl.startsWith('/')) {
+          thumbUrl = safeHttpsUrl(thumbUrl);
+        }
         if (platform === 'instagram') {
           thumbUrl = '/assets/brand/instagram-fallback.webp';
         } else if (!thumbUrl || thumbUrl === '/assets/brand/vicecityhub-og.jpg' || thumbUrl === '/assets/brand/video-fallback-16x9.webp') {
@@ -141,7 +154,7 @@ document.addEventListener('DOMContentLoaded', () => {
         let mediaHtml = '';
 
         if (platform === 'tiktok') {
-          let tiktokEmbed = tut.embed_url;
+          let tiktokEmbed = safeHttpsUrl(tut.embed_url);
           if (!tiktokEmbed) {
             const m = videoUrl.match(/\/video\/(\d+)/) || videoUrl.match(/\/v1\/(\d+)/) || videoUrl.match(/[?&]item_id=(\d+)/);
             if (m && m[1]) {
@@ -157,14 +170,14 @@ document.addEventListener('DOMContentLoaded', () => {
             `;
           } else {
             mediaHtml = `
-              <a href="${escapeHtml(videoUrl)}" target="_blank" rel="noopener noreferrer" class="tutorial-phone-preview" data-view-id="${escapeHtml(tut.id)}" aria-label="Play video tutorial">
+              <a href="${escapeHtml(safeVideoHref)}" target="_blank" rel="noopener noreferrer" class="tutorial-phone-preview" data-view-id="${escapeHtml(tut.id)}" aria-label="Play video tutorial">
                 <img src="${escapeHtml(thumbUrl)}" alt="${escapeHtml(tut.title)}" class="tutorial-thumb-img" loading="lazy" referrerpolicy="no-referrer" onerror="this.src='/assets/brand/video-fallback-16x9.webp'">
                 <div class="tutorial-play-center"><i class="fa-solid fa-play"></i></div>
               </a>
             `;
           }
         } else if (platform === 'youtube') {
-          let ytEmbed = tut.embed_url;
+          let ytEmbed = safeHttpsUrl(tut.embed_url);
           if (!ytEmbed) {
             const m = videoUrl.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([a-zA-Z0-9_-]{11})/);
             if (m && m[1]) {
@@ -180,7 +193,7 @@ document.addEventListener('DOMContentLoaded', () => {
             `;
           } else {
             mediaHtml = `
-              <a href="${escapeHtml(videoUrl)}" target="_blank" rel="noopener noreferrer" class="tutorial-phone-preview" data-view-id="${escapeHtml(tut.id)}" aria-label="Play video tutorial">
+              <a href="${escapeHtml(safeVideoHref)}" target="_blank" rel="noopener noreferrer" class="tutorial-phone-preview" data-view-id="${escapeHtml(tut.id)}" aria-label="Play video tutorial">
                 <img src="${escapeHtml(thumbUrl)}" alt="${escapeHtml(tut.title)}" class="tutorial-thumb-img" loading="lazy" referrerpolicy="no-referrer" onerror="this.src='/assets/brand/video-fallback-16x9.webp'">
                 <div class="tutorial-play-center"><i class="fa-solid fa-play"></i></div>
               </a>
@@ -188,14 +201,14 @@ document.addEventListener('DOMContentLoaded', () => {
           }
         } else if (platform === 'instagram') {
           mediaHtml = `
-            <a href="${escapeHtml(videoUrl)}" target="_blank" rel="noopener noreferrer" class="tutorial-phone-preview instagram-phone-preview" data-view-id="${escapeHtml(tut.id)}" aria-label="Play video tutorial">
+            <a href="${escapeHtml(safeVideoHref)}" target="_blank" rel="noopener noreferrer" class="tutorial-phone-preview instagram-phone-preview" data-view-id="${escapeHtml(tut.id)}" aria-label="Play video tutorial">
               <img src="/assets/brand/instagram-fallback.webp" alt="${escapeHtml(tut.title)}" class="tutorial-thumb-img" loading="lazy">
               <div class="tutorial-play-center"><i class="fa-solid fa-play"></i></div>
             </a>
           `;
         } else {
           mediaHtml = `
-            <a href="${escapeHtml(videoUrl)}" target="_blank" rel="noopener noreferrer" class="tutorial-phone-preview" data-view-id="${escapeHtml(tut.id)}" aria-label="Play video tutorial">
+            <a href="${escapeHtml(safeVideoHref)}" target="_blank" rel="noopener noreferrer" class="tutorial-phone-preview" data-view-id="${escapeHtml(tut.id)}" aria-label="Play video tutorial">
               <img src="${escapeHtml(thumbUrl)}" alt="${escapeHtml(tut.title)}" class="tutorial-thumb-img" loading="lazy" referrerpolicy="no-referrer" onerror="this.src='/assets/brand/video-fallback-16x9.webp'">
               <div class="tutorial-play-center"><i class="fa-solid fa-play"></i></div>
             </a>
@@ -222,7 +235,7 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
 
             <div class="tutorial-action-bar">
-              <a href="${escapeHtml(videoUrl)}" target="_blank" rel="noopener noreferrer" class="tutorial-watch-btn" data-view-id="${escapeHtml(tut.id)}">
+              <a href="${escapeHtml(safeVideoHref)}" target="_blank" rel="noopener noreferrer" class="tutorial-watch-btn" data-view-id="${escapeHtml(tut.id)}">
                 <i class="fa-solid fa-circle-play"></i> Watch Tutorial <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.74rem;"></i>
               </a>
             </div>
@@ -237,7 +250,7 @@ document.addEventListener('DOMContentLoaded', () => {
         container.addEventListener('click', (e) => {
           const btn = e.target.closest('.tutorial-lazy-embed');
           if (!btn) return;
-          const src = btn.getAttribute('data-embed-src');
+          const src = safeHttpsUrl(btn.getAttribute('data-embed-src'));
           const plat = btn.getAttribute('data-embed-platform');
           const title = btn.getAttribute('data-embed-title') || 'Video tutorial';
           if (!src) return;

@@ -459,7 +459,7 @@ export async function ensureTursoSchema(env) {
   return tursoSchemaPromise;
 }
 
-export async function checkRateLimit(env, key, maxRequests = 20, windowMs = 60000, persistToDb = true) {
+export async function checkRateLimit(env, key, maxRequests = 20, windowMs = 60000, persistToDb = true, failClosed = false) {
   const nowMs = Date.now();
 
   if (edgeRateMap.size > 500) {
@@ -499,9 +499,9 @@ export async function checkRateLimit(env, key, maxRequests = 20, windowMs = 6000
     if (rows && rows.length > 0) {
       return Number(rows[0].count) <= maxRequests;
     }
-    return true;
+    return !failClosed;
   } catch (e) {
-    return true;
+    return !failClosed;
   }
 }
 
@@ -515,7 +515,7 @@ export async function getAuthenticatedUser(request, env) {
     const { rows } = await runTursoSql(
       env,
       `SELECT u.id, u.username, u.email, u.role, u.avatar_url, u.banner_color, u.bio,
-              u.discord_handle, u.social_links, u.followers_count, u.following_count, u.created_at
+              u.discord_handle, u.social_links, u.followers_count, u.following_count, u.google_id, u.created_at
        FROM sessions s
        JOIN users u ON s.user_id = u.id
        WHERE s.token_hash = ? AND s.expires_at > datetime('now') AND u.is_banned = 0
@@ -693,7 +693,10 @@ export async function verifyTurnstileToken(env, token, remoteIp, expectedAction 
     ''
   ).trim();
   if (!secretKey) {
-    return { valid: true, mode: 'unconfigured_preview' };
+    if (env?.ALLOW_UNCONFIGURED_TURNSTILE === 'true') {
+      return { valid: true, mode: 'unconfigured_preview' };
+    }
+    return { valid: false, error: 'Security verification unavailable' };
   }
 
   if (typeof token !== 'string' || token.length === 0 || token.length > 2048) {
@@ -737,7 +740,7 @@ export async function verifyTurnstileToken(env, token, remoteIp, expectedAction 
       return { valid: false, error: 'Cloudflare Turnstile verification failed. Please retry.' };
     }
 
-    if (expectedAction && result.action && result.action !== expectedAction) {
+    if (expectedAction && result.action !== expectedAction) {
       return { valid: false, error: 'Turnstile action mismatch.' };
     }
 

@@ -1,5 +1,5 @@
-import { runTursoSql, generateUuid, sha256Hex, getClientIp, getAuthenticatedUser } from '../_turso.js';
-import { checkAuthRateLimit } from './_auth.js';
+import { runTursoSql, generateUuid, getClientIp, getAuthenticatedUser } from '../_turso.js';
+import { checkAuthRateLimit, hmacIpHash } from './_auth.js';
 
 const NO_CACHE_HEADERS = {
   'Content-Type': 'application/json; charset=utf-8',
@@ -11,7 +11,10 @@ const NO_CACHE_HEADERS = {
 const ALLOWED_ORIGINS = new Set([
   'https://vicecityhub.eu',
   'https://www.vicecityhub.eu',
-  'https://shop.vicecityhub.eu',
+  'https://shop.vicecityhub.eu'
+]);
+
+const LOCAL_ALLOWED_ORIGINS = new Set([
   'http://localhost:8788',
   'http://127.0.0.1:8788'
 ]);
@@ -46,8 +49,12 @@ function isAllowedOrigin(request) {
   if (!origin) return true;
   try {
     const parsed = new URL(origin);
-    const reqOrigin = new URL(request.url).origin;
-    return parsed.origin === reqOrigin || ALLOWED_ORIGINS.has(parsed.origin);
+    const reqUrl = new URL(request.url);
+    if (parsed.origin === reqUrl.origin || ALLOWED_ORIGINS.has(parsed.origin)) {
+      return true;
+    }
+    const reqHost = reqUrl.hostname.toLowerCase();
+    return (reqHost === 'localhost' || reqHost === '127.0.0.1') && LOCAL_ALLOWED_ORIGINS.has(parsed.origin);
   } catch (e) {
     return false;
   }
@@ -168,7 +175,7 @@ export async function onRequestPost(context) {
     }
 
     await ensureWaitlistTable(env);
-    const ipHash = await sha256Hex(getClientIp(request));
+    const ipHash = await hmacIpHash(env, getClientIp(request));
     let sourceHost = 'shop.vicecityhub.eu';
     try {
       sourceHost = new URL(request.url).hostname.slice(0, 64);

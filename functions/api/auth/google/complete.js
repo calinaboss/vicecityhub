@@ -113,9 +113,12 @@ export async function onRequest(context) {
       if (Number(user.is_banned) === 1) {
         return jsonResponse({ error: 'This account has been suspended.' }, 403);
       }
+      if (user.google_id && String(user.google_id) !== String(googleId)) {
+        return jsonResponse({ error: 'This email is already linked to a different Google account.', code: 'google_account_mismatch' }, 409);
+      }
       if (!user.google_id) {
         const oauthPlaceholder = `oauth:google:${await sha256Hex(googleId + ':' + Date.now())}`;
-        await runTursoSql(env, 'DELETE FROM sessions WHERE user_id = ?', [user.id]).catch(() => {});
+        await runTursoSql(env, 'DELETE FROM sessions WHERE user_id = ?', [user.id]);
         await runTursoSql(
           env,
           'UPDATE users SET google_id = ?, password_hash = ? WHERE id = ?',
@@ -162,6 +165,7 @@ export async function onRequest(context) {
     headers.append('Set-Cookie', 'vch_auth=1; Path=/; Secure; SameSite=Lax; Max-Age=2592000');
     headers.append('Set-Cookie', 'vch_oauth_pending=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0');
     headers.append('Set-Cookie', 'vch_oauth_state=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0');
+    headers.append('Set-Cookie', 'vch_oauth_app=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0');
 
     return new Response(JSON.stringify({
       ok: true,

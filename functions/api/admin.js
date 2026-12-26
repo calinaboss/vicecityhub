@@ -47,6 +47,7 @@ export async function onRequest(context) {
     const authUser = await getAuthenticatedUser(request, env);
     const isAdminEmail = Boolean(
       authUser &&
+      authUser.google_id &&
       env.ADMIN_EMAIL &&
       authUser.email &&
       authUser.email.toLowerCase() === env.ADMIN_EMAIL.trim().toLowerCase()

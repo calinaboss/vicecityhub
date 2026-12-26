@@ -18,7 +18,10 @@ const ROOM_TTL_MS = 2 * 60 * 60 * 1000;
 
 const ALLOWED_ORIGINS = new Set([
   'https://vicecityhub.eu',
-  'https://www.vicecityhub.eu',
+  'https://www.vicecityhub.eu'
+]);
+
+const DEV_ORIGINS = new Set([
   'http://localhost:8788',
   'http://127.0.0.1:8788'
 ]);
@@ -32,13 +35,19 @@ const NO_STORE_HEADERS = {
 
 let roomSchemaReady = false;
 
-function isOriginAllowed(request) {
+function isOriginAllowed(request, env) {
   const origin = request.headers.get('Origin');
   if (!origin) return true;
   if (ALLOWED_ORIGINS.has(origin)) return true;
   try {
     const u = new URL(origin);
     if (u.protocol === 'https:' && (u.hostname === 'vicecityhub.eu' || u.hostname.endsWith('.vicecityhub.eu'))) {
+      return true;
+    }
+    const reqHost = new URL(request.url).hostname.toLowerCase();
+    const isLocalHostRequest = reqHost === 'localhost' || reqHost === '127.0.0.1';
+    const allowLocal = String(env?.ALLOW_LOCAL_ORIGINS || '').toLowerCase() === 'true';
+    if (DEV_ORIGINS.has(origin) && (isLocalHostRequest || allowLocal)) {
       return true;
     }
   } catch (e) {}
@@ -353,7 +362,38 @@ async function advanceRoomStateIfNeeded(env, room, players) {
   }
 }
 
+async function buildRoomPreview(env, code) {
+  const { rows: roomRows } = await runTursoSql(
+    env,
+    `SELECT code, status, total_rounds, round_seconds, current_round FROM guesser_rooms WHERE code = ? LIMIT 1`,
+    [code]
+  );
+  if (!roomRows || !roomRows.length) return null;
+  const room = roomRows[0];
+  const { rows: countRows } = await runTursoSql(
+    env,
+    `SELECT COUNT(*) AS cnt FROM guesser_room_players WHERE room_code = ? AND kicked = 0 AND left_at = 0`,
+    [code]
+  );
+  const totalPlayers = Number(countRows && countRows[0] ? countRows[0].cnt : 0);
+  return {
+    kicked: false,
+    preview: true,
+    roomCode: room.code,
+    status: room.status,
+    totalRounds: Number(room.total_rounds) || 5,
+    roundSeconds: Number(room.round_seconds) || 60,
+    currentRound: Number(room.current_round) || 0,
+    totalPlayers,
+    maxPlayers: MAX_PLAYERS_PER_ROOM,
+    serverNow: Date.now()
+  };
+}
+
 async function buildRoomPayload(env, code, viewerPlayerId) {
+  if (!viewerPlayerId) {
+    return await buildRoomPreview(env, code);
+  }
   const { rows: roomRows } = await runTursoSql(env, `SELECT * FROM guesser_rooms WHERE code = ? LIMIT 1`, [code]);
   if (!roomRows || !roomRows.length) return null;
   const room = roomRows[0];
@@ -537,9 +577,13 @@ export async function onRequest(context) {
 
     if (request.method === 'GET') {
       if (action === 'state') {
+        const stateAllowed = await checkRateLimit(env, `groom_state_${ipHash}`, 90, 60000, false);
+        if (!stateAllowed) {
+          return jsonResponse({ error: 'Too many requests. Please slow down.' }, 429, NO_STORE_HEADERS);
+        }
         const code = normalizeRoomCode(url.searchParams.get('code'));
         const pid = sanitizePlainText(url.searchParams.get('pid') || '', 64);
-        const pt = String(request.headers.get('X-Player-Token') || url.searchParams.get('pt') || '').trim();
+        const pt = String(request.headers.get('X-Player-Token') || '').trim();
         if (!code || code.length < 4) {
           return jsonResponse({ error: 'Invalid room code' }, 400, NO_STORE_HEADERS);
         }
@@ -548,7 +592,9 @@ export async function onRequest(context) {
           const vp = await verifyPlayerToken(env, code, pid, pt);
           if (vp) verifiedPid = vp.id;
         }
-        const payload = await buildRoomPayload(env, code, verifiedPid);
+        const payload = verifiedPid
+          ? await buildRoomPayload(env, code, verifiedPid)
+          : await buildRoomPreview(env, code);
         if (!payload) {
           return jsonResponse({ error: 'Room not found or expired' }, 404, NO_STORE_HEADERS);
         }
@@ -558,7 +604,7 @@ export async function onRequest(context) {
     }
 
     if (request.method === 'POST') {
-      if (!isOriginAllowed(request)) {
+      if (!isOriginAllowed(request, env)) {
         return jsonResponse({ error: 'Invalid request origin' }, 403, NO_STORE_HEADERS);
       }
       const ct = (request.headers.get('Content-Type') || '').toLowerCase();
@@ -639,7 +685,12 @@ export async function onRequest(context) {
           return jsonResponse({ error: 'Too many join attempts. Please wait.' }, 429, NO_STORE_HEADERS);
         }
 
-        const roomCode = normalizeRoomCode(body.roomCode);
+        const mutAllowed = await checkRateLimit(env, `groom_mut_${ipHash}`, 60, 60000);
+      if (!mutAllowed) {
+        return jsonResponse({ error: 'Too many room actions. Please slow down.' }, 429, NO_STORE_HEADERS);
+      }
+
+      const roomCode = normalizeRoomCode(body.roomCode);
         if (!roomCode) {
           return jsonResponse({ error: 'Invalid room code.' }, 400, NO_STORE_HEADERS);
         }
@@ -701,6 +752,11 @@ export async function onRequest(context) {
 
         const state = await buildRoomPayload(env, roomCode, playerId);
         return jsonResponse({ ok: true, roomCode, playerId, playerToken, state }, 200, NO_STORE_HEADERS);
+      }
+
+      const mutAllowed = await checkRateLimit(env, `groom_mut_${ipHash}`, 60, 60000);
+      if (!mutAllowed) {
+        return jsonResponse({ error: 'Too many room actions. Please slow down.' }, 429, NO_STORE_HEADERS);
       }
 
       const roomCode = normalizeRoomCode(body.roomCode);

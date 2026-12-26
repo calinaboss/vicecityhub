@@ -1,5 +1,5 @@
-import { runTursoSql, generateUuid, sha256Hex, getClientIp, getAuthenticatedUser } from '../_turso.js';
-import { checkAuthRateLimit } from './_auth.js';
+import { runTursoSql, generateUuid, getClientIp, getAuthenticatedUser } from '../_turso.js';
+import { checkAuthRateLimit, hmacIpHash } from './_auth.js';
 import { sendAdminAlert } from './_notify.js';
 
 const NO_CACHE_HEADERS = {
@@ -12,7 +12,10 @@ const NO_CACHE_HEADERS = {
 const ALLOWED_ORIGINS = new Set([
   'https://vicecityhub.eu',
   'https://www.vicecityhub.eu',
-  'https://shop.vicecityhub.eu',
+  'https://shop.vicecityhub.eu'
+]);
+
+const LOCAL_ALLOWED_ORIGINS = new Set([
   'http://localhost:8788',
   'http://127.0.0.1:8788'
 ]);
@@ -43,8 +46,12 @@ function isAllowedOrigin(request) {
   if (!origin) return true;
   try {
     const parsed = new URL(origin);
-    const reqOrigin = new URL(request.url).origin;
-    return parsed.origin === reqOrigin || ALLOWED_ORIGINS.has(parsed.origin);
+    const reqUrl = new URL(request.url);
+    if (parsed.origin === reqUrl.origin || ALLOWED_ORIGINS.has(parsed.origin)) {
+      return true;
+    }
+    const reqHost = reqUrl.hostname.toLowerCase();
+    return (reqHost === 'localhost' || reqHost === '127.0.0.1') && LOCAL_ALLOWED_ORIGINS.has(parsed.origin);
   } catch (e) {
     return false;
   }
@@ -166,8 +173,7 @@ export async function onRequestPost(context) {
   const source = String(body?.source || 'vistore').replace(/[^a-zA-Z0-9._-]/g, '').slice(0, 40) || 'vistore';
 
   try {
-    const ip = getClientIp(request);
-    const ipHash = await sha256Hex(`fb:${ip}:${env?.SESSION_SECRET || ''}`);
+    const ipHash = await hmacIpHash(env, getClientIp(request));
     const allowed = await checkAuthRateLimit(request, env, 'feedback_submit', 5);
     if (!allowed) {
       return new Response(JSON.stringify({ ok: false, error: 'Too many submissions. Please try again later.' }), { status: 429, headers: NO_CACHE_HEADERS });
@@ -182,14 +188,23 @@ export async function onRequestPost(context) {
       [id, category, message, email || null, ipHash.slice(0, 24), source, nowIso]
     );
 
-    const catLabel = category === 'merch' ? 'Merch Idea' : (category === 'design' ? 'Design Request' : 'Store Feedback');
-    context.waitUntil(
-      sendAdminAlert(env, {
+    let canAlert = false;
+    try {
+      canAlert = await checkAuthRateLimit(request, env, 'fb_alert_global', 1, 'fb_alert_global', 5 * 60 * 1000);
+    } catch (e) {}
+    if (canAlert) {
+      const catLabel = category === 'merch' ? 'Merch Idea' : (category === 'design' ? 'Design Request' : 'Store Feedback');
+      const alertPromise = sendAdminAlert(env, {
         title: `New ${catLabel}`,
         body: message.slice(0, 220) + (email ? ` (${email})` : ''),
         priority: 'default'
-      })
-    );
+      });
+      if (typeof context.waitUntil === 'function') {
+        context.waitUntil(alertPromise);
+      } else {
+        await alertPromise;
+      }
+    }
 
     return new Response(JSON.stringify({ ok: true, message: 'Thank you! Your suggestion has been sent.' }), { status: 200, headers: NO_CACHE_HEADERS });
   } catch (err) {

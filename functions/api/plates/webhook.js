@@ -65,6 +65,49 @@ function cleanStr(val, maxLen = 120) {
   return String(val || '').trim().slice(0, maxLen);
 }
 
+function summarizeOrderItems(items) {
+  const counts = { plate: 0, tshirt: 0, polo: 0, sweatshirt: 0, blanket: 0, tote: 0, airpods: 0, beanie: 0, hat: 0, phonecase: 0, mug: 0, item: 0 };
+  (items || []).forEach(i => {
+    const qty = Math.max(1, Number(i.quantity || 1));
+    const t = String(i.title || '').toLowerCase();
+    if (t.includes('airpod')) counts.airpods += qty;
+    else if (t.includes('case') || t.includes('iphone') || t.includes('galaxy') || t.includes('samsung')) counts.phonecase += qty;
+    else if (t.includes('tote') || t.includes('bag')) counts.tote += qty;
+    else if (t.includes('blanket') || t.includes('fleece')) counts.blanket += qty;
+    else if (t.includes('beanie') || t.includes('knit')) counts.beanie += qty;
+    else if (t.includes('hat') || t.includes('cap') || t.includes('trucker')) counts.hat += qty;
+    else if (t.includes('polo')) counts.polo += qty;
+    else if (t.includes('sweatshirt') || t.includes('crewneck') || t.includes('hoodie')) counts.sweatshirt += qty;
+    else if (t.includes('tee') || t.includes('shirt') || t.includes('wasted') || t.includes('lucia') || t.includes('trust')) counts.tshirt += qty;
+    else if (t.includes('mug')) counts.mug += qty;
+    else if (t.includes('plate') || t.includes('leonida') || t.includes('vice') || t.includes('gator') || t.includes('flamingo') || t.includes('gloriana') || t.includes('jackal') || t.includes('copperhead')) counts.plate += qty;
+    else counts.item += qty;
+  });
+  const parts = [];
+  if (counts.plate) parts.push(`${counts.plate}x ${counts.plate === 1 ? 'Plate' : 'Plates'}`);
+  if (counts.sweatshirt) parts.push(`${counts.sweatshirt}x ${counts.sweatshirt === 1 ? 'Sweatshirt' : 'Sweatshirts'}`);
+  if (counts.polo) parts.push(`${counts.polo}x ${counts.polo === 1 ? 'Polo' : 'Polos'}`);
+  if (counts.tshirt) parts.push(`${counts.tshirt}x ${counts.tshirt === 1 ? 'T-Shirt' : 'T-Shirts'}`);
+  if (counts.blanket) parts.push(`${counts.blanket}x ${counts.blanket === 1 ? 'Blanket' : 'Blankets'}`);
+  if (counts.tote) parts.push(`${counts.tote}x ${counts.tote === 1 ? 'Tote Bag' : 'Tote Bags'}`);
+  if (counts.airpods) parts.push(`${counts.airpods}x ${counts.airpods === 1 ? 'AirPods Case' : 'AirPods Cases'}`);
+  if (counts.beanie) parts.push(`${counts.beanie}x ${counts.beanie === 1 ? 'Beanie' : 'Beanies'}`);
+  if (counts.hat) parts.push(`${counts.hat}x ${counts.hat === 1 ? 'Hat' : 'Hats'}`);
+  if (counts.phonecase) parts.push(`${counts.phonecase}x ${counts.phonecase === 1 ? 'Phone Case' : 'Phone Cases'}`);
+  if (counts.mug) parts.push(`${counts.mug}x ${counts.mug === 1 ? 'Mug' : 'Mugs'}`);
+  if (counts.item) parts.push(`${counts.item}x ${counts.item === 1 ? 'Item' : 'Items'}`);
+  return parts.join(', ') || '1x Item';
+}
+
+function dispatchAdminAlert(context, env, payload) {
+  const promise = sendAdminAlert(env, payload);
+  if (typeof context.waitUntil === 'function') {
+    context.waitUntil(promise);
+    return Promise.resolve();
+  }
+  return promise;
+}
+
 export async function onRequestPost(context) {
   const { request, env } = context;
   const jsonHeaders = {
@@ -237,6 +280,9 @@ export async function onRequestPost(context) {
 
   const sessionId = cleanStr(session.id, 120);
   const orderCode = buildOrderCode(sessionId);
+  const vistoreUserId = cleanStr(meta.vistore_user_id, 64) || null;
+  const isTestOrder = event.livemode !== true || sessionId.startsWith('cs_test_');
+  const printifyLiveEnabled = String(env.PRINTIFY_FULFILLMENT_ENABLED || '').toLowerCase() === 'true';
 
   const addressTo = {
     first_name,
@@ -251,9 +297,15 @@ export async function onRequestPost(context) {
     zip
   };
 
+  const initialStatus = isTestOrder
+    ? 'test-mode-blocked'
+    : (printifyLiveEnabled ? 'processing' : 'held-manual-only');
+  const initialError = isTestOrder ? 'Stripe Test Mode order blocked from Printify' : null;
+
   const baseDbOrder = {
     orderCode,
     stripeSessionId: sessionId,
+    userId: vistoreUserId,
     customerEmail: cleanStr(customer.email, 120),
     customerName: `${first_name} ${last_name}`.trim(),
     shippingCountry: country,
@@ -265,32 +317,69 @@ export async function onRequestPost(context) {
     paymentStatus: 'paid',
     printifyShopId: shopId,
     printifyOrderId: null,
-    printifyStatus: 'processing',
-    printifyError: null
+    printifyStatus: initialStatus,
+    printifyError: initialError
   };
 
+  const nowIso = new Date().toISOString();
+  let insertRes;
   try {
     await ensurePlateOrdersTable(env);
-    const existingCheck = await runTursoSql(
+    insertRes = await runTursoSql(
       env,
-      `SELECT printify_order_id, printify_status FROM plate_orders WHERE stripe_session_id = ? LIMIT 1`,
-      [sessionId]
+      `INSERT OR IGNORE INTO plate_orders (
+        order_code, stripe_session_id, user_id, customer_email, customer_name,
+        shipping_country, shipping_city, shipping_address_json, items_json,
+        total_cents, currency, payment_status, printify_shop_id, printify_order_id,
+        printify_status, printify_error, tracking_number, tracking_url, created_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        baseDbOrder.orderCode,
+        baseDbOrder.stripeSessionId,
+        baseDbOrder.userId,
+        baseDbOrder.customerEmail,
+        baseDbOrder.customerName,
+        baseDbOrder.shippingCountry,
+        baseDbOrder.shippingCity,
+        JSON.stringify(baseDbOrder.shippingAddress),
+        JSON.stringify(baseDbOrder.items),
+        baseDbOrder.totalCents,
+        baseDbOrder.currency,
+        baseDbOrder.paymentStatus,
+        baseDbOrder.printifyShopId,
+        null,
+        initialStatus,
+        initialError,
+        null,
+        null,
+        nowIso,
+        nowIso
+      ]
     );
-    if (existingCheck?.rows && existingCheck.rows.length > 0) {
-      const ex = existingCheck.rows[0];
-      const exStatus = String(ex.printify_status || '').toLowerCase();
-      if (ex.printify_order_id || (exStatus && exStatus !== 'processing')) {
-        return new Response(JSON.stringify({ received: true, orderCode, duplicate: true }), {
-          status: 200,
-          headers: jsonHeaders
-        });
-      }
-    }
-  } catch (e) {}
+  } catch (dbErr) {
+    return new Response(JSON.stringify({ error: 'Database write failed' }), {
+      status: 500,
+      headers: jsonHeaders
+    });
+  }
 
-  try {
-    await upsertPlateOrder(env, baseDbOrder);
-  } catch (e) {}
+  if (!insertRes || Number(insertRes.affectedRowCount || 0) !== 1) {
+    return new Response(JSON.stringify({ ok: true, received: true, orderCode, duplicate: true }), {
+      status: 200,
+      headers: jsonHeaders
+    });
+  }
+
+  if (isTestOrder) {
+    await dispatchAdminAlert(context, env, {
+      title: `[TEST MODE] ${orderCode}`,
+      body: `Ordine di test Stripe NON inviato a Printify (${baseDbOrder.customerName}, ${country})`
+    });
+    return new Response(JSON.stringify({ ok: true, received: true, orderCode, testModeBlocked: true }), {
+      status: 200,
+      headers: jsonHeaders
+    });
+  }
 
   const appliedPromo = cleanStr(meta.promo_code, 24).toUpperCase();
   const buyerEmailCanon = cleanStr(meta.promo_email_canon, 120).toLowerCase() || canonicalizeEmail(baseDbOrder.customerEmail);
@@ -319,20 +408,16 @@ export async function onRequestPost(context) {
     } catch (e) {}
   }
 
-  const isTestOrder = event.livemode !== true || sessionId.startsWith('cs_test_');
-  if (isTestOrder) {
-    try {
-      await upsertPlateOrder(env, {
-        ...baseDbOrder,
-        printifyStatus: 'test-mode-blocked',
-        printifyError: 'Stripe Test Mode order blocked from Printify'
-      });
-    } catch (e) {}
-    await sendAdminAlert(env, {
-      title: `[TEST MODE] ${orderCode}`,
-      body: `Ordine di test Stripe NON inviato a Printify (${baseDbOrder.customerName}, ${country})`
+  const amountStr = '+$' + (Number(baseDbOrder.totalCents || 0) / 100).toFixed(2);
+  const itemsSummary = summarizeOrderItems(displayItems);
+
+  if (!printifyLiveEnabled) {
+    await dispatchAdminAlert(context, env, {
+      title: `[MANUAL HOLD] ${amountStr} ${orderCode}`,
+      body: `${itemsSummary} - ${baseDbOrder.customerName} (${country}) | Saved in Turso (Printify disabled)`,
+      priority: 'high'
     });
-    return new Response(JSON.stringify({ received: true, orderCode, testModeBlocked: true }), {
+    return new Response(JSON.stringify({ ok: true, received: true, orderCode, heldManualOnly: true }), {
       status: 200,
       headers: jsonHeaders
     });
@@ -362,51 +447,21 @@ export async function onRequestPost(context) {
         printifyStatus: 'on-hold',
         printifyError: null
       });
-    } catch (e) {}
+    } catch (postDbErr) {
+      await dispatchAdminAlert(context, env, {
+        title: `DB SYNC FAILED ${orderCode}`,
+        body: `Printify order ${created?.id || 'unknown'} created for ${baseDbOrder.customerName} (${country}), but Turso update failed.`,
+        isError: true
+      });
+    }
 
-function summarizeOrderItems(items) {
-  const counts = { plate: 0, tshirt: 0, polo: 0, sweatshirt: 0, blanket: 0, tote: 0, airpods: 0, beanie: 0, hat: 0, phonecase: 0, mug: 0, item: 0 };
-  (items || []).forEach(i => {
-    const qty = Math.max(1, Number(i.quantity || 1));
-    const t = String(i.title || '').toLowerCase();
-    if (t.includes('airpod')) counts.airpods += qty;
-    else if (t.includes('case') || t.includes('iphone') || t.includes('galaxy') || t.includes('samsung')) counts.phonecase += qty;
-    else if (t.includes('tote') || t.includes('bag')) counts.tote += qty;
-    else if (t.includes('blanket') || t.includes('fleece')) counts.blanket += qty;
-    else if (t.includes('beanie') || t.includes('knit')) counts.beanie += qty;
-    else if (t.includes('hat') || t.includes('cap') || t.includes('trucker')) counts.hat += qty;
-    else if (t.includes('polo')) counts.polo += qty;
-    else if (t.includes('sweatshirt') || t.includes('crewneck') || t.includes('hoodie')) counts.sweatshirt += qty;
-    else if (t.includes('tee') || t.includes('shirt') || t.includes('wasted') || t.includes('lucia') || t.includes('trust')) counts.tshirt += qty;
-    else if (t.includes('mug')) counts.mug += qty;
-    else if (t.includes('plate') || t.includes('leonida') || t.includes('vice') || t.includes('gator') || t.includes('flamingo') || t.includes('gloriana') || t.includes('jackal') || t.includes('copperhead')) counts.plate += qty;
-    else counts.item += qty;
-  });
-  const parts = [];
-  if (counts.plate) parts.push(`${counts.plate}x ${counts.plate === 1 ? 'Plate' : 'Plates'}`);
-  if (counts.sweatshirt) parts.push(`${counts.sweatshirt}x ${counts.sweatshirt === 1 ? 'Sweatshirt' : 'Sweatshirts'}`);
-  if (counts.polo) parts.push(`${counts.polo}x ${counts.polo === 1 ? 'Polo' : 'Polos'}`);
-  if (counts.tshirt) parts.push(`${counts.tshirt}x ${counts.tshirt === 1 ? 'T-Shirt' : 'T-Shirts'}`);
-  if (counts.blanket) parts.push(`${counts.blanket}x ${counts.blanket === 1 ? 'Blanket' : 'Blankets'}`);
-  if (counts.tote) parts.push(`${counts.tote}x ${counts.tote === 1 ? 'Tote Bag' : 'Tote Bags'}`);
-  if (counts.airpods) parts.push(`${counts.airpods}x ${counts.airpods === 1 ? 'AirPods Case' : 'AirPods Cases'}`);
-  if (counts.beanie) parts.push(`${counts.beanie}x ${counts.beanie === 1 ? 'Beanie' : 'Beanies'}`);
-  if (counts.hat) parts.push(`${counts.hat}x ${counts.hat === 1 ? 'Hat' : 'Hats'}`);
-  if (counts.phonecase) parts.push(`${counts.phonecase}x ${counts.phonecase === 1 ? 'Phone Case' : 'Phone Cases'}`);
-  if (counts.mug) parts.push(`${counts.mug}x ${counts.mug === 1 ? 'Mug' : 'Mugs'}`);
-  if (counts.item) parts.push(`${counts.item}x ${counts.item === 1 ? 'Item' : 'Items'}`);
-  return parts.join(', ') || '1x Item';
-}
-
-    const amountStr = '+$' + (Number(baseDbOrder.totalCents || 0) / 100).toFixed(2);
-    const itemsSummary = summarizeOrderItems(displayItems);
-    await sendAdminAlert(env, {
+    await dispatchAdminAlert(context, env, {
       title: amountStr,
       body: `${itemsSummary} - ${baseDbOrder.customerName} (${country})`,
       priority: 'high'
     });
 
-    return new Response(JSON.stringify({ received: true, orderCode, orderId: created?.id || null }), {
+    return new Response(JSON.stringify({ ok: true, received: true, orderCode, orderId: created?.id || null }), {
       status: 200,
       headers: jsonHeaders
     });
@@ -414,7 +469,7 @@ function summarizeOrderItems(items) {
     const errText = JSON.stringify(err?.details || err?.message || '').slice(0, 400);
     const errLower = errText.toLowerCase();
     if (errLower.includes('already exists') || errLower.includes('8150') || errLower.includes('external_id')) {
-      return new Response(JSON.stringify({ received: true, orderCode, duplicate: true }), {
+      return new Response(JSON.stringify({ ok: true, received: true, orderCode, duplicate: true }), {
         status: 200,
         headers: jsonHeaders
       });
@@ -426,7 +481,7 @@ function summarizeOrderItems(items) {
         printifyError: errText
       });
     } catch (e) {}
-    await sendAdminAlert(env, {
+    await dispatchAdminAlert(context, env, {
       title: `PROBLEMA ORDINE ${orderCode}`,
       body: `Cliente: ${baseDbOrder.customerName} (${country}) | Errore Printify: ${errText.slice(0, 220)}`,
       isError: true

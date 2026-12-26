@@ -1,36 +1,15 @@
 {
   "version": 1,
   "include": [
-    "/",
-    "/robots.txt",
-    "/contact",
-    "/contact.html",
-    "/terms",
-    "/terms.html",
-    "/privacy",
-    "/privacy.html",
-    "/cookies",
-    "/cookies.html",
-    "/plates",
-    "/plates.html",
-    "/plates/*",
-    "/vc-preview-94k7m",
-    "/vc-preview-94k7m/*",
-    "/api/*",
-    "/d/*",
-    "/discussion",
-    "/discussion.html",
-    "/admin",
-    "/admin.html",
-    "/guesser-admin",
-    "/guesser-admin.html",
-    "/sitemap.xml",
-    "/can-i-run-it",
-    "/can-i-run-it.html",
-    "/can-i-run-it/*",
-    "/vehicles/*",
-    "/discord-activity",
-    "/discord-activity.html"
+    "/*"
   ],
-  "exclude": []
+  "exclude": [
+    "/assets/*",
+    "/fonts/*",
+    "/interactive-map/*",
+    "/favicon.ico",
+    "/manifest.webmanifest",
+    "/browserconfig.xml",
+    "/opensearch.xml"
+  ]
 }

@@ -380,7 +380,9 @@ export async function onRequest(context) {
               postStatus
             ]
           );
-        } catch (e) {}
+        } catch (e) {
+          return jsonResponse({ error: 'Failed to publish post. Please try again later.' }, 500);
+        }
       }
 
       return jsonResponse({
@@ -412,6 +414,14 @@ export async function onRequest(context) {
       const commentId = generateUuid();
       if (isTursoConfigured(env)) {
         try {
+          const { rows: targetPostRows } = await runTursoSql(
+            env,
+            `SELECT id FROM community_posts WHERE id = ? AND status = 'approved' LIMIT 1`,
+            [postId]
+          );
+          if (!targetPostRows || targetPostRows.length === 0) {
+            return jsonResponse({ error: 'Post not found.' }, 404);
+          }
           await runTursoSql(
             env,
             `INSERT INTO community_comments (id, post_id, user_id, author, username, content, status)
@@ -456,27 +466,37 @@ export async function onRequest(context) {
           );
 
           if (existing.length > 0) {
-            await runTursoSql(env, 'DELETE FROM post_likes WHERE id = ?', [existing[0].id]);
-            await runTursoSql(
+            const delRes = await runTursoSql(
               env,
-              'UPDATE community_posts SET likes_count = MAX(0, likes_count - 1) WHERE id = ?',
-              [postId]
+              'DELETE FROM post_likes WHERE id = ? AND actor_fingerprint = ?',
+              [existing[0].id, actorFingerprint]
             );
+            if (Number(delRes?.affectedRowCount || 0) === 1) {
+              await runTursoSql(
+                env,
+                'UPDATE community_posts SET likes_count = MAX(0, likes_count - 1) WHERE id = ?',
+                [postId]
+              );
+            }
             return jsonResponse({ ok: true, liked: false });
           } else {
-            await runTursoSql(
+            const insRes = await runTursoSql(
               env,
-              'INSERT INTO post_likes (id, post_id, user_id, actor_fingerprint) VALUES (?, ?, ?, ?)',
+              'INSERT OR IGNORE INTO post_likes (id, post_id, user_id, actor_fingerprint) VALUES (?, ?, ?, ?)',
               [generateUuid(), postId, authUser ? authUser.id : null, actorFingerprint]
             );
-            await runTursoSql(
-              env,
-              'UPDATE community_posts SET likes_count = likes_count + 1 WHERE id = ?',
-              [postId]
-            );
+            if (Number(insRes?.affectedRowCount || 0) === 1) {
+              await runTursoSql(
+                env,
+                'UPDATE community_posts SET likes_count = likes_count + 1 WHERE id = ?',
+                [postId]
+              );
+            }
             return jsonResponse({ ok: true, liked: true });
           }
-        } catch (e) {}
+        } catch (e) {
+          return jsonResponse({ error: 'Failed to update like.' }, 500);
+        }
       }
 
       return jsonResponse({ ok: true });
@@ -485,6 +505,10 @@ export async function onRequest(context) {
     if (action === 'bookmark') {
       if (!authUser) {
         return jsonResponse({ error: 'Authentication required. Please log in or create an account.' }, 401);
+      }
+      const allowed = await checkRateLimit(env, `posts_bookmark_${ipHash}`, 30, 60000);
+      if (!allowed) {
+        return jsonResponse({ error: 'Rate limit exceeded' }, 429);
       }
       const postId = sanitizePlainText(body.postId, 64);
       if (!postId) return jsonResponse({ error: 'postId required' }, 400);
@@ -497,27 +521,37 @@ export async function onRequest(context) {
             [postId, actorFingerprint]
           );
           if (existing.length > 0) {
-            await runTursoSql(env, 'DELETE FROM post_bookmarks WHERE id = ?', [existing[0].id]);
-            await runTursoSql(
+            const delRes = await runTursoSql(
               env,
-              'UPDATE community_posts SET bookmarks_count = MAX(0, bookmarks_count - 1) WHERE id = ?',
-              [postId]
+              'DELETE FROM post_bookmarks WHERE id = ? AND actor_fingerprint = ?',
+              [existing[0].id, actorFingerprint]
             );
+            if (Number(delRes?.affectedRowCount || 0) === 1) {
+              await runTursoSql(
+                env,
+                'UPDATE community_posts SET bookmarks_count = MAX(0, bookmarks_count - 1) WHERE id = ?',
+                [postId]
+              );
+            }
             return jsonResponse({ ok: true, bookmarked: false });
           } else {
-            await runTursoSql(
+            const insRes = await runTursoSql(
               env,
-              'INSERT INTO post_bookmarks (id, post_id, user_id, actor_fingerprint) VALUES (?, ?, ?, ?)',
+              'INSERT OR IGNORE INTO post_bookmarks (id, post_id, user_id, actor_fingerprint) VALUES (?, ?, ?, ?)',
               [generateUuid(), postId, authUser ? authUser.id : null, actorFingerprint]
             );
-            await runTursoSql(
-              env,
-              'UPDATE community_posts SET bookmarks_count = bookmarks_count + 1 WHERE id = ?',
-              [postId]
-            );
+            if (Number(insRes?.affectedRowCount || 0) === 1) {
+              await runTursoSql(
+                env,
+                'UPDATE community_posts SET bookmarks_count = bookmarks_count + 1 WHERE id = ?',
+                [postId]
+              );
+            }
             return jsonResponse({ ok: true, bookmarked: true });
           }
-        } catch (e) {}
+        } catch (e) {
+          return jsonResponse({ error: 'Failed to update bookmark.' }, 500);
+        }
       }
 
       return jsonResponse({ ok: true });
@@ -527,6 +561,17 @@ export async function onRequest(context) {
       const allowed = await checkRateLimit(env, `posts_report_${ipHash}`, 10, 60000);
       if (!allowed) {
         return jsonResponse({ error: 'Too many reports submitted. Please wait 1 minute.' }, 429);
+      }
+
+      if (!authUser) {
+        const turnstileToken = body.cfTurnstileResponse || body['cf-turnstile-response'] || '';
+        if (!turnstileToken) {
+          return jsonResponse({ error: 'Please log in or complete security verification to report a post.' }, 401);
+        }
+        const turnstileCheck = await verifyTurnstileToken(env, turnstileToken, ip, 'report_post');
+        if (!turnstileCheck.valid) {
+          return jsonResponse({ error: turnstileCheck.error || 'Security verification failed.' }, 403);
+        }
       }
 
       const postId = sanitizePlainText(body.postId, 64);
@@ -543,40 +588,47 @@ export async function onRequest(context) {
         try {
           const { rows: targetPostRows } = await runTursoSql(
             env,
-            `SELECT id, user_id, category, author, username FROM community_posts WHERE id = ? LIMIT 1`,
+            `SELECT id, user_id, category, author, username, status FROM community_posts WHERE id = ? LIMIT 1`,
             [postId]
           );
-          if (targetPostRows && targetPostRows.length > 0) {
-            const p = targetPostRows[0];
-            if (p.category === 'official' || p.category === 'admin_feed') {
-              return jsonResponse({ error: 'Official Rockstar Games Newswire posts cannot be reported.' }, 403);
-            }
-            if (authUser && (
-              authUser.id === p.user_id ||
-              (authUser.username && (
-                authUser.username.toLowerCase() === (p.username || '').toLowerCase() ||
-                authUser.username.toLowerCase() === (p.author || '').toLowerCase()
-              ))
-            )) {
-              return jsonResponse({ error: 'You cannot report your own post.' }, 400);
-            }
+          if (!targetPostRows || targetPostRows.length === 0 || targetPostRows[0].status !== 'approved') {
+            return jsonResponse({ error: 'Post not found.' }, 404);
           }
-        } catch (e) {}
-      }
-
-      const reportId = generateUuid();
-      if (isTursoConfigured(env)) {
-        try {
+          const p = targetPostRows[0];
+          if (p.category === 'official' || p.category === 'admin_feed') {
+            return jsonResponse({ error: 'Official Rockstar Games Newswire posts cannot be reported.' }, 403);
+          }
+          if (authUser && (
+            authUser.id === p.user_id ||
+            (authUser.username && (
+              authUser.username.toLowerCase() === (p.username || '').toLowerCase() ||
+              authUser.username.toLowerCase() === (p.author || '').toLowerCase()
+            ))
+          )) {
+            return jsonResponse({ error: 'You cannot report your own post.' }, 400);
+          }
+          const { rows: existingReports } = await runTursoSql(
+            env,
+            `SELECT id FROM security_reports WHERE target_type = 'post' AND target_id = ? AND reporter_ip_hash = ? LIMIT 1`,
+            [postId, ipHash]
+          );
+          if (existingReports && existingReports.length > 0) {
+            return jsonResponse({ error: 'You have already reported this post.' }, 409);
+          }
+          const reportId = generateUuid();
           await runTursoSql(
             env,
             `INSERT INTO security_reports (id, target_type, target_id, reason, reporter_ip_hash, status)
              VALUES (?, 'post', ?, ?, ?, 'pending')`,
             [reportId, postId, reason, ipHash]
           );
-        } catch (e) {}
+          return jsonResponse({ ok: true, report_id: reportId }, 201);
+        } catch (e) {
+          return jsonResponse({ error: 'Failed to submit report. Please try again later.' }, 500);
+        }
       }
 
-      return jsonResponse({ ok: true, report_id: reportId }, 201);
+      return jsonResponse({ error: 'Reporting service unavailable.' }, 503);
     }
   }
 

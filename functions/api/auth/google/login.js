@@ -1,12 +1,12 @@
-import { getGoogleCredentials, getGoogleRedirectUri } from '../_oauth.js';
+import { getGoogleCredentials, getGoogleRedirectUri, signOauthPayload } from '../_oauth.js';
 
 export async function onRequest(context) {
   const { request, env } = context;
-  const { clientId } = getGoogleCredentials(env);
+  const { clientId, clientSecret } = getGoogleCredentials(env);
   const redirectUri = getGoogleRedirectUri(request);
   const url = new URL(request.url);
 
-  if (!clientId) {
+  if (!clientId || !clientSecret) {
     return Response.redirect(`${url.origin}/login.html?error=oauth_config_missing`, 302);
   }
 
@@ -22,17 +22,18 @@ export async function onRequest(context) {
   authUrl.searchParams.set('prompt', 'select_account');
 
   const isViStore = url.searchParams.get('app') === 'vistore';
-  const nextCheckout = url.searchParams.get('next') === 'checkout';
+  const app = isViStore ? 'vistore' : 'vch';
+  const next = isViStore && url.searchParams.get('next') === 'checkout' ? 'checkout' : '';
+  const signedState = await signOauthPayload(
+    { nonce: state, app, next, exp: Date.now() + 600000 },
+    clientSecret
+  );
+
   const headers = new Headers();
   headers.set('Cache-Control', 'no-store, private');
   headers.set('Location', authUrl.toString());
-  headers.append('Set-Cookie', `vch_oauth_state=${state}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=900`);
-  if (isViStore) {
-    const appCookieVal = nextCheckout ? 'vistore_checkout' : 'vistore';
-    headers.append('Set-Cookie', `vch_oauth_app=${appCookieVal}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=900`);
-  } else {
-    headers.append('Set-Cookie', 'vch_oauth_app=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0');
-  }
+  headers.append('Set-Cookie', `vch_oauth_state=${signedState}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600`);
+  headers.append('Set-Cookie', 'vch_oauth_app=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0');
 
   return new Response(null, {
     status: 302,

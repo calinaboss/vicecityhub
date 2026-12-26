@@ -1,4 +1,5 @@
 import { runTursoSql, generateUuid, parseCookies, sha256Hex, getAuthenticatedUser } from '../_turso.js';
+import { ensurePlateOrdersTable } from './_orders-db.js';
 import {
   ensureViStoreAuthTables,
   hashPassword,
@@ -120,6 +121,24 @@ export async function onRequestPost(context) {
         return new Response(JSON.stringify({ ok: false, error: 'Invalid account email.' }), { status: 400, headers: NO_CACHE_HEADERS });
       }
 
+      const { rows: vchRows } = await runTursoSql(
+        env,
+        `SELECT google_id, role FROM users WHERE id = ? LIMIT 1`,
+        [vchUser.id]
+      );
+      const vchRow = vchRows && vchRows[0];
+      const vchVerified = Boolean(
+        (vchRow && (vchRow.google_id || vchRow.role === 'admin')) ||
+        vchUser.google_id ||
+        vchUser.role === 'admin'
+      );
+      if (!vchVerified) {
+        return new Response(JSON.stringify({
+          ok: false,
+          error: 'Please sign in with Google or create a ViStore password account.'
+        }), { status: 403, headers: NO_CACHE_HEADERS });
+      }
+
       const fullName = String(vchUser.username || '').trim().slice(0, 80) || email.split('@')[0];
       const avatarUrl = sanitizeAvatarUrl(vchUser.avatar_url);
       const now = new Date().toISOString();
@@ -144,18 +163,6 @@ export async function onRequestPost(context) {
             ok: false,
             error: 'A ViStore account already exists for this email. Please sign in directly with Google or your ViStore password.'
           }), { status: 409, headers: NO_CACHE_HEADERS });
-        }
-        const { rows: vchRows } = await runTursoSql(
-          env,
-          `SELECT google_id, role FROM users WHERE id = ? LIMIT 1`,
-          [vchUser.id]
-        );
-        const vchVerified = Boolean(vchRows && vchRows[0] && (vchRows[0].google_id || vchRows[0].role === 'admin'));
-        if (!vchVerified) {
-          return new Response(JSON.stringify({
-            ok: false,
-            error: 'Please sign in with Google or create a ViStore password account.'
-          }), { status: 403, headers: NO_CACHE_HEADERS });
         }
         userId = row.id;
         finalName = row.full_name || fullName;
@@ -211,6 +218,14 @@ export async function onRequestPost(context) {
       if (!user) {
         return new Response(JSON.stringify({ ok: false, error: 'Not signed in' }), { status: 401, headers: NO_CACHE_HEADERS });
       }
+      await ensurePlateOrdersTable(env);
+      const delHash = (await sha256Hex(`${user.id}:del`)).slice(0, 16);
+      const anonEmail = `deleted-${delHash}@deleted.local`;
+      await runTursoSql(
+        env,
+        `UPDATE plate_orders SET user_id = NULL, customer_email = ? WHERE user_id = ? OR LOWER(customer_email) = LOWER(?)`,
+        [anonEmail, user.id, user.email]
+      );
       await runTursoSql(env, `DELETE FROM vistore_sessions WHERE user_id = ?`, [user.id]);
       await runTursoSql(env, `DELETE FROM vistore_users WHERE id = ?`, [user.id]);
       const headers = new Headers(NO_CACHE_HEADERS);
@@ -231,6 +246,10 @@ export async function onRequestPost(context) {
 
       if (!isValidEmail(email)) {
         return new Response(JSON.stringify({ ok: false, error: 'Please enter a valid email address.' }), { status: 400, headers: NO_CACHE_HEADERS });
+      }
+      const emailAllowed = await checkAuthRateLimit(request, env, 'register_email', 3, email);
+      if (!emailAllowed) {
+        return new Response(JSON.stringify({ ok: false, error: 'Too many attempts. Please wait 15 minutes.' }), { status: 429, headers: NO_CACHE_HEADERS });
       }
       if (password.length < 8 || password.length > 128) {
         return new Response(JSON.stringify({ ok: false, error: 'Password must be between 8 and 128 characters.' }), { status: 400, headers: NO_CACHE_HEADERS });
@@ -284,7 +303,7 @@ export async function onRequestPost(context) {
         return new Response(JSON.stringify({ ok: false, error: 'Invalid email or password.' }), { status: 401, headers: NO_CACHE_HEADERS });
       }
 
-      const acctAllowed = await checkAuthRateLimit(request, env, 'login_acct', 10, email);
+      const acctAllowed = await checkAuthRateLimit(request, env, 'login_acct', 8, email);
       if (!acctAllowed) {
         return new Response(JSON.stringify({ ok: false, error: 'Too many login attempts. Please wait 15 minutes.' }), { status: 429, headers: NO_CACHE_HEADERS });
       }

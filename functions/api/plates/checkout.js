@@ -53,6 +53,7 @@ async function ensureStripeDrop5Coupon(stripeKey) {
       'Authorization': `Bearer ${stripeKey}`,
       'Content-Type': 'application/x-www-form-urlencoded'
     },
+    signal: AbortSignal.timeout(8000),
     body: cParams.toString()
   });
   if (res.ok) return true;
@@ -82,7 +83,10 @@ const ALLOWED_COUNTRIES = [
 
 const ALLOWED_ORIGINS = new Set([
   'https://vicecityhub.eu',
-  'https://www.vicecityhub.eu',
+  'https://www.vicecityhub.eu'
+]);
+
+const LOCAL_ALLOWED_ORIGINS = new Set([
   'http://localhost:8788',
   'http://127.0.0.1:8788'
 ]);
@@ -91,6 +95,10 @@ function resolveSafeOrigin(requestUrl) {
   try {
     const parsed = new URL(requestUrl);
     if (ALLOWED_ORIGINS.has(parsed.origin)) return parsed.origin;
+    const host = parsed.hostname.toLowerCase();
+    if ((host === 'localhost' || host === '127.0.0.1') && LOCAL_ALLOWED_ORIGINS.has(parsed.origin)) {
+      return parsed.origin;
+    }
   } catch (e) {}
   return 'https://vicecityhub.eu';
 }
@@ -215,6 +223,8 @@ export async function onRequestPost(context) {
     ? `vcp_${(await sha256Hex(`${storeUser.id}:${rawIdemKey}`)).slice(0, 48)}`
     : '';
 
+  let reservedPromoId = '';
+
   try {
     const shopId = await resolveShopId(env);
     const catalogPayload = await printifyFetch(env, `/shops/${encodeURIComponent(shopId)}/products.json?limit=50`);
@@ -308,13 +318,18 @@ export async function onRequestPost(context) {
     const rawPromo = String(body?.promoCode || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 24);
     let appliedPromo = '';
     let discountCents = 0;
-    let reservedPromoId = '';
     const canonEmail = canonicalizeEmail(storeUser.email);
 
     if (rawPromo) {
       if (rawPromo !== PROMO_DROP5_CODE) {
         return new Response(JSON.stringify({ ok: false, error: 'Invalid promo code.' }), {
           status: 400,
+          headers: jsonHeaders
+        });
+      }
+      if (!storeUser.hasGoogle && !storeUser.google_id) {
+        return new Response(JSON.stringify({ ok: false, error: 'Sign in with Google to use launch promo codes' }), {
+          status: 403,
           headers: jsonHeaders
         });
       }
@@ -325,7 +340,8 @@ export async function onRequestPost(context) {
         });
       }
       await ensurePromoTable(env);
-      const nowIso = new Date().toISOString();
+      const nowSec = Math.floor(Date.now() / 1000);
+      const nowIso = new Date(nowSec * 1000).toISOString();
       await runTursoSql(
         env,
         `DELETE FROM vistore_promo_redemptions WHERE promo_code = ? AND email_lower = ? AND status = 'pending' AND expires_at IS NOT NULL AND expires_at < ?`,
@@ -339,7 +355,8 @@ export async function onRequestPost(context) {
         });
       }
       const reserveId = generateUuid();
-      const expIso = new Date(Date.now() + 31 * 60 * 1000).toISOString();
+      const stripeExpiresAt = nowSec + 1860;
+      const expIso = new Date((nowSec + 2760) * 1000).toISOString();
       const reserveRes = await runTursoSql(
         env,
         `INSERT OR IGNORE INTO vistore_promo_redemptions (id, promo_code, email_lower, stripe_session_id, status, expires_at, created_at)
@@ -358,7 +375,7 @@ export async function onRequestPost(context) {
       params.set('discounts[0][coupon]', PROMO_DROP5_STRIPE_COUPON);
       params.set('metadata[promo_code]', PROMO_DROP5_CODE);
       params.set('metadata[promo_email_canon]', canonEmail);
-      params.set('expires_at', String(Math.floor(Date.now() / 1000) + 1860));
+      params.set('expires_at', String(stripeExpiresAt));
     }
 
     const discountedSubtotal = Math.max(0, subtotalCents - discountCents);
@@ -375,6 +392,7 @@ export async function onRequestPost(context) {
 
     const packedItems = verifiedItems.map(i => `${i.productId}:${i.variantId}:${i.quantity}`).join('|');
     const itemChunks = splitMetaChunks(packedItems, 460);
+    params.set('metadata[vistore_user_id]', String(storeUser.id));
     params.set('metadata[printify_shop_id]', shopId);
     params.set('metadata[printify_items_chunks]', String(itemChunks.length));
     itemChunks.forEach((chunk, idx) => {
@@ -399,6 +417,7 @@ export async function onRequestPost(context) {
     const stripeRes = await fetch('https://api.stripe.com/v1/checkout/sessions', {
       method: 'POST',
       headers: stripeHeaders,
+      signal: AbortSignal.timeout(8000),
       body: params.toString()
     });
 
@@ -406,6 +425,7 @@ export async function onRequestPost(context) {
     if (!stripeRes.ok || !stripeData?.url) {
       if (reservedPromoId) {
         await runTursoSql(env, `DELETE FROM vistore_promo_redemptions WHERE id = ? AND status = 'pending'`, [reservedPromoId]).catch(() => {});
+        reservedPromoId = '';
       }
       return new Response(JSON.stringify({ ok: false, error: 'Unable to start checkout session' }), {
         status: 502,
@@ -415,6 +435,7 @@ export async function onRequestPost(context) {
 
     if (reservedPromoId && stripeData?.id) {
       await runTursoSql(env, `UPDATE vistore_promo_redemptions SET stripe_session_id = ? WHERE id = ?`, [String(stripeData.id), reservedPromoId]).catch(() => {});
+      reservedPromoId = '';
     }
 
     return new Response(JSON.stringify({ ok: true, url: stripeData.url }), {
@@ -422,6 +443,9 @@ export async function onRequestPost(context) {
       headers: jsonHeaders
     });
   } catch (err) {
+    if (reservedPromoId) {
+      await runTursoSql(env, `DELETE FROM vistore_promo_redemptions WHERE id = ? AND status = 'pending'`, [reservedPromoId]).catch(() => {});
+    }
     return new Response(JSON.stringify({ ok: false, error: 'Checkout initialization failed' }), {
       status: 500,
       headers: jsonHeaders

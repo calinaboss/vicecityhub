@@ -120,11 +120,30 @@ export function canonicalizeEmail(email) {
   return `${local}@${domain}`;
 }
 
-export async function checkAuthRateLimit(request, env, actionName, maxAttempts = 10, extraKey = '') {
+export async function hmacIpHash(env, ip) {
+  const secret = String(
+    env?.SESSION_SECRET ||
+    env?.STRIPE_SECRET_KEY ||
+    env?.TURSO_AUTH_TOKEN ||
+    'vch-local-salt'
+  );
+  const encoder = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    'raw',
+    encoder.encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  const mac = await crypto.subtle.sign('HMAC', key, encoder.encode(String(ip || 'anonymous')));
+  return bytesToHex(new Uint8Array(mac));
+}
+
+export async function checkAuthRateLimit(request, env, actionName, maxAttempts = 10, extraKey = '', windowMs = 15 * 60 * 1000) {
   await ensureViStoreAuthTables(env);
-  const ipHash = await sha256Hex(getClientIp(request));
-  const scope = extraKey ? (await sha256Hex(String(extraKey).toLowerCase())).slice(0, 16) : ipHash.slice(0, 24);
-  const windowSlot = Math.floor(Date.now() / (15 * 60 * 1000));
+  const ipHash = await hmacIpHash(env, getClientIp(request));
+  const scope = extraKey ? (await hmacIpHash(env, String(extraKey).toLowerCase())).slice(0, 16) : ipHash.slice(0, 24);
+  const windowSlot = Math.floor(Date.now() / windowMs);
   const bucketKey = `${actionName}:${scope}:${windowSlot}`;
   const nowIso = new Date().toISOString();
   const { rows } = await runTursoSql(
@@ -154,7 +173,7 @@ export async function createViStoreSession(request, env, userId) {
   await runTursoSql(env, `DELETE FROM vistore_sessions WHERE expires_at < ?`, [new Date().toISOString()]).catch(() => {});
   const rawToken = generateSessionToken();
   const tokenHash = await sha256Hex(rawToken);
-  const ipHash = await sha256Hex(getClientIp(request));
+  const ipHash = await hmacIpHash(env, getClientIp(request));
   const now = new Date().toISOString();
   const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
   await runTursoSql(

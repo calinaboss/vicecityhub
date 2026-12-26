@@ -73,6 +73,18 @@ document.addEventListener('DOMContentLoaded', () => {
       .replace(/'/g, '&#039;');
   }
 
+  function safeHttpsUrl(url) {
+    const raw = String(url || '').trim();
+    if (!raw) return '';
+    if (raw.startsWith('/') && !raw.startsWith('//') && !raw.startsWith('/\\')) return raw;
+    try {
+      const u = new URL(raw);
+      return u.protocol === 'https:' ? u.href : '';
+    } catch (e) {
+      return '';
+    }
+  }
+
   function showToast(msg) {
     if (!toastEl) return;
     toastEl.textContent = msg;
@@ -268,10 +280,11 @@ document.addEventListener('DOMContentLoaded', () => {
       modalVideo.play().catch(() => {});
     }
 
-    if (spot.mapScreenshotUrl && modalRefWrap && modalRefImg && modalRefLink) {
+    const safeRefUrl = safeHttpsUrl(spot.mapScreenshotUrl);
+    if (safeRefUrl && modalRefWrap && modalRefImg && modalRefLink) {
       modalRefWrap.style.display = 'block';
-      modalRefImg.src = spot.mapScreenshotUrl;
-      modalRefLink.href = spot.mapScreenshotUrl;
+      modalRefImg.src = safeRefUrl;
+      modalRefLink.href = safeRefUrl;
     } else if (modalRefWrap) {
       modalRefWrap.style.display = 'none';
     }
@@ -472,16 +485,17 @@ document.addEventListener('DOMContentLoaded', () => {
             const pinLabel = hasPin
               ? `Pin: X ${Number(s.x).toFixed(1)}% &bull; Y ${Number(s.y).toFixed(1)}%`
               : '<span style="color:#fbbf24;font-weight:700;">Position not set yet</span>';
+            const safeRefUrl = safeHttpsUrl(s.mapScreenshotUrl);
             return `
               <div class="ga-row">
                 <div class="ga-row-media">
                   ${renderMediaEl(s.videoUrl || s.imageUrl || '')}
-                  ${s.mapScreenshotUrl ? `<a href="${escapeHtml(s.mapScreenshotUrl)}" target="_blank" rel="noopener noreferrer" style="display:block;margin-top:8px;border:1px solid rgba(251,191,36,0.4);border-radius:8px;overflow:hidden;"><img src="${escapeHtml(s.mapScreenshotUrl)}" alt="Pause map location" loading="lazy" style="width:100%;max-height:110px;object-fit:cover;display:block;"></a>` : ''}
+                  ${safeRefUrl ? `<a href="${escapeHtml(safeRefUrl)}" target="_blank" rel="noopener noreferrer" style="display:block;margin-top:8px;border:1px solid rgba(251,191,36,0.4);border-radius:8px;overflow:hidden;"><img src="${escapeHtml(safeRefUrl)}" alt="Pause map location" loading="lazy" style="width:100%;max-height:110px;object-fit:cover;display:block;"></a>` : ''}
                 </div>
                 <div class="ga-row-meta">
                   <div><strong style="color:#ffffff;">${escapeHtml(s.title || s.id)}</strong> &bull; by <a href="/profile?u=${encodeURIComponent(s.username || 'member')}" style="color:#ff5ca1;text-decoration:none;">@${escapeHtml(s.username || 'member')}</a></div>
                   <div style="font-size:0.82rem;color:#94a3b8;">${pinLabel}</div>
-                  ${s.mapScreenshotUrl ? `<div style="margin-top:4px;"><a href="${escapeHtml(s.mapScreenshotUrl)}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:5px;color:#fbbf24;font-size:0.78rem;font-weight:700;text-decoration:none;"><i class="fa-solid fa-map-pin"></i> View Pause-Map Screenshot (+50% Priority)</a></div>` : ''}
+                  ${safeRefUrl ? `<div style="margin-top:4px;"><a href="${escapeHtml(safeRefUrl)}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:5px;color:#fbbf24;font-size:0.78rem;font-weight:700;text-decoration:none;"><i class="fa-solid fa-map-pin"></i> View Pause-Map Screenshot (+50% Priority)</a></div>` : ''}
                   <div style="font-size:0.76rem;color:#6e7681;">ID: ${escapeHtml(s.id)} &bull; ${escapeHtml((s.created_at || '').slice(0, 16))}</div>
                 </div>
                 <div class="ga-row-actions">

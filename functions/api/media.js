@@ -24,6 +24,7 @@ const ALLOWED_ORIGINS = new Set([
 ]);
 
 const MAX_MEDIA_BYTES = 15 * 1024 * 1024;
+const MAX_TOTAL_B64_CHARS = Math.ceil(MAX_MEDIA_BYTES * 1.37);
 
 function verifyMagicBytes(mime, b64Chunk) {
   let binStr;
@@ -69,6 +70,13 @@ export async function onRequest(context) {
     }
 
     if (request.method === 'GET') {
+      const ip = getClientIp(request);
+      const ipHash = await sha256Hex(ip);
+      const getAllowed = await checkRateLimit(env, `media_get_${ipHash}`, 60, 60000);
+      if (!getAllowed) {
+        return jsonResponse({ error: 'Rate limit exceeded. Please wait a minute.' }, 429);
+      }
+
       const mediaId = (url.searchParams.get('id') || '').trim();
       if (!/^[0-9a-fA-F-]{20,40}$/.test(mediaId)) {
         return new Response('Not Found', { status: 404 });
@@ -258,6 +266,16 @@ export async function onRequest(context) {
         }
         if (chunkIndex >= Number(ownerRows[0].total_chunks)) {
           return jsonResponse({ error: 'Chunk index out of bounds.' }, 400);
+        }
+
+        const { rows: sizeRows } = await runTursoSql(
+          env,
+          'SELECT COALESCE(SUM(LENGTH(data_b64)), 0) AS total_b64 FROM media_chunks WHERE media_id = ?',
+          [mediaId]
+        );
+        const currentTotalB64 = Number(sizeRows && sizeRows[0] ? sizeRows[0].total_b64 : 0);
+        if (currentTotalB64 + chunkB64.length > MAX_TOTAL_B64_CHARS) {
+          return jsonResponse({ error: 'Total uploaded media size exceeds the 15 MB limit.' }, 413);
         }
 
         const insertRes = await runTursoSql(

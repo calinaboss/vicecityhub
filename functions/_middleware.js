@@ -47,6 +47,7 @@ export async function onRequest(context) {
     return new Response('Bad Request', { status: 400, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
   }
   const cleanPathname = decodedPathname.replace(/\/{2,}/g, '/');
+  const normPath = cleanPathname.toLowerCase().replace(/\/+$/, '');
 
   if (/^\/(\.git|\.env)/i.test(cleanPathname)) {
     return new Response('Not Found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
@@ -56,7 +57,7 @@ export async function onRequest(context) {
   const isAllowedOrigin = checkAllowedOrigin(origin);
 
   const contentLength = parseInt(request.headers.get('Content-Length') || '0', 10);
-  if (contentLength > 2097152 && reqUrl.pathname.startsWith('/api/')) {
+  if (contentLength > 2097152 && (normPath === '/api' || normPath.startsWith('/api/'))) {
     return new Response(JSON.stringify({ error: 'Payload too large (max 2MB per chunk)' }), {
       status: 413,
       headers: { 'Content-Type': 'application/json; charset=utf-8' }
@@ -64,7 +65,7 @@ export async function onRequest(context) {
   }
 
   const secFetchSite = (request.headers.get('Sec-Fetch-Site') || '').toLowerCase();
-  const isExternalWebhook = reqUrl.pathname === '/api/discord-bot' || reqUrl.pathname === '/api/plates/webhook';
+  const isExternalWebhook = normPath === '/api/discord-bot' || normPath === '/api/plates/webhook';
   if (!isExternalWebhook && ['POST', 'PUT', 'DELETE', 'PATCH'].includes(request.method)) {
     const hasExplicitAllowedOrigin = Boolean(origin && checkAllowedOrigin(origin));
     if ((origin && !hasExplicitAllowedOrigin) || (secFetchSite === 'cross-site' && !hasExplicitAllowedOrigin)) {
@@ -95,7 +96,6 @@ export async function onRequest(context) {
     });
   }
 
-  const normPath = cleanPathname.toLowerCase().replace(/\/+$/, '');
   const isShopSubdomain = reqUrl.hostname.toLowerCase() === 'shop.vicecityhub.eu';
   const isSecretPreviewEntry = !isShopSubdomain && normPath === SECRET_SHOP_PATH;
   const isViStoreOAuthStart = normPath === '/api/auth/google/login' && (reqUrl.searchParams.get('app') || '').toLowerCase() === 'vistore';
@@ -115,6 +115,7 @@ export async function onRequest(context) {
     const authUser = await getAuthenticatedUser(request, context.env);
     const isAdminEmail = Boolean(
       authUser &&
+      authUser.google_id &&
       context.env?.ADMIN_EMAIL &&
       authUser.email &&
       authUser.email.toLowerCase() === context.env.ADMIN_EMAIL.trim().toLowerCase()
@@ -179,11 +180,11 @@ export async function onRequest(context) {
     }
   }
 
-  const isShopAsset = reqUrl.pathname.startsWith('/api/') || reqUrl.pathname.startsWith('/assets/') || reqUrl.pathname.startsWith('/fonts/') || reqUrl.pathname === '/favicon.ico';
-  const isDiscordActivityRoot = !isShopSubdomain && (reqUrl.pathname === '/' || reqUrl.pathname === '/index.html') && reqUrl.searchParams.has('frame_id');
+  const isShopAsset = normPath === '/api' || normPath.startsWith('/api/') || normPath.startsWith('/assets/') || normPath.startsWith('/fonts/') || normPath === '/favicon.ico';
+  const isDiscordActivityRoot = !isShopSubdomain && (normPath === '' || normPath === '/index.html') && reqUrl.searchParams.has('frame_id');
   const isDiscordActivity = isDiscordActivityRoot || normPath === '/discord-activity' || normPath === '/discord-activity.html';
 
-  if (isShopSubdomain && cleanPathname === '/robots.txt') {
+  if (isShopSubdomain && normPath === '/robots.txt') {
     return new Response('User-agent: *\nAllow: /\nSitemap: https://shop.vicecityhub.eu/sitemap.xml\n', {
       status: 200,
       headers: {
@@ -194,7 +195,7 @@ export async function onRequest(context) {
       }
     });
   }
-  if (isShopSubdomain && cleanPathname === '/sitemap.xml') {
+  if (isShopSubdomain && normPath === '/sitemap.xml') {
     const shopXml = [
       '<?xml version="1.0" encoding="UTF-8"?>',
       '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
@@ -215,7 +216,7 @@ export async function onRequest(context) {
       }
     });
   }
-  if (!isShopSubdomain && cleanPathname === '/sitemap.xml') {
+  if (!isShopSubdomain && normPath === '/sitemap.xml') {
     const smRes = await serveDynamicSitemap(context);
     const smHeaders = new Headers(smRes.headers);
     smHeaders.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
@@ -236,7 +237,7 @@ export async function onRequest(context) {
   }
   const newHeaders = new Headers(response.headers);
 
-  const isEmbeddableWidget = (reqUrl.pathname === '/can-i-run-it' || reqUrl.pathname === '/can-i-run-it.html') && reqUrl.searchParams.get('embed') === '1';
+  const isEmbeddableWidget = (normPath === '/can-i-run-it' || normPath === '/can-i-run-it.html') && reqUrl.searchParams.get('embed') === '1';
 
   newHeaders.set('X-Content-Type-Options', 'nosniff');
   newHeaders.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
@@ -246,12 +247,12 @@ export async function onRequest(context) {
     newHeaders.delete('X-Frame-Options');
   }
   newHeaders.set('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
-  newHeaders.set('Cross-Origin-Resource-Policy', cleanPathname.startsWith('/api/') ? 'same-origin' : 'cross-origin');
+  newHeaders.set('Cross-Origin-Resource-Policy', (normPath === '/api' || normPath.startsWith('/api/')) ? 'same-origin' : 'cross-origin');
   newHeaders.set('X-Permitted-Cross-Domain-Policies', 'none');
   newHeaders.set('X-DNS-Prefetch-Control', 'on');
   newHeaders.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   newHeaders.set('Permissions-Policy', STRICT_PERMISSIONS);
-  if (!reqUrl.pathname.startsWith('/api/media')) {
+  if (normPath !== '/api/media' && !normPath.startsWith('/api/media/')) {
     let cspValue = STRICT_CSP;
     if (isEmbeddableWidget) {
       cspValue = STRICT_CSP.replace("frame-ancestors 'self';", "frame-ancestors https:;");
@@ -264,21 +265,34 @@ export async function onRequest(context) {
     newHeaders.set('Content-Security-Policy', cspValue);
   }
 
+  const isSensitiveNoStorePath =
+    normPath === '/plates/admin' ||
+    normPath === '/plates/admin.html' ||
+    normPath === '/login' ||
+    normPath === '/login.html' ||
+    normPath === '/admin' ||
+    normPath === '/admin.html' ||
+    normPath === '/guesser-admin' ||
+    normPath === '/guesser-admin.html';
+
   if (isSecretPreviewEntry) {
     newHeaders.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
     newHeaders.set('Cache-Control', 'no-store');
     newHeaders.append('Set-Cookie', `vistore_preview=${PREVIEW_COOKIE_TOKEN}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=86400`);
+  } else if (isSensitiveNoStorePath) {
+    newHeaders.set('Cache-Control', 'no-store');
+    newHeaders.set('X-Robots-Tag', 'noindex, nofollow');
   } else if (!isShopSubdomain && (normPath === '/plates' || normPath === '/plates.html' || normPath.startsWith('/plates/'))) {
     newHeaders.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
   } else if (
-    ((normPath === '/api' || normPath.startsWith('/api/')) && normPath !== '/api/sitemap' && normPath !== '/api/feed') ||
-    normPath === '/login' ||
-    normPath === '/login.html'
+    (normPath === '/api' || normPath.startsWith('/api/')) &&
+    normPath !== '/api/sitemap' &&
+    normPath !== '/api/feed'
   ) {
     newHeaders.set('X-Robots-Tag', 'noindex, nofollow');
   }
 
-  if (reqUrl.pathname.startsWith('/api/')) {
+  if (normPath === '/api' || normPath.startsWith('/api/')) {
     if (origin && isAllowedOrigin) {
       newHeaders.set('Access-Control-Allow-Origin', origin);
       newHeaders.set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');

@@ -46,6 +46,15 @@ document.addEventListener('DOMContentLoaded', () => {
           .replace(/'/g, '&#039;');
       }
 
+      function safeHttpsUrl(url) {
+        try {
+          const u = new URL(String(url || '').trim());
+          return u.protocol === 'https:' ? u.href : '';
+        } catch (e) {
+          return '';
+        }
+      }
+
       tabButtons.forEach(btn => {
         btn.addEventListener('click', () => {
           tabButtons.forEach(b => b.classList.remove('active'));
@@ -111,14 +120,16 @@ document.addEventListener('DOMContentLoaded', () => {
         if (pending.length === 0) {
           pendingDiscordsList.innerHTML = `<div class="empty-feed-state" style="padding: 20px 0;"><p style="color: var(--text-muted); font-size: 0.85rem;">No Discord servers waiting for approval.</p></div>`;
         } else {
-          pendingDiscordsList.innerHTML = pending.map(d => `
+          pendingDiscordsList.innerHTML = pending.map(d => {
+            const safeInvite = safeHttpsUrl(d.invite_url);
+            return `
             <div class="admin-row-item">
               <div class="admin-row-info">
                 <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                   <span class="discord-pill-tag">${escapeHtml(d.tag)}</span>
                   <span class="discord-country-tag">${escapeHtml(d.country_label)}</span>
                   <strong>${escapeHtml(d.name)}</strong>
-                  <a href="${escapeHtml(d.invite_url)}" target="_blank" rel="noopener noreferrer" style="font-size: 0.76rem; color: var(--accent-cyan);">${escapeHtml(d.invite_url)}</a>
+                  ${safeInvite ? `<a href="${escapeHtml(safeInvite)}" target="_blank" rel="noopener noreferrer" style="font-size: 0.76rem; color: var(--accent-cyan);">${escapeHtml(safeInvite)}</a>` : `<span style="font-size: 0.76rem; color: #fca5a5;">${escapeHtml(d.invite_url || '')}</span>`}
                 </div>
                 <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px; white-space: pre-line; word-break: break-word;">${escapeHtml(d.description)}</p>
               </div>
@@ -131,19 +142,22 @@ document.addEventListener('DOMContentLoaded', () => {
                 </button>
               </div>
             </div>
-          `).join('');
+          `;
+          }).join('');
         }
 
         if (approved.length === 0) {
           approvedDiscordsList.innerHTML = `<div class="empty-feed-state" style="padding: 20px 0;"><p style="color: var(--text-muted); font-size: 0.85rem;">No active Discord servers in directory.</p></div>`;
         } else {
-          approvedDiscordsList.innerHTML = approved.map(d => `
+          approvedDiscordsList.innerHTML = approved.map(d => {
+            const safeInvite = safeHttpsUrl(d.invite_url);
+            return `
             <div class="admin-row-item">
               <div class="admin-row-info">
                 <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                   <span class="discord-pill-tag">${escapeHtml(d.tag)}</span>
                   <strong>${escapeHtml(d.name)}</strong>
-                  <a href="${escapeHtml(d.invite_url)}" target="_blank" rel="noopener noreferrer" style="font-size: 0.76rem; color: var(--accent-cyan);">${escapeHtml(d.invite_url)}</a>
+                  ${safeInvite ? `<a href="${escapeHtml(safeInvite)}" target="_blank" rel="noopener noreferrer" style="font-size: 0.76rem; color: var(--accent-cyan);">${escapeHtml(safeInvite)}</a>` : `<span style="font-size: 0.76rem; color: #fca5a5;">${escapeHtml(d.invite_url || '')}</span>`}
                 </div>
               </div>
               <div class="admin-row-actions">
@@ -152,7 +166,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 </button>
               </div>
             </div>
-          `).join('');
+          `;
+          }).join('');
         }
       }
 

@@ -11,6 +11,11 @@ import {
   getAuthenticatedUser,
   verifyTurnstileToken
 } from '../_turso.js';
+import {
+  getGoogleCredentials,
+  verifyOauthPayload,
+  sanitizeUsernameCandidate
+} from './_oauth.js';
 
 function constantTimeEqual(a, b) {
   if (typeof a !== 'string' || typeof b !== 'string') return false;
@@ -176,13 +181,44 @@ export async function onRequest(context) {
           hasPassword = !pwRows[0].password_hash.startsWith('oauth:');
         }
       } catch (e) {}
-      return jsonResponse({ authenticated: true, user: { ...user, has_password: hasPassword } });
+      const { google_id: _googleId, ...publicUser } = user;
+      return jsonResponse({ authenticated: true, user: { ...publicUser, has_password: hasPassword } });
+    }
+
+    if (request.method === 'GET' && action === 'oauth_pending') {
+      const pendingAllowed = await checkRateLimit(env, `auth_pending_${ipHash}`, 30, 60000, false);
+      if (!pendingAllowed) {
+        return jsonResponse({ ok: false, error: 'Too many requests.' }, 429, { 'Cache-Control': 'no-store, private' });
+      }
+      const cookies = parseCookies(request.headers.get('Cookie'));
+      const pendingToken = cookies.vch_oauth_pending;
+      if (!pendingToken) {
+        return jsonResponse({ ok: false }, 401, { 'Cache-Control': 'no-store, private' });
+      }
+      const { clientSecret } = getGoogleCredentials(env);
+      const oauthData = await verifyOauthPayload(pendingToken, clientSecret);
+      if (!oauthData || !oauthData.googleId || !oauthData.email) {
+        return jsonResponse({ ok: false }, 401, { 'Cache-Control': 'no-store, private' });
+      }
+      const suggested = sanitizeUsernameCandidate(oauthData.name || oauthData.email.split('@')[0]);
+      return jsonResponse(
+        { ok: true, email: oauthData.email, suggested },
+        200,
+        { 'Cache-Control': 'no-store, private' }
+      );
     }
 
     if (request.method === 'POST' && (action === 'login' || action === 'register')) {
-      const writeAllowed = await checkRateLimit(env, `auth_write_${ipHash}`, 10, 60000);
+      const writeAllowed = await checkRateLimit(env, `auth_write_${ipHash}`, 10, 60000, true, true);
       if (!writeAllowed) {
         return jsonResponse({ error: 'Too many authentication attempts. Please wait 1 minute.' }, 429);
+      }
+
+      if (action === 'register') {
+        const regAllowed = await checkRateLimit(env, `auth_reg_${ipHash}`, 5, 900000, true, true);
+        if (!regAllowed) {
+          return jsonResponse({ error: 'Too many registration attempts. Please wait 15 minutes.' }, 429);
+        }
       }
 
       let body;
@@ -205,8 +241,11 @@ export async function onRequest(context) {
       }
 
       if (isSqliPayload(rawEmail) || isSqliPayload(rawUsername) || isSqliPayload(password, true)) {
-        await checkRateLimit(env, `auth_hp_${ipHash}`, 3, 900000);
+        const hpAllowed = await checkRateLimit(env, `auth_hp_${ipHash}`, 3, 900000, true, true);
         await logHoneypotEvent(env, request, ipHash, 'HONEYPOT_SQLI_ATTEMPT', action, rawEmail || rawUsername || '[payload]');
+        if (!hpAllowed) {
+          return jsonResponse({ error: 'Too many authentication attempts. Please wait 15 minutes.' }, 429);
+        }
         return jsonResponse({ honeypot: true, redirect: '/hp', error: 'Access denied.' }, 403);
       }
 
@@ -215,8 +254,8 @@ export async function onRequest(context) {
       const domainTrapHit = isDomainTrap(email);
       const adminTrapHit = isAdminUsernameTrap(email) || (action === 'register' && isAdminUsernameTrap(username));
 
-      if (action === 'register' && (domainTrapHit || adminTrapHit) && !isConfiguredAdminLogin) {
-        await checkRateLimit(env, `auth_hp_${ipHash}`, 3, 900000);
+      if (action === 'register' && (domainTrapHit || adminTrapHit)) {
+        const hpAllowed = await checkRateLimit(env, `auth_hp_${ipHash}`, 3, 900000, true, true);
         await logHoneypotEvent(
           env,
           request,
@@ -225,36 +264,10 @@ export async function onRequest(context) {
           action,
           rawEmail || rawUsername
         );
+        if (!hpAllowed) {
+          return jsonResponse({ error: 'Too many authentication attempts. Please wait 15 minutes.' }, 429);
+        }
         return jsonResponse({ honeypot: true, redirect: '/hp', error: 'Access denied.' }, 403);
-      }
-
-      if (action === 'login' && (domainTrapHit || adminTrapHit) && !isConfiguredAdminLogin) {
-        let legitimateTrapUser = false;
-        if (isTursoConfigured(env) && typeof password === 'string' && password.length >= 8 && password.length <= 128) {
-          const { rows: trapRows } = await runTursoSql(
-            env,
-            'SELECT password_hash, is_banned FROM users WHERE LOWER(email) = ? OR LOWER(username) = LOWER(?) LIMIT 1',
-            [email, email]
-          ).catch(() => ({ rows: [] }));
-          if (trapRows.length > 0 && Number(trapRows[0].is_banned) !== 1 && typeof trapRows[0].password_hash === 'string') {
-            if (trapRows[0].password_hash.startsWith('oauth:')) {
-              return jsonResponse({ error: 'This account uses Google Sign-In. Click "Continue with Google" or set a password in Account Settings.' }, 401);
-            }
-            legitimateTrapUser = await verifyPassword(password, trapRows[0].password_hash);
-          }
-        }
-        if (!legitimateTrapUser) {
-          await checkRateLimit(env, `auth_hp_${ipHash}`, 3, 900000);
-          await logHoneypotEvent(
-            env,
-            request,
-            ipHash,
-            domainTrapHit ? 'HONEYPOT_DOMAIN_TRAP' : 'HONEYPOT_ADMIN_TRAP',
-            action,
-            rawEmail
-          );
-          return jsonResponse({ honeypot: true, redirect: '/hp', error: 'Access denied.' }, 403);
-        }
       }
 
       if (action === 'register' && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 120)) {
@@ -324,7 +337,7 @@ export async function onRequest(context) {
 
       if (action === 'login') {
         const acctHash = await sha256Hex(email);
-        const acctAllowed = await checkRateLimit(env, `auth_acct_${acctHash}`, 10, 900000);
+        const acctAllowed = await checkRateLimit(env, `auth_acct_${acctHash}`, 10, 900000, true, true);
         if (!acctAllowed) {
           return jsonResponse({ error: 'Too many login attempts for this account. Please wait 15 minutes.' }, 429);
         }
@@ -333,7 +346,7 @@ export async function onRequest(context) {
         try {
           const res = await runTursoSql(
             env,
-            'SELECT id, username, email, password_hash, role, avatar_url, banner_color, is_banned FROM users WHERE LOWER(email) = ? OR LOWER(username) = LOWER(?) LIMIT 1',
+            'SELECT id, username, email, password_hash, role, avatar_url, banner_color, google_id, is_banned FROM users WHERE LOWER(email) = ? OR LOWER(username) = LOWER(?) LIMIT 1',
             [email, email]
           );
           rows = res.rows || [];
@@ -346,23 +359,48 @@ export async function onRequest(context) {
           rows = res.rows || [];
         }
         const DUMMY_VCH_HASH = '100000:0123456789abcdef0123456789abcdef:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
+        const failTrapOrUniform = async () => {
+          if (domainTrapHit || adminTrapHit) {
+            const hpAllowed = await checkRateLimit(env, `auth_hp_${ipHash}`, 3, 900000, true, true);
+            await logHoneypotEvent(
+              env,
+              request,
+              ipHash,
+              domainTrapHit ? 'HONEYPOT_DOMAIN_TRAP' : 'HONEYPOT_ADMIN_TRAP',
+              action,
+              rawEmail
+            );
+            if (!hpAllowed) {
+              return jsonResponse({ error: 'Too many authentication attempts. Please wait 15 minutes.' }, 429);
+            }
+          }
+          return jsonResponse({ error: 'Invalid email or password' }, 401);
+        };
         if (rows.length === 0) {
           await verifyPassword(password, DUMMY_VCH_HASH);
-          return jsonResponse({ error: 'Invalid email or password' }, 401);
+          return await failTrapOrUniform();
         }
         const user = rows[0];
-        if (typeof user.password_hash === 'string' && user.password_hash.startsWith('oauth:')) {
+        const uidAllowed = await checkRateLimit(env, `auth_uid_${user.id}`, 10, 900000, true, true);
+        if (!uidAllowed) {
+          return jsonResponse({ error: 'Too many login attempts for this account. Please wait 15 minutes.' }, 429);
+        }
+        if (typeof user.password_hash !== 'string' || user.password_hash.startsWith('oauth:')) {
           await verifyPassword(password, DUMMY_VCH_HASH);
-          return jsonResponse({ error: 'Invalid email or password' }, 401);
+          return await failTrapOrUniform();
         }
         const valid = await verifyPassword(password, user.password_hash);
         if (!valid) {
-          return jsonResponse({ error: 'Invalid email or password' }, 401);
+          return await failTrapOrUniform();
         }
         if (Number(user.is_banned) === 1) {
           return jsonResponse({ error: 'This account has been suspended.' }, 403);
         }
-        if (isConfiguredAdminLogin && user.role !== 'admin') {
+        if (user.password_hash.startsWith('sha256:')) {
+          const upgradedHash = await hashPassword(password);
+          await runTursoSql(env, 'UPDATE users SET password_hash = ? WHERE id = ?', [upgradedHash, user.id]).catch(() => {});
+        }
+        if (isConfiguredAdminLogin && Boolean(user.google_id) && user.role !== 'admin') {
           await runTursoSql(env, "UPDATE users SET role = 'admin' WHERE id = ?", [user.id]).catch(() => {});
           user.role = 'admin';
         }

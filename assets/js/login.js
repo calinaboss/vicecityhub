@@ -54,8 +54,6 @@ if (toggleAuthPasswordBtn && authPasswordInput) {
 
 const urlParams = new URLSearchParams(window.location.search);
 const oauthSetup = urlParams.get('oauth_setup');
-const oauthEmail = urlParams.get('email');
-const oauthSuggested = urlParams.get('suggested');
 const oauthError = urlParams.get('error');
 
 if (oauthSetup === 'google' && standardContainer && oauthCard) {
@@ -63,16 +61,36 @@ if (oauthSetup === 'google' && standardContainer && oauthCard) {
   oauthCard.style.display = 'block';
   if (authTitle) authTitle.style.display = 'none';
   if (authSubtitle) authSubtitle.style.display = 'none';
-  if (oauthEmailDisplay && oauthEmail) {
-    oauthEmailDisplay.textContent = oauthEmail;
-  }
-  if (oauthUsernameInput && oauthSuggested) {
-    oauthUsernameInput.value = oauthSuggested;
-    setTimeout(() => oauthUsernameInput.focus(), 100);
-  }
   try {
     window.history.replaceState({}, document.title, window.location.pathname + '?oauth_setup=google');
   } catch (e) {}
+  (async () => {
+    try {
+      const res = await fetch('/api/auth?action=oauth_pending', {
+        method: 'GET',
+        credentials: 'same-origin',
+        cache: 'no-store'
+      });
+      if (!res.ok) {
+        if (oauthFeedback) {
+          oauthFeedback.style.display = 'block';
+          oauthFeedback.style.background = 'rgba(239, 68, 68, 0.16)';
+          oauthFeedback.style.color = '#fca5a5';
+          oauthFeedback.textContent = 'Google Sign-In session expired. Please restart Google Sign-In.';
+        }
+        if (oauthSubmitBtn) oauthSubmitBtn.disabled = true;
+        return;
+      }
+      const data = await res.json();
+      if (oauthEmailDisplay && data && data.email) {
+        oauthEmailDisplay.textContent = data.email;
+      }
+      if (oauthUsernameInput && data && data.suggested && !oauthUsernameInput.value) {
+        oauthUsernameInput.value = data.suggested;
+        setTimeout(() => oauthUsernameInput.focus(), 100);
+      }
+    } catch (e) {}
+  })();
 } else {
   if (urlParams.get('tab') === 'signup' || urlParams.get('tab') === 'register') {
     setTab('signup');
@@ -86,6 +104,8 @@ if (oauthSetup === 'google' && standardContainer && oauthCard) {
       authFeedback.textContent = 'Google Sign-In was cancelled.';
     } else if (oauthError === 'account_suspended') {
       authFeedback.textContent = 'This account has been suspended by moderators.';
+    } else if (oauthError === 'google_account_mismatch') {
+      authFeedback.textContent = 'This email is already linked to a different Google account.';
     } else if (oauthError === 'invalid_state') {
       authFeedback.textContent = 'Request expired or invalid. Please try logging in again.';
     } else if (oauthError === 'oauth_config_missing') {

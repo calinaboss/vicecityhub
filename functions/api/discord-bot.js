@@ -188,11 +188,18 @@ function formatDist(meters, exact) {
   return meters >= 1000 ? `${(meters / 1000).toFixed(2)} km` : `${meters} m`;
 }
 
+function escapeDiscordMarkdown(str) {
+  return String(str || '')
+    .replace(/[\r\n]+/g, ' ')
+    .replace(/([\\*_~`\[\]()|>])/g, '\\$1')
+    .trim();
+}
+
 function extractContext(interaction) {
   const u = (interaction.member && interaction.member.user) || interaction.user || {};
   const id = String(u.id || '').replace(/[^0-9]/g, '').slice(0, 32);
   const rawName = u.global_name || u.username || 'Player';
-  const username = sanitizePlainText(rawName, 40) || 'Player';
+  const username = sanitizePlainText(rawName, 40).replace(/[\r\n]+/g, ' ').trim() || 'Player';
   const guildId = String(interaction.guild_id || 'dm').replace(/[^0-9a-zA-Z_-]/g, '').slice(0, 32) || 'dm';
   const channelId = String(interaction.channel_id || '').replace(/[^0-9]/g, '').slice(0, 32);
   let isServerAdmin = false;
@@ -655,7 +662,7 @@ async function handleLeaderboard(env, interaction, dayKey, scope = 'daily') {
     ).catch(() => ({ rows: [] }));
 
     const lines = (rows || []).map((r, i) =>
-      `**#${i + 1}** ${r.username} - **${Number(r.total_score).toLocaleString()} pts** (${r.days_played}d)`
+      `**#${i + 1}** ${escapeDiscordMarkdown(r.username)} - **${Number(r.total_score).toLocaleString()} pts** (${r.days_played}d)`
     );
 
     return discordJson({
@@ -692,7 +699,7 @@ async function handleLeaderboard(env, interaction, dayKey, scope = 'daily') {
   ).catch(() => ({ rows: [] }));
 
   const lines = (rows || []).map((r, i) =>
-    `**#${i + 1}** ${r.username} - **${Number(r.score).toLocaleString()} pts** (${r.guessed_cell})`
+    `**#${i + 1}** ${escapeDiscordMarkdown(r.username)} - **${Number(r.score).toLocaleString()} pts** (${r.guessed_cell})`
   );
 
   return discordJson({

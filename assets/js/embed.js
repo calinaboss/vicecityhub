@@ -50,7 +50,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const src = `https://map.vicecityhub.eu/?style=${s}`;
     const snippet =
       `<iframe src="${src}" width="100%" height="${h}" style="border:0;border-radius:10px;" loading="lazy" sandbox="allow-scripts allow-same-origin allow-popups" title="GTA 6 Interactive Leonida Map"></iframe>\n` +
-      `<p style="font-size:12px;margin-top:6px;">Interactive GTA 6 Map by <a href="https://vicecityhub.eu/" target="_blank" rel="noopener">ViceCityHub.eu</a> &bull; <a href="https://vicecityhub.eu/guesser" target="_blank" rel="noopener">GTA 6 Guesser (GeoGuessr)</a> &bull; <a href="https://vicecityhub.eu/can-i-run-it" target="_blank" rel="noopener">GTA 6 FPS Test</a></p>`;
+      `<p style="font-size:12px;margin-top:6px;">Interactive GTA 6 Map by <a href="https://vicecityhub.eu/" target="_blank" rel="noopener noreferrer">ViceCityHub.eu</a> &bull; <a href="https://vicecityhub.eu/guesser" target="_blank" rel="noopener noreferrer">GTA 6 Guesser (GeoGuessr)</a> &bull; <a href="https://vicecityhub.eu/can-i-run-it" target="_blank" rel="noopener noreferrer">GTA 6 FPS Test</a></p>`;
     if (mapCodeEl) mapCodeEl.textContent = snippet;
     if (mapPreviewEl && mapPreviewEl.src !== src) mapPreviewEl.src = src;
   }
@@ -61,7 +61,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const src = `https://vicecityhub.eu/can-i-run-it?embed=1&res=${r}`;
     const snippet =
       `<iframe src="${src}" width="100%" height="${h}" style="border:0;border-radius:10px;" loading="lazy" sandbox="allow-scripts allow-same-origin allow-popups" title="GTA 6 FPS Test & Can My PC Run It Calculator"></iframe>\n` +
-      `<p style="font-size:12px;margin-top:6px;">Powered by <a href="https://vicecityhub.eu/can-i-run-it" target="_blank" rel="noopener">GTA 6 FPS Test &amp; PC Calculator - ViceCityHub.eu</a></p>`;
+      `<p style="font-size:12px;margin-top:6px;">Powered by <a href="https://vicecityhub.eu/can-i-run-it" target="_blank" rel="noopener noreferrer">GTA 6 FPS Test &amp; PC Calculator - ViceCityHub.eu</a></p>`;
     if (fpsCodeEl) fpsCodeEl.textContent = snippet;
   }
 
@@ -91,7 +91,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (fmt === 'markdown') {
       snippet = `[${v.label}](${v.url})`;
     } else {
-      snippet = `<a href="${v.url}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:8px;background:#161b22;border:1px solid #30363d;color:#f0f6fc;font-family:sans-serif;font-size:13px;font-weight:700;text-decoration:none;"><span style="width:8px;height:8px;border-radius:50%;background:#ff2a85;display:inline-block;"></span>${v.label}</a>`;
+      snippet = `<a href="${v.url}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:8px;background:#161b22;border:1px solid #30363d;color:#f0f6fc;font-family:sans-serif;font-size:13px;font-weight:700;text-decoration:none;"><span style="width:8px;height:8px;border-radius:50%;background:#ff2a85;display:inline-block;"></span>${v.label}</a>`;
     }
     if (badgeCodeEl) badgeCodeEl.textContent = snippet;
   }

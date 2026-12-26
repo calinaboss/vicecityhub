@@ -42,7 +42,15 @@ function formatPublicOrder(row, includeShippingAddress = false) {
 async function refreshPrintifyStatus(env, row) {
   if (!row || !row.printify_shop_id || !row.printify_order_id) return row;
   const st = String(row.printify_status || '').toLowerCase();
-  if (st === 'delivered' || st === 'canceled' || st === 'test-mode-blocked') return row;
+  if (
+    st === 'delivered' ||
+    st === 'canceled' ||
+    st === 'test-mode-blocked' ||
+    st === 'updating' ||
+    st === 'held-manual-only'
+  ) {
+    return row;
+  }
   const lastUpd = row.updated_at ? new Date(row.updated_at).getTime() : 0;
   if (Number.isFinite(lastUpd) && (Date.now() - lastUpd) < 60000) return row;
   try {
@@ -50,7 +58,10 @@ async function refreshPrintifyStatus(env, row) {
       env,
       `/shops/${encodeURIComponent(row.printify_shop_id)}/orders/${encodeURIComponent(row.printify_order_id)}.json`
     );
-    const nextStatus = String(pOrder?.status || row.printify_status || 'on-hold');
+    const remoteStatus = String(pOrder?.status || row.printify_status || 'on-hold');
+    const nextStatus = (st === 'confirmed' && remoteStatus.toLowerCase() === 'on-hold')
+      ? row.printify_status
+      : remoteStatus;
     const shipment = Array.isArray(pOrder?.shipments) && pOrder.shipments.length > 0 ? pOrder.shipments[0] : null;
     const trackingNumber = shipment?.number || row.tracking_number || null;
     const trackingUrl = shipment?.url || row.tracking_url || null;
@@ -58,7 +69,7 @@ async function refreshPrintifyStatus(env, row) {
     if (nextStatus !== row.printify_status || trackingNumber !== row.tracking_number || trackingUrl !== row.tracking_url) {
       await runTursoSql(
         env,
-        `UPDATE plate_orders SET printify_status = ?, tracking_number = ?, tracking_url = ?, updated_at = ? WHERE order_code = ?`,
+        `UPDATE plate_orders SET printify_status = ?, tracking_number = ?, tracking_url = ?, updated_at = ? WHERE order_code = ? AND LOWER(COALESCE(printify_status, '')) NOT IN ('updating', 'held-manual-only')`,
         [nextStatus, trackingNumber, trackingUrl, new Date().toISOString(), row.order_code]
       );
       return {
@@ -97,11 +108,18 @@ export async function onRequestGet(context) {
       if (!storeUser) {
         return new Response(JSON.stringify({ ok: true, signedIn: false, orders: [] }), { status: 200, headers: jsonHeaders });
       }
-      const { rows } = await runTursoSql(
-        env,
-        `SELECT * FROM plate_orders WHERE LOWER(customer_email) = LOWER(?) ORDER BY created_at DESC LIMIT 50`,
-        [storeUser.email]
-      );
+      const isGoogleVerified = Boolean(storeUser.hasGoogle || storeUser.google_id);
+      const { rows } = isGoogleVerified
+        ? await runTursoSql(
+            env,
+            `SELECT * FROM plate_orders WHERE user_id = ? OR (user_id IS NULL AND LOWER(customer_email) = LOWER(?)) ORDER BY created_at DESC LIMIT 50`,
+            [storeUser.id, storeUser.email]
+          )
+        : await runTursoSql(
+            env,
+            `SELECT * FROM plate_orders WHERE user_id = ? ORDER BY created_at DESC LIMIT 50`,
+            [storeUser.id]
+          );
       const formatted = [];
       for (const r of (rows || [])) {
         const fresh = await refreshPrintifyStatus(env, r);
@@ -145,7 +163,10 @@ export async function onRequestGet(context) {
       const { rows } = await runTursoSql(env, `SELECT * FROM plate_orders WHERE stripe_session_id = ? LIMIT 1`, [sessionId]);
       if (rows && rows.length > 0) {
         const row = rows[0];
-        if (!row.customer_email || row.customer_email.toLowerCase() !== storeUser.email.toLowerCase()) {
+        const isGoogleVerified = Boolean(storeUser.hasGoogle || storeUser.google_id);
+        const isOwner = (row.user_id && row.user_id === storeUser.id) ||
+          (!row.user_id && row.customer_email && row.customer_email.toLowerCase() === storeUser.email.toLowerCase() && isGoogleVerified);
+        if (!isOwner) {
           return new Response(JSON.stringify({ ok: false, error: 'Forbidden' }), { status: 403, headers: jsonHeaders });
         }
         const fresh = await refreshPrintifyStatus(env, row);
@@ -163,27 +184,11 @@ export async function onRequestGet(context) {
       }), { status: 200, headers: jsonHeaders });
     }
 
-    if (code && email) {
-      const allowed = await checkAuthRateLimit(request, env, 'order_lookup');
-      if (!allowed) {
-        return new Response(JSON.stringify({ ok: false, error: 'Too many lookup attempts. Please wait a few minutes.' }), { status: 429, headers: jsonHeaders });
-      }
-      if (!/^VCH-[A-Z0-9]{6,12}$/.test(code) || !email.includes('@')) {
-        return new Response(JSON.stringify({ ok: false, error: 'Invalid order code or email' }), { status: 400, headers: jsonHeaders });
-      }
-      const { rows } = await runTursoSql(
-        env,
-        `SELECT * FROM plate_orders WHERE UPPER(order_code) = ? AND LOWER(customer_email) = ? LIMIT 1`,
-        [code, email]
-      );
-      if (!rows || rows.length === 0) {
-        return new Response(JSON.stringify({ ok: false, error: 'Order not found. Double-check your order code and email.' }), { status: 404, headers: jsonHeaders });
-      }
-      const fresh = await refreshPrintifyStatus(env, rows[0]);
-      return new Response(JSON.stringify({ ok: true, found: true, order: formatPublicOrder(fresh) }), { status: 200, headers: jsonHeaders });
+    if (code || email) {
+      return new Response(JSON.stringify({ ok: false, error: 'Sign in to your ViStore account to view orders' }), { status: 401, headers: jsonHeaders });
     }
 
-    return new Response(JSON.stringify({ ok: false, error: 'Provide session_id or code + email' }), { status: 400, headers: jsonHeaders });
+    return new Response(JSON.stringify({ ok: false, error: 'Provide session_id or mine=1' }), { status: 400, headers: jsonHeaders });
   } catch (err) {
     return new Response(JSON.stringify({ ok: false, error: 'Unable to load order right now' }), { status: 500, headers: jsonHeaders });
   }
