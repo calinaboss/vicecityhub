@@ -8,6 +8,7 @@
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32x32.png?v=3">
   <link rel="stylesheet" href="/fonts/fonts.css">
+  <script src="/assets/js/analytics.js?v=4.9" defer></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     html, body {
@@ -612,6 +613,38 @@
         });
       });
 
+      function emitPurchaseOnce(orderCode, sid, itemsList, totalCentsOverride) {
+        if (!sid) return;
+        try {
+          const key = 'vcp_ga_purchase_' + sid;
+          if (sessionStorage.getItem(key)) return;
+          sessionStorage.setItem(key, '1');
+          const arr = Array.isArray(itemsList) ? itemsList : [];
+          const mapped = arr.map((it) => ({
+            item_id: String(it.slug || it.id || it.variantId || 'item'),
+            item_name: String(it.title || it.name || 'ViStore Item'),
+            price: Number(((it.priceCents || 2299) / 100).toFixed(2)),
+            quantity: Number(it.quantity || 1)
+          }));
+          const rawCents = Number(totalCentsOverride) || arr.reduce((s, i) => s + ((i.priceCents || 2299) * (i.quantity || 1)), 0);
+          const payload = {
+            transaction_id: String(orderCode || sid),
+            currency: 'USD',
+            value: Number((rawCents / 100).toFixed(2)),
+            items: mapped
+          };
+          const fire = () => {
+            if (typeof window.vchTrack === 'function') window.vchTrack('purchase', payload);
+            else if (typeof window.gtag === 'function') window.gtag('event', 'purchase', payload);
+          };
+          if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', fire, { once: true });
+          } else {
+            fire();
+          }
+        } catch (e) {}
+      }
+
       async function pollOrderDetails(attempt) {
         if (!sessionId) {
           addrDisplay.textContent = 'Order reference ready.';
@@ -627,6 +660,7 @@
             }
             const mergedItems = (Array.isArray(data.order.items) && data.order.items.length) ? data.order.items : lastCheckoutItems;
             saveLocalOrder(currentCode, sessionId, mergedItems);
+            emitPurchaseOnce(currentCode, sessionId, mergedItems, data.order.totalCents);
             if (data.order.shippingAddress) {
               renderAddressBox(data.order.shippingAddress);
               startCountdown();
@@ -637,6 +671,7 @@
         if (attempt < 5) {
           setTimeout(() => pollOrderDetails(attempt + 1), 1000);
         } else {
+          emitPurchaseOnce(currentCode, sessionId, lastCheckoutItems, 0);
           renderAddressBox(null);
           startCountdown();
         }

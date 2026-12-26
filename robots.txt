@@ -7,7 +7,6 @@ Allow: /
 User-agent: *
 Allow: /
 Allow: /api/sitemap
-Allow: /api/media
 Disallow: /d/
 Disallow: /admin
 Disallow: /admin.html

@@ -2934,6 +2934,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const ctaBtn = document.getElementById('vch-drop-cta');
     if (ctaBtn) ctaBtn.addEventListener('click', () => {
       try { localStorage.setItem(DISMISS_KEY, String(Date.now())); } catch (e) {}
+      try {
+        if (typeof window.vchTrack === 'function') {
+          window.vchTrack('shop_popup_click', { destination: 'https://shop.vicecityhub.eu/', source_path: window.location.pathname || '/', transport_type: 'beacon' });
+        } else if (typeof window.gtag === 'function') {
+          window.gtag('event', 'shop_popup_click', { destination: 'https://shop.vicecityhub.eu/', source_path: window.location.pathname || '/', transport_type: 'beacon' });
+        }
+      } catch (e) {}
     });
     backdrop.addEventListener('click', (e) => {
       if (e.target === backdrop) closeModal();

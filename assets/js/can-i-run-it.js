@@ -1,5 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
   let hardwareData = { gpus: [], cpus: [] };
+  const trackedFpsCombos = new Set();
 
   const gpuSelect = document.getElementById('gpu-select');
   const cpuSelect = document.getElementById('cpu-select');
@@ -165,7 +166,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (searchInput) searchInput.value = '';
         populateSelect(selectEl, allItems, placeholder);
         selectEl.value = c.id;
-        calculatePerformance();
+        calculatePerformance(true);
         renderSuggestions(container, defaultList, '', allItems, selectEl, searchInput, placeholder);
       });
       container.appendChild(btn);
@@ -198,7 +199,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return name.replace(/^(AMD Ryzen \d|Intel Core(?: Ultra)?(?: i\d)?)\s+/i, '');
   }
 
-  function calculatePerformance() {
+  function calculatePerformance(isUserInteraction) {
     const gpuId = gpuSelect ? gpuSelect.value : '';
     const cpuId = cpuSelect ? cpuSelect.value : '';
 
@@ -572,6 +573,28 @@ document.addEventListener('DOMContentLoaded', () => {
     if (resultContainer) {
       resultContainer.style.display = 'block';
     }
+
+    if (isUserInteraction) {
+      const comboKey = `${gpu.id}|${cpu.id}`;
+      if (!trackedFpsCombos.has(comboKey)) {
+        trackedFpsCombos.add(comboKey);
+        try {
+          if (typeof window.vchTrack === 'function') {
+            window.vchTrack('fps_check_run', {
+              gpu: gpu.name || gpu.id,
+              cpu: cpu.name || cpu.id,
+              resolution: resolution
+            });
+          } else if (typeof window.gtag === 'function') {
+            window.gtag('event', 'fps_check_run', {
+              gpu: gpu.name || gpu.id,
+              cpu: cpu.name || cpu.id,
+              resolution: resolution
+            });
+          }
+        } catch (e) {}
+      }
+    }
   }
 
   fetch('assets/data/hardware.json?v=3.4')
@@ -683,7 +706,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (calcRafId) cancelAnimationFrame(calcRafId);
     calcRafId = requestAnimationFrame(() => {
       calcRafId = null;
-      calculatePerformance();
+      calculatePerformance(true);
     });
   }
 
@@ -833,7 +856,7 @@ document.addEventListener('DOMContentLoaded', () => {
       btnCalculate.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Calculating...';
       btnCalculate.disabled = true;
       setTimeout(() => {
-        calculatePerformance();
+        calculatePerformance(true);
         btnCalculate.innerHTML = '<i class="fa-solid fa-calculator"></i> Calculate Performance';
         btnCalculate.disabled = false;
         openResultsModal();

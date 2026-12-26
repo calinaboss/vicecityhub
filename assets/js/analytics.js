@@ -47,6 +47,12 @@
   window.dataLayer = window.dataLayer || [];
   function gtag() { window.dataLayer.push(arguments); }
   window.gtag = gtag;
+  window.vchTrack = function (eventName, params) {
+    if (window.vch_analytics_excluded) return;
+    if (typeof window.gtag === 'function') {
+      window.gtag('event', eventName, params || {});
+    }
+  };
 
   if (isExcluded) {
     window['ga-disable-G-VJFSDJ2LRE'] = true;
@@ -89,9 +95,15 @@
     s.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-576B86L9';
     document.head.appendChild(s);
   }
-  window.addEventListener('load', function () {
-    setTimeout(loadDeferredGtm, 1500);
-  });
+  function scheduleDeferredGtm() {
+    setTimeout(loadDeferredGtm, 350);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', scheduleDeferredGtm, { once: true });
+  } else {
+    scheduleDeferredGtm();
+  }
+  window.addEventListener('load', loadDeferredGtm, { once: true });
   ['pointerdown', 'keydown', 'scroll'].forEach(function (ev) {
     window.addEventListener(ev, loadDeferredGtm, { once: true, passive: true });
   });

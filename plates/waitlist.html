@@ -29,6 +29,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/brand/favicon-192x192.png?v=3">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/brand/apple-touch-icon.png?v=3">
   <link rel="stylesheet" href="/fonts/fonts.css">
+  <script src="/assets/js/analytics.js?v=4.9" defer></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -564,6 +565,13 @@
           if (!res.ok || !data.ok) {
             throw new Error(data.error || 'Unable to join waitlist right now.');
           }
+          try {
+            if (typeof window.vchTrack === 'function') {
+              window.vchTrack('waitlist_signup', { method: 'vistore_waitlist', source_host: window.location.hostname });
+            } else if (typeof window.gtag === 'function') {
+              window.gtag('event', 'waitlist_signup', { method: 'vistore_waitlist' });
+            }
+          } catch (trackErr) {}
           emailInput.value = '';
           if (consentInput) consentInput.checked = false;
           showStatus("You're on the list! We will send your promo code by email at release.", true);

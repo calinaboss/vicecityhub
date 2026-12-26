@@ -270,6 +270,12 @@ export async function onRequest(context) {
     newHeaders.append('Set-Cookie', `vistore_preview=${PREVIEW_COOKIE_TOKEN}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=86400`);
   } else if (!isShopSubdomain && (normPath === '/plates' || normPath === '/plates.html' || normPath.startsWith('/plates/'))) {
     newHeaders.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+  } else if (
+    ((normPath === '/api' || normPath.startsWith('/api/')) && normPath !== '/api/sitemap' && normPath !== '/api/feed') ||
+    normPath === '/login' ||
+    normPath === '/login.html'
+  ) {
+    newHeaders.set('X-Robots-Tag', 'noindex, nofollow');
   }
 
   if (reqUrl.pathname.startsWith('/api/')) {

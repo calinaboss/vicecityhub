@@ -950,6 +950,16 @@ document.addEventListener('DOMContentLoaded', () => {
       pts,
       distMeters
     });
+    try {
+      if (typeof window.vchTrack === 'function') {
+        window.vchTrack('guesser_round_complete', {
+          mode: currentMode,
+          score: pts,
+          round: roundHistory.length,
+          distance_m: distMeters
+        });
+      }
+    } catch (e) {}
 
     if (minimapDock) {
       minimapDock.classList.remove('fullscreen');
@@ -991,6 +1001,18 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (arenaEl) arenaEl.style.display = 'none';
     if (summaryCardEl) summaryCardEl.classList.add('visible');
+    if (roundHistory.length > 0) {
+      try {
+        if (typeof window.vchTrack === 'function') {
+          window.vchTrack('guesser_game_complete', {
+            mode: currentMode,
+            score: totalScore,
+            rounds: roundHistory.length,
+            ended_early: Boolean(endedEarly)
+          });
+        }
+      } catch (e) {}
+    }
     try {
       if (!sessionStorage.getItem('vch_guesser_fb_prompted')) {
         sessionStorage.setItem('vch_guesser_fb_prompted', '1');
@@ -2696,6 +2718,15 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
       if (hudScore && me) hudScore.textContent = Number(me.totalScore).toLocaleString();
+      try {
+        if (typeof window.vchTrack === 'function') {
+          window.vchTrack('guesser_round_complete', {
+            mode: 'multiplayer',
+            score: Number(me ? me.roundScore : 0),
+            round: (state.currentRound || 0) + 1
+          });
+        }
+      } catch (e) {}
       if (mpRevealKicker) {
         mpRevealKicker.textContent = `ROUND ${state.currentRound + 1} / ${state.totalRounds} COMPLETE`;
       }

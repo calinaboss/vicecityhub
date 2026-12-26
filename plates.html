@@ -103,6 +103,7 @@
   <link rel="preconnect" href="https://images-api.printify.com" crossorigin>
   <link rel="dns-prefetch" href="https://images-api.printify.com">
   <link rel="stylesheet" href="/fonts/fonts.css">
+  <script src="/assets/js/analytics.js?v=4.9" defer></script>
   <style>
     *, *::before, *::after {
       box-sizing: border-box;
@@ -3026,6 +3027,27 @@
         return '$' + (Number(cents || 0) / 100).toFixed(2);
       }
 
+      function centsToUsdNum(cents) {
+        return Math.round(Number(cents || 0)) / 100;
+      }
+
+      function trackEvent(name, eventParams) {
+        const emit = () => {
+          try {
+            if (typeof window.vchTrack === 'function') {
+              window.vchTrack(name, eventParams || {});
+            } else if (typeof window.gtag === 'function') {
+              window.gtag('event', name, eventParams || {});
+            }
+          } catch (e) {}
+        };
+        if (typeof window.vchTrack === 'function' || typeof window.gtag === 'function') {
+          emit();
+        } else if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', emit, { once: true });
+        }
+      }
+
       function renderSubtlePrice(el, cents) {
         const num = (Number(cents || 0) / 100).toFixed(2);
         const parts = num.split('.');
@@ -3049,10 +3071,65 @@
 
       const params = new URLSearchParams(window.location.search);
       const orderState = params.get('order');
-      if (orderState === 'success') {
-        cart = [];
-        saveCart();
-        showBanner('Order confirmed. Your aluminum plate is queued for printing and tracking will be sent by email.', false);
+      const sessionIdParam = (params.get('session_id') || '').trim();
+      if (orderState === 'success' || sessionIdParam) {
+        let lastCheckout = [];
+        try {
+          const rawLast = localStorage.getItem('vcp_last_checkout_v1');
+          const parsedLast = rawLast ? JSON.parse(rawLast) : [];
+          if (Array.isArray(parsedLast)) lastCheckout = parsedLast;
+        } catch (e) {}
+        if (orderState === 'success') {
+          cart = [];
+          saveCart();
+          showBanner('Order confirmed. Your aluminum plate is queued for printing and tracking will be sent by email.', false);
+        }
+        const txId = sessionIdParam || ('vcp_order_' + (lastCheckout.map(i => (i.productId || '') + 'x' + (i.quantity || 1)).join('_') || 'confirmed'));
+        const purchaseGuardKey = 'vch_purchase_tracked_' + txId;
+        let alreadyTracked = false;
+        try {
+          alreadyTracked = sessionStorage.getItem(purchaseGuardKey) === '1';
+        } catch (e) {}
+        if (!alreadyTracked) {
+          const emitPurchase = (orderData) => {
+            try {
+              if (sessionStorage.getItem(purchaseGuardKey) === '1') return;
+              sessionStorage.setItem(purchaseGuardKey, '1');
+            } catch (e) {}
+            const srcItems = (orderData && Array.isArray(orderData.items) && orderData.items.length) ? orderData.items : lastCheckout;
+            const gaItems = srcItems.map(i => ({
+              item_id: String(i.productId || i.id || ''),
+              item_name: String(i.title || 'ViStore Item'),
+              price: centsToUsdNum(i.priceCents || UNIT_PRICE_CENTS),
+              quantity: Number(i.quantity || i.qty || 1)
+            }));
+            const totalCents = (orderData && Number.isFinite(Number(orderData.totalCents)) && Number(orderData.totalCents) > 0)
+              ? Number(orderData.totalCents)
+              : srcItems.reduce((sum, i) => sum + ((Number(i.priceCents) || UNIT_PRICE_CENTS) * (Number(i.quantity || i.qty) || 1)), 0);
+            trackEvent('purchase', {
+              transaction_id: String((orderData && orderData.orderCode) || txId),
+              currency: 'USD',
+              value: centsToUsdNum(totalCents),
+              items: gaItems
+            });
+          };
+          if (sessionIdParam && /^cs_(test|live)_[a-zA-Z0-9]{10,120}$/.test(sessionIdParam)) {
+            fetch('/api/plates/orders?session_id=' + encodeURIComponent(sessionIdParam), { credentials: 'same-origin' })
+              .then(r => r.ok ? r.json() : null)
+              .then(data => {
+                if (data && data.ok && data.order) {
+                  emitPurchase(data.order);
+                } else if (orderState === 'success') {
+                  emitPurchase(null);
+                }
+              })
+              .catch(() => {
+                if (orderState === 'success') emitPurchase(null);
+              });
+          } else if (orderState === 'success') {
+            emitPurchase(null);
+          }
+        }
       } else if (orderState === 'cancelled') {
         showBanner('Checkout was cancelled. Your cart is still saved.', false);
       }
@@ -3100,8 +3177,9 @@
         const vPrice = (v && v.priceCents) ? v.priceCents : (product.priceCents || UNIT_PRICE_CENTS);
         const vImg = (v && isSafeImgUrl(v.image)) ? v.image : (isSafeImgUrl(product.image) ? product.image : BACK_IMAGE);
         const existing = cart.find(i => (i.cartKey || (i.id + ':' + (i.variantId || 0))) === cartKey);
+        const addedQty = Math.min(10, Math.max(1, Number(qtyToAdd) || 1));
         if (existing) {
-          existing.qty = Math.min(10, existing.qty + qtyToAdd);
+          existing.qty = Math.min(10, existing.qty + addedQty);
         } else {
           cart.push({
             cartKey,
@@ -3111,10 +3189,22 @@
             title: product.title,
             image: vImg,
             priceCents: vPrice,
-            qty: Math.min(10, Math.max(1, qtyToAdd))
+            qty: addedQty
           });
         }
         saveCart();
+        trackEvent('add_to_cart', {
+          currency: 'USD',
+          value: centsToUsdNum(vPrice * addedQty),
+          items: [{
+            item_id: String(product.id || ''),
+            item_name: String(product.title || ''),
+            item_variant: vLabel || undefined,
+            item_category: String(product.productType || 'plate'),
+            price: centsToUsdNum(vPrice),
+            quantity: addedQty
+          }]
+        });
       }
 
       function setCartItemQty(cartKey, nextQty) {
@@ -3165,7 +3255,23 @@
           if (!res.ok || !data.ok || !data.url || !/^https:\/\/checkout\.stripe\.com\//i.test(data.url)) {
             throw new Error(data.error || 'Checkout is not connected locally yet');
           }
-          window.location.href = data.url;
+          const checkoutSubtotalCents = items.reduce((sum, i) => sum + ((i.priceCents || UNIT_PRICE_CENTS) * (i.qty || 1)), 0);
+          const checkoutQty = items.reduce((sum, i) => sum + (i.qty || 1), 0);
+          const checkoutDiscountCents = (appliedPromoCode === 'DROP5' && checkoutQty >= PROMO_DROP5_MIN_QTY && checkoutSubtotalCents >= PROMO_DROP5_MIN_SUBTOTAL) ? PROMO_DROP5_DISCOUNT : 0;
+          trackEvent('begin_checkout', {
+            currency: 'USD',
+            value: centsToUsdNum(Math.max(0, checkoutSubtotalCents - checkoutDiscountCents)),
+            coupon: checkoutDiscountCents > 0 ? appliedPromoCode : undefined,
+            transport_type: 'beacon',
+            items: items.map(i => ({
+              item_id: String(i.id || ''),
+              item_name: String(i.title || 'ViStore Item'),
+              item_variant: i.variantLabel ? String(i.variantLabel) : undefined,
+              price: centsToUsdNum(i.priceCents || UNIT_PRICE_CENTS),
+              quantity: Number(i.qty || 1)
+            }))
+          });
+          setTimeout(() => { window.location.href = data.url; }, 120);
         } catch (err) {
           isCheckingOut = false;
           currentReviewIdemKey = newIdempotencyKey();
@@ -4009,6 +4115,22 @@
         shareLabel.textContent = 'Share Item';
         backdrop.classList.add('open');
         backdrop.setAttribute('aria-hidden', 'false');
+        const viewPriceCents = (activeVariant && activeVariant.priceCents) ? activeVariant.priceCents : (product.priceCents || UNIT_PRICE_CENTS);
+        const viewPrice = centsToUsdNum(viewPriceCents);
+        trackEvent('view_item', {
+          currency: 'USD',
+          value: viewPrice,
+          item_id: String(product.id || ''),
+          item_name: String(product.title || ''),
+          items: [{
+            item_id: String(product.id || ''),
+            item_name: String(product.title || ''),
+            item_variant: activeVariant && activeVariant.label ? String(activeVariant.label) : undefined,
+            item_category: String(product.productType || 'plate'),
+            price: viewPrice,
+            quantity: 1
+          }]
+        });
       }
 
       function clearProductUrlParam() {
