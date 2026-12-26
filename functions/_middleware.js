@@ -183,25 +183,52 @@ export async function onRequest(context) {
   const isDiscordActivityRoot = !isShopSubdomain && (reqUrl.pathname === '/' || reqUrl.pathname === '/index.html') && reqUrl.searchParams.has('frame_id');
   const isDiscordActivity = isDiscordActivityRoot || normPath === '/discord-activity' || normPath === '/discord-activity.html';
 
-  let response;
-  if (isShopSubdomain && reqUrl.pathname === '/robots.txt') {
-    response = new Response('User-agent: *\nAllow: /\nSitemap: https://shop.vicecityhub.eu/sitemap.xml\n', {
+  if (isShopSubdomain && cleanPathname === '/robots.txt') {
+    return new Response('User-agent: *\nAllow: /\nSitemap: https://shop.vicecityhub.eu/sitemap.xml\n', {
       status: 200,
-      headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' }
+      headers: {
+        'Content-Type': 'text/plain; charset=utf-8',
+        'Cache-Control': 'public, max-age=3600',
+        'X-Content-Type-Options': 'nosniff',
+        'Strict-Transport-Security': 'max-age=31536000; includeSubDomains; preload'
+      }
     });
-  } else if (isShopSubdomain && reqUrl.pathname === '/sitemap.xml') {
-    response = new Response(
-      '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://shop.vicecityhub.eu/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url><url><loc>https://shop.vicecityhub.eu/contact</loc><changefreq>monthly</changefreq><priority>0.5</priority></url><url><loc>https://shop.vicecityhub.eu/terms</loc><changefreq>monthly</changefreq><priority>0.4</priority></url><url><loc>https://shop.vicecityhub.eu/privacy</loc><changefreq>monthly</changefreq><priority>0.4</priority></url><url><loc>https://shop.vicecityhub.eu/cookies</loc><changefreq>monthly</changefreq><priority>0.4</priority></url></urlset>',
-      { status: 200, headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } }
-    );
-  } else if (isSecretPreviewEntry && context.env && context.env.ASSETS) {
+  }
+  if (isShopSubdomain && cleanPathname === '/sitemap.xml') {
+    const shopXml = [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+      '  <url><loc>https://shop.vicecityhub.eu/</loc><lastmod>2026-12-26</lastmod></url>',
+      '  <url><loc>https://shop.vicecityhub.eu/contact</loc><lastmod>2026-12-26</lastmod></url>',
+      '  <url><loc>https://shop.vicecityhub.eu/terms</loc><lastmod>2026-12-26</lastmod></url>',
+      '  <url><loc>https://shop.vicecityhub.eu/privacy</loc><lastmod>2026-12-26</lastmod></url>',
+      '  <url><loc>https://shop.vicecityhub.eu/cookies</loc><lastmod>2026-12-26</lastmod></url>',
+      '</urlset>'
+    ].join('\n');
+    return new Response(shopXml, {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/xml; charset=utf-8',
+        'Cache-Control': 'public, max-age=3600',
+        'X-Content-Type-Options': 'nosniff',
+        'Strict-Transport-Security': 'max-age=31536000; includeSubDomains; preload'
+      }
+    });
+  }
+  if (!isShopSubdomain && cleanPathname === '/sitemap.xml') {
+    const smRes = await serveDynamicSitemap(context);
+    const smHeaders = new Headers(smRes.headers);
+    smHeaders.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
+    return new Response(smRes.body, { status: smRes.status, headers: smHeaders });
+  }
+
+  let response;
+  if (isSecretPreviewEntry && context.env && context.env.ASSETS) {
     response = await context.env.ASSETS.fetch(new Request(new URL('/plates.html', reqUrl.origin), request));
   } else if (isShopSubdomain && !isShopAsset && context.env && context.env.ASSETS) {
     const shopLegalMatch = normPath.match(/^\/(contact|terms|privacy|cookies)(?:\.html)?$/);
     const targetAsset = shopLegalMatch ? `/plates/${shopLegalMatch[1]}.html` : '/plates/waitlist';
     response = await context.env.ASSETS.fetch(new Request(new URL(targetAsset, reqUrl.origin), request));
-  } else if (reqUrl.pathname === '/sitemap.xml') {
-    response = await serveDynamicSitemap(context);
   } else if (isDiscordActivityRoot && context.env && context.env.ASSETS) {
     response = await context.env.ASSETS.fetch(new Request(new URL('/discord-activity.html', reqUrl.origin), request));
   } else {
