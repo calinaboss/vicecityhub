@@ -273,6 +273,11 @@
       font-size: 13px;
       color: #111111;
     }
+    .vcp-edit-form select:disabled {
+      background: #f4f4f5;
+      color: #52525b;
+      cursor: not-allowed;
+    }
     .vcp-status-msg {
       margin-top: 10px;
       font-size: 13px;
@@ -320,7 +325,7 @@
       <div id="vcp-addr-panel" class="vcp-addr-panel">
         <div class="vcp-addr-head">
           <h2>Are your shipping details correct?</h2>
-          <span id="vcp-timer-badge" class="vcp-timer-badge">Sending in 15s</span>
+          <span id="vcp-timer-badge" class="vcp-timer-badge">Preparing order...</span>
         </div>
 
         <div id="vcp-addr-display" class="vcp-addr-list">
@@ -335,8 +340,8 @@
         </div>
 
         <div id="vcp-addr-actions" class="vcp-addr-actions">
-          <button type="button" id="vcp-send-now-btn" class="vcp-btn-primary">Yes, Send My Order Now</button>
-          <button type="button" id="vcp-edit-addr-btn" class="vcp-btn-secondary">No, Edit Shipping Info</button>
+          <button type="button" id="vcp-send-now-btn" class="vcp-btn-primary" disabled>Yes, Send My Order Now</button>
+          <button type="button" id="vcp-edit-addr-btn" class="vcp-btn-secondary" disabled>No, Edit Shipping Info</button>
         </div>
 
         <form id="vcp-edit-form" class="vcp-edit-form">
@@ -344,15 +349,15 @@
             <input id="ed-first" type="text" placeholder="First name" required>
             <input id="ed-last" type="text" placeholder="Last name" required>
           </div>
-          <input id="ed-addr1" type="text" placeholder="Street address" required>
-          <input id="ed-addr2" type="text" placeholder="Apartment, suite (optional)">
+          <input id="ed-addr1" type="text" maxlength="35" placeholder="Street address" required>
+          <input id="ed-addr2" type="text" maxlength="30" placeholder="Apartment, suite (optional)">
           <div class="vcp-edit-row">
             <input id="ed-city" type="text" placeholder="City" required>
             <input id="ed-region" type="text" placeholder="State / Province">
           </div>
           <div class="vcp-edit-row">
             <input id="ed-zip" type="text" placeholder="ZIP / Postal code" required>
-            <select id="ed-country" required aria-label="Country">
+            <select id="ed-country" disabled aria-label="Country">
               <option value="US">United States (US)</option>
               <option value="IT">Italy (IT)</option>
               <option value="GB">United Kingdom (GB)</option>
@@ -398,12 +403,21 @@
       const CART_KEY = 'vcp_cart_v1';
       const ORDERS_KEY = 'vcp_orders_v1';
       const LAST_CHECKOUT_KEY = 'vcp_last_checkout_v1';
+      const ACTIVE_SID_KEY = 'vcp_active_thankyou_sid';
+      const REGION_REQUIRED = new Set(['US', 'CA', 'AU']);
       const TOTAL_SEC = 15;
+      const MAX_POLL_ATTEMPTS = 25;
 
       const params = new URLSearchParams(window.location.search);
-      const sessionId = (params.get('session_id') || '').trim();
-      if (sessionId && window.history && window.history.replaceState) {
-        try { window.history.replaceState({}, '', '/plates/thank-you'); } catch (e) {}
+      const urlSessionId = (params.get('session_id') || '').trim();
+      let sessionId = urlSessionId;
+      if (urlSessionId) {
+        try { sessionStorage.setItem(ACTIVE_SID_KEY, urlSessionId); } catch (e) {}
+        if (window.history && window.history.replaceState) {
+          try { window.history.replaceState({}, '', '/plates/thank-you'); } catch (e) {}
+        }
+      } else {
+        try { sessionId = (sessionStorage.getItem(ACTIVE_SID_KEY) || '').trim(); } catch (e) {}
       }
 
       const codeEl = document.getElementById('vcp-order-code');
@@ -533,12 +547,34 @@
         edCity.value = a.city || '';
         edRegion.value = a.region || '';
         edZip.value = a.zip || '';
-        edCountry.value = a.country || '';
+        const cc = String(a.country || '').toUpperCase();
+        edCountry.value = cc;
+        const needsRegion = REGION_REQUIRED.has(cc);
+        edRegion.required = needsRegion;
+        edRegion.placeholder = needsRegion ? 'State / Province (Required)' : 'State / Province';
       }
 
       function showStatus(text, isErr) {
         statusMsg.textContent = text;
         statusMsg.className = 'vcp-status-msg show' + (isErr ? ' error' : '');
+      }
+
+      function showFinalizedView(badgeText, messageText, isErr) {
+        confirmed = true;
+        clearInterval(timerHandle);
+        timerBadge.textContent = badgeText;
+        barTrack.style.display = 'none';
+        actionsWrap.style.display = 'none';
+        editForm.classList.remove('open');
+        showStatus(messageText, Boolean(isErr));
+      }
+
+      function confirmationMessageForStatus(status) {
+        const st = String(status || '').toLowerCase();
+        if (st === 'in-production') return 'Order confirmed and sent for printing.';
+        if (st === 'confirmed') return 'Address confirmed. Order is queued for fulfillment.';
+        if (st === 'held-manual-only') return 'Order received and saved. Manual fulfillment review in progress.';
+        return 'Order confirmed.';
       }
 
       async function confirmOrder(action, newAddr) {
@@ -547,6 +583,7 @@
         clearInterval(timerHandle);
         barFill.style.width = '0%';
         sendNowBtn.disabled = true;
+        editBtn.disabled = true;
         saveSendBtn.disabled = true;
         timerBadge.textContent = 'Sending...';
         try {
@@ -561,15 +598,14 @@
             throw new Error(data.error || 'Could not confirm yet');
           }
           if (data.shippingAddress) renderAddressBox(data.shippingAddress);
-          timerBadge.textContent = 'Confirmed';
-          barTrack.style.display = 'none';
-          actionsWrap.style.display = 'none';
-          editForm.classList.remove('open');
-          showStatus('Order confirmed and sent for printing. Redirecting to My Orders...', false);
-          setTimeout(() => { window.location.href = '/plates/orders'; }, 2200);
+          const statusStr = String(data.status || '').toLowerCase();
+          const badge = statusStr === 'held-manual-only' ? 'Received' : (statusStr === 'in-production' ? 'In Production' : 'Confirmed');
+          showFinalizedView(badge, confirmationMessageForStatus(statusStr) + ' Redirecting to My Orders...', false);
+          setTimeout(() => { window.location.href = '/plates/orders'; }, 2400);
         } catch (err) {
           confirmed = false;
           sendNowBtn.disabled = false;
+          editBtn.disabled = false;
           saveSendBtn.disabled = false;
           timerBadge.textContent = 'On Hold';
           showStatus(err.message || 'Unable to confirm order. Please retry.', true);
@@ -601,15 +637,22 @@
 
       editForm.addEventListener('submit', (e) => {
         e.preventDefault();
+        const cc = String((currentAddr && currentAddr.country) || edCountry.value || '').trim().toUpperCase();
+        const regionVal = edRegion.value.trim();
+        if (REGION_REQUIRED.has(cc) && !regionVal) {
+          showStatus('Please enter your State / Province.', true);
+          edRegion.focus();
+          return;
+        }
         confirmOrder('update_and_confirm', {
           first_name: edFirst.value.trim(),
           last_name: edLast.value.trim(),
           address1: edAddr1.value.trim(),
           address2: edAddr2.value.trim(),
           city: edCity.value.trim(),
-          region: edRegion.value.trim(),
+          region: regionVal,
           zip: edZip.value.trim(),
-          country: edCountry.value.trim().toUpperCase()
+          country: cc
         });
       });
 
@@ -647,7 +690,8 @@
 
       async function pollOrderDetails(attempt) {
         if (!sessionId) {
-          addrDisplay.textContent = 'Order reference ready.';
+          showFinalizedView('Ready', 'Open My Orders to view your recent purchases.', false);
+          renderAddressBox(null);
           return;
         }
         try {
@@ -661,19 +705,53 @@
             const mergedItems = (Array.isArray(data.order.items) && data.order.items.length) ? data.order.items : lastCheckoutItems;
             saveLocalOrder(currentCode, sessionId, mergedItems);
             emitPurchaseOnce(currentCode, sessionId, mergedItems, data.order.totalCents);
-            if (data.order.shippingAddress) {
-              renderAddressBox(data.order.shippingAddress);
-              startCountdown();
-              return;
+
+            if (data.found) {
+              const st = String(data.order.status || '').toLowerCase();
+              if (data.order.shippingAddress) {
+                renderAddressBox(data.order.shippingAddress);
+              }
+              if (st === 'confirmed' || st === 'in-production' || st === 'shipped' || st === 'fulfilled' || st === 'delivered') {
+                const badgeMap = {
+                  'confirmed': 'Confirmed',
+                  'in-production': 'In Production',
+                  'shipped': 'Shipped',
+                  'fulfilled': 'Fulfilled',
+                  'delivered': 'Delivered'
+                };
+                const msg = (st === 'shipped' || st === 'fulfilled' || st === 'delivered')
+                  ? 'Order has shipped. View tracking details in My Orders.'
+                  : confirmationMessageForStatus(st);
+                showFinalizedView(badgeMap[st] || 'Confirmed', msg, false);
+                return;
+              }
+              if (st === 'canceled') {
+                showFinalizedView('Canceled', 'This order was canceled.', true);
+                return;
+              }
+              if (st === 'pending-review') {
+                showFinalizedView('Under Review', 'Order received and queued for manual review.', false);
+                return;
+              }
+              if (st === 'test-mode-blocked') {
+                showFinalizedView('Test Mode', 'Stripe Test Mode order saved (not sent to Printify).', false);
+                return;
+              }
+              if (st === 'on-hold' || st === 'held-manual-only') {
+                sendNowBtn.disabled = false;
+                editBtn.disabled = false;
+                startCountdown();
+                return;
+              }
             }
           }
         } catch (e) {}
-        if (attempt < 5) {
-          setTimeout(() => pollOrderDetails(attempt + 1), 1000);
+        if (attempt + 1 < MAX_POLL_ATTEMPTS) {
+          setTimeout(() => pollOrderDetails(attempt + 1), 1500);
         } else {
           emitPurchaseOnce(currentCode, sessionId, lastCheckoutItems, 0);
           renderAddressBox(null);
-          startCountdown();
+          showFinalizedView('Processing', 'Payment received. Your order is still finalizing and will appear in My Orders shortly.', false);
         }
       }
 

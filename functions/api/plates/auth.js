@@ -127,9 +127,10 @@ export async function onRequestPost(context) {
         [vchUser.id]
       );
       const vchRow = vchRows && vchRows[0];
+      const vchGoogleId = String((vchRow && vchRow.google_id) || vchUser.google_id || '').trim() || null;
       const vchVerified = Boolean(
-        (vchRow && (vchRow.google_id || vchRow.role === 'admin')) ||
-        vchUser.google_id ||
+        vchGoogleId ||
+        (vchRow && vchRow.role === 'admin') ||
         vchUser.role === 'admin'
       );
       if (!vchVerified) {
@@ -150,6 +151,19 @@ export async function onRequestPost(context) {
         [email]
       );
 
+      let safeGoogleId = vchGoogleId;
+      if (safeGoogleId) {
+        const { rows: gConflict } = await runTursoSql(
+          env,
+          `SELECT id FROM vistore_users WHERE google_id = ? LIMIT 1`,
+          [safeGoogleId]
+        );
+        const targetId = existing && existing[0] ? existing[0].id : '';
+        if (gConflict && gConflict.length > 0 && gConflict[0].id !== targetId) {
+          safeGoogleId = null;
+        }
+      }
+
       let userId;
       let finalName = fullName;
       let finalAvatar = avatarUrl;
@@ -167,20 +181,29 @@ export async function onRequestPost(context) {
         userId = row.id;
         finalName = row.full_name || fullName;
         finalAvatar = row.avatar_url || avatarUrl;
-        hasGoogle = Boolean(row.google_id);
+        hasGoogle = Boolean(row.google_id || safeGoogleId);
         createdAt = row.created_at || now;
-        await runTursoSql(
-          env,
-          `UPDATE vistore_users SET full_name = ?, avatar_url = ?, last_login_at = ? WHERE id = ?`,
-          [finalName, finalAvatar, now, userId]
-        );
+        if (safeGoogleId) {
+          await runTursoSql(
+            env,
+            `UPDATE vistore_users SET full_name = ?, avatar_url = ?, google_id = COALESCE(google_id, ?), last_login_at = ? WHERE id = ?`,
+            [finalName, finalAvatar, safeGoogleId, now, userId]
+          );
+        } else {
+          await runTursoSql(
+            env,
+            `UPDATE vistore_users SET full_name = ?, avatar_url = ?, last_login_at = ? WHERE id = ?`,
+            [finalName, finalAvatar, now, userId]
+          );
+        }
       } else {
         userId = generateUuid();
+        hasGoogle = Boolean(safeGoogleId);
         await runTursoSql(
           env,
-          `INSERT INTO vistore_users (id, email, full_name, avatar_url, created_at, last_login_at)
-           VALUES (?, ?, ?, ?, ?, ?)`,
-          [userId, email, finalName, finalAvatar, now, now]
+          `INSERT INTO vistore_users (id, email, full_name, google_id, avatar_url, created_at, last_login_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?)`,
+          [userId, email, finalName, safeGoogleId, finalAvatar, now, now]
         );
       }
 

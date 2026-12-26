@@ -80,7 +80,8 @@
     items.forEach(item => {
       const opt = document.createElement('option');
       opt.value = item.id;
-      opt.textContent = item.vram ? `${item.name} (${item.vram}GB)` : item.name;
+      const hasGbInName = /\b\d+\s*gb\b/i.test(item.name || '');
+      opt.textContent = item.vram && !hasGbInName ? `${item.name} (${item.vram}GB)` : item.name;
       selectEl.appendChild(opt);
     });
     if (selectedId && items.some(i => i.id === selectedId)) {
@@ -91,78 +92,52 @@
   }
 
   function evaluateBuild(gpu, cpu, ramGb, storage, res, mode) {
-    const resMult = { '1080p': 1.0, '1440p': 0.67, '4k': 0.39 }[res] || 0.67;
+    const engine = window.VchFpsEngine;
     const preset = mode === 'ultra' ? 'ultra' : 'high';
-    const useFg = mode === 'high-fg';
-    const presetMult = preset === 'ultra' ? 0.78 : 1.0;
-    const cpuPresetMult = preset === 'ultra' ? 0.92 : 1.0;
-    const upscalerMult = 1.28;
+    const frameGen = mode === 'high-fg' ? 'auto-fg' : 'off';
+    const r = engine.computeFps({
+      gpu,
+      cpu,
+      resolution: res,
+      preset,
+      upscaling: 'quality',
+      frameGen,
+      ramGb,
+      storage
+    });
 
-    let effectiveGpuScore = gpu.score;
-    if (gpu.id === 'no-gpu') {
-      const cname = (cpu.name || '').toLowerCase();
-      if (/8700g|8600g|8945|8845|7840|ai 9/.test(cname)) effectiveGpuScore = 34;
-      else if (/7640|6800h|7735|260|250|240|170|150|ultra 7 155|ultra 9 185|ultra 7 255|ultra 9 285/.test(cname)) effectiveGpuScore = 26;
-      else if (/5700g|5600g|5600gt|5500gt|4600g|5800h|5600h/.test(cname)) effectiveGpuScore = 18;
-      else effectiveGpuScore = 12;
-    }
-
-    const gpuDemandFps = effectiveGpuScore * 0.45 * resMult * presetMult * upscalerMult;
-    const cpuMaxFps = cpu.score * 0.48 * cpuPresetMult;
-
-    let renderedFps = gpuDemandFps;
     let bnLabel = 'Balanced';
-    if (gpuDemandFps > cpuMaxFps * 1.05) {
-      renderedFps = cpuMaxFps + ((gpuDemandFps - cpuMaxFps) * 0.08);
-      const pct = Math.min(75, Math.max(12, Math.round(((gpuDemandFps - cpuMaxFps) / gpuDemandFps) * 100)));
-      bnLabel = `CPU Bottleneck (${pct}%)`;
-    } else if (gpuDemandFps > cpuMaxFps * 0.92) {
-      renderedFps = gpuDemandFps * 0.96;
-      bnLabel = 'Balanced';
-    } else {
-      const headroom = Math.min(85, Math.max(0, Math.round(((cpuMaxFps - gpuDemandFps) / cpuMaxFps) * 100)));
-      bnLabel = headroom >= 30 ? 'GPU Bound' : 'Balanced';
+    if (r.noIgpu) {
+      bnLabel = 'No iGPU';
+    } else if (r.bottleneckType === 'cpu') {
+      bnLabel = `CPU Bottleneck (${r.bottleneckPct}%)`;
+    } else if (r.bottleneckType === 'heavy-gpu' || r.bottleneckType === 'gpu') {
+      bnLabel = 'GPU Bound';
     }
 
-    const vramDemandTable = {
-      '1080p': { high: 8, ultra: 10 },
-      '1440p': { high: 10, ultra: 12 },
-      '4k': { high: 12, ultra: 15 }
-    };
-    const vramNeeded = (vramDemandTable[res]?.[preset] || 10) + (useFg ? 1 : 0);
-    const vram = Number(gpu.vram || 8);
-    if (vram < vramNeeded) {
-      const deficit = vramNeeded - vram;
-      renderedFps *= Math.max(0.45, 1 - deficit * 0.11);
-    }
-
-    if (ramGb < 16) renderedFps *= 0.80;
-    if (storage === 'hdd') renderedFps *= 0.86;
-
-    let fgActive = false;
-    let outputFps = renderedFps;
-    if (useFg && gpu.fg && gpu.fg !== 'none') {
-      fgActive = true;
-      const isDlss = gpu.fg === 'dlss3' || gpu.fg === 'dlss4';
-      outputFps = renderedFps * (isDlss ? 0.90 * 1.91 : 0.88 * 1.88);
-    }
-
-    const fps = Math.max(8, Math.round(outputFps));
-    const low1 = Math.max(5, Math.round(fps * (vram < vramNeeded || storage === 'hdd' ? 0.62 : 0.76)));
+    const fps = r.avgFps;
+    const low1 = r.lowFps;
+    const vram = r.effectiveVram != null ? r.effectiveVram : Number(gpu.vram || 8);
     let tier = 'Unplayable';
-    if (fps >= 90) tier = 'Ultra Smooth';
+    if (r.noIgpu) tier = 'Discrete GPU Required';
+    else if (r.hwRtMissing) tier = 'No HW RT (Below Min)';
+    else if (fps >= 90) tier = 'Ultra Smooth';
     else if (fps >= 60) tier = '60+ Smooth';
     else if (fps >= 40) tier = 'Playable';
     else if (fps >= 30) tier = '30 FPS Console';
 
     return {
       fps,
+      baseFps: r.baseFps,
       low1,
       vram,
-      vramOk: vram >= vramNeeded,
+      vramOk: !r.noIgpu && r.vramDeficit === 0,
       bnLabel,
       tier,
-      fgActive,
+      fgActive: r.fgActive,
+      fgHighLatency: r.fgHighLatency,
+      hwRtMissing: r.hwRtMissing,
+      noIgpu: r.noIgpu,
       ramGb,
       storage
     };
@@ -230,15 +205,21 @@
     if (els.bBar) els.bBar.style.width = `${Math.min(100, Math.round((resB.fps / maxFps) * 100))}%`;
 
     const modeTag = activeMode === 'high-fg' ? 'High + Frame Gen' : (activeMode === 'ultra' ? 'Ultra' : 'High');
-    if (els.aMeta) els.aMeta.textContent = `1% Low: ~${resA.low1} FPS • ${activeRes.toUpperCase()} ${modeTag}`;
-    if (els.bMeta) els.bMeta.textContent = `1% Low: ~${resB.low1} FPS • ${activeRes.toUpperCase()} ${modeTag}`;
+    const formatMeta = (r) => {
+      if (r.noIgpu) return `Discrete GPU required • ${activeRes.toUpperCase()} ${modeTag}`;
+      const fgBit = r.fgActive ? `Base: ~${r.baseFps} FPS • ` : '';
+      const rtBit = r.hwRtMissing ? ' • No HW RT' : '';
+      return `${fgBit}1% Low: ~${r.low1} FPS • ${activeRes.toUpperCase()} ${modeTag}${rtBit}`;
+    };
+    if (els.aMeta) els.aMeta.textContent = formatMeta(resA);
+    if (els.bMeta) els.bMeta.textContent = formatMeta(resB);
 
     if (els.aVram) {
-      els.aVram.textContent = `${resA.vram} GB ${resA.vramOk ? '(OK)' : '(Tight)'}`;
+      els.aVram.textContent = resA.noIgpu ? '0 GB (No iGPU)' : `${resA.vram} GB ${resA.vramOk ? '(OK)' : '(Tight)'}`;
       els.aVram.style.color = resA.vramOk ? '#4ade80' : '#fbbf24';
     }
     if (els.bVram) {
-      els.bVram.textContent = `${resB.vram} GB ${resB.vramOk ? '(OK)' : '(Tight)'}`;
+      els.bVram.textContent = resB.noIgpu ? '0 GB (No iGPU)' : `${resB.vram} GB ${resB.vramOk ? '(OK)' : '(Tight)'}`;
       els.bVram.style.color = resB.vramOk ? '#4ade80' : '#fbbf24';
     }
     if (els.aBn) els.aBn.textContent = resA.bnLabel;
@@ -290,7 +271,7 @@
     if (els.bSub) els.bSub.textContent = 'PC Build';
     const map = {
       rtx4060: { gpu: 'rtx-4060', cpu: 'i5-12400f', ram: '16', storage: 'nvme' },
-      rtx5070: { gpu: 'rtx-5070', cpu: 'r7-7800x3d', ram: '32', storage: 'nvme' }
+      rtx5070: { gpu: 'rtx-5070', cpu: 'ryzen-7-7800x3d', ram: '32', storage: 'nvme' }
     };
     const p = map[presetKey];
     if (!p) return;
@@ -405,7 +386,7 @@
     }
   }
 
-  fetch('/assets/data/hardware.json?v=3.4')
+  fetch('/assets/data/hardware.json?v=3.5')
     .then(r => r.ok ? r.json() : { gpus: [], cpus: [] })
     .then(data => {
       hardwareData = data;
@@ -413,14 +394,14 @@
       const aGpuId = p.get('agpu') || 'rtx-4060';
       const aCpuId = p.get('acpu') || 'i5-12400f';
       const bGpuId = p.get('bgpu') || 'rtx-5070';
-      const bCpuId = p.get('bcpu') || 'r7-7800x3d';
+      const bCpuId = p.get('bcpu') || 'ryzen-7-7800x3d';
 
       populateSelect(els.aGpu, hardwareData.gpus, aGpuId);
       populateSelect(els.aCpu, hardwareData.cpus, aCpuId);
       populateSelect(els.bGpu, hardwareData.gpus, bGpuId);
       populateSelect(els.bCpu, hardwareData.cpus, bCpuId);
 
-      const validRam = ['8', '16', '32', '64'];
+      const validRam = ['8', '12', '16', '24', '32', '64'];
       const validStorage = ['nvme', 'sata', 'hdd'];
       if (validRam.includes(p.get('aram'))) els.aRam.value = p.get('aram');
       if (validStorage.includes(p.get('astorage'))) els.aStorage.value = p.get('astorage');

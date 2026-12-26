@@ -1,5 +1,5 @@
 import {
-  printifyFetch,
+  fetchAllPrintifyProducts,
   resolveShopId,
   normalizeProduct,
   resolveShippingConfig,
@@ -20,7 +20,7 @@ export async function onRequestGet(context) {
     const isAdmin = Boolean(authUser && (authUser.role === 'admin' || (adminEmail && authUser.email && authUser.email.toLowerCase() === adminEmail)));
     bypassCache = isAdmin;
   }
-  cacheUrl.search = `?v=43&z=${shipCfg.zone}`;
+  cacheUrl.search = `?v=44&z=${shipCfg.zone}`;
   const cacheKey = new Request(cacheUrl.toString(), { method: 'GET' });
   const cache = caches.default;
 
@@ -39,8 +39,7 @@ export async function onRequestGet(context) {
 
   try {
     const shopId = await resolveShopId(env);
-    const payload = await printifyFetch(env, `/shops/${encodeURIComponent(shopId)}/products.json?limit=50`);
-    const rawList = Array.isArray(payload?.data) ? payload.data : (Array.isArray(payload) ? payload : []);
+    const rawList = await fetchAllPrintifyProducts(env, shopId);
     const products = rawList
       .map(normalizeProduct)
       .filter(p => p.visible && (p.variantId || p.inStock === false) && p.image);

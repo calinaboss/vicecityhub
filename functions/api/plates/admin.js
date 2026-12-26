@@ -1,6 +1,6 @@
 import { runTursoSql, getAuthenticatedUser } from '../_turso.js';
-import { printifyFetch, resolveShopId } from './_printify.js';
-import { ensurePlateOrdersTable } from './_orders-db.js';
+import { printifyFetch, fetchAllPrintifyProducts, resolveShopId } from './_printify.js';
+import { ensurePlateOrdersTable, normalizePrintifyAddress } from './_orders-db.js';
 import { ensureViStoreAuthTables } from './_auth.js';
 import { sendAdminAlert } from './_notify.js';
 
@@ -36,8 +36,10 @@ export async function onRequestGet(context) {
     const orders = (rows || []).map(row => {
       let items = [];
       let shippingAddress = null;
+      let shipments = [];
       try { items = row.items_json ? JSON.parse(row.items_json) : []; } catch (e) {}
       try { shippingAddress = row.shipping_address_json ? JSON.parse(row.shipping_address_json) : null; } catch (e) {}
+      try { shipments = row.shipments_json ? JSON.parse(row.shipments_json) : []; } catch (e) {}
       return {
         orderCode: row.order_code || '',
         stripeSessionId: row.stripe_session_id || '',
@@ -49,6 +51,7 @@ export async function onRequestGet(context) {
         shippingCountry: row.shipping_country || '',
         shippingAddress,
         items,
+        shipments: Array.isArray(shipments) ? shipments : [],
         totalCents: Number(row.total_cents || 0),
         currency: row.currency || 'usd',
         paymentStatus: row.payment_status || 'paid',
@@ -96,17 +99,25 @@ export async function onRequestGet(context) {
 
     const stats = {
       totalOrders: orders.length,
-      totalRevenueCents: orders.filter(o => o.printifyStatus !== 'canceled').reduce((s, o) => s + o.totalCents, 0),
-      onHold: orders.filter(o => o.printifyStatus === 'on-hold' || o.printifyStatus === 'processing').length,
-      inProduction: orders.filter(o => o.printifyStatus === 'in-production' || o.printifyStatus === 'confirmed').length,
-      shipped: orders.filter(o => o.printifyStatus.includes('ship') || o.printifyStatus.includes('fulfill')).length,
-      errors: orders.filter(o => Boolean(o.printifyError)).length,
+      totalRevenueCents: orders.filter(o => String(o.printifyStatus || '').toLowerCase() !== 'canceled').reduce((s, o) => s + o.totalCents, 0),
+      onHold: orders.filter(o => {
+        const st = String(o.printifyStatus || '').toLowerCase();
+        return st === 'on-hold' || st === 'processing' || st === 'confirmed' || st === 'held-manual-only';
+      }).length,
+      heldManualOnly: orders.filter(o => String(o.printifyStatus || '').toLowerCase() === 'held-manual-only').length,
+      inProduction: orders.filter(o => String(o.printifyStatus || '').toLowerCase() === 'in-production').length,
+      shipped: orders.filter(o => {
+        const st = String(o.printifyStatus || '').toLowerCase();
+        return st.includes('ship') || st.includes('fulfill') || st === 'delivered';
+      }).length,
+      errors: orders.filter(o => Boolean(o.printifyError) || String(o.printifyStatus || '').toLowerCase() === 'pending-review').length,
       totalAccounts: accounts.length
     };
 
     return new Response(JSON.stringify({
       ok: true,
       adminEmail: admin.email || '',
+      printifyFulfillmentEnabled: String(env.PRINTIFY_FULFILLMENT_ENABLED || '').toLowerCase() === 'true',
       stats,
       orders,
       accounts
@@ -151,6 +162,7 @@ export async function onRequestPost(context) {
 
   const action = String(body?.action || '').trim();
   const orderCode = String(body?.orderCode || '').trim().toUpperCase();
+  const printifyLiveEnabled = String(env.PRINTIFY_FULFILLMENT_ENABLED || '').toLowerCase() === 'true';
 
   try {
     await ensurePlateOrdersTable(env);
@@ -170,8 +182,7 @@ export async function onRequestPost(context) {
 
     if (action === 'unlock_publishing') {
       const shopId = await resolveShopId(env);
-      const payload = await printifyFetch(env, `/shops/${encodeURIComponent(shopId)}/products.json?limit=50`);
-      const list = Array.isArray(payload?.data) ? payload.data : (Array.isArray(payload) ? payload : []);
+      const list = await fetchAllPrintifyProducts(env, shopId);
       let unlocked = 0;
       for (const p of list) {
         if (p && p.id && p.is_locked) {
@@ -207,8 +218,118 @@ export async function onRequestPost(context) {
     const currentStatus = String(row.printify_status || '').toLowerCase();
     const isTestOrder = sessionId.startsWith('cs_test_') || currentStatus === 'test-mode-blocked';
 
+    if (action === 'create_printify_order') {
+      if (!printifyLiveEnabled) {
+        return new Response(JSON.stringify({
+          ok: false,
+          error: 'Printify fulfillment is paused (set PRINTIFY_FULFILLMENT_ENABLED=true in Cloudflare env to enable)'
+        }), { status: 403, headers: NO_CACHE_HEADERS });
+      }
+      if (isTestOrder) {
+        return new Response(JSON.stringify({ ok: false, error: 'Test orders cannot be sent to Printify' }), { status: 400, headers: NO_CACHE_HEADERS });
+      }
+      if (pOrderId) {
+        return new Response(JSON.stringify({ ok: false, error: 'Order already has a Printify order ID' }), { status: 409, headers: NO_CACHE_HEADERS });
+      }
+      let storedItems = [];
+      let rawAddr = null;
+      try { storedItems = row.items_json ? JSON.parse(row.items_json) : []; } catch (e) {}
+      try { rawAddr = row.shipping_address_json ? JSON.parse(row.shipping_address_json) : null; } catch (e) {}
+      const lineItems = storedItems
+        .filter(i => i && i.productId && i.variantId)
+        .map(i => ({
+          product_id: String(i.productId),
+          variant_id: Number(i.variantId),
+          quantity: Math.max(1, Math.min(10, parseInt(i.quantity, 10) || 1))
+        }));
+      if (lineItems.length === 0) {
+        return new Response(JSON.stringify({ ok: false, error: 'Order has no valid Printify line items' }), { status: 400, headers: NO_CACHE_HEADERS });
+      }
+      const normalizedAddr = normalizePrintifyAddress({
+        ...(rawAddr || {}),
+        name: rawAddr?.name || row.customer_name || '',
+        email: rawAddr?.email || row.customer_email || '',
+        city: rawAddr?.city || row.shipping_city || '',
+        country: rawAddr?.country || row.shipping_country || ''
+      });
+      if (!normalizedAddr.address1 || !normalizedAddr.city || !normalizedAddr.country) {
+        return new Response(JSON.stringify({ ok: false, error: 'Order shipping address is incomplete' }), { status: 400, headers: NO_CACHE_HEADERS });
+      }
+      const targetShopId = shopId || await resolveShopId(env);
+      const prevStatus = row.printify_status || 'pending-review';
+      const lockRes = await runTursoSql(
+        env,
+        `UPDATE plate_orders SET printify_status = 'updating', updated_at = ?
+         WHERE order_code = ?
+           AND (printify_order_id IS NULL OR printify_order_id = '')
+           AND LOWER(COALESCE(printify_status, '')) IN ('pending-review', 'held-manual-only', 'processing')`,
+        [new Date().toISOString(), orderCode]
+      );
+      if (!lockRes || Number(lockRes.affectedRowCount || 0) !== 1) {
+        return new Response(JSON.stringify({ ok: false, error: 'Order is already being updated or cannot be created right now' }), { status: 409, headers: NO_CACHE_HEADERS });
+      }
+
+      const externalId = sessionId || orderCode;
+      try {
+        const created = await printifyFetch(env, `/shops/${encodeURIComponent(targetShopId)}/orders.json`, {
+          method: 'POST',
+          body: JSON.stringify({
+            external_id: externalId,
+            label: orderCode,
+            line_items: lineItems,
+            shipping_method: 1,
+            is_printify_express: false,
+            is_economy_shipping: false,
+            send_shipping_notification: true,
+            address_to: normalizedAddr
+          })
+        });
+        if (!created || !created.id) {
+          throw new Error('Printify response missing order ID');
+        }
+        const createdId = String(created.id);
+        const createdStatus = String(created.status || 'on-hold');
+        await runTursoSql(
+          env,
+          `UPDATE plate_orders
+           SET printify_shop_id = ?, printify_order_id = ?, printify_status = ?, printify_error = NULL, updated_at = ?
+           WHERE order_code = ?`,
+          [targetShopId, createdId, createdStatus, new Date().toISOString(), orderCode]
+        );
+        return new Response(JSON.stringify({ ok: true, orderId: createdId, status: createdStatus }), { status: 200, headers: NO_CACHE_HEADERS });
+      } catch (createErr) {
+        const errText = String(createErr?.details ? JSON.stringify(createErr.details) : createErr?.message || 'Printify creation failed').slice(0, 400);
+        const errLower = errText.toLowerCase();
+        if (createErr?.status === 409 || errLower.includes('already exists') || errLower.includes('8150') || errLower.includes('external_id')) {
+          try {
+            const listPayload = await printifyFetch(env, `/shops/${encodeURIComponent(targetShopId)}/orders.json?limit=50`);
+            const pOrders = Array.isArray(listPayload?.data) ? listPayload.data : (Array.isArray(listPayload) ? listPayload : []);
+            const found = pOrders.find(o => String(o?.external_id || '') === externalId);
+            if (found && found.id) {
+              const recoveredId = String(found.id);
+              const recoveredStatus = String(found.status || 'on-hold');
+              await runTursoSql(
+                env,
+                `UPDATE plate_orders
+                 SET printify_shop_id = ?, printify_order_id = ?, printify_status = ?, printify_error = NULL, updated_at = ?
+                 WHERE order_code = ?`,
+                [targetShopId, recoveredId, recoveredStatus, new Date().toISOString(), orderCode]
+              );
+              return new Response(JSON.stringify({ ok: true, orderId: recoveredId, status: recoveredStatus, recovered: true }), { status: 200, headers: NO_CACHE_HEADERS });
+            }
+          } catch (lookupErr) {}
+        }
+        await runTursoSql(
+          env,
+          `UPDATE plate_orders SET printify_status = ?, printify_error = ?, updated_at = ? WHERE order_code = ? AND LOWER(COALESCE(printify_status, '')) = 'updating'`,
+          [prevStatus, errText, new Date().toISOString(), orderCode]
+        ).catch(() => {});
+        return new Response(JSON.stringify({ ok: false, error: 'Failed to create Printify order' }), { status: 502, headers: NO_CACHE_HEADERS });
+      }
+    }
+
     if (action === 'submit_order') {
-      if (String(env.PRINTIFY_FULFILLMENT_ENABLED || '').toLowerCase() !== 'true') {
+      if (!printifyLiveEnabled) {
         return new Response(JSON.stringify({
           ok: false,
           error: 'Printify fulfillment is paused (set PRINTIFY_FULFILLMENT_ENABLED=true in Cloudflare env to enable)'
@@ -220,15 +341,35 @@ export async function onRequestPost(context) {
       if (!shopId || !pOrderId) {
         return new Response(JSON.stringify({ ok: false, error: 'Missing Printify order ID' }), { status: 400, headers: NO_CACHE_HEADERS });
       }
-      await printifyFetch(env, `/shops/${encodeURIComponent(shopId)}/orders/${encodeURIComponent(pOrderId)}/send_to_production.json`, {
-        method: 'POST'
-      });
-      await runTursoSql(
+      const prevStatus = row.printify_status || 'on-hold';
+      const lockRes = await runTursoSql(
         env,
-        `UPDATE plate_orders SET printify_status = ?, printify_error = NULL, updated_at = ? WHERE order_code = ?`,
-        ['in-production', new Date().toISOString(), orderCode]
+        `UPDATE plate_orders SET printify_status = 'updating', updated_at = ?
+         WHERE order_code = ? AND LOWER(COALESCE(printify_status, '')) IN ('on-hold', 'confirmed', 'pending-review')`,
+        [new Date().toISOString(), orderCode]
       );
-      return new Response(JSON.stringify({ ok: true, status: 'in-production' }), { status: 200, headers: NO_CACHE_HEADERS });
+      if (!lockRes || Number(lockRes.affectedRowCount || 0) !== 1) {
+        return new Response(JSON.stringify({ ok: false, error: 'Order is already being updated or cannot be submitted in its current state' }), { status: 409, headers: NO_CACHE_HEADERS });
+      }
+      try {
+        await printifyFetch(env, `/shops/${encodeURIComponent(shopId)}/orders/${encodeURIComponent(pOrderId)}/send_to_production.json`, {
+          method: 'POST'
+        });
+        await runTursoSql(
+          env,
+          `UPDATE plate_orders SET printify_status = ?, printify_error = NULL, updated_at = ? WHERE order_code = ?`,
+          ['in-production', new Date().toISOString(), orderCode]
+        );
+        return new Response(JSON.stringify({ ok: true, status: 'in-production' }), { status: 200, headers: NO_CACHE_HEADERS });
+      } catch (submitErr) {
+        const errText = String(submitErr?.details ? JSON.stringify(submitErr.details) : submitErr?.message || 'Submit failed').slice(0, 400);
+        await runTursoSql(
+          env,
+          `UPDATE plate_orders SET printify_status = ?, printify_error = ?, updated_at = ? WHERE order_code = ? AND LOWER(COALESCE(printify_status, '')) = 'updating'`,
+          [prevStatus, errText, new Date().toISOString(), orderCode]
+        ).catch(() => {});
+        return new Response(JSON.stringify({ ok: false, error: 'Failed to submit order to Printify' }), { status: 502, headers: NO_CACHE_HEADERS });
+      }
     }
 
     if (action === 'cancel_order') {
@@ -238,15 +379,35 @@ export async function onRequestPost(context) {
       if (!shopId || !pOrderId) {
         return new Response(JSON.stringify({ ok: false, error: 'Missing Printify order ID' }), { status: 400, headers: NO_CACHE_HEADERS });
       }
-      await printifyFetch(env, `/shops/${encodeURIComponent(shopId)}/orders/${encodeURIComponent(pOrderId)}/cancel.json`, {
-        method: 'POST'
-      });
-      await runTursoSql(
+      const prevStatus = row.printify_status || 'on-hold';
+      const lockRes = await runTursoSql(
         env,
-        `UPDATE plate_orders SET printify_status = ?, updated_at = ? WHERE order_code = ?`,
-        ['canceled', new Date().toISOString(), orderCode]
+        `UPDATE plate_orders SET printify_status = 'updating', updated_at = ?
+         WHERE order_code = ? AND LOWER(COALESCE(printify_status, '')) IN ('on-hold', 'confirmed', 'pending-review', 'in-production')`,
+        [new Date().toISOString(), orderCode]
       );
-      return new Response(JSON.stringify({ ok: true, status: 'canceled' }), { status: 200, headers: NO_CACHE_HEADERS });
+      if (!lockRes || Number(lockRes.affectedRowCount || 0) !== 1) {
+        return new Response(JSON.stringify({ ok: false, error: 'Order is already being updated or cannot be canceled in its current state' }), { status: 409, headers: NO_CACHE_HEADERS });
+      }
+      try {
+        await printifyFetch(env, `/shops/${encodeURIComponent(shopId)}/orders/${encodeURIComponent(pOrderId)}/cancel.json`, {
+          method: 'POST'
+        });
+        await runTursoSql(
+          env,
+          `UPDATE plate_orders SET printify_status = ?, updated_at = ? WHERE order_code = ?`,
+          ['canceled', new Date().toISOString(), orderCode]
+        );
+        return new Response(JSON.stringify({ ok: true, status: 'canceled' }), { status: 200, headers: NO_CACHE_HEADERS });
+      } catch (cancelErr) {
+        const errText = String(cancelErr?.details ? JSON.stringify(cancelErr.details) : cancelErr?.message || 'Cancel failed').slice(0, 400);
+        await runTursoSql(
+          env,
+          `UPDATE plate_orders SET printify_status = ?, printify_error = ?, updated_at = ? WHERE order_code = ? AND LOWER(COALESCE(printify_status, '')) = 'updating'`,
+          [prevStatus, errText, new Date().toISOString(), orderCode]
+        ).catch(() => {});
+        return new Response(JSON.stringify({ ok: false, error: 'Failed to cancel order on Printify' }), { status: 502, headers: NO_CACHE_HEADERS });
+      }
     }
 
     if (action === 'refresh_order') {
@@ -255,15 +416,25 @@ export async function onRequestPost(context) {
       }
       const pOrder = await printifyFetch(env, `/shops/${encodeURIComponent(shopId)}/orders/${encodeURIComponent(pOrderId)}.json`);
       const nextStatus = String(pOrder?.status || row.printify_status || 'on-hold');
-      const shipment = Array.isArray(pOrder?.shipments) && pOrder.shipments.length > 0 ? pOrder.shipments[0] : null;
-      const trackingNumber = shipment?.number || row.tracking_number || null;
-      const trackingUrl = shipment?.url || row.tracking_url || null;
+      const rawShipments = Array.isArray(pOrder?.shipments) ? pOrder.shipments : [];
+      const normalizedShipments = rawShipments
+        .filter(s => s && (s.number || s.url))
+        .map(s => ({
+          carrier: String(s.carrier || '').trim().slice(0, 60),
+          number: String(s.number || '').trim().slice(0, 80),
+          url: String(s.url || '').trim().slice(0, 300),
+          deliveredAt: s.delivered_at ? String(s.delivered_at) : null
+        }));
+      const shipmentsJson = normalizedShipments.length > 0 ? JSON.stringify(normalizedShipments) : (row.shipments_json || null);
+      const firstShip = normalizedShipments[0] || null;
+      const trackingNumber = firstShip?.number || row.tracking_number || null;
+      const trackingUrl = firstShip?.url || row.tracking_url || null;
       await runTursoSql(
         env,
-        `UPDATE plate_orders SET printify_status = ?, tracking_number = ?, tracking_url = ?, updated_at = ? WHERE order_code = ?`,
-        [nextStatus, trackingNumber, trackingUrl, new Date().toISOString(), orderCode]
+        `UPDATE plate_orders SET printify_status = ?, tracking_number = ?, tracking_url = ?, shipments_json = ?, updated_at = ? WHERE order_code = ?`,
+        [nextStatus, trackingNumber, trackingUrl, shipmentsJson, new Date().toISOString(), orderCode]
       );
-      return new Response(JSON.stringify({ ok: true, status: nextStatus, trackingNumber, trackingUrl }), { status: 200, headers: NO_CACHE_HEADERS });
+      return new Response(JSON.stringify({ ok: true, status: nextStatus, trackingNumber, trackingUrl, shipments: normalizedShipments }), { status: 200, headers: NO_CACHE_HEADERS });
     }
 
     return new Response(JSON.stringify({ ok: false, error: 'Unsupported action' }), { status: 400, headers: NO_CACHE_HEADERS });

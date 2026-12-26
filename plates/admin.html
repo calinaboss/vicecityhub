@@ -431,7 +431,7 @@
       <div class="adm-stat">
         <div class="adm-stat-label">On Hold</div>
         <div id="st-hold" class="adm-stat-val">-</div>
-        <div class="adm-stat-sub">Waiting to send to print</div>
+        <div id="st-hold-sub" class="adm-stat-sub">Waiting to send to print</div>
       </div>
       <div class="adm-stat">
         <div class="adm-stat-label">In Production</div>
@@ -462,6 +462,9 @@
         <select id="adm-status-filter" class="adm-select">
           <option value="all">All Statuses</option>
           <option value="on-hold">On Hold</option>
+          <option value="held-manual-only">Manual Hold (Paused)</option>
+          <option value="confirmed">Confirmed (Not Sent)</option>
+          <option value="pending-review">Needs Review</option>
           <option value="in-production">In Production</option>
           <option value="shipped">Shipped</option>
           <option value="canceled">Canceled</option>
@@ -725,11 +728,16 @@
       }
 
       function humanStatus(o) {
-        if (o.printifyError) return { text: 'PRINTIFY ERROR', cls: 'err' };
         const s = String(o.printifyStatus || '').toLowerCase();
+        if (s === 'pending-review') return { text: 'Needs Review', cls: 'err' };
+        if (s === 'held-manual-only') return { text: 'Manual Hold (Paused)', cls: 'hold' };
+        if (s === 'test-mode-blocked') return { text: 'Test Mode', cls: 'canceled' };
+        if (s === 'updating') return { text: 'Updating...', cls: 'hold' };
+        if (o.printifyError) return { text: 'PRINTIFY ERROR', cls: 'err' };
         if (s.includes('cancel')) return { text: 'Canceled', cls: 'canceled' };
-        if (s.includes('ship') || s.includes('fulfill')) return { text: 'Shipped', cls: 'shipped' };
-        if (s.includes('prod') || s.includes('confirm')) return { text: 'In Production', cls: 'prod' };
+        if (s.includes('ship') || s.includes('fulfill') || s === 'delivered') return { text: 'Shipped', cls: 'shipped' };
+        if (s === 'confirmed') return { text: 'Confirmed (Not Sent)', cls: 'hold' };
+        if (s.includes('prod')) return { text: 'In Production', cls: 'prod' };
         return { text: 'On Hold', cls: 'hold' };
       }
 
@@ -779,6 +787,7 @@
       }
 
       async function runAction(action, orderCode, btn) {
+        if (action === 'create_printify_order' && !confirm('Create Printify order (on-hold) for ' + orderCode + '?')) return;
         if (action === 'submit_order' && !confirm('Send order ' + orderCode + ' to Printify production? This will charge your Printify balance.')) return;
         if (action === 'cancel_order' && !confirm('Cancel order ' + orderCode + ' on Printify? (Remember to refund manually on Stripe if already paid.)')) return;
         const orig = btn.textContent;
@@ -808,10 +817,11 @@
         const q = searchInput.value.trim().toLowerCase();
         const st = statusFilter.value;
         return allOrders.filter(o => {
+          const stLow = String(o.printifyStatus || '').toLowerCase();
           if (st === 'error') {
-            if (!o.printifyError) return false;
+            if (!o.printifyError && stLow !== 'pending-review') return false;
           } else if (st !== 'all') {
-            if (!String(o.printifyStatus || '').toLowerCase().includes(st)) return false;
+            if (!stLow.includes(st)) return false;
           }
           if (!q) return true;
           const hay = [o.orderCode, o.customerName, o.customerEmail, o.printifyOrderId, o.shippingCity, o.shippingCountry].join(' ').toLowerCase();
@@ -835,7 +845,10 @@
           const addrText = [a.address1, a.address2, a.city || o.shippingCity, a.region, a.zip, a.country || o.shippingCountry].filter(Boolean).join(', ') || '-';
           const itemsText = (o.items || []).map(i => (i.title || 'Plate') + ' x' + (i.quantity || 1)).join(', ') || '-';
           const st = humanStatus(o);
-          const canSend = Boolean(o.printifyOrderId && (o.printifyStatus === 'on-hold' || o.printifyStatus === 'confirmed'));
+          const stLow = String(o.printifyStatus || '').toLowerCase();
+          const isTestOrd = String(o.stripeSessionId || '').startsWith('cs_test_') || stLow === 'test-mode-blocked';
+          const canSend = Boolean(o.printifyOrderId && !isTestOrd && (stLow === 'on-hold' || stLow === 'confirmed' || stLow === 'pending-review'));
+          const canCreate = Boolean(!o.printifyOrderId && !isTestOrd && (stLow === 'pending-review' || stLow === 'held-manual-only'));
 
           const tr = document.createElement('tr');
 
@@ -897,6 +910,14 @@
           const td7 = document.createElement('td');
           const actWrap = document.createElement('div');
           actWrap.className = 'adm-row-actions';
+          if (canCreate) {
+            const createB = document.createElement('button');
+            createB.type = 'button';
+            createB.className = 'adm-mini-btn send';
+            createB.textContent = 'Create Printify Order';
+            createB.addEventListener('click', () => runAction('create_printify_order', o.orderCode, createB));
+            actWrap.appendChild(createB);
+          }
           if (canSend) {
             const sendB = document.createElement('button');
             sendB.type = 'button';
@@ -983,9 +1004,17 @@
             mc.appendChild(mErr);
           }
 
-          if (o.printifyOrderId) {
+          if (o.printifyOrderId || canCreate) {
             const mBtns = document.createElement('div');
             mBtns.className = 'adm-mcard-btns';
+            if (canCreate) {
+              const crB = document.createElement('button');
+              crB.type = 'button';
+              crB.className = 'adm-mini-btn send';
+              crB.textContent = 'Create Printify Order';
+              crB.addEventListener('click', () => runAction('create_printify_order', o.orderCode, crB));
+              mBtns.appendChild(crB);
+            }
             if (canSend) {
               const sB = document.createElement('button');
               sB.type = 'button';
@@ -1001,12 +1030,14 @@
               cB.addEventListener('click', () => runAction('cancel_order', o.orderCode, cB));
               mBtns.appendChild(cB);
             }
-            const rB = document.createElement('button');
-            rB.type = 'button';
-            rB.className = 'adm-mini-btn';
-            rB.textContent = 'Sync Status';
-            rB.addEventListener('click', () => runAction('refresh_order', o.orderCode, rB));
-            mBtns.appendChild(rB);
+            if (o.printifyOrderId) {
+              const rB = document.createElement('button');
+              rB.type = 'button';
+              rB.className = 'adm-mini-btn';
+              rB.textContent = 'Sync Status';
+              rB.addEventListener('click', () => runAction('refresh_order', o.orderCode, rB));
+              mBtns.appendChild(rB);
+            }
             mc.appendChild(mBtns);
           }
 
@@ -1114,6 +1145,12 @@
           document.getElementById('st-orders').textContent = String(s.totalOrders || 0);
           document.getElementById('st-rev').textContent = formatUsd(s.totalRevenueCents || 0);
           document.getElementById('st-hold').textContent = String(s.onHold || 0);
+          const holdSubEl = document.getElementById('st-hold-sub');
+          if (holdSubEl) {
+            holdSubEl.textContent = s.heldManualOnly > 0
+              ? ('Includes ' + s.heldManualOnly + ' manual hold')
+              : 'Waiting to send to print';
+          }
           document.getElementById('st-prod').textContent = String(s.inProduction || 0);
           document.getElementById('st-ship').textContent = String(s.shipped || 0);
           document.getElementById('st-accts').textContent = String(s.totalAccounts || 0);

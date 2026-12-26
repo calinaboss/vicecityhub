@@ -3,11 +3,41 @@ import { printifyFetch } from './_printify.js';
 import { ensurePlateOrdersTable, buildOrderCode } from './_orders-db.js';
 import { getViStoreUser, checkAuthRateLimit } from './_auth.js';
 
+const SKIP_REFRESH_STATUSES = new Set([
+  'delivered',
+  'canceled',
+  'test-mode-blocked',
+  'updating',
+  'held-manual-only',
+  'pending-review'
+]);
+
 function maskEmail(email) {
   const s = String(email || '').trim();
   const at = s.indexOf('@');
   if (at <= 1) return s ? '***' : '';
   return s[0] + '***' + s.slice(at);
+}
+
+function parseShipments(row) {
+  let shipments = [];
+  if (row && row.shipments_json) {
+    try {
+      const parsed = JSON.parse(row.shipments_json);
+      if (Array.isArray(parsed)) {
+        shipments = parsed.filter(s => s && (s.number || s.url));
+      }
+    } catch (e) {}
+  }
+  if (shipments.length === 0 && (row?.tracking_number || row?.tracking_url)) {
+    shipments = [{
+      carrier: '',
+      number: row.tracking_number || '',
+      url: row.tracking_url || '',
+      deliveredAt: null
+    }];
+  }
+  return shipments;
 }
 
 function formatPublicOrder(row, includeShippingAddress = false) {
@@ -21,6 +51,7 @@ function formatPublicOrder(row, includeShippingAddress = false) {
       shippingAddress = JSON.parse(row.shipping_address_json);
     } catch (e) {}
   }
+  const shipments = parseShipments(row);
   return {
     orderCode: row.order_code,
     createdAt: row.created_at,
@@ -33,26 +64,58 @@ function formatPublicOrder(row, includeShippingAddress = false) {
     shippingCountry: row.shipping_country || '',
     shippingAddress,
     maskedEmail: maskEmail(row.customer_email),
-    trackingNumber: row.tracking_number || '',
-    trackingUrl: row.tracking_url || '',
+    trackingNumber: row.tracking_number || (shipments[0]?.number || ''),
+    trackingUrl: row.tracking_url || (shipments[0]?.url || ''),
+    shipments,
     items
   };
 }
 
-async function refreshPrintifyStatus(env, row) {
-  if (!row || !row.printify_shop_id || !row.printify_order_id) return row;
+async function recoverStaleUpdatingLock(env, row) {
+  if (!row) return row;
   const st = String(row.printify_status || '').toLowerCase();
-  if (
-    st === 'delivered' ||
-    st === 'canceled' ||
-    st === 'test-mode-blocked' ||
-    st === 'updating' ||
-    st === 'held-manual-only'
-  ) {
-    return row;
-  }
+  if (st !== 'updating') return row;
   const lastUpd = row.updated_at ? new Date(row.updated_at).getTime() : 0;
-  if (Number.isFinite(lastUpd) && (Date.now() - lastUpd) < 60000) return row;
+  if (!Number.isFinite(lastUpd) || (Date.now() - lastUpd) <= 2 * 60 * 1000) return row;
+  const nowIso = new Date().toISOString();
+  const staleIso = new Date(Date.now() - 2 * 60 * 1000).toISOString();
+  try {
+    const res = await runTursoSql(
+      env,
+      `UPDATE plate_orders
+       SET printify_status = 'pending-review',
+           printify_error = COALESCE(printify_error, 'Recovered stale updating lock'),
+           updated_at = ?
+       WHERE order_code = ?
+         AND LOWER(COALESCE(printify_status, '')) = 'updating'
+         AND updated_at < ?`,
+      [nowIso, row.order_code, staleIso]
+    );
+    if (res && Number(res.affectedRowCount || 0) === 1) {
+      return {
+        ...row,
+        printify_status: 'pending-review',
+        printify_error: row.printify_error || 'Recovered stale updating lock',
+        updated_at: nowIso
+      };
+    }
+  } catch (e) {}
+  return row;
+}
+
+function isRefreshEligible(row) {
+  if (!row || !row.printify_shop_id || !row.printify_order_id) return false;
+  const st = String(row.printify_status || '').toLowerCase();
+  if (SKIP_REFRESH_STATUSES.has(st)) return false;
+  const lastUpd = row.updated_at ? new Date(row.updated_at).getTime() : 0;
+  if (Number.isFinite(lastUpd) && (Date.now() - lastUpd) < 60000) return false;
+  return true;
+}
+
+async function refreshPrintifyStatus(env, initialRow) {
+  const row = await recoverStaleUpdatingLock(env, initialRow);
+  if (!isRefreshEligible(row)) return row;
+  const st = String(row.printify_status || '').toLowerCase();
   try {
     const pOrder = await printifyFetch(
       env,
@@ -62,23 +125,40 @@ async function refreshPrintifyStatus(env, row) {
     const nextStatus = (st === 'confirmed' && remoteStatus.toLowerCase() === 'on-hold')
       ? row.printify_status
       : remoteStatus;
-    const shipment = Array.isArray(pOrder?.shipments) && pOrder.shipments.length > 0 ? pOrder.shipments[0] : null;
-    const trackingNumber = shipment?.number || row.tracking_number || null;
-    const trackingUrl = shipment?.url || row.tracking_url || null;
 
-    if (nextStatus !== row.printify_status || trackingNumber !== row.tracking_number || trackingUrl !== row.tracking_url) {
-      await runTursoSql(
-        env,
-        `UPDATE plate_orders SET printify_status = ?, tracking_number = ?, tracking_url = ?, updated_at = ? WHERE order_code = ? AND LOWER(COALESCE(printify_status, '')) NOT IN ('updating', 'held-manual-only')`,
-        [nextStatus, trackingNumber, trackingUrl, new Date().toISOString(), row.order_code]
-      );
-      return {
-        ...row,
-        printify_status: nextStatus,
-        tracking_number: trackingNumber,
-        tracking_url: trackingUrl
-      };
-    }
+    const rawShipments = Array.isArray(pOrder?.shipments) ? pOrder.shipments : [];
+    const normalizedShipments = rawShipments
+      .filter(s => s && (s.number || s.url))
+      .map(s => ({
+        carrier: String(s.carrier || '').trim().slice(0, 60),
+        number: String(s.number || '').trim().slice(0, 80),
+        url: String(s.url || '').trim().slice(0, 300),
+        deliveredAt: s.delivered_at ? String(s.delivered_at) : null
+      }));
+    const shipmentsJson = normalizedShipments.length > 0
+      ? JSON.stringify(normalizedShipments)
+      : (row.shipments_json || null);
+    const firstShip = normalizedShipments[0] || null;
+    const trackingNumber = firstShip?.number || row.tracking_number || null;
+    const trackingUrl = firstShip?.url || row.tracking_url || null;
+    const nowIso = new Date().toISOString();
+
+    await runTursoSql(
+      env,
+      `UPDATE plate_orders
+       SET printify_status = ?, tracking_number = ?, tracking_url = ?, shipments_json = ?, updated_at = ?
+       WHERE order_code = ?
+         AND LOWER(COALESCE(printify_status, '')) NOT IN ('updating', 'held-manual-only', 'pending-review')`,
+      [nextStatus, trackingNumber, trackingUrl, shipmentsJson, nowIso, row.order_code]
+    );
+    return {
+      ...row,
+      printify_status: nextStatus,
+      tracking_number: trackingNumber,
+      tracking_url: trackingUrl,
+      shipments_json: shipmentsJson,
+      updated_at: nowIso
+    };
   } catch (e) {}
   return row;
 }
@@ -100,7 +180,7 @@ export async function onRequestGet(context) {
     const isAdminReq = url.searchParams.get('admin') === '1';
 
     if (isMine) {
-      const allowedMine = await checkAuthRateLimit(request, env, 'orders_read', 30);
+      const allowedMine = await checkAuthRateLimit(request, env, 'orders_read', 60, '', 5 * 60 * 1000);
       if (!allowedMine) {
         return new Response(JSON.stringify({ ok: false, error: 'Too many requests. Please wait a minute.' }), { status: 429, headers: jsonHeaders });
       }
@@ -120,11 +200,31 @@ export async function onRequestGet(context) {
             `SELECT * FROM plate_orders WHERE user_id = ? ORDER BY created_at DESC LIMIT 50`,
             [storeUser.id]
           );
-      const formatted = [];
+
+      const workingRows = [];
       for (const r of (rows || [])) {
-        const fresh = await refreshPrintifyStatus(env, r);
-        formatted.push(formatPublicOrder(fresh, false));
+        workingRows.push(await recoverStaleUpdatingLock(env, r));
       }
+
+      const refreshIndices = [];
+      for (let i = 0; i < workingRows.length && refreshIndices.length < 5; i++) {
+        if (isRefreshEligible(workingRows[i])) {
+          refreshIndices.push(i);
+        }
+      }
+
+      if (refreshIndices.length > 0) {
+        const results = await Promise.allSettled(
+          refreshIndices.map(idx => refreshPrintifyStatus(env, workingRows[idx]))
+        );
+        results.forEach((res, pos) => {
+          if (res.status === 'fulfilled' && res.value) {
+            workingRows[refreshIndices[pos]] = res.value;
+          }
+        });
+      }
+
+      const formatted = workingRows.map(r => formatPublicOrder(r, false));
       return new Response(JSON.stringify({
         ok: true,
         signedIn: true,
@@ -149,7 +249,7 @@ export async function onRequestGet(context) {
     }
 
     if (sessionId) {
-      const allowedSess = await checkAuthRateLimit(request, env, 'orders_read', 30);
+      const allowedSess = await checkAuthRateLimit(request, env, 'orders_read', 60, '', 5 * 60 * 1000);
       if (!allowedSess) {
         return new Response(JSON.stringify({ ok: false, error: 'Too many requests. Please wait a minute.' }), { status: 429, headers: jsonHeaders });
       }

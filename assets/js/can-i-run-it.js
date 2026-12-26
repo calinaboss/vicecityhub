@@ -101,7 +101,8 @@ document.addEventListener('DOMContentLoaded', () => {
       vendors[vendor].forEach(item => {
         const opt = document.createElement('option');
         opt.value = item.id;
-        opt.textContent = item.name + (item.vram ? ` (${item.vram}GB)` : '');
+        const hasGbInName = /\b\d+\s*gb\b/i.test(item.name || '');
+        opt.textContent = item.name + (item.vram && !hasGbInName ? ` (${item.vram}GB)` : '');
         group.appendChild(opt);
       });
       frag.appendChild(group);
@@ -242,235 +243,95 @@ document.addEventListener('DOMContentLoaded', () => {
     const upscaler = upscalerSelect ? upscalerSelect.value : 'quality';
     const framegen = framegenSelect ? framegenSelect.value : 'off';
 
-    const resMultipliers = {
-      '1080p': 1.0,
-      '1440p': 0.67,
-      '4k': 0.39
-    };
+    const engine = window.VchFpsEngine;
+    if (!engine || typeof engine.computeFps !== 'function') return;
 
-    const presetMultipliers = {
-      'low': 1.38,
-      'medium': 1.16,
-      'high': 1.0,
-      'ultra': 0.78,
-      'ultra-rt': 0.56 * (gpu.rt || 0.90)
-    };
-
-    const presetCpuMultipliers = {
-      'low': 1.08,
-      'medium': 1.04,
-      'high': 1.0,
-      'ultra': 0.92,
-      'ultra-rt': 0.80
-    };
-
-    const upscalerMultipliers = {
-      'native': 1.0,
-      'quality': 1.28,
-      'balanced': 1.48,
-      'performance': 1.72
-    };
-
-    const vramDemands = {
-      '1080p': { 'low': 5, 'medium': 6, 'high': 8, 'ultra': 10, 'ultra-rt': 11 },
-      '1440p': { 'low': 6, 'medium': 8, 'high': 10, 'ultra': 12, 'ultra-rt': 14 },
-      '4k': { 'low': 8, 'medium': 10, 'high': 12, 'ultra': 15, 'ultra-rt': 18 }
-    };
-
-    const fgCap = gpu.fg || 'none';
-    let fgBaseFactor = 1.0;
-    let fgOutputMultiplier = 1.0;
-    let fgVramExtra = 0;
-    let fgActive = false;
-    let dlss5Active = false;
-    let fgNote = '';
-    let fgLabel = 'No Frame Gen';
-
-    if (framegen === 'fsr-fg') {
-      if (fgCap === 'none') {
-        fgNote = 'FSR 3/4 FG unsupported on legacy GPU - showing base FPS';
-      } else {
-        fgBaseFactor = 0.88;
-        fgOutputMultiplier = 1.88;
-        fgVramExtra = 1;
-        fgActive = true;
-        fgLabel = 'FSR 3/4 Frame Gen (2x)';
-      }
-    } else if (framegen === 'dlss-fg') {
-      if (fgCap === 'dlss3' || fgCap === 'dlss4') {
-        fgBaseFactor = 0.90;
-        fgOutputMultiplier = 1.91;
-        fgVramExtra = 1;
-        fgActive = true;
-        fgLabel = 'DLSS 3/4 Frame Gen (2x)';
-      } else {
-        fgNote = 'DLSS FG requires RTX 40/50 - showing base FPS';
-      }
-    } else if (framegen === 'dlss-mfg-3x') {
-      if (fgCap === 'dlss4') {
-        fgBaseFactor = 0.87;
-        fgOutputMultiplier = 2.70;
-        fgVramExtra = 1;
-        fgActive = true;
-        fgLabel = 'DLSS 4 MFG (3x)';
-      } else {
-        fgNote = 'DLSS 4 MFG requires RTX 50 series - showing base FPS';
-      }
-    } else if (framegen === 'dlss-mfg-4x') {
-      if (fgCap === 'dlss4') {
-        fgBaseFactor = 0.85;
-        fgOutputMultiplier = 3.47;
-        fgVramExtra = 2;
-        fgActive = true;
-        fgLabel = 'DLSS 4 MFG (4x)';
-      } else {
-        fgNote = 'DLSS 4 MFG requires RTX 50 series - showing base FPS';
-      }
-    } else if (framegen === 'dlss5-nr') {
-      if (fgCap === 'dlss4') {
-        fgBaseFactor = 0.76;
-        fgOutputMultiplier = 1.0;
-        fgVramExtra = 2;
-        dlss5Active = true;
-        fgLabel = 'DLSS 5 Neural Rendering';
-      } else {
-        fgNote = 'DLSS 5 Neural Rendering requires RTX 50 series - showing base FPS';
-      }
-    } else if (framegen === 'dlss5-nr-mfg') {
-      if (fgCap === 'dlss4') {
-        fgBaseFactor = 0.67;
-        fgOutputMultiplier = 2.70;
-        fgVramExtra = 3;
-        fgActive = true;
-        dlss5Active = true;
-        fgLabel = 'DLSS 5 Neural + MFG 3x';
-      } else {
-        fgNote = 'DLSS 5 Neural + MFG requires RTX 50 series - showing base FPS';
-      }
-    }
-
-    let effectiveGpuScore = gpu.score;
-    if (gpu.id === 'no-gpu') {
-      const cname = (cpu.name || '').toLowerCase();
-      if (/8700g|8600g|8945|8845|7840|ai 9/.test(cname)) effectiveGpuScore = 34;
-      else if (/7640|6800h|7735|260|250|240|170|150|ultra 7 155|ultra 9 185|ultra 7 255|ultra 9 285/.test(cname)) effectiveGpuScore = 26;
-      else if (/5700g|5600g|5600gt|5500gt|4600g|5800h|5600h/.test(cname)) effectiveGpuScore = 18;
-      else effectiveGpuScore = 12;
-    }
-    const gpuBaseFps = effectiveGpuScore * 0.45;
-    const resFactor = resMultipliers[resolution] || 0.67;
-    const presetFactor = presetMultipliers[preset] || 1.0;
-    const upscalerFactor = upscalerMultipliers[upscaler] || 1.28;
-    const cpuPresetFactor = presetCpuMultipliers[preset] || 1.0;
-
-    const gpuDemandFps = gpuBaseFps * resFactor * presetFactor * upscalerFactor;
-    const cpuMaxFps = cpu.score * 0.48 * cpuPresetFactor;
-
-    let renderedFps = gpuDemandFps;
-    let bottleneckPct = 0;
-    let bottleneckText = '';
-    let cpuLimitedUpscaler = false;
+    const res = engine.computeFps({
+      gpu,
+      cpu,
+      resolution,
+      preset,
+      upscaling: upscaler,
+      frameGen: framegen,
+      ramGb,
+      storage
+    });
 
     const shortGpu = getShortGpuName(gpu.name);
     const shortCpu = getShortCpuName(cpu.name);
+    const cpuLimitedUpscaler = res.bottleneckType === 'cpu' && upscaler !== 'native';
 
-    if (gpuDemandFps > cpuMaxFps * 1.05) {
-      const overshoot = gpuDemandFps - cpuMaxFps;
-      renderedFps = cpuMaxFps + (overshoot * 0.08);
-      bottleneckPct = Math.min(75, Math.max(12, Math.round(((gpuDemandFps - cpuMaxFps) / gpuDemandFps) * 100)));
-      cpuLimitedUpscaler = upscaler !== 'native';
-      bottleneckText = `CPU Bottleneck (${bottleneckPct}%): ${shortCpu} caps ${shortGpu} in dense scenes.${cpuLimitedUpscaler ? ' Higher upscaling yields minimal gain.' : ''}`;
+    let bottleneckText = '';
+    if (res.noIgpu) {
+      bottleneckText = `Discrete GPU Required: ${shortCpu} has no integrated graphics (iGPU).`;
+    } else if (res.bottleneckType === 'cpu') {
+      bottleneckText = `CPU Bottleneck (${res.bottleneckPct}%): ${shortCpu} caps ${shortGpu} in dense scenes.${cpuLimitedUpscaler ? ' Higher upscaling yields minimal gain.' : ''}`;
+    } else if (res.bottleneckType === 'heavy-gpu') {
+      bottleneckText = `Heavy GPU Bound: ${shortGpu} at 100% load while ${shortCpu} has ~${res.headroomPct}% unused headroom.`;
+    } else if (res.bottleneckType === 'gpu') {
+      bottleneckText = `GPU Bound: ${shortGpu} drives frame pacing with ${res.headroomPct}% CPU headroom.`;
     } else {
-      if (gpuDemandFps > cpuMaxFps * 0.92) {
-        renderedFps = gpuDemandFps * 0.96;
-      } else {
-        renderedFps = gpuDemandFps;
-      }
-      const headroomPct = Math.min(85, Math.max(0, Math.round(((cpuMaxFps - gpuDemandFps) / cpuMaxFps) * 100)));
-      const tierGap = cpu.score - gpu.score;
-
-      if (headroomPct >= 35 || (tierGap >= 85 && headroomPct >= 22)) {
-        bottleneckPct = Math.min(85, Math.max(35, headroomPct));
-        bottleneckText = `Heavy GPU Bound: ${shortGpu} at 100% load while ${shortCpu} has ~${headroomPct}% unused headroom.`;
-      } else if (headroomPct >= 18) {
-        bottleneckPct = headroomPct;
-        bottleneckText = `GPU Bound: ${shortGpu} drives frame pacing with ${headroomPct}% CPU headroom.`;
-      } else {
-        bottleneckPct = Math.max(10, headroomPct);
-        bottleneckText = `Balanced System: ${shortCpu} and ${shortGpu} workloads are closely matched here.`;
-      }
+      bottleneckText = `Balanced System: ${shortCpu} and ${shortGpu} workloads are closely matched here.`;
     }
 
-    let ramPenalty = 1.0;
     let ramNotice = 'Optimal RAM';
     if (ramGb < 12) {
-      ramPenalty = 0.78;
       ramNotice = 'Warning: Severe stuttering and hitching below 16GB RAM.';
     } else if (ramGb < 16) {
-      ramPenalty = 0.88;
       ramNotice = '12GB RAM causes noticeable open-world streaming stutters.';
     } else if (ramGb === 16 && (resolution === '4k' || preset === 'ultra' || preset === 'ultra-rt')) {
-      ramPenalty = 0.94;
       ramNotice = '16GB RAM: Tight for Ultra/4K; 32GB recommended.';
     } else if (ramGb >= 32) {
       ramNotice = '32GB+ RAM: Ideal headroom for Leonida streaming.';
+    } else if (ramGb === 24) {
+      ramNotice = '24GB RAM: Solid headroom above the 16GB baseline for 1080p/1440p.';
     } else {
       ramNotice = '16GB RAM: Meets minimum baseline for 1080p/1440p.';
     }
 
-    let storagePenalty = 1.0;
     let storageNotice = 'DirectStorage Ready';
     if (storage === 'hdd') {
-      storagePenalty = 0.90;
       storageNotice = 'Warning: Mechanical HDD causes severe texture pop-in and 1% low drops.';
     } else if (storage === 'sata') {
-      storagePenalty = 0.98;
       storageNotice = 'SATA SSD: Playable, slightly slower asset streaming than NVMe.';
     } else {
       storageNotice = 'NVMe SSD: Fast DirectStorage asset streaming.';
     }
 
-    const upscalerVramSave = {
-      'native': 0,
-      'quality': 1,
-      'balanced': 2,
-      'performance': 3
-    };
-    const baseVramReq = (vramDemands[resolution] && vramDemands[resolution][preset]) || 8;
-    const vramReduction = upscalerVramSave[upscaler] || 0;
-    const requiredVram = Math.max(6, baseVramReq - vramReduction) + fgVramExtra;
-    let vramPenalty = 1.0;
-    let vramDeficit = 0;
-    let vramNotice = `${gpu.vram}GB VRAM (${requiredVram}GB est. used)`;
-
-    if (gpu.vram < requiredVram) {
-      vramDeficit = requiredVram - gpu.vram;
-      vramPenalty = Math.max(0.50, 1.0 - (vramDeficit * 0.09));
-      if (gpu.vram <= 4) {
-        vramPenalty *= 0.72;
-      }
-      vramNotice = `VRAM Warning: ${gpu.vram}GB installed vs ~${requiredVram}GB needed (-${Math.round((1 - vramPenalty) * 100)}% FPS).`;
+    const effVram = res.effectiveVram != null ? res.effectiveVram : gpu.vram;
+    let vramNotice = `${effVram}GB VRAM (${res.requiredVram}GB est. used)`;
+    if (res.noIgpu) {
+      vramNotice = `Discrete GPU required - ${cpu.name} has no integrated graphics.`;
+    } else if (res.vramDeficit > 0) {
+      vramNotice = `VRAM Warning: ${effVram}GB installed vs ~${res.requiredVram}GB needed (-${Math.round((1 - res.vramPenalty) * 100)}% FPS).`;
+    }
+    if (!res.noIgpu && res.hwRtMissing) {
+      vramNotice = `No Hardware RT Cores - GTA 6 uses mandatory RTGI; software fallback or launch issues likely. ${vramNotice}`;
     }
 
-    const rawPreFgFps = renderedFps * ramPenalty * storagePenalty * vramPenalty;
-    const effectiveBaseRaw = rawPreFgFps * fgBaseFactor;
-    const baseFps = Math.max(8, Math.round(effectiveBaseRaw));
-    const avgFps = fgActive ? Math.max(baseFps + 4, Math.round(effectiveBaseRaw * fgOutputMultiplier)) : baseFps;
-
-    const lowFactor = vramDeficit >= 2 ? 0.54 : (storage === 'hdd' ? 0.55 : (ramGb < 16 ? 0.64 : 0.78));
-    const lowFps = Math.max(5, Math.round(baseFps * lowFactor));
+    const avgFps = res.avgFps;
+    const baseFps = res.baseFps;
+    const lowFps = res.lowFps;
+    const fgActive = res.fgActive;
+    const dlss5Active = res.dlss5Active;
+    const fgNote = res.fgNote;
+    const fgLabel = res.fgLabel;
 
     if (fpsNumber) {
       fpsNumber.textContent = `${avgFps} FPS`;
     }
 
     if (fpsRange) {
-      if (fgActive) {
-        const latencyWarn = baseFps < 40 ? ' - High FG Latency (<40 Base)' : '';
+      if (res.noIgpu) {
+        fpsRange.textContent = 'Discrete GPU required - selected CPU has no integrated graphics (iGPU)';
+      } else if (fgActive) {
+        const latencyWarn = res.fgHighLatency ? ' - High FG Latency (<40 Base)' : '';
         const modeTag = dlss5Active ? 'DLSS 5 Base' : 'Base Rendered';
         fpsRange.textContent = `${modeTag}: ${baseFps} FPS | 1% Low: ${lowFps} FPS${latencyWarn}`;
       } else if (dlss5Active) {
         fpsRange.textContent = `DLSS 5 Neural Cost (-24% FPS) | 1% Low: ${lowFps} FPS`;
+      } else if (res.hwRtMissing) {
+        fpsRange.textContent = `1% Low: ${lowFps} FPS | No Hardware RT Cores (Mandatory RTGI Penalty)`;
       } else if (fgNote) {
         fpsRange.textContent = `1% Low: ${lowFps} FPS | ${fgNote}`;
       } else {
@@ -479,8 +340,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (verdictSummary) {
-      if (fgActive && baseFps < 38) {
-        verdictSummary.textContent = `Output looks smoother at ${avgFps} FPS, but ${baseFps} base FPS feels sluggish with Frame Gen. Lower preset or raise upscaling first.`;
+      if (res.noIgpu) {
+        verdictSummary.textContent = `Discrete GPU required: ${cpu.name} has no integrated graphics. Pair it with a hardware RT-capable dedicated GPU (8GB-16GB+ VRAM) to run GTA 6.`;
+      } else if (res.hwRtMissing) {
+        verdictSummary.textContent = `No Hardware RT Cores - GTA 6 uses mandatory RTGI; software fallback or launch issues likely (~${avgFps} FPS estimated). Upgrade to an RTX 2060 / RX 6600 or newer.`;
+      } else if (res.fgHighLatency) {
+        verdictSummary.textContent = `Output looks smoother at ${avgFps} FPS, but ${baseFps} base FPS feels sluggish with Frame Gen (<40 base). Lower preset or raise upscaling first.`;
       } else if (avgFps >= 90) {
         verdictSummary.textContent = 'High-refresh experience with smooth frame pacing across dense Vice City streets.';
       } else if (avgFps >= 60) {
@@ -501,11 +366,12 @@ document.addEventListener('DOMContentLoaded', () => {
       'ultra': 'Ultra',
       'ultra-rt': 'Ultra + RT'
     };
+    const upName = res.upscalerName && res.upscalerName !== 'None' ? res.upscalerName : 'FSR / XeSS';
     const upscalerLabels = {
       'native': 'Native',
-      'quality': 'DLSS/FSR Quality',
-      'balanced': 'DLSS/FSR Balanced',
-      'performance': 'DLSS/FSR Performance'
+      'quality': `${upName} Quality`,
+      'balanced': `${upName} Balanced`,
+      'performance': `${upName} Performance`
     };
     const storageLabels = {
       'nvme': 'NVMe SSD',
@@ -531,7 +397,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     if (bottleneckBar) {
-      bottleneckBar.style.width = `${Math.min(100, Math.max(10, bottleneckPct))}%`;
+      bottleneckBar.style.width = `${Math.min(100, Math.max(10, res.bottleneckPct))}%`;
     }
 
     if (bottleneckDesc) {
@@ -539,11 +405,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (gpuStatusText) {
-      gpuStatusText.textContent = `${gpu.name} - ${vramNotice}`;
+      const gpuLabel = gpu.id === 'no-gpu' && res.igpuName && !res.noIgpu ? `${gpu.name} (${res.igpuName})` : gpu.name;
+      gpuStatusText.textContent = `${gpuLabel} - ${vramNotice}`;
     }
 
     if (cpuStatusText) {
-      cpuStatusText.textContent = `${cpu.name} - Est. CPU Ceiling ~${Math.round(cpuMaxFps)} FPS`;
+      cpuStatusText.textContent = `${cpu.name} - Est. CPU Ceiling ~${Math.round(res.cpuMaxFps)} FPS`;
     }
 
     if (ramStatusText) {
@@ -555,10 +422,16 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (upgradeCtaTitle && upgradeCtaDesc) {
-      if (vramDeficit > 0) {
+      if (res.noIgpu) {
+        upgradeCtaTitle.textContent = 'Discrete GPU Required for GTA 6';
+        upgradeCtaDesc.textContent = `${cpu.name} has no integrated graphics. Explore RT-capable 8GB-16GB+ GPUs.`;
+      } else if (res.hwRtMissing) {
+        upgradeCtaTitle.textContent = 'No Hardware RT Cores -- Upgrade Your GPU';
+        upgradeCtaDesc.textContent = `${shortGpu} lacks hardware RTGI support required by GTA 6. Explore modern RTX / RX / Arc GPUs.`;
+      } else if (res.vramDeficit > 0) {
         upgradeCtaTitle.textContent = 'VRAM Bottleneck Detected -- Upgrade Your GPU';
-        upgradeCtaDesc.textContent = `Your ${gpu.vram}GB GPU is short for ${resolution.toUpperCase()} ${presetLabels[preset] || 'High'}. Explore 12GB-16GB+ GPU upgrades.`;
-      } else if (gpuDemandFps > cpuMaxFps * 1.05) {
+        upgradeCtaDesc.textContent = `Your ${effVram}GB GPU is short for ${resolution.toUpperCase()} ${presetLabels[preset] || 'High'}. Explore 12GB-16GB+ GPU upgrades.`;
+      } else if (res.bottleneckType === 'cpu') {
         upgradeCtaTitle.textContent = 'CPU Bottleneck Detected -- Upgrade Your Processor';
         upgradeCtaDesc.textContent = `${shortCpu} is limiting your ${shortGpu}. See top gaming CPU upgrades for GTA 6.`;
       } else if (avgFps < 60) {
@@ -597,7 +470,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  fetch('assets/data/hardware.json?v=3.4')
+  fetch('/assets/data/hardware.json?v=3.5')
     .then(r => r.ok ? r.json() : { gpus: [], cpus: [] })
     .then(data => {
       hardwareData = data;

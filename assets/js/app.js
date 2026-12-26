@@ -138,6 +138,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const POSTS_PER_PAGE = 8;
   let visiblePostCount = POSTS_PER_PAGE;
   let isFeedLoading = true;
+  let showAllRockstarNews = false;
 
   function debounce(fn, wait = 180) {
     let t = null;
@@ -545,7 +546,18 @@ document.addEventListener('DOMContentLoaded', () => {
       if (rockstarOnly.length === 0) {
         return;
       }
-      feedContainer.innerHTML = rockstarOnly.map(post => renderRockstarCard(post)).join('');
+      const initialLimit = 3;
+      const visibleRockstar = showAllRockstarNews ? rockstarOnly : rockstarOnly.slice(0, initialLimit);
+      const toggleHtml = rockstarOnly.length > initialLimit ? `
+        <div class="rn-toggle-wrap">
+          <button type="button" class="rn-toggle-btn" id="btn-toggle-rockstar-news" aria-expanded="${showAllRockstarNews ? 'true' : 'false'}">
+            ${showAllRockstarNews
+              ? '<i class="fa-solid fa-chevron-up"></i> Show Fewer News'
+              : `<i class="fa-solid fa-chevron-down"></i> Show All News (${rockstarOnly.length})`}
+          </button>
+        </div>
+      ` : '';
+      feedContainer.innerHTML = visibleRockstar.map(post => renderRockstarCard(post)).join('') + toggleHtml;
       return;
     }
 
@@ -637,6 +649,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (feedContainer) {
     feedContainer.addEventListener('click', (e) => {
+      const rnToggleBtn = e.target.closest('#btn-toggle-rockstar-news');
+      if (rnToggleBtn) {
+        showAllRockstarNews = !showAllRockstarNews;
+        renderFeed();
+        return;
+      }
       const loadMoreBtn = e.target.closest('.btn-load-more-feed');
       if (loadMoreBtn) {
         visiblePostCount += POSTS_PER_PAGE;
@@ -2886,32 +2904,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
 (function initMedalGiveaway() {
   const DISMISS_KEY = 'vch_vistore_drop_seen_v1';
-  const DISMISS_MS = 24 * 60 * 60 * 1000;
 
-  function mountGiveaway() {
-    const p = (window.location.pathname || '/').toLowerCase();
-    if (/\/(admin|guesser-admin|login|hp|403|404|embed|privacy|terms|cookies|dsa|giveaway)/.test(p)) return;
-    if (document.getElementById('vch-gw-ticker')) return;
-
-    const ticker = document.createElement('div');
-    ticker.id = 'vch-gw-ticker';
-    ticker.className = 'vch-gw-ticker';
-    ticker.setAttribute('role', 'link');
-    ticker.setAttribute('tabindex', '0');
-    ticker.setAttribute('aria-label', 'Open $150 GTA Edit Giveaway page');
-    ticker.innerHTML = '<div class="vch-gw-mini"><span class="vch-gw-money">$150 Giveaway</span><span>Sponsored by <span class="vch-gw-accent">Medal.tv</span></span><i class="fa-solid fa-chevron-right vch-gw-arrow"></i></div>';
-    document.body.prepend(ticker);
-    document.body.classList.add('has-vch-gw-bar');
-
-    ticker.addEventListener('click', () => { window.location.href = '/giveaway'; });
-    ticker.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        window.location.href = '/giveaway';
+  function trackViStoreClick(sourcePath) {
+    try {
+      if (typeof window.vchTrack === 'function') {
+        window.vchTrack('shop_popup_click', { destination: 'https://shop.vicecityhub.eu/', source_path: sourcePath, transport_type: 'beacon' });
+      } else if (typeof window.gtag === 'function') {
+        window.gtag('event', 'shop_popup_click', { destination: 'https://shop.vicecityhub.eu/', source_path: sourcePath, transport_type: 'beacon' });
       }
-    });
+    } catch (e) {}
+  }
 
-    const backdrop = document.createElement('div');
+  function ensureDropModal() {
+    let backdrop = document.getElementById('vch-gw-backdrop');
+    if (backdrop) return backdrop;
+
+    backdrop = document.createElement('div');
     backdrop.id = 'vch-gw-backdrop';
     backdrop.className = 'vch-gw-backdrop';
     backdrop.setAttribute('role', 'dialog');
@@ -2933,10 +2941,6 @@ document.addEventListener('DOMContentLoaded', () => {
       + '</div>';
     document.body.appendChild(backdrop);
 
-    function openModal() {
-      backdrop.classList.add('open');
-    }
-
     function closeModal() {
       backdrop.classList.remove('open');
       try { localStorage.setItem(DISMISS_KEY, String(Date.now())); } catch (e) {}
@@ -2947,28 +2951,53 @@ document.addEventListener('DOMContentLoaded', () => {
     const ctaBtn = document.getElementById('vch-drop-cta');
     if (ctaBtn) ctaBtn.addEventListener('click', () => {
       try { localStorage.setItem(DISMISS_KEY, String(Date.now())); } catch (e) {}
-      try {
-        if (typeof window.vchTrack === 'function') {
-          window.vchTrack('shop_popup_click', { destination: 'https://shop.vicecityhub.eu/', source_path: window.location.pathname || '/', transport_type: 'beacon' });
-        } else if (typeof window.gtag === 'function') {
-          window.gtag('event', 'shop_popup_click', { destination: 'https://shop.vicecityhub.eu/', source_path: window.location.pathname || '/', transport_type: 'beacon' });
-        }
-      } catch (e) {}
+      trackViStoreClick(window.location.pathname || '/');
     });
     backdrop.addEventListener('click', (e) => {
       if (e.target === backdrop) closeModal();
     });
 
-    try {
-      const lastSeen = Number(localStorage.getItem(DISMISS_KEY) || '0');
-      if (!lastSeen || (Date.now() - lastSeen) > DISMISS_MS) {
-        setTimeout(() => {
-          if (!document.body.classList.contains('geo-playing')) {
-            openModal();
-          }
-        }, 700);
+    return backdrop;
+  }
+
+  window.openViStoreDropModal = function() {
+    const backdrop = ensureDropModal();
+    if (backdrop) backdrop.classList.add('open');
+  };
+
+  function bindHomeViStoreCard() {
+    const homeCta = document.getElementById('vch-home-vistore-cta');
+    if (homeCta && !homeCta.dataset.vchBound) {
+      homeCta.dataset.vchBound = '1';
+      homeCta.addEventListener('click', () => {
+        trackViStoreClick('/');
+      });
+    }
+  }
+
+  function mountGiveaway() {
+    bindHomeViStoreCard();
+    const p = (window.location.pathname || '/').toLowerCase();
+    if (/\/(admin|guesser-admin|login|hp|403|404|embed|privacy|terms|cookies|dsa|giveaway)/.test(p)) return;
+    if (document.getElementById('vch-gw-ticker')) return;
+
+    const ticker = document.createElement('div');
+    ticker.id = 'vch-gw-ticker';
+    ticker.className = 'vch-gw-ticker';
+    ticker.setAttribute('role', 'link');
+    ticker.setAttribute('tabindex', '0');
+    ticker.setAttribute('aria-label', 'Open $150 GTA Edit Giveaway page');
+    ticker.innerHTML = '<div class="vch-gw-mini"><span class="vch-gw-money">$150 Giveaway</span><span>Sponsored by <span class="vch-gw-accent">Medal.tv</span></span><i class="fa-solid fa-chevron-right vch-gw-arrow"></i></div>';
+    document.body.prepend(ticker);
+    document.body.classList.add('has-vch-gw-bar');
+
+    ticker.addEventListener('click', () => { window.location.href = '/giveaway'; });
+    ticker.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        window.location.href = '/giveaway';
       }
-    } catch (e) {}
+    });
   }
 
   if (document.readyState === 'loading') {

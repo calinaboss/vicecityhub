@@ -137,6 +137,31 @@ export async function resolveShopId(env) {
   return String((apiShop || shops[0]).id);
 }
 
+export async function fetchAllPrintifyProducts(env, shopId) {
+  const all = [];
+  const seenIds = new Set();
+  const encodedShop = encodeURIComponent(shopId);
+  for (let page = 1; page <= 10; page++) {
+    const payload = await printifyFetch(env, `/shops/${encodedShop}/products.json?limit=50&page=${page}`);
+    const pageItems = Array.isArray(payload?.data)
+      ? payload.data
+      : (Array.isArray(payload) ? payload : []);
+    if (pageItems.length === 0) break;
+    for (const item of pageItems) {
+      const id = item && item.id !== undefined ? String(item.id) : '';
+      if (id && seenIds.has(id)) continue;
+      if (id) seenIds.add(id);
+      all.push(item);
+    }
+    if (Array.isArray(payload)) break;
+    const currentPage = Number(payload?.current_page || page);
+    const lastPage = Number(payload?.last_page || 0);
+    if (lastPage > 0 && currentPage >= lastPage) break;
+    if (lastPage === 0 && pageItems.length < 50) break;
+  }
+  return all;
+}
+
 const LOCAL_PLATE_MATCHERS = [
   { test: t => t.includes('oranges') || (t.includes('goodtime') && !t.includes('1969') && !t.includes('1968')), path: '/assets/images/plates/shop/leonida-goodtime-state.webp' },
   { test: t => t.includes('1969'), path: '/assets/images/plates/shop/leonida-1969-vintage.webp' },
@@ -836,11 +861,7 @@ function guessHexFromColorName(name) {
 export function normalizeProduct(p) {
   const allVariants = Array.isArray(p.variants) ? p.variants : [];
   const enabledAll = allVariants.filter(v => v.is_enabled);
-  const enabledAvailable = enabledAll.filter(v => v.is_available !== false);
-  const productInStock = enabledAvailable.length > 0;
-  const activeVariants = productInStock
-    ? enabledAvailable
-    : (enabledAll.length > 0 ? enabledAll : allVariants);
+  const baseVariants = enabledAll.length > 0 ? enabledAll : allVariants;
 
   const optionValMap = new Map();
   const options = Array.isArray(p.options) ? p.options : [];
@@ -861,7 +882,7 @@ export function normalizeProduct(p) {
   }
 
   const rawSizeTitles = [];
-  for (const v of activeVariants) {
+  for (const v of baseVariants) {
     const vOpts = Array.isArray(v.options) ? v.options : [];
     for (const oid of vOpts) {
       const info = optionValMap.get(Number(oid));
@@ -878,10 +899,7 @@ export function normalizeProduct(p) {
   const defaultImgObj = images.find(i => i.is_default) || images[0] || null;
   const fallbackRemote = defaultImgObj ? defaultImgObj.src : '';
 
-  const colorMap = new Map();
-  const sizeSet = new Set();
-
-  const normalizedVariants = activeVariants.map(v => {
+  const normalizedVariants = baseVariants.map(v => {
     const vid = Number(v.id);
     const vOpts = Array.isArray(v.options) ? v.options : [];
     let color = '';
@@ -905,13 +923,6 @@ export function normalizeProduct(p) {
         colorHex = guessHexFromColorName(color);
         size = parts[1];
       }
-    }
-
-    if (color && !colorMap.has(color)) {
-      colorMap.set(color, { title: color, hex: colorHex || guessHexFromColorName(color) });
-    }
-    if (size) {
-      sizeSet.add(size);
     }
 
     const matchingImgs = images.filter(img => Array.isArray(img.variant_ids) && img.variant_ids.includes(vid));
@@ -940,7 +951,7 @@ export function normalizeProduct(p) {
       colorHex: colorHex || (color ? guessHexFromColorName(color) : ''),
       size,
       priceCents: computeVariantPriceCents(productType, v.price, p.id, rawTitle),
-      inStock: v.is_available !== false,
+      inStock: Boolean(v.is_enabled) && v.is_available !== false,
       image: finalImg,
       remoteImage: remoteVariantImg,
       gallery: finalGallery
@@ -949,10 +960,23 @@ export function normalizeProduct(p) {
 
   const ALLOWED_APPAREL_SIZES = new Set(['S', 'M', 'L', 'XL']);
   const isSizedApparel = productType === 'tshirt' || productType === 'sweatshirt' || productType === 'polo';
-  const filteredNormalizedVariants = isSizedApparel
+  const eligibleVariants = isSizedApparel
     ? normalizedVariants.filter(v => !v.size || ALLOWED_APPAREL_SIZES.has(String(v.size).toUpperCase()))
     : normalizedVariants;
-  const finalVariants = filteredNormalizedVariants.length ? filteredNormalizedVariants : normalizedVariants;
+  const inStockVariants = eligibleVariants.filter(v => v.inStock);
+  const productInStock = inStockVariants.length > 0;
+  const finalVariants = productInStock ? inStockVariants : eligibleVariants;
+
+  const colorMap = new Map();
+  const sizeSet = new Set();
+  for (const v of finalVariants) {
+    if (v.color && !colorMap.has(v.color)) {
+      colorMap.set(v.color, { title: v.color, hex: v.colorHex || guessHexFromColorName(v.color) });
+    }
+    if (v.size) {
+      sizeSet.add(v.size);
+    }
+  }
   const finalSizes = isSizedApparel
     ? sortSizes(Array.from(sizeSet).filter(sz => ALLOWED_APPAREL_SIZES.has(String(sz).toUpperCase())))
     : sortSizes(Array.from(sizeSet));

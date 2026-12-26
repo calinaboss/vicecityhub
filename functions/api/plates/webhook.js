@@ -1,8 +1,25 @@
 import { printifyFetch } from './_printify.js';
-import { buildOrderCode, upsertPlateOrder, ensurePlateOrdersTable } from './_orders-db.js';
+import {
+  buildOrderCode,
+  upsertPlateOrder,
+  ensurePlateOrdersTable,
+  ensurePromoTable,
+  normalizePrintifyAddress
+} from './_orders-db.js';
 import { sendAdminAlert } from './_notify.js';
 import { runTursoSql, generateUuid } from '../_turso.js';
 import { canonicalizeEmail } from './_auth.js';
+
+const TERMINAL_ORDER_STATUSES = new Set([
+  'test-mode-blocked',
+  'held-manual-only',
+  'canceled',
+  'delivered',
+  'shipped',
+  'fulfilled',
+  'in-production',
+  'confirmed'
+]);
 
 function timingSafeEqual(a, b) {
   if (a.length !== b.length) return false;
@@ -49,16 +66,6 @@ async function verifyStripeSignature(rawBody, sigHeader, secret) {
     .join('');
 
   return signatures.some(sig => timingSafeEqual(sig.toLowerCase(), expectedHex));
-}
-
-function splitName(fullName) {
-  const clean = String(fullName || 'Customer').trim().replace(/\s+/g, ' ').slice(0, 120);
-  const idx = clean.indexOf(' ');
-  if (idx === -1) return { first_name: clean, last_name: '-' };
-  return {
-    first_name: clean.slice(0, idx),
-    last_name: clean.slice(idx + 1)
-  };
 }
 
 function cleanStr(val, maxLen = 120) {
@@ -150,13 +157,45 @@ export async function onRequestPost(context) {
     });
   }
 
-  if (event.type === 'checkout.session.expired') {
+  if (event.type === 'checkout.session.expired' || event.type === 'checkout.session.async_payment_failed') {
     const expSession = event.data?.object;
     const expId = cleanStr(expSession?.id, 120);
     if (expId) {
-      await runTursoSql(env, `DELETE FROM vistore_promo_redemptions WHERE stripe_session_id = ? AND status = 'pending'`, [expId]).catch(() => {});
+      try {
+        await ensurePromoTable(env);
+        await runTursoSql(env, `DELETE FROM vistore_promo_redemptions WHERE stripe_session_id = ? AND status = 'pending'`, [expId]);
+      } catch (e) {}
     }
     return new Response(JSON.stringify({ received: true, released: true }), {
+      status: 200,
+      headers: jsonHeaders
+    });
+  }
+
+  if (event.type === 'charge.refunded') {
+    const ch = event.data?.object || {};
+    const refundedAmt = '$' + (Number(ch.amount_refunded || ch.amount || 0) / 100).toFixed(2);
+    const chEmail = cleanStr(ch.billing_details?.email || ch.receipt_email || '', 120);
+    await dispatchAdminAlert(context, env, {
+      title: `REFUND ALERT ${refundedAmt}`,
+      body: `Charge ${cleanStr(ch.id, 64)} refunded (${refundedAmt} ${cleanStr(ch.currency || 'usd', 8).toUpperCase()})${chEmail ? ' | ' + chEmail : ''}`,
+      isError: true
+    });
+    return new Response(JSON.stringify({ received: true, alerted: 'charge.refunded' }), {
+      status: 200,
+      headers: jsonHeaders
+    });
+  }
+
+  if (event.type === 'charge.dispute.created') {
+    const disp = event.data?.object || {};
+    const dispAmt = '$' + (Number(disp.amount || 0) / 100).toFixed(2);
+    await dispatchAdminAlert(context, env, {
+      title: `DISPUTE ALERT ${dispAmt}`,
+      body: `Dispute ${cleanStr(disp.id, 64)} on charge ${cleanStr(disp.charge, 64)} | Reason: ${cleanStr(disp.reason || 'unknown', 60)} | Status: ${cleanStr(disp.status || 'needs_response', 40)}`,
+      isError: true
+    });
+    return new Response(JSON.stringify({ received: true, alerted: 'charge.dispute.created' }), {
       status: 200,
       headers: jsonHeaders
     });
@@ -178,14 +217,15 @@ export async function onRequestPost(context) {
     });
   }
 
+  const sessionId = cleanStr(session.id, 120);
+  const orderCode = buildOrderCode(sessionId);
   const meta = session.metadata || {};
   const shopId = cleanStr(meta.printify_shop_id, 32);
-  if (!/^\d{1,20}$/.test(shopId)) {
-    return new Response(JSON.stringify({ error: 'Invalid shop metadata' }), {
-      status: 400,
-      headers: jsonHeaders
-    });
-  }
+  const hasValidShop = /^\d{1,20}$/.test(shopId);
+  const cartHash = cleanStr(meta.cart_hash, 128) || null;
+  const vistoreUserId = cleanStr(meta.vistore_user_id, 64) || null;
+  const isTestOrder = event.livemode !== true || sessionId.startsWith('cs_test_');
+  const printifyLiveEnabled = String(env.PRINTIFY_FULFILLMENT_ENABLED || '').toLowerCase() === 'true';
 
   let lineItems = [];
   const chunkCount = parseInt(meta.printify_items_chunks || '0', 10);
@@ -226,14 +266,7 @@ export async function onRequestPost(context) {
     }];
   }
 
-  if (!lineItems.length) {
-    return new Response(JSON.stringify({ error: 'Missing Printify line items' }), {
-      status: 400,
-      headers: jsonHeaders
-    });
-  }
-
-  let displayItems = lineItems.map(i => ({ productId: i.product_id, variantId: i.variant_id, title: 'Aluminum Plate', quantity: i.quantity }));
+  let displayItems = lineItems.map(i => ({ productId: i.product_id, variantId: i.variant_id, title: 'ViStore Item', quantity: i.quantity }));
   const titleChunkCount = parseInt(meta.plate_titles_chunks || '0', 10);
   if (titleChunkCount > 0 && titleChunkCount <= 10) {
     let packedTitles = '';
@@ -244,7 +277,7 @@ export async function onRequestPost(context) {
     displayItems = lineItems.map((li, idx) => ({
       productId: li.product_id,
       variantId: li.variant_id,
-      title: cleanStr(titlesArr[idx] || 'Aluminum Plate', 60),
+      title: cleanStr(titlesArr[idx] || 'ViStore Item', 90),
       quantity: li.quantity
     }));
   } else if (meta.plate_titles) {
@@ -254,71 +287,66 @@ export async function onRequestPost(context) {
         displayItems = lineItems.map((li, idx) => ({
           productId: li.product_id,
           variantId: li.variant_id,
-          title: cleanStr((parsedTitles[idx] && parsedTitles[idx].t) || 'Aluminum Plate', 60),
+          title: cleanStr((parsedTitles[idx] && parsedTitles[idx].t) || 'ViStore Item', 90),
           quantity: li.quantity
         }));
       }
     } catch (e) {}
   }
 
-  const shipping = session.shipping_details || session.collected_information?.shipping_details || {};
+  const shipping = [
+    session.collected_information?.shipping_details,
+    session.shipping_details,
+    session.customer_details
+  ].find(s => s && s.address && s.address.line1)
+    || session.collected_information?.shipping_details
+    || session.shipping_details
+    || {};
   const customer = session.customer_details || {};
   const addr = shipping.address || customer.address || {};
-  const { first_name, last_name } = splitName(shipping.name || customer.name);
+  const customerEmail = cleanStr(customer.email || session.customer_email || meta.customer_email || '', 120);
 
-  const address1 = cleanStr(addr.line1, 150);
-  const city = cleanStr(addr.city, 80);
-  const country = cleanStr(addr.country, 4).toUpperCase();
-  const zip = cleanStr(addr.postal_code, 30);
+  const addressTo = normalizePrintifyAddress({
+    name: shipping.name || customer.name || '',
+    email: customerEmail,
+    phone: customer.phone || shipping.phone || '',
+    country: addr.country || '',
+    region: addr.state || '',
+    address1: addr.line1 || '',
+    address2: addr.line2 || '',
+    city: addr.city || '',
+    zip: addr.postal_code || ''
+  });
 
-  if (!address1 || !city || !country) {
-    return new Response(JSON.stringify({ error: 'Incomplete shipping address' }), {
-      status: 400,
-      headers: jsonHeaders
-    });
-  }
-
-  const sessionId = cleanStr(session.id, 120);
-  const orderCode = buildOrderCode(sessionId);
-  const vistoreUserId = cleanStr(meta.vistore_user_id, 64) || null;
-  const isTestOrder = event.livemode !== true || sessionId.startsWith('cs_test_');
-  const printifyLiveEnabled = String(env.PRINTIFY_FULFILLMENT_ENABLED || '').toLowerCase() === 'true';
-
-  const addressTo = {
-    first_name,
-    last_name,
-    email: cleanStr(customer.email, 120),
-    phone: cleanStr(customer.phone, 40) || '0000000000',
-    country,
-    region: cleanStr(addr.state, 80),
-    address1,
-    address2: cleanStr(addr.line2, 150),
-    city,
-    zip
-  };
+  const hasValidAddr = Boolean(addressTo.address1 && addressTo.city && addressTo.country);
+  const hasValidItems = lineItems.length > 0;
+  const isIncomplete = !hasValidShop || !hasValidItems || !hasValidAddr;
 
   const initialStatus = isTestOrder
     ? 'test-mode-blocked'
-    : (printifyLiveEnabled ? 'processing' : 'held-manual-only');
-  const initialError = isTestOrder ? 'Stripe Test Mode order blocked from Printify' : null;
+    : (isIncomplete ? 'pending-review' : (printifyLiveEnabled ? 'processing' : 'held-manual-only'));
+  const initialError = isTestOrder
+    ? 'Stripe Test Mode order blocked from Printify'
+    : (isIncomplete ? 'Incomplete Stripe address or items' : null);
 
   const baseDbOrder = {
     orderCode,
     stripeSessionId: sessionId,
     userId: vistoreUserId,
-    customerEmail: cleanStr(customer.email, 120),
-    customerName: `${first_name} ${last_name}`.trim(),
-    shippingCountry: country,
-    shippingCity: city,
+    customerEmail,
+    customerName: `${addressTo.first_name} ${addressTo.last_name}`.trim(),
+    shippingCountry: addressTo.country,
+    shippingCity: addressTo.city,
     shippingAddress: addressTo,
     items: displayItems,
     totalCents: Number(session.amount_total || 0),
     currency: cleanStr(session.currency || 'usd', 8),
     paymentStatus: 'paid',
-    printifyShopId: shopId,
+    printifyShopId: hasValidShop ? shopId : '',
     printifyOrderId: null,
     printifyStatus: initialStatus,
-    printifyError: initialError
+    printifyError: initialError,
+    cartHash
   };
 
   const nowIso = new Date().toISOString();
@@ -331,8 +359,9 @@ export async function onRequestPost(context) {
         order_code, stripe_session_id, user_id, customer_email, customer_name,
         shipping_country, shipping_city, shipping_address_json, items_json,
         total_cents, currency, payment_status, printify_shop_id, printify_order_id,
-        printify_status, printify_error, tracking_number, tracking_url, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        printify_status, printify_error, tracking_number, tracking_url, cart_hash,
+        shipments_json, created_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         baseDbOrder.orderCode,
         baseDbOrder.stripeSessionId,
@@ -352,6 +381,8 @@ export async function onRequestPost(context) {
         initialError,
         null,
         null,
+        cartHash,
+        null,
         nowIso,
         nowIso
       ]
@@ -363,17 +394,80 @@ export async function onRequestPost(context) {
     });
   }
 
-  if (!insertRes || Number(insertRes.affectedRowCount || 0) !== 1) {
-    return new Response(JSON.stringify({ ok: true, received: true, orderCode, duplicate: true }), {
-      status: 200,
-      headers: jsonHeaders
-    });
+  const insertedFresh = Boolean(insertRes && Number(insertRes.affectedRowCount || 0) === 1);
+  if (!insertedFresh) {
+    let existingRow = null;
+    try {
+      const { rows } = await runTursoSql(
+        env,
+        `SELECT printify_order_id, printify_status, updated_at FROM plate_orders WHERE stripe_session_id = ? LIMIT 1`,
+        [sessionId]
+      );
+      existingRow = rows && rows[0] ? rows[0] : null;
+    } catch (lookupErr) {
+      return new Response(JSON.stringify({ error: 'Database lookup failed' }), {
+        status: 500,
+        headers: jsonHeaders
+      });
+    }
+
+    if (!existingRow) {
+      return new Response(JSON.stringify({ error: 'Order record unavailable' }), {
+        status: 500,
+        headers: jsonHeaders
+      });
+    }
+
+    const existingOrderId = cleanStr(existingRow.printify_order_id, 64);
+    const existingStatus = String(existingRow.printify_status || '').toLowerCase();
+    if (existingOrderId || TERMINAL_ORDER_STATUSES.has(existingStatus)) {
+      return new Response(JSON.stringify({ ok: true, received: true, orderCode, duplicate: true }), {
+        status: 200,
+        headers: jsonHeaders
+      });
+    }
+
+    if (isIncomplete || isTestOrder) {
+      return new Response(JSON.stringify({ ok: true, received: true, orderCode, duplicate: true }), {
+        status: 200,
+        headers: jsonHeaders
+      });
+    }
+
+    if (!printifyLiveEnabled) {
+      return new Response(JSON.stringify({ ok: true, received: true, orderCode, heldManualOnly: true }), {
+        status: 200,
+        headers: jsonHeaders
+      });
+    }
+
+    const staleCutoffIso = new Date(Date.now() - 30 * 1000).toISOString();
+    const retryNowIso = new Date().toISOString();
+    const claimRes = await runTursoSql(
+      env,
+      `UPDATE plate_orders
+       SET printify_status = 'processing', updated_at = ?
+       WHERE stripe_session_id = ?
+         AND (printify_order_id IS NULL OR printify_order_id = '')
+         AND (
+           LOWER(COALESCE(printify_status, '')) = 'pending-review'
+           OR (LOWER(COALESCE(printify_status, '')) = 'processing' AND updated_at < ?)
+         )`,
+      [retryNowIso, sessionId, staleCutoffIso]
+    ).catch(() => null);
+
+    if (!claimRes || Number(claimRes.affectedRowCount || 0) !== 1) {
+      return new Response(JSON.stringify({ ok: true, received: true, orderCode, duplicate: true }), {
+        status: 200,
+        headers: jsonHeaders
+      });
+    }
   }
 
   if (isTestOrder) {
     await dispatchAdminAlert(context, env, {
       title: `[TEST MODE] ${orderCode}`,
-      body: `Ordine di test Stripe NON inviato a Printify (${baseDbOrder.customerName}, ${country})`
+      body: `Ordine di test Stripe NON inviato a Printify (${baseDbOrder.customerName}, ${addressTo.country || 'N/A'})`
     });
     return new Response(JSON.stringify({ ok: true, received: true, orderCode, testModeBlocked: true }), {
       status: 200,
@@ -385,19 +479,7 @@ export async function onRequestPost(context) {
   const buyerEmailCanon = cleanStr(meta.promo_email_canon, 120).toLowerCase() || canonicalizeEmail(baseDbOrder.customerEmail);
   if (appliedPromo && buyerEmailCanon) {
     try {
-      await runTursoSql(
-        env,
-        `CREATE TABLE IF NOT EXISTS vistore_promo_redemptions (
-          id TEXT PRIMARY KEY,
-          promo_code TEXT NOT NULL,
-          email_lower TEXT NOT NULL,
-          stripe_session_id TEXT,
-          status TEXT DEFAULT 'redeemed',
-          expires_at TEXT,
-          created_at TEXT NOT NULL,
-          UNIQUE(promo_code, email_lower)
-        )`
-      );
+      await ensurePromoTable(env);
       await runTursoSql(
         env,
         `INSERT INTO vistore_promo_redemptions (id, promo_code, email_lower, stripe_session_id, status, expires_at, created_at)
@@ -411,10 +493,22 @@ export async function onRequestPost(context) {
   const amountStr = '+$' + (Number(baseDbOrder.totalCents || 0) / 100).toFixed(2);
   const itemsSummary = summarizeOrderItems(displayItems);
 
+  if (isIncomplete) {
+    await dispatchAdminAlert(context, env, {
+      title: `[NEEDS REVIEW] ${amountStr} ${orderCode}`,
+      body: `Paid order saved with incomplete Stripe address or items (${baseDbOrder.customerName}, ${customerEmail || 'no-email'}). Manual review required.`,
+      isError: true
+    });
+    return new Response(JSON.stringify({ ok: true, received: true, orderCode, pendingReview: true }), {
+      status: 200,
+      headers: jsonHeaders
+    });
+  }
+
   if (!printifyLiveEnabled) {
     await dispatchAdminAlert(context, env, {
       title: `[MANUAL HOLD] ${amountStr} ${orderCode}`,
-      body: `${itemsSummary} - ${baseDbOrder.customerName} (${country}) | Saved in Turso (Printify disabled)`,
+      body: `${itemsSummary} - ${baseDbOrder.customerName} (${addressTo.country}) | Saved in Turso (Printify disabled)`,
       priority: 'high'
     });
     return new Response(JSON.stringify({ ok: true, received: true, orderCode, heldManualOnly: true }), {
@@ -440,40 +534,112 @@ export async function onRequestPost(context) {
       body: JSON.stringify(orderPayload)
     });
 
-    try {
-      await upsertPlateOrder(env, {
-        ...baseDbOrder,
-        printifyOrderId: created?.id ? String(created.id) : null,
-        printifyStatus: 'on-hold',
-        printifyError: null
-      });
-    } catch (postDbErr) {
+    if (!created || !created.id) {
+      throw new Error('Printify response missing order ID');
+    }
+
+    const createdOrderId = String(created.id);
+    let finalPrintifyStatus = String(created.status || 'on-hold');
+
+    if (
+      event.type === 'checkout.session.async_payment_succeeded' &&
+      printifyLiveEnabled &&
+      String(env.PRINTIFY_AUTO_SUBMIT || '').toLowerCase() === 'true'
+    ) {
+      try {
+        await printifyFetch(env, `/shops/${encodeURIComponent(shopId)}/orders/${encodeURIComponent(createdOrderId)}/send_to_production.json`, {
+          method: 'POST'
+        });
+        finalPrintifyStatus = 'in-production';
+      } catch (submitErr) {}
+    }
+
+    let dbSynced = false;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        await upsertPlateOrder(env, {
+          ...baseDbOrder,
+          printifyOrderId: createdOrderId,
+          printifyStatus: finalPrintifyStatus,
+          printifyError: null
+        });
+        dbSynced = true;
+        break;
+      } catch (postDbErr) {
+        if (attempt < 2) {
+          await new Promise(resolve => setTimeout(resolve, 250 * (attempt + 1)));
+        }
+      }
+    }
+
+    if (!dbSynced) {
       await dispatchAdminAlert(context, env, {
         title: `DB SYNC FAILED ${orderCode}`,
-        body: `Printify order ${created?.id || 'unknown'} created for ${baseDbOrder.customerName} (${country}), but Turso update failed.`,
+        body: `Printify order ${createdOrderId} created for ${baseDbOrder.customerName} (${addressTo.country}), but Turso update failed after 3 attempts.`,
         isError: true
       });
     }
 
     await dispatchAdminAlert(context, env, {
       title: amountStr,
-      body: `${itemsSummary} - ${baseDbOrder.customerName} (${country})`,
+      body: `${itemsSummary} - ${baseDbOrder.customerName} (${addressTo.country})`,
       priority: 'high'
     });
 
-    return new Response(JSON.stringify({ ok: true, received: true, orderCode, orderId: created?.id || null }), {
+    return new Response(JSON.stringify({ ok: true, received: true, orderCode, orderId: createdOrderId }), {
       status: 200,
       headers: jsonHeaders
     });
   } catch (err) {
     const errText = JSON.stringify(err?.details || err?.message || '').slice(0, 400);
     const errLower = errText.toLowerCase();
-    if (errLower.includes('already exists') || errLower.includes('8150') || errLower.includes('external_id')) {
-      return new Response(JSON.stringify({ ok: true, received: true, orderCode, duplicate: true }), {
+    const isDuplicatePrintify =
+      err?.status === 409 ||
+      errLower.includes('already exists') ||
+      errLower.includes('8150') ||
+      errLower.includes('external_id');
+
+    if (isDuplicatePrintify) {
+      let recoveredId = null;
+      let recoveredStatus = 'on-hold';
+      try {
+        const listPayload = await printifyFetch(env, `/shops/${encodeURIComponent(shopId)}/orders.json?limit=50`);
+        const pOrders = Array.isArray(listPayload?.data) ? listPayload.data : (Array.isArray(listPayload) ? listPayload : []);
+        const found = pOrders.find(o => String(o?.external_id || '') === sessionId);
+        if (found && found.id) {
+          recoveredId = String(found.id);
+          recoveredStatus = String(found.status || 'on-hold');
+        }
+      } catch (lookupErr) {}
+
+      if (recoveredId) {
+        await runTursoSql(
+          env,
+          `UPDATE plate_orders
+           SET printify_order_id = ?, printify_status = ?, printify_error = NULL, updated_at = ?
+           WHERE stripe_session_id = ? AND (printify_order_id IS NULL OR printify_order_id = '')`,
+          [recoveredId, recoveredStatus, new Date().toISOString(), sessionId]
+        ).catch(() => {});
+      } else {
+        await runTursoSql(
+          env,
+          `UPDATE plate_orders
+           SET printify_status = 'pending-review', printify_error = ?, updated_at = ?
+           WHERE stripe_session_id = ? AND (printify_order_id IS NULL OR printify_order_id = '')`,
+          [`Printify duplicate reported without order match: ${errText}`.slice(0, 400), new Date().toISOString(), sessionId]
+        ).catch(() => {});
+        await dispatchAdminAlert(context, env, {
+          title: `DUPLICATE BACKFILL NEEDED ${orderCode}`,
+          body: `Printify reported external_id exists for ${orderCode} (${baseDbOrder.customerName}), but lookup did not match.`,
+          isError: true
+        });
+      }
+      return new Response(JSON.stringify({ ok: true, received: true, orderCode, duplicate: true, orderId: recoveredId }), {
         status: 200,
         headers: jsonHeaders
       });
     }
+
     try {
       await upsertPlateOrder(env, {
         ...baseDbOrder,
@@ -483,7 +649,7 @@ export async function onRequestPost(context) {
     } catch (e) {}
     await dispatchAdminAlert(context, env, {
       title: `PROBLEMA ORDINE ${orderCode}`,
-      body: `Cliente: ${baseDbOrder.customerName} (${country}) | Errore Printify: ${errText.slice(0, 220)}`,
+      body: `Cliente: ${baseDbOrder.customerName} (${addressTo.country}) | Errore Printify: ${errText.slice(0, 220)}`,
       isError: true
     });
     return new Response(JSON.stringify({ error: 'Failed to forward order to Printify' }), {

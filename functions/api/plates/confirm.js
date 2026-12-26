@@ -1,6 +1,6 @@
 import { runTursoSql } from '../_turso.js';
 import { printifyFetch } from './_printify.js';
-import { ensurePlateOrdersTable } from './_orders-db.js';
+import { ensurePlateOrdersTable, normalizePrintifyAddress } from './_orders-db.js';
 import { sendAdminAlert } from './_notify.js';
 import { getViStoreUser, checkAuthRateLimit } from './_auth.js';
 
@@ -9,6 +9,8 @@ const ALLOWED_COUNTRIES = new Set([
   'PT', 'IE', 'PL', 'SE', 'DK', 'FI', 'CH', 'NO', 'CZ', 'GR',
   'RO', 'HU', 'AU', 'NZ'
 ]);
+
+const REGION_REQUIRED_COUNTRIES = new Set(['US', 'CA', 'AU']);
 
 function isSameOrigin(request) {
   const origin = (request.headers.get('Origin') || '').trim();
@@ -107,27 +109,46 @@ export async function onRequestPost(context) {
       finalAddress = row.shipping_address_json ? JSON.parse(row.shipping_address_json) : null;
     } catch (e) {}
 
+    let storedItems = [];
+    try {
+      storedItems = row.items_json ? JSON.parse(row.items_json) : [];
+    } catch (e) {}
+    const lineItems = storedItems
+      .filter(i => i && i.productId && i.variantId)
+      .map(i => ({
+        product_id: String(i.productId),
+        variant_id: Number(i.variantId),
+        quantity: Math.max(1, Math.min(10, parseInt(i.quantity, 10) || 1))
+      }));
+
+    if (lineItems.length === 0) {
+      return new Response(JSON.stringify({ ok: false, error: 'Order items are incomplete; please contact support' }), { status: 400, headers: jsonHeaders });
+    }
+
     let validatedUpdatedAddr = null;
     if (action === 'update_and_confirm' && body?.address) {
       const a = body.address;
-      const updatedAddr = {
-        first_name: cleanStr(a.first_name || finalAddress?.first_name, 60),
-        last_name: cleanStr(a.last_name || finalAddress?.last_name || '-', 60),
-        email: cleanStr(finalAddress?.email || row.customer_email, 120),
-        phone: cleanStr(a.phone || finalAddress?.phone, 40) || '0000000000',
-        country: cleanStr(a.country || finalAddress?.country, 4).toUpperCase(),
-        region: cleanStr(a.region, 80),
-        address1: cleanStr(a.address1, 150),
-        address2: cleanStr(a.address2, 150),
-        city: cleanStr(a.city, 80),
-        zip: cleanStr(a.zip, 30)
-      };
+      const updatedAddr = normalizePrintifyAddress({
+        first_name: a.first_name || finalAddress?.first_name || '',
+        last_name: a.last_name || finalAddress?.last_name || '',
+        email: finalAddress?.email || row.customer_email || '',
+        phone: a.phone || finalAddress?.phone || '',
+        country: a.country || finalAddress?.country || '',
+        region: a.region ?? '',
+        address1: a.address1 || '',
+        address2: a.address2 || '',
+        city: a.city || '',
+        zip: a.zip ?? ''
+      });
 
       if (!updatedAddr.first_name || !updatedAddr.address1 || !updatedAddr.city || !updatedAddr.country) {
         return new Response(JSON.stringify({ ok: false, error: 'Please complete all required shipping fields' }), { status: 400, headers: jsonHeaders });
       }
       if (!ALLOWED_COUNTRIES.has(updatedAddr.country)) {
         return new Response(JSON.stringify({ ok: false, error: 'Selected shipping country is not supported' }), { status: 400, headers: jsonHeaders });
+      }
+      if (REGION_REQUIRED_COUNTRIES.has(updatedAddr.country) && !updatedAddr.region) {
+        return new Response(JSON.stringify({ ok: false, error: 'State or province is required for US, Canada, and Australia' }), { status: 400, headers: jsonHeaders });
       }
       const origCountry = cleanStr(finalAddress?.country || row.shipping_country, 4).toUpperCase();
       if (origCountry && updatedAddr.country !== origCountry) {
@@ -147,49 +168,13 @@ export async function onRequestPost(context) {
 
     if (validatedUpdatedAddr) {
       const updatedAddr = validatedUpdatedAddr;
-      let storedItems = [];
-      try {
-        storedItems = row.items_json ? JSON.parse(row.items_json) : [];
-      } catch (e) {}
-      const lineItems = storedItems
-        .filter(i => i && i.productId && i.variantId)
-        .map(i => ({
-          product_id: String(i.productId),
-          variant_id: Number(i.variantId),
-          quantity: Math.max(1, Math.min(10, parseInt(i.quantity, 10) || 1))
-        }));
 
-      if (printifyLiveEnabled && !isTestSession && shopId && activeOrderId && lineItems.length > 0) {
-        try {
-          await printifyFetch(env, `/shops/${encodeURIComponent(shopId)}/orders/${encodeURIComponent(activeOrderId)}/cancel.json`, {
-            method: 'POST'
-          });
-        } catch (cancelErr) {
-          let alreadyCanceled = false;
-          try {
-            const existingP = await printifyFetch(env, `/shops/${encodeURIComponent(shopId)}/orders/${encodeURIComponent(activeOrderId)}.json`);
-            alreadyCanceled = String(existingP?.status || '').toLowerCase() === 'canceled';
-          } catch (fetchErr) {}
-          if (!alreadyCanceled) {
-            await runTursoSql(
-              env,
-              `UPDATE plate_orders SET printify_status = 'pending-review', updated_at = ? WHERE stripe_session_id = ?`,
-              [new Date().toISOString(), sessionId]
-            ).catch(() => {});
-            lockedOrder = false;
-            await sendAdminAlert(env, {
-              title: `Address edit failed ${row.order_code}`,
-              body: `Could not cancel Printify order ${activeOrderId} before recreating with updated address.`,
-              isError: true
-            });
-            return new Response(JSON.stringify({ ok: false, error: 'Order is already locked for fulfillment. Please contact support to adjust the address.' }), { status: 409, headers: jsonHeaders });
-          }
-        }
-
+      if (printifyLiveEnabled && !isTestSession && shopId && activeOrderId) {
+        const oldOrderId = activeOrderId;
         const recreated = await printifyFetch(env, `/shops/${encodeURIComponent(shopId)}/orders.json`, {
           method: 'POST',
           body: JSON.stringify({
-            external_id: `${sessionId}-rev-${Date.now()}`,
+            external_id: `${sessionId}-rev-1`,
             label: row.order_code,
             line_items: lineItems,
             shipping_method: 1,
@@ -199,9 +184,11 @@ export async function onRequestPost(context) {
             address_to: updatedAddr
           })
         });
-        if (recreated?.id) {
-          activeOrderId = String(recreated.id);
+        if (!recreated || !recreated.id) {
+          throw new Error('Printify replacement order response missing ID');
         }
+        const newOrderId = String(recreated.id);
+        activeOrderId = newOrderId;
         finalAddress = updatedAddr;
 
         await runTursoSql(
@@ -219,11 +206,63 @@ export async function onRequestPost(context) {
             finalAddress.city,
             finalAddress.country,
             JSON.stringify(finalAddress),
-            activeOrderId || row.printify_order_id,
+            newOrderId,
             new Date().toISOString(),
             sessionId
           ]
         );
+
+        try {
+          await printifyFetch(env, `/shops/${encodeURIComponent(shopId)}/orders/${encodeURIComponent(oldOrderId)}/cancel.json`, {
+            method: 'POST'
+          });
+        } catch (cancelErr) {
+          let alreadyCanceled = false;
+          try {
+            const existingP = await printifyFetch(env, `/shops/${encodeURIComponent(shopId)}/orders/${encodeURIComponent(oldOrderId)}.json`);
+            alreadyCanceled = String(existingP?.status || '').toLowerCase() === 'canceled';
+          } catch (fetchErr) {}
+          if (!alreadyCanceled) {
+            let rollbackCanceled = false;
+            try {
+              await printifyFetch(env, `/shops/${encodeURIComponent(shopId)}/orders/${encodeURIComponent(newOrderId)}/cancel.json`, {
+                method: 'POST'
+              });
+              rollbackCanceled = true;
+            } catch (rbErr) {}
+            const rollbackErr = `Original order ${oldOrderId} could not be canceled; replacement ${newOrderId} rollback ${rollbackCanceled ? 'succeeded' : 'FAILED'}`.slice(0, 400);
+            await runTursoSql(
+              env,
+              `UPDATE plate_orders SET
+                customer_name = ?,
+                shipping_city = ?,
+                shipping_country = ?,
+                shipping_address_json = ?,
+                printify_order_id = ?,
+                printify_status = 'pending-review',
+                printify_error = ?,
+                updated_at = ?
+              WHERE stripe_session_id = ?`,
+              [
+                row.customer_name,
+                row.shipping_city,
+                row.shipping_country,
+                row.shipping_address_json || null,
+                oldOrderId,
+                rollbackErr,
+                new Date().toISOString(),
+                sessionId
+              ]
+            ).catch(() => {});
+            lockedOrder = false;
+            await sendAdminAlert(env, {
+              title: `Address edit failed ${row.order_code}`,
+              body: rollbackErr,
+              isError: true
+            });
+            return new Response(JSON.stringify({ ok: false, error: 'Order is already locked for fulfillment. Please contact support to adjust the address.' }), { status: 409, headers: jsonHeaders });
+          }
+        }
       } else {
         finalAddress = updatedAddr;
       }
@@ -252,6 +291,7 @@ export async function onRequestPost(context) {
         shipping_address_json = ?,
         printify_order_id = ?,
         printify_status = ?,
+        printify_error = NULL,
         updated_at = ?
       WHERE stripe_session_id = ?`,
       [
@@ -286,18 +326,19 @@ export async function onRequestPost(context) {
       shippingAddress: finalAddress
     }), { status: 200, headers: jsonHeaders });
   } catch (err) {
+    const errMsg = String(err?.details ? JSON.stringify(err.details) : err?.message || 'Confirmation failed').slice(0, 400);
     if (lockedOrder) {
       try {
         await runTursoSql(
           env,
-          `UPDATE plate_orders SET printify_status = 'pending-review', updated_at = ? WHERE stripe_session_id = ? AND LOWER(COALESCE(printify_status, '')) = 'updating'`,
-          [new Date().toISOString(), sessionId]
+          `UPDATE plate_orders SET printify_status = 'pending-review', printify_error = ?, updated_at = ? WHERE stripe_session_id = ? AND LOWER(COALESCE(printify_status, '')) = 'updating'`,
+          [errMsg, new Date().toISOString(), sessionId]
         );
       } catch (e) {}
       try {
         await sendAdminAlert(env, {
           title: `Order confirmation failed ${orderCodeForAlert}`,
-          body: `Order ${orderCodeForAlert} hit an error during confirmation and was moved to pending-review.`,
+          body: `Order ${orderCodeForAlert} hit an error during confirmation and was moved to pending-review: ${errMsg.slice(0, 220)}`,
           isError: true
         });
       } catch (e) {}

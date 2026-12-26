@@ -51,7 +51,7 @@
   </noscript>
   <link rel="preload" as="image" href="/assets/brand/logo.webp" type="image/webp">
   <link rel="preload" as="fetch" href="/api/posts" crossorigin="use-credentials">
-  <link rel="stylesheet" href="/assets/css/style.min.css?v=8.3">
+  <link rel="stylesheet" href="/assets/css/style.min.css?v=8.4">
   <link rel="canonical" href="https://vicecityhub.eu/">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
@@ -82,6 +82,7 @@
       <a href="/cheats" class="left-rail-link"><i class="fa-solid fa-gamepad"></i><span>Cheats</span></a>
       <a href="/discords" class="left-rail-link"><i class="fa-brands fa-discord"></i><span>Discords</span></a>
       <a href="https://map.vicecityhub.eu" class="left-rail-link"><i class="fa-solid fa-map-location-dot"></i><span>Interactive Map</span></a>
+      <a href="https://shop.vicecityhub.eu/" class="left-rail-link"><i class="fa-solid fa-bag-shopping" style="color:#ff2a85;"></i><span>ViStore Shop</span></a>
     </nav>
     <div class="left-rail-footer">
       <a href="/login" class="left-rail-auth-link"><i class="fa-regular fa-user"></i><span>Account / Log in</span></a>
@@ -103,6 +104,7 @@
         <a href="/cheats" class="nav-link">Cheats</a>
         <a href="/discords" class="nav-link">Discords</a>
         <a href="https://map.vicecityhub.eu" class="nav-link">Map</a>
+        <a href="https://shop.vicecityhub.eu/" class="nav-link">ViStore Shop</a>
       </nav>
 
       <div class="nav-divider" aria-hidden="true"></div>
@@ -117,34 +119,80 @@
     </div>
   </header>
 
-  <section class="hero-center-section" aria-label="ViceCityHub Hero">
+  <section class="hero-center-section home-hero" aria-label="ViceCityHub Hero">
     <picture>
       <source srcset="/assets/brand/logo.webp" type="image/webp">
       <img src="/assets/brand/logo.webp" alt="ViceCityHub" class="hero-center-logo" width="175" height="81" fetchpriority="high">
     </picture>
-    <h1 class="hero-subtitle">ViceCityHub.eu &bull; Grand Theft Auto VI Tools, Guesser &amp; Community</h1>
+    <h1 class="home-hero-title">GTA 6 Interactive Tools, Leonida Map &amp; PC Benchmarks</h1>
+    <p class="home-hero-sub">Play 360&deg; GTA 6 Guesser, test your GPU FPS, and explore 623 vehicles - 100% free, zero paywalls.</p>
+    <div class="home-proof-strip" aria-label="Platform Stats">
+      <span class="home-proof-item"><strong>48+</strong> 360&deg; Leonida Spots</span>
+      <span class="home-proof-sep" aria-hidden="true">&middot;</span>
+      <span class="home-proof-item"><strong>131</strong> GPUs &amp; <strong>239</strong> CPUs</span>
+      <span class="home-proof-sep" aria-hidden="true">&middot;</span>
+      <span class="home-proof-item"><strong>623</strong> Vehicles &middot; <strong>61</strong> Cheats</span>
+      <span class="home-proof-sep" aria-hidden="true">&middot;</span>
+      <span class="home-proof-item is-free">100% Free</span>
+    </div>
 
-    <div class="home-quick-grid" aria-label="Quick Links">
-      <a href="/giveaway" class="home-quick-card is-giveaway">
-        <i class="fa-solid fa-trophy"></i>
-        <span>$150 Giveaway</span>
-      </a>
-      <a href="/guesser" class="home-quick-card">
-        <i class="fa-solid fa-earth-americas"></i>
-        <span>GTA 6 Guesser</span>
-      </a>
-      <a href="https://map.vicecityhub.eu" class="home-quick-card">
-        <i class="fa-solid fa-map-location-dot"></i>
-        <span>Interactive Map</span>
-      </a>
-      <a href="/can-i-run-it" class="home-quick-card">
-        <i class="fa-solid fa-microchip"></i>
-        <span>GTA 6 FPS Test</span>
-      </a>
+    <div class="home-tool-grid" aria-label="Core GTA 6 Tools">
+      <div class="home-tool-row is-flagship">
+        <a href="/guesser" class="home-tool-card is-flagship is-guesser">
+          <div class="home-tool-top">
+            <span class="home-tool-icon"><i class="fa-solid fa-earth-americas"></i></span>
+            <span class="home-tool-title">GTA 6 Guesser</span>
+          </div>
+          <p class="home-tool-desc">48+ 360&deg; Leonida views &middot; Daily &amp; 12P rooms</p>
+          <span class="home-tool-cta">Play Free <i class="fa-solid fa-arrow-right"></i></span>
+        </a>
+        <a href="/can-i-run-it" class="home-tool-card is-flagship is-fps">
+          <div class="home-tool-top">
+            <span class="home-tool-icon"><i class="fa-solid fa-microchip"></i></span>
+            <span class="home-tool-title">GTA 6 FPS Test</span>
+          </div>
+          <p class="home-tool-desc">131 GPUs &amp; 239 CPUs &middot; 1080p / 1440p / 4K</p>
+          <span class="home-tool-cta">Test My PC <i class="fa-solid fa-arrow-right"></i></span>
+        </a>
+      </div>
+      <div class="home-tool-row is-secondary">
+        <a href="https://map.vicecityhub.eu" class="home-tool-card is-secondary is-map">
+          <div class="home-tool-top">
+            <span class="home-tool-icon"><i class="fa-solid fa-map-location-dot"></i></span>
+            <span class="home-tool-title">Interactive Leonida Map</span>
+          </div>
+          <p class="home-tool-desc">7 regions, spawns &amp; landmarks</p>
+        </a>
+        <a href="/database" class="home-tool-card is-secondary is-database">
+          <div class="home-tool-top">
+            <span class="home-tool-icon"><i class="fa-solid fa-database"></i></span>
+            <span class="home-tool-title">Database &amp; Cheats</span>
+          </div>
+          <p class="home-tool-desc">623 cars, 200+ weapons &amp; 61 codes</p>
+        </a>
+      </div>
     </div>
   </section>
 
   <main class="site-main">
+
+    <section class="home-vistore-section" aria-label="ViStore Drop 01">
+      <a href="https://shop.vicecityhub.eu/" id="vch-home-vistore-cta" class="home-vistore-card">
+        <div class="home-vistore-thumbs">
+          <img src="/assets/images/plates/shop/hoodie-palmvi-black-combo.webp" alt="Palm VI Vice City Hoodie" width="72" height="72" loading="lazy" decoding="async">
+          <img src="/assets/images/plates/shop/vice-city-flamingos.webp" alt="Vice City Flamingos Matte Aluminum Plate" width="72" height="72" loading="lazy" decoding="async">
+          <img src="/assets/images/plates/shop/beanie-black-front.webp" alt="ViStore Embroidered Beanie" width="72" height="72" loading="lazy" decoding="async">
+        </div>
+        <div class="home-vistore-body">
+          <div class="home-vistore-kicker">
+            <span class="home-vistore-badge"><i class="fa-solid fa-bag-shopping"></i> VISTORE DROP 01</span>
+            <span class="home-vistore-perk">$5 OFF Launch Code</span>
+          </div>
+          <p class="home-vistore-copy">Vice City Streetwear, Embroidered Headwear &amp; Matte Aluminum Plates</p>
+          <span class="home-vistore-cta">Preview Drop &amp; Claim $5 OFF <i class="fa-solid fa-arrow-right"></i></span>
+        </div>
+      </a>
+    </section>
 
     <section class="rn-section" aria-label="Official Rockstar Games News">
       <div class="rn-head">
@@ -220,10 +268,7 @@
 
       <h3>PC Requirements, 8GB VRAM Settings &amp; GPU Matchups</h3>
       <p>
-        With the console version already weighing 212 GB and mandatory ray-traced lighting, picking the right GPU and NVMe SSD matters. Alongside the <a href="/can-i-run-it">GTA 6 FPS Test (Can My PC Run GTA 6?)</a> and <a href="/pc-compare">GTA 6 PC vs PS5 Pro Compare</a>, we keep dedicated guides updated for <a href="/guides/gta-6-pc-release-date-specs" style="padding: 12px 14px; border-radius: 10px; background: #0d1117; border: 1px solid rgba(255,255,255,0.07); color: #e2e8f0; text-decoration: none; font-size: 0.82rem; font-weight: 700;">GTA 6 PC Release Date &amp; Real 250GB SSD Specs</a>
-      <a href="/guides/gta-6-steam-deck-remote-play" style="padding: 12px 14px; border-radius: 10px; background: #0d1117; border: 1px solid rgba(255,255,255,0.07); color: #e2e8f0; text-decoration: none; font-size: 0.82rem; font-weight: 700;">How to Play GTA 6 on Steam Deck OLED (Remote Play)</a>
-      <a href="/guides/gta-6-cpu-bottleneck-and-ssd-guide" style="padding: 12px 14px; border-radius: 10px; background: #0d1117; border: 1px solid rgba(255,255,255,0.07); color: #e2e8f0; text-decoration: none; font-size: 0.82rem; font-weight: 700;">GTA 6 CPU Bottleneck, 32GB RAM &amp; 250GB NVMe SSD Guide</a>
-      <a href="/guides/best-gta-6-pc-settings-8gb-vram">8GB VRAM PC Settings</a>, <a href="/guides/gta-6-rtx-4060-vs-rtx-5060-vs-rx-9060-xt">RTX 4060 vs RTX 5060 vs RX 9060 XT</a>, <a href="/guides/gta-6-pc-release-and-budget-gpu-guide">Budget GPUs &amp; Laptops</a>, and <a href="/guides/gta-6-dlss-4-vs-dlss-5-frame-gen">DLSS 4 vs DLSS 5 Frame Generation</a>.
+        With the console version already weighing 212 GB and mandatory ray-traced lighting, picking the right GPU and NVMe SSD matters. Alongside the <a href="/can-i-run-it">GTA 6 FPS Test (Can My PC Run GTA 6?)</a> and <a href="/pc-compare">GTA 6 PC vs PS5 Pro Compare</a>, we keep dedicated guides updated for <a href="/guides/gta-6-pc-release-date-specs">GTA 6 PC Release Date &amp; Real 250GB SSD Specs</a>, <a href="/guides/gta-6-steam-deck-remote-play">How to Play GTA 6 on Steam Deck OLED (Remote Play)</a>, <a href="/guides/gta-6-cpu-bottleneck-and-ssd-guide">GTA 6 CPU Bottleneck, 32GB RAM &amp; 250GB NVMe SSD Guide</a>, <a href="/guides/best-gta-6-pc-settings-8gb-vram">8GB VRAM PC Settings</a>, <a href="/guides/gta-6-rtx-4060-vs-rtx-5060-vs-rx-9060-xt">RTX 4060 vs RTX 5060 vs RX 9060 XT</a>, <a href="/guides/gta-6-pc-release-and-budget-gpu-guide">Budget GPUs &amp; Laptops</a>, and <a href="/guides/gta-6-dlss-4-vs-dlss-5-frame-gen">DLSS 4 vs DLSS 5 Frame Generation</a>.
       </p>
 
       <h3>Gameplay Guides: Jason &amp; Lucia, Heists, Weapons &amp; Stealth</h3>
@@ -265,31 +310,23 @@
   <nav class="mobile-bottom-bar" aria-label="Mobile Navigation">
     <a href="/" class="mobile-nav-item active">
       <i class="fa-solid fa-house"></i>
-      <span>Feed</span>
+      <span>Home</span>
     </a>
-    <a href="/database" class="mobile-nav-item">
-      <i class="fa-solid fa-database"></i>
-      <span>Database</span>
+    <a href="/guesser" class="mobile-nav-item">
+      <i class="fa-solid fa-earth-americas"></i>
+      <span>Guesser</span>
     </a>
     <a href="/can-i-run-it" class="mobile-nav-item">
       <i class="fa-solid fa-microchip"></i>
-      <span>FPS</span>
+      <span>FPS Test</span>
     </a>
     <a href="https://map.vicecityhub.eu" class="mobile-nav-item">
       <i class="fa-solid fa-map-location-dot"></i>
       <span>Map</span>
     </a>
-    <a href="/cheats" class="mobile-nav-item">
-      <i class="fa-solid fa-gamepad"></i>
-      <span>Cheats</span>
-    </a>
-    <a href="/giveaway" class="mobile-nav-item">
-      <i class="fa-solid fa-trophy" style="color:#4ade80;"></i>
-      <span>Giveaway</span>
-    </a>
-    <a href="/guesser" class="mobile-nav-item">
-      <i class="fa-solid fa-earth-americas"></i>
-      <span>Guesser</span>
+    <a href="https://shop.vicecityhub.eu/" class="mobile-nav-item">
+      <i class="fa-solid fa-bag-shopping" style="color:#ff2a85;"></i>
+      <span>Shop</span>
     </a>
   </nav>
 
@@ -304,6 +341,7 @@
       <ul class="drawer-links">
         <li><a href="/" class="drawer-link"><i class="fa-solid fa-house"></i> Feed</a></li>
         <li><a href="/giveaway" class="drawer-link"><i class="fa-solid fa-trophy" style="color:#4ade80;"></i> $150 Giveaway</a></li>
+        <li><a href="https://shop.vicecityhub.eu/" class="drawer-link"><i class="fa-solid fa-bag-shopping" style="color:#ff2a85;"></i> ViStore Shop</a></li>
         <li><a href="/database" class="drawer-link"><i class="fa-solid fa-database"></i> Database Hub</a></li>
         <li><a href="/guesser" class="drawer-link"><i class="fa-solid fa-earth-americas"></i> GTA 6 Guesser (GeoGuessr)</a></li>
         <li><a href="/can-i-run-it" class="drawer-link"><i class="fa-solid fa-microchip"></i> GTA 6 FPS Test</a></li>
@@ -407,6 +445,6 @@
     </div>
   </footer>
 
-  <script src="/assets/js/app.min.js?v=7.7" defer></script>
+  <script src="/assets/js/app.min.js?v=7.8" defer></script>
 </body>
 </html>

@@ -1,11 +1,13 @@
 import {
   printifyFetch,
+  fetchAllPrintifyProducts,
   resolveShopId,
   normalizeProduct,
   resolveShippingConfig,
   PLATE_PRICE_CENTS,
   PLATE_CURRENCY
 } from './_printify.js';
+import { ensurePlateOrdersTable, ensurePromoTable } from './_orders-db.js';
 import { getViStoreUser, checkAuthRateLimit, canonicalizeEmail } from './_auth.js';
 import { runTursoSql, generateUuid, sha256Hex } from '../_turso.js';
 
@@ -15,32 +17,10 @@ const PROMO_DROP5_DISCOUNT_CENTS = 500;
 const PROMO_DROP5_MIN_QTY = 2;
 const PROMO_DROP5_MIN_SUBTOTAL_CENTS = 4500;
 
-let promoTableReady = false;
-async function ensurePromoTable(env) {
-  if (promoTableReady) return;
-  await runTursoSql(
-    env,
-    `CREATE TABLE IF NOT EXISTS vistore_promo_redemptions (
-      id TEXT PRIMARY KEY,
-      promo_code TEXT NOT NULL,
-      email_lower TEXT NOT NULL,
-      stripe_session_id TEXT,
-      status TEXT DEFAULT 'redeemed',
-      expires_at TEXT,
-      created_at TEXT NOT NULL,
-      UNIQUE(promo_code, email_lower)
-    )`
-  );
-  try {
-    await runTursoSql(env, `ALTER TABLE vistore_promo_redemptions ADD COLUMN status TEXT DEFAULT 'redeemed'`);
-  } catch (e) {}
-  try {
-    await runTursoSql(env, `ALTER TABLE vistore_promo_redemptions ADD COLUMN expires_at TEXT`);
-  } catch (e) {}
-  promoTableReady = true;
-}
+let stripeDrop5CouponReady = false;
 
 async function ensureStripeDrop5Coupon(stripeKey) {
+  if (stripeDrop5CouponReady) return true;
   const cParams = new URLSearchParams();
   cParams.set('id', PROMO_DROP5_STRIPE_COUPON);
   cParams.set('amount_off', String(PROMO_DROP5_DISCOUNT_CENTS));
@@ -56,10 +36,14 @@ async function ensureStripeDrop5Coupon(stripeKey) {
     signal: AbortSignal.timeout(8000),
     body: cParams.toString()
   });
-  if (res.ok) return true;
+  if (res.ok) {
+    stripeDrop5CouponReady = true;
+    return true;
+  }
   const errData = await res.json().catch(() => ({}));
   const msg = String(errData?.error?.message || '').toLowerCase();
   if (errData?.error?.code === 'resource_already_exists' || msg.includes('already exists')) {
+    stripeDrop5CouponReady = true;
     return true;
   }
   return false;
@@ -83,7 +67,8 @@ const ALLOWED_COUNTRIES = [
 
 const ALLOWED_ORIGINS = new Set([
   'https://vicecityhub.eu',
-  'https://www.vicecityhub.eu'
+  'https://www.vicecityhub.eu',
+  'https://shop.vicecityhub.eu'
 ]);
 
 const LOCAL_ALLOWED_ORIGINS = new Set([
@@ -186,7 +171,7 @@ export async function onRequestPost(context) {
     rawItems = [{ productId: body.productId, variantId: body.variantId, quantity: body.quantity }];
   }
 
-  const mergedMap = new Map();
+  const preValidatedItems = [];
   for (const item of rawItems) {
     const pid = String(item?.productId || '').trim();
     const vid = item?.variantId ? parseInt(item.variantId, 10) : 0;
@@ -197,45 +182,30 @@ export async function onRequestPost(context) {
         headers: jsonHeaders
       });
     }
-    const key = `${pid}::${vid || 0}`;
-    const prev = mergedMap.get(key) || { productId: pid, variantId: vid || 0, quantity: 0 };
-    prev.quantity = Math.min(10, prev.quantity + Math.min(10, qty));
-    mergedMap.set(key, prev);
+    preValidatedItems.push({ productId: pid, variantId: vid || 0, quantity: Math.min(10, qty) });
   }
 
-  if (mergedMap.size === 0 || mergedMap.size > 20) {
+  if (preValidatedItems.length === 0) {
     return new Response(JSON.stringify({ ok: false, error: 'Cart is empty or exceeds 20 distinct items' }), {
       status: 400,
       headers: jsonHeaders
     });
   }
 
-  const totalQty = Array.from(mergedMap.values()).reduce((sum, entry) => sum + entry.quantity, 0);
-  if (totalQty < 1 || totalQty > 30) {
-    return new Response(JSON.stringify({ ok: false, error: 'Maximum 30 items per order' }), {
-      status: 400,
-      headers: jsonHeaders
-    });
-  }
-
   const rawIdemKey = String(body?.idempotencyKey || '').trim();
-  const safeIdemKey = /^[a-zA-Z0-9_-]{12,64}$/.test(rawIdemKey)
-    ? `vcp_${(await sha256Hex(`${storeUser.id}:${rawIdemKey}`)).slice(0, 48)}`
-    : '';
+  const hasValidClientIdem = /^[a-zA-Z0-9_-]{12,64}$/.test(rawIdemKey);
 
   let reservedPromoId = '';
 
   try {
     const shopId = await resolveShopId(env);
-    const catalogPayload = await printifyFetch(env, `/shops/${encodeURIComponent(shopId)}/products.json?limit=50`);
-    const rawCatalog = Array.isArray(catalogPayload?.data) ? catalogPayload.data : (Array.isArray(catalogPayload) ? catalogPayload : []);
+    const rawCatalog = await fetchAllPrintifyProducts(env, shopId);
     const catalogMap = new Map();
     for (const rawP of rawCatalog) {
       const norm = normalizeProduct(rawP);
       if (norm.id) catalogMap.set(norm.id, norm);
     }
 
-    const verifiedItems = [];
     const TYPE_DESCRIPTIONS = {
       plate: '11.8" x 6.1" Matte Aluminum Novelty Plate',
       tshirt: 'Softstyle 153g 100% Ring-Spun Cotton T-Shirt',
@@ -250,12 +220,15 @@ export async function onRequestPost(context) {
       mug: 'Glossy Ceramic Mug',
       other: 'ViStore Collectible Item'
     };
-    for (const entry of mergedMap.values()) {
+
+    const verifiedMap = new Map();
+    for (const entry of preValidatedItems) {
       const { productId, variantId: requestedVid, quantity } = entry;
       let product = catalogMap.get(productId);
       if (!product) {
         const rawSingle = await printifyFetch(env, `/shops/${encodeURIComponent(shopId)}/products/${encodeURIComponent(productId)}.json`);
         product = normalizeProduct(rawSingle);
+        if (product && product.id) catalogMap.set(product.id, product);
       }
       if (!product || !product.variantId || !product.visible || product.inStock === false) {
         return new Response(JSON.stringify({ ok: false, error: 'One or more products are currently out of stock' }), {
@@ -272,24 +245,85 @@ export async function onRequestPost(context) {
           headers: jsonHeaders
         });
       }
-      const displayTitle = matchedVariant.label
-        ? `${product.title} (${matchedVariant.label})`
-        : product.title;
-      const itemImg = matchedVariant.remoteImage || product.remoteImage || (matchedVariant.image && matchedVariant.image.startsWith('/') ? `https://vicecityhub.eu${matchedVariant.image}` : matchedVariant.image);
-      verifiedItems.push({
-        productId: product.id,
-        variantId: matchedVariant.id,
-        title: displayTitle,
-        description: TYPE_DESCRIPTIONS[product.productType] || TYPE_DESCRIPTIONS.other,
-        priceCents: matchedVariant.priceCents || product.priceCents || PLATE_PRICE_CENTS,
-        image: itemImg,
-        quantity
+      const resolvedKey = `${product.id}::${matchedVariant.id}`;
+      const existingItem = verifiedMap.get(resolvedKey);
+      if (existingItem) {
+        existingItem.quantity = Math.min(10, existingItem.quantity + quantity);
+      } else {
+        const displayTitle = matchedVariant.label
+          ? `${product.title} (${matchedVariant.label})`
+          : product.title;
+        const itemImg = matchedVariant.remoteImage || product.remoteImage || (matchedVariant.image && matchedVariant.image.startsWith('/') ? `https://vicecityhub.eu${matchedVariant.image}` : matchedVariant.image);
+        verifiedMap.set(resolvedKey, {
+          productId: product.id,
+          variantId: matchedVariant.id,
+          title: displayTitle,
+          description: TYPE_DESCRIPTIONS[product.productType] || TYPE_DESCRIPTIONS.other,
+          priceCents: matchedVariant.priceCents || product.priceCents || PLATE_PRICE_CENTS,
+          image: itemImg,
+          quantity
+        });
+      }
+    }
+
+    const verifiedItems = Array.from(verifiedMap.values());
+    if (verifiedItems.length === 0 || verifiedItems.length > 20) {
+      return new Response(JSON.stringify({ ok: false, error: 'Cart is empty or exceeds 20 distinct items' }), {
+        status: 400,
+        headers: jsonHeaders
       });
     }
+
+    const totalQty = verifiedItems.reduce((sum, item) => sum + item.quantity, 0);
+    if (totalQty < 1 || totalQty > 30) {
+      return new Response(JSON.stringify({ ok: false, error: 'Maximum 30 items per order' }), {
+        status: 400,
+        headers: jsonHeaders
+      });
+    }
+
+    const subtotalCents = verifiedItems.reduce((sum, item) => sum + (item.priceCents * item.quantity), 0);
+    const rawPromo = String(body?.promoCode || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 24);
+    const canonicalSortedItems = [...verifiedItems]
+      .sort((a, b) => `${a.productId}:${a.variantId}`.localeCompare(`${b.productId}:${b.variantId}`))
+      .map(i => `${i.productId}:${i.variantId}:${i.quantity}`)
+      .join('|');
+    const cartHash = await sha256Hex(`${storeUser.id}|${canonicalSortedItems}|${rawPromo}`);
+
+    if (body?.confirmDuplicate !== true) {
+      await ensurePlateOrdersTable(env);
+      const fiveMinAgoIso = new Date(Date.now() - 5 * 60 * 1000).toISOString();
+      const { rows: dupRows } = await runTursoSql(
+        env,
+        `SELECT order_code FROM plate_orders
+         WHERE user_id = ? AND cart_hash = ? AND payment_status = 'paid'
+           AND LOWER(COALESCE(printify_status, '')) != 'canceled'
+           AND created_at >= ?
+         ORDER BY created_at DESC LIMIT 1`,
+        [storeUser.id, cartHash, fiveMinAgoIso]
+      );
+      if (dupRows && dupRows.length > 0) {
+        return new Response(JSON.stringify({
+          ok: false,
+          duplicateRecentOrder: true,
+          orderCode: dupRows[0].order_code || '',
+          error: 'You already placed this exact order moments ago. Check My Orders or confirm to place a second order.'
+        }), {
+          status: 409,
+          headers: jsonHeaders
+        });
+      }
+    }
+
+    const nowSec = Math.floor(Date.now() / 1000);
+    const expiresAtBucket = Math.floor(nowSec / 30);
+    const stripeExpiresAt = (expiresAtBucket * 30) + 1890;
 
     const origin = resolveSafeOrigin(request.url);
     const params = new URLSearchParams();
     params.set('mode', 'payment');
+    params.set('payment_method_types[0]', 'card');
+    params.set('expires_at', String(stripeExpiresAt));
     params.set('success_url', `${origin}/plates/thank-you?session_id={CHECKOUT_SESSION_ID}`);
     params.set('cancel_url', `${origin}/plates?order=cancelled`);
     params.set('phone_number_collection[enabled]', 'true');
@@ -314,10 +348,8 @@ export async function onRequestPost(context) {
       }
     });
 
-    const subtotalCents = verifiedItems.reduce((sum, item) => sum + (item.priceCents * item.quantity), 0);
-    const rawPromo = String(body?.promoCode || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 24);
-    let appliedPromo = '';
     let discountCents = 0;
+    let expiredPriorPending = false;
     const canonEmail = canonicalizeEmail(storeUser.email);
 
     if (rawPromo) {
@@ -340,13 +372,50 @@ export async function onRequestPost(context) {
         });
       }
       await ensurePromoTable(env);
-      const nowSec = Math.floor(Date.now() / 1000);
       const nowIso = new Date(nowSec * 1000).toISOString();
       await runTursoSql(
         env,
         `DELETE FROM vistore_promo_redemptions WHERE promo_code = ? AND email_lower = ? AND status = 'pending' AND expires_at IS NOT NULL AND expires_at < ?`,
         [PROMO_DROP5_CODE, canonEmail, nowIso]
       );
+
+      const { rows: existingPromoRows } = await runTursoSql(
+        env,
+        `SELECT id, status, stripe_session_id FROM vistore_promo_redemptions WHERE promo_code = ? AND email_lower = ? LIMIT 1`,
+        [PROMO_DROP5_CODE, canonEmail]
+      );
+      if (existingPromoRows && existingPromoRows.length > 0) {
+        const existingPromo = existingPromoRows[0];
+        if (String(existingPromo.status || '').toLowerCase() === 'pending') {
+          const oldSid = String(existingPromo.stripe_session_id || '').trim();
+          if (oldSid && /^cs_(test|live)_[a-zA-Z0-9]{10,120}$/.test(oldSid)) {
+            try {
+              const expRes = await fetch(`https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(oldSid)}/expire`, {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${stripeKey}` },
+                signal: AbortSignal.timeout(5000)
+              });
+              if (!expRes.ok) {
+                const expErr = await expRes.json().catch(() => ({}));
+                const expMsg = String(expErr?.error?.message || '').toLowerCase();
+                if (expMsg.includes('complete')) {
+                  return new Response(JSON.stringify({ ok: false, error: 'Code DROP5 has already been used.' }), {
+                    status: 400,
+                    headers: jsonHeaders
+                  });
+                }
+              }
+            } catch (e) {}
+          }
+          await runTursoSql(
+            env,
+            `DELETE FROM vistore_promo_redemptions WHERE id = ? AND status = 'pending'`,
+            [existingPromo.id]
+          );
+          expiredPriorPending = true;
+        }
+      }
+
       const couponReady = await ensureStripeDrop5Coupon(stripeKey);
       if (!couponReady) {
         return new Response(JSON.stringify({ ok: false, error: 'Unable to apply promo code right now.' }), {
@@ -355,8 +424,7 @@ export async function onRequestPost(context) {
         });
       }
       const reserveId = generateUuid();
-      const stripeExpiresAt = nowSec + 1860;
-      const expIso = new Date((nowSec + 2760) * 1000).toISOString();
+      const expIso = new Date((stripeExpiresAt + 300) * 1000).toISOString();
       const reserveRes = await runTursoSql(
         env,
         `INSERT OR IGNORE INTO vistore_promo_redemptions (id, promo_code, email_lower, stripe_session_id, status, expires_at, created_at)
@@ -370,12 +438,10 @@ export async function onRequestPost(context) {
         });
       }
       reservedPromoId = reserveId;
-      appliedPromo = PROMO_DROP5_CODE;
       discountCents = PROMO_DROP5_DISCOUNT_CENTS;
       params.set('discounts[0][coupon]', PROMO_DROP5_STRIPE_COUPON);
       params.set('metadata[promo_code]', PROMO_DROP5_CODE);
       params.set('metadata[promo_email_canon]', canonEmail);
-      params.set('expires_at', String(stripeExpiresAt));
     }
 
     const discountedSubtotal = Math.max(0, subtotalCents - discountCents);
@@ -393,18 +459,26 @@ export async function onRequestPost(context) {
     const packedItems = verifiedItems.map(i => `${i.productId}:${i.variantId}:${i.quantity}`).join('|');
     const itemChunks = splitMetaChunks(packedItems, 460);
     params.set('metadata[vistore_user_id]', String(storeUser.id));
+    params.set('metadata[customer_email]', String(storeUser.email));
+    params.set('metadata[cart_hash]', cartHash);
     params.set('metadata[printify_shop_id]', shopId);
     params.set('metadata[printify_items_chunks]', String(itemChunks.length));
     itemChunks.forEach((chunk, idx) => {
       params.set(`metadata[printify_items_${idx}]`, chunk);
     });
 
-    const packedTitles = verifiedItems.map(i => i.title.replace(/\|/g, ' ').slice(0, 32)).join('|');
+    const packedTitles = verifiedItems.map(i => i.title.replace(/\|/g, ' ').slice(0, 80)).join('|');
     const titleChunks = splitMetaChunks(packedTitles, 460);
     params.set('metadata[plate_titles_chunks]', String(titleChunks.length));
     titleChunks.forEach((chunk, idx) => {
       params.set(`metadata[plate_titles_${idx}]`, chunk);
     });
+
+    const safeIdemKey = expiredPriorPending
+      ? `vcp_${(await sha256Hex(`${storeUser.id}:${generateUuid()}`)).slice(0, 48)}`
+      : (hasValidClientIdem
+        ? `vcp_${(await sha256Hex(`${storeUser.id}:${rawIdemKey}:${expiresAtBucket}:${cartHash}`)).slice(0, 48)}`
+        : '');
 
     const stripeHeaders = {
       'Authorization': `Bearer ${stripeKey}`,

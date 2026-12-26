@@ -338,6 +338,12 @@
       font-size: 13px;
       color: #52525b;
     }
+    .vcp-track-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
     .vcp-track-link {
       display: inline-flex;
       align-items: center;
@@ -345,6 +351,21 @@
       background: #111111;
       color: #ffffff;
       padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .vcp-track-link:hover {
+      background: #27272a;
+    }
+    .vcp-track-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f4f4f5;
+      color: #111111;
+      border: 1px solid #e4e4e7;
+      padding: 6px 12px;
       border-radius: 8px;
       font-size: 12px;
       font-weight: 700;
@@ -519,6 +540,10 @@
       function statusLabel(raw) {
         const s = String(raw || 'processing').toLowerCase();
         if (s.includes('cancel')) return { text: 'Canceled', cls: 'canceled' };
+        if (s === 'partially-fulfilled') return { text: 'Partially Shipped', cls: 'shipped' };
+        if (s === 'held-manual-only') return { text: 'Received (Review)', cls: '' };
+        if (s === 'pending-review' || s === 'has-issues') return { text: 'Under Review', cls: '' };
+        if (s === 'confirmed') return { text: 'Confirmed', cls: '' };
         if (s.includes('ship') || s.includes('fulfill') || s.includes('deliver')) return { text: 'Shipped', cls: 'shipped' };
         if (s.includes('prod') || s.includes('print')) return { text: 'In Production', cls: 'production' };
         if (s.includes('hold')) return { text: 'Order Confirmed', cls: '' };
@@ -638,6 +663,42 @@
         meta.textContent = parts.join(' - ') || 'Paid via Stripe';
         bottom.appendChild(meta);
 
+        const shipments = [];
+        if (Array.isArray(order.shipments) && order.shipments.length) {
+          order.shipments.forEach(s => {
+            if (s && (s.number || s.url)) shipments.push(s);
+          });
+        } else if (order.trackingNumber || order.trackingUrl) {
+          shipments.push({ carrier: '', number: order.trackingNumber || '', url: order.trackingUrl || '' });
+        }
+        if (shipments.length > 0) {
+          const trackWrap = document.createElement('div');
+          trackWrap.className = 'vcp-track-wrap';
+          shipments.forEach(s => {
+            const num = String(s.number || '').trim();
+            const carrier = String(s.carrier || '').trim();
+            const url = String(s.url || '').trim();
+            const labelText = (carrier ? carrier + ' ' : '') + (num ? 'Track: ' + num : 'Track Package');
+            if (/^https:\/\//i.test(url)) {
+              const a = document.createElement('a');
+              a.className = 'vcp-track-link';
+              a.href = url;
+              a.target = '_blank';
+              a.rel = 'noopener noreferrer';
+              a.textContent = labelText;
+              trackWrap.appendChild(a);
+            } else if (num) {
+              const sp = document.createElement('span');
+              sp.className = 'vcp-track-badge';
+              sp.textContent = (carrier ? carrier + ' ' : '') + 'Tracking: ' + num;
+              trackWrap.appendChild(sp);
+            }
+          });
+          if (trackWrap.children.length > 0) {
+            bottom.appendChild(trackWrap);
+          }
+        }
+
         card.appendChild(top);
         if (st.cls !== 'canceled') {
           card.appendChild(deliveryBox);
@@ -690,31 +751,9 @@
 
         if (!isSignedIn) {
           for (const entry of saved.slice(0, 10)) {
-          if (entry.orderCode && renderedCodes.has(entry.orderCode)) continue;
-          const fallbackItems = Array.isArray(entry.items) ? entry.items : [];
-          try {
-            const res = await fetch('/api/plates/orders?session_id=' + encodeURIComponent(entry.sessionId));
-            const data = await res.json();
-            if (data && data.ok && data.order) {
-              if (renderedCodes.has(data.order.orderCode)) continue;
-              renderedCodes.add(data.order.orderCode);
-              const merged = {
-                ...data.order,
-                createdAt: data.order.createdAt || entry.savedAt,
-                totalCents: data.order.totalCents || entry.totalCents || 0,
-                items: (Array.isArray(data.order.items) && data.order.items.length) ? data.order.items : fallbackItems
-              };
-              listEl.appendChild(renderOrderCard(merged));
-            } else {
-              listEl.appendChild(renderOrderCard({
-                orderCode: entry.orderCode,
-                createdAt: entry.savedAt,
-                totalCents: entry.totalCents || 0,
-                status: 'processing',
-                items: fallbackItems
-              }));
-            }
-          } catch (e) {
+            if (entry.orderCode && renderedCodes.has(entry.orderCode)) continue;
+            if (entry.orderCode) renderedCodes.add(entry.orderCode);
+            const fallbackItems = Array.isArray(entry.items) ? entry.items : [];
             listEl.appendChild(renderOrderCard({
               orderCode: entry.orderCode,
               createdAt: entry.savedAt,
@@ -723,7 +762,6 @@
               items: fallbackItems
             }));
           }
-        }
         }
 
         if (!listEl.children.length) {

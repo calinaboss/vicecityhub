@@ -39,9 +39,9 @@
       },
       {
         "@type": "CollectionPage",
-        "name": "GTA 6 Plates Collection | ViStore Plates",
+        "name": "ViStore | Leonida & Vice City Shop Collection",
         "url": "https://vicecityhub.eu/plates",
-        "description": "11.8x6.1 matte aluminum Leonida and Vice City inspired decorative vanity plates with free tracked shipping.",
+        "description": "Leonida & Vice City fan-inspired streetwear, 100% ring-spun cotton tees, 6.5 oz pique polos, embroidered headwear, organic cotton totes, and 11.8x6.1 matte aluminum decorative vanity plates.",
         "isPartOf": { "@type": "WebSite", "name": "ViceCityHub.eu", "url": "https://vicecityhub.eu/" }
       },
       {
@@ -91,8 +91,8 @@
           },
           {
             "@type": "Question",
-            "name": "What is your return policy and what if my plate arrives damaged?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Plates are printed on demand, so we do not offer free returns for change of mind. If your plate arrives damaged, misprinted, or lost in transit, open a support ticket within 30 days at info@vicecityhub.eu with your Order Code and photos for a free replacement or refund." }
+            "name": "What is your return policy and what if an item arrives damaged?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Every item is printed or embroidered on demand, so we do not offer free returns for change of mind. If your item arrives damaged, misprinted, or lost in transit, contact info@vicecityhub.eu with your Order Code and photos for a replacement or refund." }
           }
         ]
       }
@@ -200,6 +200,30 @@
     .vcp-side-cart-btn:hover {
       background: #27272a;
     }
+    .vcp-cart-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: #111111;
+      color: #ffffff;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: 0;
+    }
+    .vcp-cart-badge[hidden] {
+      display: none;
+    }
+    .vcp-side-cart-btn .vcp-cart-badge {
+      background: #27272a;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+    }
     .vcp-side-label {
       font-size: 11px;
       font-weight: 700;
@@ -263,7 +287,7 @@
       background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid #ececef;
-      height: 58px;
+      height: 56px;
       padding: 0 16px;
       align-items: center;
       justify-content: space-between;
@@ -293,14 +317,39 @@
       color: #111111;
       cursor: pointer;
     }
+    .vcp-icon-btn.cart-pill {
+      background: #f4f4f5;
+      border: 1px solid #e4e4e7;
+      color: #111111;
+      padding: 0 11px;
+    }
     .vcp-icon-btn.dark {
       background: #111111;
       color: #ffffff;
     }
-    .vcp-mobile-cats {
+    .vcp-mobile-cats-wrap {
       display: none;
+      position: sticky;
+      top: 56px;
+      z-index: 45;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid #ececef;
+    }
+    .vcp-mobile-cats-wrap::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 30px;
+      background: linear-gradient(to right, rgba(255, 255, 255, 0), #ffffff);
+      pointer-events: none;
+    }
+    .vcp-mobile-cats {
+      display: flex;
       gap: 8px;
-      padding: 12px 16px 4px;
+      padding: 9px 28px 9px 14px;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
@@ -314,8 +363,8 @@
       color: #52525b;
       border: 0;
       border-radius: 999px;
-      padding: 8px 16px;
-      font-size: 13px;
+      padding: 7px 14px;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
     }
@@ -353,8 +402,8 @@
       align-items: center;
       text-align: center;
       gap: 10px;
-      margin-bottom: 40px;
-      padding-bottom: 24px;
+      margin-bottom: 34px;
+      padding-bottom: 22px;
       border-bottom: 1px solid #f0f0f2;
     }
     .vcp-page-head h1 {
@@ -362,29 +411,81 @@
       font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
       font-size: clamp(28px, 3.6vw, 40px);
       font-weight: 800;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
       color: #111111;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 10px;
-      line-height: 1;
+      line-height: 1.05;
     }
-    .vcp-page-head h1 img {
-      height: clamp(34px, 4.4vw, 48px);
+    .vcp-head-logo {
+      height: clamp(36px, 4.4vw, 50px);
       width: auto;
       display: block;
     }
-    .vcp-page-sub {
-      display: flex;
+    .vcp-head-mob-title {
+      display: none;
+    }
+    .vcp-page-sub-row {
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .vcp-page-sub {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
       font-size: 13px;
-      color: #71717a;
-      font-weight: 500;
+      color: #52525b;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+    .vcp-count-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #f4f4f5;
+      color: #52525b;
+      font-size: 11px;
+      font-weight: 700;
       letter-spacing: 0.04em;
+    }
+    .vcp-count-pill:empty {
+      display: none;
+    }
+    .vcp-craft-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 6px;
+      max-width: 100%;
+    }
+    .vcp-craft-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #fafafa;
+      border: 1px solid #ececef;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #3f3f46;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .vcp-craft-pill svg {
+      width: 13px;
+      height: 13px;
+      color: #111111;
+      flex-shrink: 0;
     }
     .vcp-banner {
       display: none;
@@ -518,19 +619,40 @@
       filter: blur(0);
       transform: scale(1);
     }
-    .vcp-card-colors {
+    .vcp-card-swatches-slot {
+      min-height: 18px;
       display: flex;
       align-items: center;
       gap: 6px;
       margin-top: 2px;
     }
+    .vcp-card-spec-line {
+      font-size: 11px;
+      font-weight: 500;
+      color: #71717a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 18px;
+    }
     .vcp-card-dot {
-      width: 13px;
-      height: 13px;
+      width: 14px;
+      height: 14px;
+      padding: 0;
       border-radius: 50%;
-      border: 1px solid #d4d4d8;
+      border: 1.5px solid #d4d4d8;
       display: inline-block;
       flex-shrink: 0;
+      cursor: pointer;
+      background: #111111;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .vcp-card-dot:hover {
+      transform: scale(1.12);
+    }
+    .vcp-card-dot.active {
+      border-color: #111111;
+      box-shadow: 0 0 0 1.5px #ffffff, 0 0 0 3px #111111;
     }
     .vcp-card-dot.transparent {
       background: repeating-conic-gradient(#e4e4e7 0% 25%, #ffffff 0% 50%) 50% / 8px 8px;
@@ -607,12 +729,13 @@
       top: 10px;
       left: 10px;
       z-index: 2;
-      background: #111111;
-      color: #ffffff;
+      background: rgba(255, 255, 255, 0.94);
+      color: #18181b;
+      border: 1px solid #e4e4e7;
       border-radius: 6px;
       font-size: 10px;
       font-weight: 700;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
       padding: 4px 8px;
       pointer-events: none;
@@ -663,8 +786,9 @@
     .vcp-price-line {
       display: flex;
       align-items: baseline;
-      flex-wrap: wrap;
-      gap: 8px;
+      flex-wrap: nowrap;
+      white-space: nowrap;
+      gap: 7px;
       margin-top: auto;
       padding-top: 6px;
       margin-bottom: 10px;
@@ -672,15 +796,15 @@
     .vcp-price-old {
       color: #a1a1aa;
       text-decoration: line-through;
-      font-size: 16px;
+      font-size: 13.5px;
       font-weight: 500;
     }
     .vcp-price-now {
       font-family: "Plus Jakarta Sans", sans-serif;
-      color: #27272a;
-      font-size: 17px;
-      font-weight: 600;
-      letter-spacing: -0.01em;
+      color: #111111;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
     }
     .vcp-cents {
       font-size: 0.72em;
@@ -695,6 +819,7 @@
       border-radius: 6px;
       padding: 2px 7px;
       align-self: center;
+      white-space: nowrap;
     }
     .vcp-card-add {
       margin-top: auto;
@@ -725,51 +850,6 @@
       padding: 56px 16px;
       font-size: 14px;
       color: #71717a;
-    }
-    .vcp-showcase {
-      margin-top: 64px;
-      padding: 0;
-      background: transparent;
-      border: 0;
-      display: grid;
-      grid-template-columns: 1.15fr 1fr;
-      gap: 36px;
-      align-items: center;
-    }
-    .vcp-showcase-media {
-      position: relative;
-      border-radius: 14px;
-      overflow: hidden;
-      background: #111111;
-      aspect-ratio: 16 / 9;
-    }
-    .vcp-showcase-media video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .vcp-showcase-copy h2 {
-      margin: 0 0 12px;
-      font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
-      font-size: clamp(20px, 2.2vw, 26px);
-      font-weight: 800;
-      letter-spacing: 0.02em;
-      color: #111111;
-      line-height: 1.2;
-    }
-    .vcp-showcase-copy p {
-      margin: 0;
-      font-size: 14px;
-      line-height: 1.65;
-      color: #52525b;
-    }
-    @media (max-width: 860px) {
-      .vcp-showcase {
-        grid-template-columns: 1fr;
-        gap: 20px;
-        margin-top: 44px;
-      }
     }
     .vcp-faq-section {
       margin-top: 72px;
@@ -1083,35 +1163,57 @@
     .vcp-modal-pricing {
       display: flex;
       align-items: baseline;
-      gap: 10px;
+      flex-wrap: nowrap;
+      white-space: nowrap;
+      gap: 9px;
       margin-bottom: 6px;
     }
     .vcp-modal-price-old {
-      font-size: 17px;
+      font-size: 15.5px;
       color: #a1a1aa;
       text-decoration: line-through;
       font-weight: 500;
     }
     .vcp-modal-price-now {
       font-family: "Plus Jakarta Sans", sans-serif;
-      font-size: 19px;
-      font-weight: 600;
-      color: #27272a;
+      font-size: 22px;
+      font-weight: 800;
+      color: #111111;
+      letter-spacing: -0.015em;
+    }
+    .vcp-modal-bundle-note {
+      font-size: 12px;
+      color: #3f3f46;
+      background: #f8f8fa;
+      border: 1px solid #ececef;
+      border-radius: 8px;
+      padding: 7px 10px;
+      margin: 0 0 10px;
+      line-height: 1.4;
+    }
+    .vcp-modal-bundle-note strong {
+      color: #111111;
+      font-weight: 700;
     }
     .vcp-ship-meter {
-      padding: 10px 22px 12px;
+      padding: 11px 20px 12px;
       background: #fafafa;
       border-bottom: 1px solid #ececef;
     }
     .vcp-ship-meter-txt {
       font-size: 12px;
-      font-weight: 600;
-      color: #27272a;
-      margin-bottom: 6px;
+      font-weight: 700;
+      color: #18181b;
+      margin-bottom: 8px;
       text-align: center;
+      line-height: 1.35;
     }
     .vcp-ship-meter.unlocked .vcp-ship-meter-txt {
       color: #15803d;
+    }
+    .vcp-ship-track-wrap {
+      position: relative;
+      padding: 4px 0;
     }
     .vcp-ship-track {
       width: 100%;
@@ -1129,6 +1231,43 @@
     }
     .vcp-ship-meter.unlocked .vcp-ship-fill {
       background: #16a34a;
+    }
+    .vcp-ship-ms-dot {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid #a1a1aa;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .vcp-ship-ms-dot.reached {
+      background: #16a34a;
+      border-color: #16a34a;
+    }
+    .vcp-ship-ms-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 7px;
+    }
+    .vcp-ms-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #71717a;
+      background: #ffffff;
+      border: 1px solid #e4e4e7;
+      border-radius: 999px;
+      padding: 3px 8px;
+      white-space: nowrap;
+    }
+    .vcp-ms-pill.reached {
+      color: #15803d;
+      background: #f0fdf4;
+      border-color: #bbf7d0;
     }
     .vcp-modal-ship {
       font-size: 13px;
@@ -1357,18 +1496,23 @@
     }
     .vcp-cart-item {
       display: grid;
-      grid-template-columns: 92px 1fr;
+      grid-template-columns: 76px 1fr;
       gap: 14px;
       align-items: center;
       padding-bottom: 16px;
       border-bottom: 1px solid #f0f0f2;
     }
     .vcp-cart-item img {
-      width: 92px;
-      aspect-ratio: 16 / 10;
-      object-fit: cover;
-      border-radius: 8px;
+      width: 76px;
+      height: 76px;
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+      background: #fafafa;
+      border: 1px solid #f0f0f2;
+      padding: 4px;
+      border-radius: 10px;
       display: block;
+      mix-blend-mode: multiply;
     }
     .vcp-cart-item-title {
       font-size: 13px;
@@ -1447,27 +1591,50 @@
     }
     .vcp-upsell-row {
       display: grid;
-      grid-template-columns: 68px 1fr auto;
+      grid-template-columns: 60px 1fr auto;
       gap: 12px;
       align-items: center;
     }
     .vcp-upsell-row img {
-      width: 68px;
-      aspect-ratio: 16 / 10;
-      object-fit: cover;
-      border-radius: 6px;
+      width: 60px;
+      height: 60px;
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+      background: #fafafa;
+      border: 1px solid #f0f0f2;
+      padding: 4px;
+      border-radius: 8px;
       display: block;
+      mix-blend-mode: multiply;
     }
     .vcp-upsell-name {
       font-size: 12px;
       font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.01em;
       color: #111111;
+      line-height: 1.25;
+    }
+    .vcp-upsell-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 3px;
     }
     .vcp-upsell-price {
       font-size: 12px;
-      color: #71717a;
+      font-weight: 600;
+      color: #52525b;
+    }
+    .vcp-upsell-badge {
+      display: inline-block;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #15803d;
+      background: #dcfce7;
+      border-radius: 5px;
+      padding: 2px 6px;
+      white-space: nowrap;
     }
     .vcp-upsell-add {
       background: #f4f4f5;
@@ -1584,16 +1751,21 @@
     }
     .vcp-review-row {
       display: grid;
-      grid-template-columns: 64px 1fr auto;
+      grid-template-columns: 60px 1fr auto;
       gap: 12px;
       align-items: center;
     }
     .vcp-review-row img {
-      width: 64px;
-      aspect-ratio: 16 / 10;
-      object-fit: cover;
-      border-radius: 6px;
+      width: 60px;
+      height: 60px;
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+      background: #fafafa;
+      border: 1px solid #f0f0f2;
+      padding: 4px;
+      border-radius: 8px;
       display: block;
+      mix-blend-mode: multiply;
     }
     .vcp-review-name {
       font-size: 13px;
@@ -1788,8 +1960,8 @@
       .vcp-mobile-bar {
         display: flex;
       }
-      .vcp-mobile-cats {
-        display: flex;
+      .vcp-mobile-cats-wrap {
+        display: block;
       }
       .vcp-sidebar {
         position: fixed;
@@ -1804,28 +1976,52 @@
         transform: translateX(0);
       }
       .vcp-main {
-        padding: 20px 16px 56px;
+        padding: 16px 16px 56px;
       }
       .vcp-page-head {
-        margin-bottom: 22px;
-        padding-bottom: 12px;
-      }
-      .vcp-page-head h1 {
-        font-size: 26px;
+        margin-bottom: 18px;
+        padding-bottom: 14px;
         gap: 8px;
       }
-      .vcp-page-head h1 img {
-        height: 32px;
+      .vcp-head-logo {
+        display: none;
+      }
+      .vcp-head-mob-title {
+        display: inline;
+        font-size: 20px;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+        text-transform: none;
+      }
+      .vcp-page-head h1 {
+        font-size: 20px;
+        gap: 8px;
+      }
+      .vcp-craft-strip {
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        width: 100%;
+        padding-bottom: 2px;
+      }
+      .vcp-craft-strip::-webkit-scrollbar {
+        display: none;
+      }
+      .vcp-craft-pill {
+        font-size: 11px;
+        padding: 5px 10px;
       }
       .vcp-card-title {
-        font-size: 19px;
+        font-size: 17px;
       }
       .vcp-price-now {
-        font-size: 15px;
+        font-size: 16px;
       }
       .vcp-card-add {
-        min-height: 48px;
-        font-size: 14px;
+        min-height: 46px;
+        font-size: 13px;
       }
       .vcp-faq-section {
         margin-top: 48px;
@@ -1837,11 +2033,11 @@
     }
     @media (max-width: 640px) {
       .vcp-main {
-        padding: 14px 12px 48px;
+        padding: 12px 12px 48px;
       }
       .vcp-page-head {
         margin-bottom: 14px;
-        padding-bottom: 10px;
+        padding-bottom: 12px;
       }
       .vcp-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1866,7 +2062,7 @@
       .vcp-card-tag {
         top: 6px;
         left: 6px;
-        font-size: 9px;
+        font-size: 8.5px;
         padding: 3px 6px;
       }
       .vcp-expand-btn {
@@ -1893,12 +2089,16 @@
         overflow: hidden;
         text-overflow: ellipsis;
       }
-      .vcp-card-colors {
+      .vcp-card-swatches-slot {
+        min-height: 18px;
         gap: 5px;
       }
+      .vcp-card-spec-line {
+        font-size: 10px;
+      }
       .vcp-card-dot {
-        width: 11px;
-        height: 11px;
+        width: 12px;
+        height: 12px;
       }
       .vcp-price-line {
         gap: 4px;
@@ -1917,9 +2117,9 @@
         padding: 2px 5px;
       }
       .vcp-card-add {
-        min-height: 36px;
-        padding: 7px 6px;
-        font-size: 10.5px;
+        min-height: 42px;
+        padding: 8px 6px;
+        font-size: 11px;
         letter-spacing: 0.04em;
         border-radius: 8px;
         margin-top: 0;
@@ -1936,9 +2136,23 @@
       .vcp-modal {
         grid-template-columns: 1fr;
         border-radius: 20px 20px 0 0;
-        padding: 22px 18px 28px;
-        gap: 18px;
+        padding: 20px 18px 0;
+        gap: 16px;
         max-height: 92vh;
+      }
+      .vcp-modal-details {
+        padding-bottom: 18px;
+      }
+      .vcp-modal-actions {
+        position: sticky;
+        bottom: 0;
+        background: rgba(255, 255, 255, 0.97);
+        backdrop-filter: blur(8px);
+        margin: 0 -18px 16px;
+        padding: 12px 18px calc(12px + env(safe-area-inset-bottom));
+        border-top: 1px solid #ececef;
+        z-index: 5;
+        gap: 8px;
       }
       .vcp-zoom-hint {
         display: none;
@@ -2334,22 +2548,96 @@
       color: #166534;
       font-weight: 600;
     }
-    .vcp-promo-copy {
-      border: 1px solid #166534;
-      background: #ffffff;
-      color: #166534;
-      border-radius: 6px;
-      padding: 3px 9px;
+    .vcp-promo-quick {
+      border: 1px solid #15803d;
+      background: #15803d;
+      color: #ffffff;
+      border-radius: 7px;
+      padding: 5px 10px;
       font-size: 11px;
       font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.03em;
       cursor: pointer;
       flex-shrink: 0;
+      transition: background 0.15s ease, color 0.15s ease;
     }
-    .vcp-promo-copy:hover {
+    .vcp-promo-quick:hover {
       background: #166534;
+    }
+    .vcp-promo-quick.applied {
+      background: #ffffff;
+      color: #15803d;
+    }
+    .vcp-promo-quick.applied:hover {
+      background: #fef2f2;
+      border-color: #b91c1c;
+      color: #b91c1c;
+    }
+    .vcp-promo-google-note {
+      display: none;
+      margin: -2px 0 8px;
+      font-size: 11.5px;
+      color: #71717a;
+      line-height: 1.4;
+    }
+    .vcp-promo-google-note.show {
+      display: block;
+    }
+    .vcp-promo-details {
+      margin-top: 4px;
+    }
+    .vcp-promo-details summary {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #71717a;
+      cursor: pointer;
+      list-style: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      user-select: none;
+    }
+    .vcp-promo-details summary::-webkit-details-marker {
+      display: none;
+    }
+    .vcp-promo-details summary:hover {
+      color: #111111;
+    }
+    .vcp-promo-details[open] summary {
+      margin-bottom: 8px;
+      color: #111111;
+    }
+    .vcp-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(16px);
+      z-index: 260;
+      background: #111111;
       color: #ffffff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      max-width: calc(100vw - 32px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .vcp-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+      pointer-events: auto;
+    }
+    .vcp-toast a {
+      color: #ffffff;
+      text-decoration: underline;
+      font-weight: 700;
+      white-space: nowrap;
     }
     .vcp-promo-row {
       display: flex;
@@ -2401,7 +2689,7 @@
 </head>
 <body>
   <div id="vcp-announce" class="vcp-announce">
-    <strong>FREE Tracked Shipping</strong> on orders $65+ &nbsp;|&nbsp; Worldwide Tracked Delivery
+    <strong>FREE Tracked Shipping $65+</strong> &middot; Code <strong>DROP5</strong> for $5 OFF 2+ items ($45+)
   </div>
   <div class="vcp-mobile-bar">
     <button type="button" id="vcp-menu-toggle" class="vcp-icon-btn" aria-label="Open menu">
@@ -2410,18 +2698,21 @@
     <a href="/plates" class="vcp-brand" aria-label="ViStore">
       <img src="/assets/images/plates/shop/vistore-logo.webp" alt="ViStore" width="96" height="28" style="height:26px;" decoding="async">
     </a>
-    <button type="button" id="vcp-mobile-cart-btn" class="vcp-icon-btn dark" aria-label="Open cart">
+    <button type="button" id="vcp-mobile-cart-btn" class="vcp-icon-btn cart-pill" aria-label="Open cart">
       <svg class="vcp-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
       <span>Cart</span>
+      <span id="vcp-mob-cart-count" class="vcp-cart-badge" hidden>0</span>
     </button>
   </div>
 
-  <div id="vcp-mobile-cats" class="vcp-mobile-cats" aria-label="Categories">
-    <button type="button" class="vcp-mob-pill active" data-cat="all">All Products</button>
-    <button type="button" class="vcp-mob-pill" data-cat="type:plate">All Plates</button>
-    <button type="button" class="vcp-mob-pill" data-cat="type:tshirt">T-Shirts &amp; Polos</button>
-    <button type="button" class="vcp-mob-pill" data-cat="type:sweatshirt">Hoodies &amp; Crewnecks</button>
-    <button type="button" class="vcp-mob-pill" data-cat="type:accessories">Accessories</button>
+  <div class="vcp-mobile-cats-wrap">
+    <div id="vcp-mobile-cats" class="vcp-mobile-cats" aria-label="Categories">
+      <button type="button" class="vcp-mob-pill active" data-cat="all">All Products</button>
+      <button type="button" class="vcp-mob-pill" data-cat="type:plate">All Plates</button>
+      <button type="button" class="vcp-mob-pill" data-cat="type:tshirt">T-Shirts &amp; Polos</button>
+      <button type="button" class="vcp-mob-pill" data-cat="type:sweatshirt">Hoodies &amp; Crewnecks</button>
+      <button type="button" class="vcp-mob-pill" data-cat="type:accessories">Accessories</button>
+    </div>
   </div>
 
   <div id="vcp-mobile-subcats" class="vcp-mobile-subcats" aria-label="Plate Categories">
@@ -2442,6 +2733,7 @@
       <button type="button" id="vcp-side-cart-btn" class="vcp-side-cart-btn">
         <svg class="vcp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
         <span>Cart</span>
+        <span id="vcp-side-cart-count" class="vcp-cart-badge" hidden>0</span>
       </button>
 
       <div class="vcp-side-label">Catalog</div>
@@ -2515,10 +2807,32 @@
     <div class="vcp-content">
       <main class="vcp-main">
         <div class="vcp-page-head">
-          <h1 id="vcp-heading" aria-label="ViStore">
-            <img src="/assets/images/plates/shop/vistore-logo.webp" alt="ViStore" width="185" height="54" style="height:clamp(38px, 4.8vw, 54px);" decoding="async">
+          <h1 id="vcp-heading" aria-label="ViStore Leonida and Vice City Drop">
+            <img class="vcp-head-logo" src="/assets/images/plates/shop/vistore-logo.webp" alt="ViStore" width="185" height="54" decoding="async">
+            <span id="vcp-head-mob-title" class="vcp-head-mob-title">Leonida &amp; Vice City Drop</span>
           </h1>
-          <div id="vcp-page-sub" class="vcp-page-sub">Leonida &amp; Vice City Collection</div>
+          <div class="vcp-page-sub-row">
+            <div id="vcp-page-sub" class="vcp-page-sub">Leonida &amp; Vice City Collection</div>
+            <span id="vcp-count" class="vcp-count-pill"></span>
+          </div>
+          <div class="vcp-craft-strip" aria-label="Craftsmanship Specifications">
+            <span class="vcp-craft-pill">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>
+              <span>100% Ring-Spun US Cotton &amp; 6.5 oz Pique</span>
+            </span>
+            <span class="vcp-craft-pill">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><line x1="6" y1="12" x2="18" y2="12"/></svg>
+              <span>Matte 300 DPI Aluminum Plates</span>
+            </span>
+            <span class="vcp-craft-pill">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8 5.8 21.3l2.4-7.4L2 9.4h7.6z"/></svg>
+              <span>Kornit Atlas MAX &amp; Tajima Embroidery</span>
+            </span>
+            <span class="vcp-craft-pill">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <span>Stripe Encrypted Checkout</span>
+            </span>
+          </div>
         </div>
 
         <div id="vcp-banner" class="vcp-banner" role="status"></div>
@@ -2567,8 +2881,8 @@
               <p>All orders are processed through secure Stripe Checkout supporting Visa, Mastercard, American Express, Apple Pay, and Google Pay.</p>
             </details>
             <details class="vcp-faq-item">
-              <summary>What is your return policy and what if my plate arrives damaged?</summary>
-              <p>Every plate is printed on demand, so we do not offer free returns for change of mind. If your plate arrives damaged, misprinted, or lost in transit, open a support ticket within 30 days at info@vicecityhub.eu with your Order Code and clear photos for a free replacement or refund. See our full <a href="/plates/terms" style="text-decoration:underline;color:#111111;">Terms of Service</a>.</p>
+              <summary>What is your return policy and what if an item arrives damaged?</summary>
+              <p>Every item is printed or embroidered on demand, so we do not offer free returns for change of mind. If an item arrives damaged, misprinted, or lost in transit, contact info@vicecityhub.eu with your Order Code and clear photos for a replacement or refund. See our full <a href="/plates/terms" style="text-decoration:underline;color:#111111;">Terms of Service</a>.</p>
             </details>
           </div>
         </section>
@@ -2596,7 +2910,7 @@
             <a href="/guides">Guides</a>
           </div>
           <p class="vcp-footer-copy">
-            &copy; 2026 Vice City Plates. Unofficial fan-inspired decorative novelty aluminum plates for wall or desk display only. Not street legal and not affiliated with Rockstar Games or Take-Two Interactive.
+            &copy; 2026 ViStore by ViceCityHub.eu. Unofficial fan-inspired streetwear, accessories, and decorative novelty aluminum plates (wall or desk display only, not street legal). Not affiliated with or endorsed by Rockstar Games or Take-Two Interactive.
           </p>
         </div>
       </footer>
@@ -2629,12 +2943,13 @@
 
       <div class="vcp-modal-details">
         <h2 id="vcp-modal-title"></h2>
-        <div class="vcp-modal-pricing">
-          <span id="vcp-modal-price-old" class="vcp-modal-price-old">$36.00</span>
-          <span id="vcp-modal-price-now" class="vcp-modal-price-now">$29.00</span>
-          <span class="vcp-save-tag">-20%</span>
+        <div id="vcp-modal-pricing" class="vcp-modal-pricing">
+          <span id="vcp-modal-price-now" class="vcp-modal-price-now">$22.99</span>
+          <span id="vcp-modal-price-old" class="vcp-modal-price-old">$29.00</span>
+          <span id="vcp-modal-save-tag" class="vcp-save-tag">Save $6</span>
         </div>
-        <div id="vcp-modal-ship" class="vcp-modal-ship">$5.99 flat tracked shipping - FREE on orders $65+</div>
+        <div class="vcp-modal-bundle-note">Bundle 2+ items ($45+) for <strong>$5 OFF</strong> with <strong>DROP5</strong></div>
+        <div id="vcp-modal-ship" class="vcp-modal-ship">$5.99 flat US tracked shipping - FREE on orders $65+</div>
         <p id="vcp-modal-desc" class="vcp-modal-desc"></p>
 
         <div id="vcp-opt-color-wrap" class="vcp-opt-group" style="display:none;">
@@ -2659,23 +2974,23 @@
         <div class="vcp-modal-actions">
           <button type="button" id="vcp-add-cart-btn" class="vcp-btn-primary">
             <svg class="vcp-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-            <span id="vcp-add-cart-label">Add to Cart - $29.00</span>
+            <span id="vcp-add-cart-label">Add to Cart - $22.99</span>
           </button>
           <button type="button" id="vcp-buy-now-btn" class="vcp-btn-secondary">Buy Now with Stripe</button>
           <button type="button" id="vcp-share-btn" class="vcp-share-btn">
             <svg class="vcp-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-            <span id="vcp-share-label">Share Plate</span>
+            <span id="vcp-share-label">Share Item</span>
           </button>
         </div>
 
-        <div class="vcp-trust-strip" aria-label="Store Guarantees">
+        <div class="vcp-trust-strip" aria-label="Product Specifications">
           <div class="vcp-trust-item">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
             <span>Tracked US &amp; EU</span>
           </div>
           <div class="vcp-trust-item">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
-            <span>Quality Checked</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8 5.8 21.3l2.4-7.4L2 9.4h7.6z"/></svg>
+            <span id="vcp-modal-craft-pill">300 DPI Matte Aluminum</span>
           </div>
           <div class="vcp-trust-item">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
@@ -2707,20 +3022,32 @@
       <button type="button" id="vcp-cart-close" class="vcp-modal-close" style="position:static;" aria-label="Close cart">&times;</button>
     </div>
     <div id="vcp-ship-meter" class="vcp-ship-meter">
-      <div id="vcp-ship-meter-txt" class="vcp-ship-meter-txt">Add $65.00 more for FREE Tracked Shipping</div>
-      <div class="vcp-ship-track"><div id="vcp-ship-fill" class="vcp-ship-fill"></div></div>
+      <div id="vcp-ship-meter-txt" class="vcp-ship-meter-txt">Bundle 2+ items ($45+) for $5 OFF &middot; FREE Ship at $65+</div>
+      <div class="vcp-ship-track-wrap">
+        <div class="vcp-ship-track"><div id="vcp-ship-fill" class="vcp-ship-fill"></div></div>
+        <span id="vcp-ms-dot-drop5" class="vcp-ship-ms-dot" style="left:69%;"></span>
+        <span id="vcp-ms-dot-ship" class="vcp-ship-ms-dot" style="left:100%;"></span>
+      </div>
+      <div class="vcp-ship-ms-row">
+        <span id="vcp-ms-drop5" class="vcp-ms-pill">-$5 OFF (DROP5)</span>
+        <span id="vcp-ms-ship" class="vcp-ms-pill">FREE Shipping ($65+)</span>
+      </div>
     </div>
     <div id="vcp-cart-body" class="vcp-cart-body"></div>
     <div class="vcp-cart-foot">
       <div class="vcp-promo-box">
         <div id="vcp-promo-hint" class="vcp-promo-hint">
           <span id="vcp-promo-hint-txt">Add 2+ items ($45+) to unlock $5 OFF</span>
-          <button type="button" id="vcp-promo-copy" class="vcp-promo-copy" style="display:none;">Copy</button>
+          <button type="button" id="vcp-promo-quick" class="vcp-promo-quick" style="display:none;">Apply DROP5 (-$5)</button>
         </div>
-        <div class="vcp-promo-row">
-          <input type="text" id="vcp-promo-input" class="vcp-promo-input" maxlength="20" placeholder="Promo code" autocomplete="off">
-          <button type="button" id="vcp-promo-apply" class="vcp-promo-apply">Apply</button>
-        </div>
+        <div id="vcp-promo-google-note" class="vcp-promo-google-note">Available with Google Sign-In</div>
+        <details id="vcp-promo-details" class="vcp-promo-details">
+          <summary>Have another code?</summary>
+          <div class="vcp-promo-row">
+            <input type="text" id="vcp-promo-input" class="vcp-promo-input" maxlength="20" placeholder="Enter promo code" autocomplete="off">
+            <button type="button" id="vcp-promo-apply" class="vcp-promo-apply">Apply</button>
+          </div>
+        </details>
         <div id="vcp-promo-msg" class="vcp-promo-msg" role="status"></div>
       </div>
       <div class="vcp-summary-row">
@@ -2751,11 +3078,15 @@
     <div class="vcp-review-modal" role="dialog" aria-modal="true" aria-labelledby="vcp-review-title">
       <button type="button" id="vcp-review-close" class="vcp-modal-close" aria-label="Close">&times;</button>
       <h3 id="vcp-review-title">Order Summary</h3>
-      <p class="vcp-review-sub">Review your plates before proceeding to secure Stripe payment.</p>
+      <p class="vcp-review-sub">Review your items before proceeding to secure Stripe checkout.</p>
       <div id="vcp-review-items" class="vcp-review-items"></div>
       <div class="vcp-summary-row">
         <span>Subtotal</span>
         <span id="vcp-review-subtotal">$0.00</span>
+      </div>
+      <div id="vcp-review-discount-row" class="vcp-summary-row discount" style="display:none;">
+        <span>Promo (DROP5)</span>
+        <span id="vcp-review-discount">-$5.00</span>
       </div>
       <div class="vcp-summary-row">
         <span>Tracked Shipping</span>
@@ -2766,7 +3097,7 @@
         <span id="vcp-review-total">$0.00</span>
       </div>
       <div class="vcp-review-info">
-        11.8" x 6.1" matte aluminum novelty plate. Delivery in 7 to 15 business days (US, UK, EU, CA, AU). You will enter your shipping address and payment method on Stripe next.
+        Made to order with tracked delivery (typically 3 to 15 business days across US, UK, EU, CA &amp; AU depending on item). You will enter your shipping address and payment method on Stripe next.
       </div>
       <div class="vcp-review-actions">
         <button type="button" id="vcp-review-confirm" class="vcp-btn-primary">Continue to Payment</button>
@@ -2774,6 +3105,7 @@
       </div>
     </div>
   </div>
+  <div id="vcp-toast" class="vcp-toast" role="status" aria-live="polite"></div>
 
   <div id="vcp-lightbox" class="vcp-lightbox" aria-hidden="true">
     <div class="vcp-lb-top">
@@ -2849,8 +3181,11 @@
     (function () {
       const BACK_IMAGE = '/assets/images/plates/shop/back.webp';
       const CART_KEY = 'vcp_cart_v1';
+      const LAST_CHECKOUT_KEY = 'vcp_last_checkout_v1';
       const UNIT_PRICE_CENTS = 2299;
-      const COMPARE_PRICE_CENTS = 2900;
+      const MAX_CART_DISTINCT = 20;
+      const MAX_CART_TOTAL_QTY = 30;
+      const MAX_ITEM_QTY = 10;
       let FLAT_SHIPPING_CENTS = 599;
       let FREE_SHIPPING_THRESHOLD_CENTS = 6500;
       let SHIPPING_ZONE = 'US';
@@ -2872,14 +3207,18 @@
         const ann = document.getElementById('vcp-announce');
         if (ann) {
           ann.textContent = '';
-          const st = document.createElement('strong');
-          st.textContent = 'FREE Tracked Shipping';
-          ann.appendChild(st);
-          ann.appendChild(document.createTextNode(' on orders $' + freeDollars + '+  |  ' + flatStr + ' Flat ' + zoneLabel + ' Delivery'));
+          const st1 = document.createElement('strong');
+          st1.textContent = 'FREE Tracked Shipping $' + freeDollars + '+';
+          ann.appendChild(st1);
+          ann.appendChild(document.createTextNode(' \u00B7 Code '));
+          const st2 = document.createElement('strong');
+          st2.textContent = 'DROP5';
+          ann.appendChild(st2);
+          ann.appendChild(document.createTextNode(' for $5 OFF 2+ items ($45+)'));
         }
         const mShip = document.getElementById('vcp-modal-ship');
         if (mShip) {
-          mShip.textContent = flatStr + ' flat ' + zoneLabel + ' tracked shipping - FREE on orders $' + freeDollars + '+';
+          mShip.textContent = flatStr + ' flat ' + zoneLabel + ' tracked shipping \u00B7 FREE on orders $' + freeDollars + '+';
         }
         renderCart();
       }
@@ -2888,7 +3227,9 @@
 
       const grid = document.getElementById('vcp-grid');
       const countEl = document.getElementById('vcp-count');
+      const headMobTitleEl = document.getElementById('vcp-head-mob-title');
       const banner = document.getElementById('vcp-banner');
+      const toastEl = document.getElementById('vcp-toast');
       const sidebar = document.getElementById('vcp-sidebar');
       const sideOverlay = document.getElementById('vcp-side-overlay');
       const menuToggle = document.getElementById('vcp-menu-toggle');
@@ -2901,6 +3242,8 @@
 
       const sideCartBtn = document.getElementById('vcp-side-cart-btn');
       const mobileCartBtn = document.getElementById('vcp-mobile-cart-btn');
+      const mobCartCountEl = document.getElementById('vcp-mob-cart-count');
+      const sideCartCountEl = document.getElementById('vcp-side-cart-count');
 
       const backdrop = document.getElementById('vcp-modal-backdrop');
       const modalClose = document.getElementById('vcp-modal-close');
@@ -2910,6 +3253,8 @@
       const modalTitle = document.getElementById('vcp-modal-title');
       const modalPriceOld = document.getElementById('vcp-modal-price-old');
       const modalPriceNow = document.getElementById('vcp-modal-price-now');
+      const modalSaveTag = document.getElementById('vcp-modal-save-tag');
+      const modalCraftPill = document.getElementById('vcp-modal-craft-pill');
       const modalDesc = document.getElementById('vcp-modal-desc');
       const modalExpandBtn = document.getElementById('vcp-modal-expand');
       const optColorWrap = document.getElementById('vcp-opt-color-wrap');
@@ -2940,7 +3285,8 @@
       const cartTotalEl = document.getElementById('vcp-cart-total');
       const promoHintEl = document.getElementById('vcp-promo-hint');
       const promoHintTxt = document.getElementById('vcp-promo-hint-txt');
-      const promoCopyBtn = document.getElementById('vcp-promo-copy');
+      const promoQuickBtn = document.getElementById('vcp-promo-quick');
+      const promoGoogleNote = document.getElementById('vcp-promo-google-note');
       const promoInput = document.getElementById('vcp-promo-input');
       const promoApplyBtn = document.getElementById('vcp-promo-apply');
       const promoMsg = document.getElementById('vcp-promo-msg');
@@ -2952,12 +3298,18 @@
       const shipMeter = document.getElementById('vcp-ship-meter');
       const shipMeterTxt = document.getElementById('vcp-ship-meter-txt');
       const shipFill = document.getElementById('vcp-ship-fill');
+      const msDotDrop5 = document.getElementById('vcp-ms-dot-drop5');
+      const msDotShip = document.getElementById('vcp-ms-dot-ship');
+      const msPillDrop5 = document.getElementById('vcp-ms-drop5');
+      const msPillShip = document.getElementById('vcp-ms-ship');
 
       const reviewBackdrop = document.getElementById('vcp-review-backdrop');
       const reviewClose = document.getElementById('vcp-review-close');
       const reviewBack = document.getElementById('vcp-review-back');
       const reviewItemsEl = document.getElementById('vcp-review-items');
       const reviewSubtotalEl = document.getElementById('vcp-review-subtotal');
+      const reviewDiscountRow = document.getElementById('vcp-review-discount-row');
+      const reviewDiscountEl = document.getElementById('vcp-review-discount');
       const reviewShippingEl = document.getElementById('vcp-review-shipping');
       const reviewTotalEl = document.getElementById('vcp-review-total');
       const reviewConfirmBtn = document.getElementById('vcp-review-confirm');
@@ -2983,9 +3335,12 @@
       let activeGalleryIdx = 0;
       let activeQty = 1;
       let isCheckingOut = false;
+      let isOpeningReview = false;
       let upsellExpanded = false;
       let pendingCheckoutItems = [];
       let currentReviewIdemKey = '';
+      let toastTimer = null;
+      let authReadyPromise = null;
       let lbScale = 1;
       let lbX = 0;
       let lbY = 0;
@@ -3000,6 +3355,10 @@
         return typeof url === 'string' && (/^https:\/\//i.test(url) || url.startsWith('/assets/'));
       }
 
+      function isGoogleBlockedForPromo() {
+        return Boolean(currentViStoreUser && !currentViStoreUser.hasGoogle && !currentViStoreUser.google_id);
+      }
+
       function newIdempotencyKey() {
         if (window.crypto && typeof window.crypto.randomUUID === 'function') {
           return window.crypto.randomUUID().replace(/-/g, '');
@@ -3007,11 +3366,59 @@
         return String(Date.now()) + '_' + Math.random().toString(36).slice(2, 12);
       }
 
+      function showToast(text, linkText, linkHref) {
+        if (!toastEl) return;
+        toastEl.textContent = '';
+        const span = document.createElement('span');
+        span.textContent = text;
+        toastEl.appendChild(span);
+        if (linkText && linkHref) {
+          const a = document.createElement('a');
+          a.href = linkHref;
+          a.textContent = linkText;
+          toastEl.appendChild(a);
+        }
+        toastEl.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('show');
+        }, 6000);
+      }
+
+      function showBannerLink(text, linkText, linkHref, isError) {
+        banner.className = 'vcp-banner show' + (isError ? ' error' : '');
+        banner.textContent = '';
+        banner.appendChild(document.createTextNode(text + ' '));
+        if (linkText && linkHref) {
+          const a = document.createElement('a');
+          a.href = linkHref;
+          a.textContent = linkText;
+          a.style.textDecoration = 'underline';
+          a.style.fontWeight = '700';
+          banner.appendChild(a);
+        }
+      }
+
       function loadCart() {
         try {
           const raw = localStorage.getItem(CART_KEY);
           const parsed = raw ? JSON.parse(raw) : [];
-          return Array.isArray(parsed) ? parsed.filter(i => i && i.id && i.qty > 0) : [];
+          if (!Array.isArray(parsed)) return [];
+          const out = [];
+          let runningQty = 0;
+          for (const i of parsed) {
+            if (!i || !i.id || !(Number(i.qty) > 0)) continue;
+            if (out.length >= MAX_CART_DISTINCT || runningQty >= MAX_CART_TOTAL_QTY) break;
+            const safeQty = Math.min(MAX_ITEM_QTY, Math.max(1, Math.floor(Number(i.qty) || 1)), MAX_CART_TOTAL_QTY - runningQty);
+            if (safeQty <= 0) break;
+            runningQty += safeQty;
+            out.push({
+              ...i,
+              priceCents: Number(i.priceCents) > 0 ? Number(i.priceCents) : UNIT_PRICE_CENTS,
+              qty: safeQty
+            });
+          }
+          return out;
         } catch (e) {
           return [];
         }
@@ -3021,6 +3428,23 @@
         try {
           localStorage.setItem(CART_KEY, JSON.stringify(cart));
         } catch (e) {}
+      }
+
+      function updateCartBadges() {
+        const count = getCartCount();
+        [mobCartCountEl, sideCartCountEl].forEach(el => {
+          if (!el) return;
+          el.textContent = String(count);
+          el.hidden = count <= 0;
+        });
+      }
+
+      function checkoutItemsSig(arr) {
+        return (Array.isArray(arr) ? arr : [])
+          .filter(i => i && (i.productId || i.id))
+          .map(i => String(i.productId || i.id) + ':' + Number(i.variantId || 0) + ':' + Number(i.quantity || i.qty || 1))
+          .sort()
+          .join('|');
       }
 
       function formatUsd(cents) {
@@ -3082,7 +3506,8 @@
         if (orderState === 'success') {
           cart = [];
           saveCart();
-          showBanner('Order confirmed. Your aluminum plate is queued for printing and tracking will be sent by email.', false);
+          try { localStorage.removeItem(LAST_CHECKOUT_KEY); } catch (e) {}
+          showBanner('Order confirmed! Your ViStore order is queued for production and tracking will be sent by email.', false);
         }
         const txId = sessionIdParam || ('vcp_order_' + (lastCheckout.map(i => (i.productId || '') + 'x' + (i.quantity || 1)).join('_') || 'confirmed'));
         const purchaseGuardKey = 'vch_purchase_tracked_' + txId;
@@ -3159,28 +3584,81 @@
       cartBackdrop.addEventListener('click', closeCart);
 
       function getCartCount() {
-        return cart.reduce((sum, item) => sum + item.qty, 0);
+        return cart.reduce((sum, item) => sum + (Number(item.qty) || 0), 0);
+      }
+
+      function calcCompareCents(cents) {
+        const base = Number(cents || UNIT_PRICE_CENTS);
+        return Math.ceil((base / 0.8) / 100) * 100;
       }
 
       function formatCompareUsd(cents) {
+        return formatUsd(calcCompareCents(cents));
+      }
+
+      function formatSaveLabel(cents) {
         const base = Number(cents || UNIT_PRICE_CENTS);
-        const compare = Math.ceil((base / 0.8) / 100) * 100;
-        return formatUsd(compare);
+        const compare = calcCompareCents(base);
+        const saveDollars = Math.max(1, Math.round((compare - base) / 100));
+        return 'Save $' + saveDollars;
+      }
+
+      function pickDefaultVariant(product) {
+        const variants = Array.isArray(product && product.variants) ? product.variants.filter(v => v.inStock !== false) : [];
+        if (!variants.length) return null;
+        const type = product.productType || 'plate';
+        if (type === 'tshirt' || type === 'polo' || type === 'sweatshirt') {
+          return variants.find(v => String(v.color || '').toLowerCase().includes('black') && String(v.size || '').toUpperCase() === 'L')
+            || variants.find(v => String(v.size || '').toUpperCase() === 'L')
+            || variants.find(v => v.id === product.variantId)
+            || variants[0];
+        }
+        return variants.find(v => String(v.color || '').toLowerCase().includes('black'))
+          || variants.find(v => v.id === product.variantId)
+          || variants[0];
+      }
+
+      function getBroadCategory(p) {
+        const t = (p && p.productType) || 'plate';
+        if (t === 'plate') return 'plates';
+        if (t === 'tshirt' || t === 'polo') return 'tops';
+        if (t === 'sweatshirt') return 'outerwear';
+        return 'accessories';
       }
 
       function addToCart(product, qtyToAdd, chosenVariant) {
-        if (!product || product.inStock === false) return;
-        const v = chosenVariant || (Array.isArray(product.variants) && product.variants[0]) || null;
+        if (!product || product.inStock === false) return false;
+        const v = chosenVariant || pickDefaultVariant(product) || (Array.isArray(product.variants) && product.variants[0]) || null;
         const vid = v ? Number(v.id) : (Number(product.variantId) || 0);
         const cartKey = product.id + ':' + vid;
         const vLabel = v && v.label ? v.label : '';
-        const vPrice = (v && v.priceCents) ? v.priceCents : (product.priceCents || UNIT_PRICE_CENTS);
+        const vPrice = (v && Number(v.priceCents)) ? Number(v.priceCents) : (Number(product.priceCents) || UNIT_PRICE_CENTS);
         const vImg = (v && isSafeImgUrl(v.image)) ? v.image : (isSafeImgUrl(product.image) ? product.image : BACK_IMAGE);
         const existing = cart.find(i => (i.cartKey || (i.id + ':' + (i.variantId || 0))) === cartKey);
-        const addedQty = Math.min(10, Math.max(1, Number(qtyToAdd) || 1));
+        const requestedQty = Math.min(MAX_ITEM_QTY, Math.max(1, Number(qtyToAdd) || 1));
+        const currentTotalQty = getCartCount();
+        if (!existing && cart.length >= MAX_CART_DISTINCT) {
+          showToast('Cart limit reached (max 20 different items).');
+          return false;
+        }
+        const remTotal = Math.max(0, MAX_CART_TOTAL_QTY - currentTotalQty);
+        if (remTotal <= 0) {
+          showToast('Order limit reached (max 30 total items).');
+          return false;
+        }
+        let addedQty = 0;
         if (existing) {
-          existing.qty = Math.min(10, existing.qty + addedQty);
+          const maxForItem = Math.max(0, MAX_ITEM_QTY - (Number(existing.qty) || 0));
+          addedQty = Math.min(requestedQty, maxForItem, remTotal);
+          if (addedQty <= 0) {
+            showToast('Maximum 10 per item (30 total per order).');
+            return false;
+          }
+          existing.qty = (Number(existing.qty) || 0) + addedQty;
+          existing.priceCents = vPrice;
+          existing.title = product.title;
         } else {
+          addedQty = Math.min(requestedQty, MAX_ITEM_QTY, remTotal);
           cart.push({
             cartKey,
             id: product.id,
@@ -3193,6 +3671,7 @@
           });
         }
         saveCart();
+        updateCartBadges();
         trackEvent('add_to_cart', {
           currency: 'USD',
           value: centsToUsdNum(vPrice * addedQty),
@@ -3205,6 +3684,7 @@
             quantity: addedQty
           }]
         });
+        return true;
       }
 
       function setCartItemQty(cartKey, nextQty) {
@@ -3213,7 +3693,15 @@
           cart = cart.filter(i => !matchKey(i));
         } else {
           const item = cart.find(matchKey);
-          if (item) item.qty = Math.min(10, nextQty);
+          if (item) {
+            const otherQty = cart.reduce((sum, i) => sum + (matchKey(i) ? 0 : (Number(i.qty) || 0)), 0);
+            const maxAllowed = Math.min(MAX_ITEM_QTY, Math.max(1, MAX_CART_TOTAL_QTY - otherQty));
+            const clamped = Math.min(maxAllowed, Math.max(1, nextQty));
+            if (nextQty > maxAllowed) {
+              showToast('Maximum 10 per item (30 total per order).');
+            }
+            item.qty = clamped;
+          }
         }
         saveCart();
         renderCart();
@@ -3225,16 +3713,23 @@
         const origText = btnEl.textContent;
         btnEl.disabled = true;
         btnEl.textContent = 'Redirecting...';
+        const checkoutSubtotalCents = items.reduce((sum, i) => sum + ((Number(i.priceCents) || UNIT_PRICE_CENTS) * (Number(i.qty) || 1)), 0);
+        const checkoutQty = items.reduce((sum, i) => sum + (Number(i.qty) || 1), 0);
+        const effectivePromoCode = (appliedPromoCode === 'DROP5' && checkoutQty >= PROMO_DROP5_MIN_QTY && checkoutSubtotalCents >= PROMO_DROP5_MIN_SUBTOTAL && !isGoogleBlockedForPromo())
+          ? appliedPromoCode
+          : '';
         try {
+          const startedAt = Date.now();
           try {
-            localStorage.setItem('vcp_last_checkout_v1', JSON.stringify(
+            localStorage.setItem(LAST_CHECKOUT_KEY, JSON.stringify(
               items.map(i => ({
                 productId: i.id,
                 variantId: i.variantId || 0,
                 title: i.variantLabel ? (i.title + ' (' + i.variantLabel + ')') : (i.title || 'ViStore Item'),
                 image: isSafeImgUrl(i.image) ? i.image : '',
                 quantity: i.qty || 1,
-                priceCents: i.priceCents || UNIT_PRICE_CENTS
+                priceCents: Number(i.priceCents) || UNIT_PRICE_CENTS,
+                startedAt
               }))
             ));
           } catch (e) {}
@@ -3243,7 +3738,7 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               idempotencyKey: currentReviewIdemKey || newIdempotencyKey(),
-              promoCode: appliedPromoCode || '',
+              promoCode: effectivePromoCode,
               items: items.map(i => ({ productId: i.id, variantId: i.variantId || 0, quantity: i.qty }))
             })
           });
@@ -3252,22 +3747,50 @@
             window.location.href = '/plates/account?mode=register&next=checkout';
             return;
           }
+          if (res.status === 409 || data.duplicateRecentOrder) {
+            isCheckingOut = false;
+            currentReviewIdemKey = newIdempotencyKey();
+            closeReview();
+            closeCart();
+            closeModal();
+            btnEl.disabled = false;
+            btnEl.textContent = origText;
+            const dupMsg = data.error || 'A matching order was just placed for your account.';
+            showBannerLink(dupMsg, 'View My Orders \u2192', '/plates/orders', false);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            return;
+          }
+          if (res.status === 403 && effectivePromoCode) {
+            appliedPromoCode = '';
+            if (promoInput) promoInput.value = '';
+            if (promoMsg) {
+              promoMsg.className = 'vcp-promo-msg show err';
+              promoMsg.textContent = data.error || 'Available with Google Sign-In.';
+            }
+            isCheckingOut = false;
+            currentReviewIdemKey = newIdempotencyKey();
+            closeReview();
+            btnEl.disabled = false;
+            btnEl.textContent = origText;
+            renderCart();
+            showBanner(data.error || 'DROP5 is available with Google Sign-In. You can continue checkout without the promo code.', true);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            return;
+          }
           if (!res.ok || !data.ok || !data.url || !/^https:\/\/checkout\.stripe\.com\//i.test(data.url)) {
             throw new Error(data.error || 'Checkout is not connected locally yet');
           }
-          const checkoutSubtotalCents = items.reduce((sum, i) => sum + ((i.priceCents || UNIT_PRICE_CENTS) * (i.qty || 1)), 0);
-          const checkoutQty = items.reduce((sum, i) => sum + (i.qty || 1), 0);
-          const checkoutDiscountCents = (appliedPromoCode === 'DROP5' && checkoutQty >= PROMO_DROP5_MIN_QTY && checkoutSubtotalCents >= PROMO_DROP5_MIN_SUBTOTAL) ? PROMO_DROP5_DISCOUNT : 0;
+          const checkoutDiscountCents = effectivePromoCode === 'DROP5' ? PROMO_DROP5_DISCOUNT : 0;
           trackEvent('begin_checkout', {
             currency: 'USD',
             value: centsToUsdNum(Math.max(0, checkoutSubtotalCents - checkoutDiscountCents)),
-            coupon: checkoutDiscountCents > 0 ? appliedPromoCode : undefined,
+            coupon: checkoutDiscountCents > 0 ? effectivePromoCode : undefined,
             transport_type: 'beacon',
             items: items.map(i => ({
               item_id: String(i.id || ''),
               item_name: String(i.title || 'ViStore Item'),
               item_variant: i.variantLabel ? String(i.variantLabel) : undefined,
-              price: centsToUsdNum(i.priceCents || UNIT_PRICE_CENTS),
+              price: centsToUsdNum(Number(i.priceCents) || UNIT_PRICE_CENTS),
               quantity: Number(i.qty || 1)
             }))
           });
@@ -3285,38 +3808,67 @@
         }
       }
 
+      window.addEventListener('pageshow', (e) => {
+        isCheckingOut = false;
+        if (e.persisted) closeReview();
+        if (reviewConfirmBtn) reviewConfirmBtn.disabled = false;
+        if (buyNowBtn) buyNowBtn.disabled = false;
+        renderCart();
+      });
+
       function renderCart() {
         const totalQty = getCartCount();
-        const subtotal = cart.reduce((sum, i) => sum + (i.priceCents * i.qty), 0);
+        updateCartBadges();
+        const subtotal = cart.reduce((sum, i) => sum + ((Number(i.priceCents) || UNIT_PRICE_CENTS) * (Number(i.qty) || 0)), 0);
         const promoEligible = totalQty >= PROMO_DROP5_MIN_QTY && subtotal >= PROMO_DROP5_MIN_SUBTOTAL;
-        if (!promoEligible && appliedPromoCode) {
+        const googleBlocked = isGoogleBlockedForPromo();
+        if ((!promoEligible || googleBlocked) && appliedPromoCode) {
           appliedPromoCode = '';
           if (promoInput) promoInput.value = '';
-          if (promoMsg) { promoMsg.className = 'vcp-promo-msg'; promoMsg.textContent = ''; }
+          if (promoMsg && !googleBlocked) { promoMsg.className = 'vcp-promo-msg'; promoMsg.textContent = ''; }
         }
-        const discountCents = (appliedPromoCode === 'DROP5' && promoEligible) ? PROMO_DROP5_DISCOUNT : 0;
+        const discountCents = (appliedPromoCode === 'DROP5' && promoEligible && !googleBlocked) ? PROMO_DROP5_DISCOUNT : 0;
         const discountedSubtotal = Math.max(0, subtotal - discountCents);
         const shipping = calcShippingCents(discountedSubtotal);
         const total = discountedSubtotal + shipping;
+        const freeShipUnlocked = discountedSubtotal >= FREE_SHIPPING_THRESHOLD_CENTS;
+        const freeDollars = Math.round(FREE_SHIPPING_THRESHOLD_CENTS / 100);
 
-        if (promoHintEl && promoHintTxt && promoCopyBtn) {
+        if (promoHintEl && promoHintTxt && promoQuickBtn) {
           if (promoEligible) {
             promoHintEl.classList.add('unlocked');
-            promoHintTxt.textContent = 'Unlocked $5 OFF - Code: DROP5';
-            promoCopyBtn.style.display = 'inline-block';
+            if (googleBlocked) {
+              promoHintTxt.textContent = 'DROP5 unlocked (-$5 OFF)';
+              promoQuickBtn.style.display = 'none';
+            } else if (appliedPromoCode === 'DROP5') {
+              promoHintTxt.textContent = 'DROP5 active: -$5.00 OFF';
+              promoQuickBtn.style.display = 'inline-block';
+              promoQuickBtn.textContent = 'Applied \u00B7 Remove';
+              promoQuickBtn.classList.add('applied');
+            } else {
+              promoHintTxt.textContent = 'Unlocked -$5 OFF with DROP5';
+              promoQuickBtn.style.display = 'inline-block';
+              promoQuickBtn.textContent = 'Apply DROP5 (-$5)';
+              promoQuickBtn.classList.remove('applied');
+            }
           } else {
             promoHintEl.classList.remove('unlocked');
             const needQty = Math.max(0, PROMO_DROP5_MIN_QTY - totalQty);
             const needAmt = Math.max(0, PROMO_DROP5_MIN_SUBTOTAL - subtotal);
-            if (needQty > 0 && needAmt > 0) {
+            if (totalQty === 0) {
+              promoHintTxt.textContent = 'Add 2+ items ($45+) to unlock $5 OFF (DROP5)';
+            } else if (needQty > 0 && needAmt > 0) {
               promoHintTxt.textContent = 'Add ' + needQty + ' more item & ' + formatUsd(needAmt) + ' to unlock $5 OFF';
             } else if (needQty > 0) {
               promoHintTxt.textContent = 'Add 1 more item to unlock $5 OFF (2+ items)';
             } else {
               promoHintTxt.textContent = 'Add ' + formatUsd(needAmt) + ' more to unlock $5 OFF';
             }
-            promoCopyBtn.style.display = 'none';
+            promoQuickBtn.style.display = 'none';
           }
+        }
+        if (promoGoogleNote) {
+          promoGoogleNote.classList.toggle('show', googleBlocked);
         }
         if (promoApplyBtn) {
           promoApplyBtn.textContent = appliedPromoCode ? 'Remove' : 'Apply';
@@ -3330,27 +3882,62 @@
         cartShippingEl.textContent = totalQty === 0 ? '$0.00' : (shipping === 0 ? 'FREE' : formatUsd(shipping));
         cartTotalEl.textContent = formatUsd(total);
         cartCheckoutBtn.disabled = totalQty === 0;
+        cartCheckoutBtn.textContent = totalQty > 0 ? ('Checkout \u00B7 ' + formatUsd(total)) : 'Checkout';
 
         if (shipMeter && shipMeterTxt && shipFill) {
-          const pct = Math.min(100, Math.round((discountedSubtotal / FREE_SHIPPING_THRESHOLD_CENTS) * 100));
+          const drop5PosPct = Math.min(82, Math.max(45, Math.round((PROMO_DROP5_MIN_SUBTOTAL / FREE_SHIPPING_THRESHOLD_CENTS) * 100)));
+          if (msDotDrop5) {
+            msDotDrop5.style.left = drop5PosPct + '%';
+            msDotDrop5.classList.toggle('reached', promoEligible);
+          }
+          if (msDotShip) {
+            msDotShip.classList.toggle('reached', freeShipUnlocked);
+          }
+          if (msPillDrop5) {
+            msPillDrop5.classList.toggle('reached', promoEligible);
+            msPillDrop5.textContent = promoEligible ? '\u2713 -$5 OFF (DROP5)' : '-$5 OFF \u00B7 2+ ($45+)';
+          }
+          if (msPillShip) {
+            msPillShip.classList.toggle('reached', freeShipUnlocked);
+            msPillShip.textContent = freeShipUnlocked ? '\u2713 FREE Shipping' : ('FREE Ship \u00B7 $' + freeDollars + '+');
+          }
+          const pct = totalQty === 0 ? 0 : Math.min(100, Math.round((discountedSubtotal / FREE_SHIPPING_THRESHOLD_CENTS) * 100));
           shipFill.style.width = pct + '%';
-          if (discountedSubtotal >= FREE_SHIPPING_THRESHOLD_CENTS) {
+          if (totalQty === 0) {
+            shipMeter.classList.remove('unlocked');
+            shipMeterTxt.textContent = 'Bundle 2+ items ($45+) for $5 OFF \u00B7 FREE Ship at $' + freeDollars + '+';
+          } else if (promoEligible && freeShipUnlocked) {
             shipMeter.classList.add('unlocked');
-            shipMeterTxt.textContent = 'FREE Tracked Shipping unlocked';
+            shipMeterTxt.textContent = 'Both rewards unlocked: -$5 OFF (DROP5) & FREE Tracked Shipping!';
+          } else if (freeShipUnlocked && !promoEligible) {
+            shipMeter.classList.add('unlocked');
+            shipMeterTxt.textContent = 'FREE Shipping unlocked! Add 1 more item to also unlock -$5 OFF';
+          } else if (promoEligible) {
+            shipMeter.classList.remove('unlocked');
+            const remShip = Math.max(0, FREE_SHIPPING_THRESHOLD_CENTS - discountedSubtotal);
+            shipMeterTxt.textContent = '-$5 OFF unlocked! Add ' + formatUsd(remShip) + ' more for FREE Tracked Shipping';
           } else {
             shipMeter.classList.remove('unlocked');
-            const rem = FREE_SHIPPING_THRESHOLD_CENTS - discountedSubtotal;
-            shipMeterTxt.textContent = 'Add ' + formatUsd(rem) + ' more for FREE Tracked Shipping';
+            const needQty = Math.max(0, PROMO_DROP5_MIN_QTY - totalQty);
+            const needAmt = Math.max(0, PROMO_DROP5_MIN_SUBTOTAL - subtotal);
+            if (needQty > 0 && needAmt > 0) {
+              shipMeterTxt.textContent = 'Add ' + needQty + ' more item & ' + formatUsd(needAmt) + ' to unlock -$5 OFF (DROP5)';
+            } else if (needQty > 0) {
+              shipMeterTxt.textContent = 'Add 1 more item to unlock -$5 OFF (DROP5)';
+            } else {
+              shipMeterTxt.textContent = 'Add ' + formatUsd(needAmt) + ' more to unlock -$5 OFF (DROP5)';
+            }
           }
         }
 
         if (!cart.length) {
-          cartBody.innerHTML = '<div class="vcp-cart-empty">Your cart is empty. Add a plate to get started.</div>';
+          cartBody.innerHTML = '<div class="vcp-cart-empty">Your cart is empty. Add an item to get started.</div>';
           return;
         }
 
         cartBody.innerHTML = '';
         cart.forEach(item => {
+          const unitCents = Number(item.priceCents) || UNIT_PRICE_CENTS;
           const row = document.createElement('div');
           row.className = 'vcp-cart-item';
 
@@ -3358,9 +3945,6 @@
           const img = document.createElement('img');
           img.src = isSafeImgUrl(item.image) ? item.image : BACK_IMAGE;
           img.alt = item.title;
-          img.style.objectFit = 'contain';
-          img.style.background = '#ffffff';
-          img.style.padding = '2px';
 
           const details = document.createElement('div');
           const title = document.createElement('div');
@@ -3376,7 +3960,7 @@
 
           const price = document.createElement('div');
           price.className = 'vcp-cart-item-price';
-          price.textContent = formatUsd(item.priceCents * item.qty);
+          price.textContent = formatUsd(unitCents * (Number(item.qty) || 1));
 
           const ctrl = document.createElement('div');
           ctrl.className = 'vcp-cart-item-ctrl';
@@ -3416,24 +4000,50 @@
         });
 
         const inCartIds = new Set(cart.map(i => i.id));
-        const allUpsells = allProducts.filter(p => p.inStock !== false && !inCartIds.has(p.id));
-        const upsells = upsellExpanded ? allUpsells : allUpsells.slice(0, 2);
-        if (allUpsells.length) {
+        const prodMap = new Map(allProducts.map(p => [p.id, p]));
+        const cartCats = new Set(cart.map(i => getBroadCategory(prodMap.get(i.id))));
+        const gapToFreeShip = Math.max(0, FREE_SHIPPING_THRESHOLD_CENTS - discountedSubtotal);
+
+        const scoredUpsells = allProducts
+          .filter(p => p.inStock !== false && !inCartIds.has(p.id))
+          .map(p => {
+            const defVar = pickDefaultVariant(p);
+            const pPrice = (defVar && Number(defVar.priceCents)) || Number(p.priceCents) || UNIT_PRICE_CENTS;
+            const unlocksDrop5 = !promoEligible && (totalQty + 1 >= PROMO_DROP5_MIN_QTY) && (subtotal + pPrice >= PROMO_DROP5_MIN_SUBTOTAL);
+            const nextDiscount = (appliedPromoCode === 'DROP5' && (promoEligible || unlocksDrop5) && !googleBlocked) ? PROMO_DROP5_DISCOUNT : 0;
+            const unlocksFreeShip = !freeShipUnlocked && (subtotal + pPrice - nextDiscount >= FREE_SHIPPING_THRESHOLD_CENTS);
+            const isComplementary = !cartCats.has(getBroadCategory(p));
+            let score = 0;
+            if (isComplementary) score += 30;
+            if (unlocksDrop5) score += 45;
+            if (unlocksFreeShip) {
+              score += 35;
+              if (pPrice <= gapToFreeShip + 1500) score += 12;
+            }
+            if (!unlocksDrop5 && !promoEligible && pPrice >= Math.max(0, PROMO_DROP5_MIN_SUBTOTAL - subtotal)) score += 15;
+            if (p.doubleSided) score += 4;
+            return { p, defVar, pPrice, unlocksDrop5, unlocksFreeShip, score };
+          })
+          .sort((a, b) => b.score - a.score);
+
+        const upsells = upsellExpanded ? scoredUpsells : scoredUpsells.slice(0, 3);
+        if (scoredUpsells.length) {
           const wrap = document.createElement('div');
           wrap.className = 'vcp-upsell';
           const uTitle = document.createElement('div');
           uTitle.className = 'vcp-upsell-title';
-          uTitle.textContent = 'You might also like';
+          uTitle.textContent = 'Complete the Fit';
           wrap.appendChild(uTitle);
 
           const list = document.createElement('div');
           list.className = 'vcp-upsell-list';
-          upsells.forEach(p => {
+          upsells.forEach(({ p, defVar, pPrice, unlocksDrop5, unlocksFreeShip }) => {
             const uRow = document.createElement('div');
             uRow.className = 'vcp-upsell-row';
 
+            const uImgSrc = (defVar && isSafeImgUrl(defVar.image)) ? defVar.image : (isSafeImgUrl(p.image) ? p.image : BACK_IMAGE);
             const uImg = document.createElement('img');
-            uImg.src = isSafeImgUrl(p.image) ? p.image : BACK_IMAGE;
+            uImg.src = uImgSrc;
             uImg.alt = p.title;
             uImg.style.cursor = 'pointer';
             uImg.addEventListener('click', () => {
@@ -3450,28 +4060,34 @@
             const uName = document.createElement('div');
             uName.className = 'vcp-upsell-name';
             uName.textContent = p.title;
-            const uPrice = document.createElement('div');
+
+            const uMeta = document.createElement('div');
+            uMeta.className = 'vcp-upsell-meta';
+            const uPrice = document.createElement('span');
             uPrice.className = 'vcp-upsell-price';
-            uPrice.textContent = formatUsd(p.priceCents || UNIT_PRICE_CENTS);
+            const varHint = (p.hasOptions && defVar && defVar.label) ? (defVar.label + ' \u00B7 ') : '';
+            uPrice.textContent = varHint + formatUsd(pPrice);
+            uMeta.appendChild(uPrice);
+
+            if (unlocksDrop5 || unlocksFreeShip) {
+              const uBadge = document.createElement('span');
+              uBadge.className = 'vcp-upsell-badge';
+              uBadge.textContent = unlocksFreeShip ? 'Unlocks FREE Ship' : 'Unlocks -$5 OFF';
+              uMeta.appendChild(uBadge);
+            }
+
             uInfo.appendChild(uName);
-            uInfo.appendChild(uPrice);
+            uInfo.appendChild(uMeta);
 
             const uBtn = document.createElement('button');
             uBtn.type = 'button';
             uBtn.className = 'vcp-upsell-add';
-            if (p.hasOptions) {
-              uBtn.textContent = 'Select';
-              uBtn.addEventListener('click', () => {
-                closeCart();
-                openModal(p);
-              });
-            } else {
-              uBtn.textContent = '+ Add';
-              uBtn.addEventListener('click', () => {
-                addToCart(p, 1);
+            uBtn.textContent = '+ Add';
+            uBtn.addEventListener('click', () => {
+              if (addToCart(p, 1, defVar)) {
                 renderCart();
-              });
-            }
+              }
+            });
 
             uRow.appendChild(uImg);
             uRow.appendChild(uInfo);
@@ -3480,11 +4096,11 @@
           });
           wrap.appendChild(list);
 
-          if (allUpsells.length > 2) {
+          if (scoredUpsells.length > 3) {
             const moreBtn = document.createElement('button');
             moreBtn.type = 'button';
             moreBtn.className = 'vcp-upsell-more';
-            moreBtn.textContent = upsellExpanded ? 'Show Less' : 'View More (' + (allUpsells.length - 2) + ')';
+            moreBtn.textContent = upsellExpanded ? 'Show Less' : 'View More (' + (scoredUpsells.length - 3) + ')';
             moreBtn.addEventListener('click', () => {
               upsellExpanded = !upsellExpanded;
               renderCart();
@@ -3496,14 +4112,20 @@
         }
       }
 
-      function openReview(items) {
-        if (!items || !items.length) return;
+      async function openReview(items) {
+        if (!items || !items.length || isOpeningReview) return;
+        isOpeningReview = true;
+        try {
+          if (authReadyPromise) await authReadyPromise;
+        } finally {
+          isOpeningReview = false;
+        }
         if (!currentViStoreUser) {
           if (items !== cart) {
             items.forEach(i => {
               const k = i.cartKey || (i.id + ':' + (i.variantId || 0));
               const found = cart.find(c => (c.cartKey || (c.id + ':' + (c.variantId || 0))) === k);
-              if (!found) {
+              if (!found && cart.length < MAX_CART_DISTINCT && getCartCount() < MAX_CART_TOTAL_QTY) {
                 cart.push({
                   cartKey: k,
                   id: i.id,
@@ -3511,12 +4133,13 @@
                   variantLabel: i.variantLabel || '',
                   title: i.title || 'ViStore Item',
                   image: i.image || BACK_IMAGE,
-                  priceCents: i.priceCents || UNIT_PRICE_CENTS,
-                  qty: Math.max(1, Math.min(10, i.qty || 1))
+                  priceCents: Number(i.priceCents) || UNIT_PRICE_CENTS,
+                  qty: Math.max(1, Math.min(MAX_ITEM_QTY, i.qty || 1))
                 });
               }
             });
             saveCart();
+            updateCartBadges();
           }
           window.location.href = '/plates/account?mode=register&next=checkout';
           return;
@@ -3528,8 +4151,8 @@
           variantLabel: i.variantLabel || '',
           title: i.title || 'ViStore Item',
           image: i.image || BACK_IMAGE,
-          priceCents: i.priceCents || UNIT_PRICE_CENTS,
-          qty: Math.max(1, Math.min(10, i.qty || 1))
+          priceCents: Number(i.priceCents) || UNIT_PRICE_CENTS,
+          qty: Math.max(1, Math.min(MAX_ITEM_QTY, i.qty || 1))
         }));
         reviewItemsEl.innerHTML = '';
         let subtotal = 0;
@@ -3564,15 +4187,19 @@
           reviewItemsEl.appendChild(row);
         });
         const revQty = pendingCheckoutItems.reduce((sum, i) => sum + i.qty, 0);
-        const revDiscount = (appliedPromoCode === 'DROP5' && revQty >= PROMO_DROP5_MIN_QTY && subtotal >= PROMO_DROP5_MIN_SUBTOTAL) ? PROMO_DROP5_DISCOUNT : 0;
+        const revDiscount = (appliedPromoCode === 'DROP5' && revQty >= PROMO_DROP5_MIN_QTY && subtotal >= PROMO_DROP5_MIN_SUBTOTAL && !isGoogleBlockedForPromo()) ? PROMO_DROP5_DISCOUNT : 0;
         const revAfterDiscount = Math.max(0, subtotal - revDiscount);
         const revShipping = calcShippingCents(revAfterDiscount);
         const revTotal = revAfterDiscount + revShipping;
-        reviewSubtotalEl.textContent = revDiscount > 0 ? (formatUsd(subtotal) + ' (-$5.00 DROP5)') : formatUsd(subtotal);
+        reviewSubtotalEl.textContent = formatUsd(subtotal);
+        if (reviewDiscountRow && reviewDiscountEl) {
+          reviewDiscountRow.style.display = revDiscount > 0 ? 'flex' : 'none';
+          reviewDiscountEl.textContent = '-' + formatUsd(revDiscount);
+        }
         if (reviewShippingEl) reviewShippingEl.textContent = revShipping === 0 ? 'FREE' : formatUsd(revShipping);
         reviewTotalEl.textContent = formatUsd(revTotal);
         reviewConfirmBtn.disabled = false;
-        reviewConfirmBtn.textContent = 'Continue to Payment - ' + formatUsd(revTotal);
+        reviewConfirmBtn.textContent = 'Continue to Payment \u00B7 ' + formatUsd(revTotal);
         closeCart();
         closeModal();
         reviewBackdrop.classList.add('open');
@@ -3598,18 +4225,39 @@
 
       cartCheckoutBtn.addEventListener('click', () => openReview(cart));
 
-      if (promoCopyBtn) {
-        promoCopyBtn.addEventListener('click', async () => {
-          try {
-            await navigator.clipboard.writeText('DROP5');
-            promoCopyBtn.textContent = 'Copied';
-            setTimeout(() => { promoCopyBtn.textContent = 'Copy'; }, 1600);
-          } catch (e) {}
+      if (promoQuickBtn) {
+        promoQuickBtn.addEventListener('click', () => {
+          if (appliedPromoCode === 'DROP5') {
+            appliedPromoCode = '';
+            if (promoInput) promoInput.value = '';
+            if (promoMsg) { promoMsg.className = 'vcp-promo-msg'; promoMsg.textContent = ''; }
+            renderCart();
+            return;
+          }
+          if (isGoogleBlockedForPromo()) {
+            if (promoMsg) { promoMsg.className = 'vcp-promo-msg show err'; promoMsg.textContent = 'Available with Google Sign-In.'; }
+            return;
+          }
+          const totalQty = getCartCount();
+          const subtotal = cart.reduce((sum, i) => sum + ((Number(i.priceCents) || UNIT_PRICE_CENTS) * (Number(i.qty) || 0)), 0);
+          if (totalQty < PROMO_DROP5_MIN_QTY || subtotal < PROMO_DROP5_MIN_SUBTOTAL) {
+            if (promoMsg) { promoMsg.className = 'vcp-promo-msg show err'; promoMsg.textContent = 'Requires at least 2 items and $45.00+ subtotal.'; }
+            return;
+          }
+          appliedPromoCode = 'DROP5';
           if (promoInput) promoInput.value = 'DROP5';
+          if (promoMsg) { promoMsg.className = 'vcp-promo-msg show ok'; promoMsg.textContent = 'DROP5 applied: -$5.00 off your order.'; }
+          renderCart();
         });
       }
 
       if (promoApplyBtn && promoInput) {
+        promoInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            promoApplyBtn.click();
+          }
+        });
         promoApplyBtn.addEventListener('click', () => {
           if (appliedPromoCode) {
             appliedPromoCode = '';
@@ -3620,9 +4268,13 @@
           }
           const code = (promoInput.value || '').trim().toUpperCase();
           const totalQty = getCartCount();
-          const subtotal = cart.reduce((sum, i) => sum + (i.priceCents * i.qty), 0);
+          const subtotal = cart.reduce((sum, i) => sum + ((Number(i.priceCents) || UNIT_PRICE_CENTS) * (Number(i.qty) || 0)), 0);
           if (code !== 'DROP5') {
             if (promoMsg) { promoMsg.className = 'vcp-promo-msg show err'; promoMsg.textContent = 'Invalid promo code.'; }
+            return;
+          }
+          if (isGoogleBlockedForPromo()) {
+            if (promoMsg) { promoMsg.className = 'vcp-promo-msg show err'; promoMsg.textContent = 'Available with Google Sign-In.'; }
             return;
           }
           if (totalQty < PROMO_DROP5_MIN_QTY || subtotal < PROMO_DROP5_MIN_SUBTOTAL) {
@@ -3634,6 +4286,8 @@
           renderCart();
         });
       }
+
+      updateCartBadges();
 
       function setModalQty(nextQty) {
         activeQty = Math.max(1, Math.min(10, nextQty));
@@ -3935,19 +4589,19 @@
             '<details open><summary>Size Guide</summary><table class="vcp-size-table"><thead><tr><th>Fit</th><th>Circumference</th><th>Height</th><th>Cuff</th></tr></thead><tbody>' +
             '<tr><td>One Size</td><td>17.3" - 17.9"</td><td>8.1"</td><td>2.6"</td></tr>' +
             '</tbody></table></details>' +
-            '<details><summary>Material &amp; Care</summary><p>60% cotton, 40% acrylic breathable knit blend (OTTO 82-480) with durable embroidered front emblem. Spot clean with warm water and mild soap.</p></details>' +
-            '<details><summary>Shipping &amp; Delivery</summary><p>Tracked shipping from US and EU fulfillment centers (2 to 5 business days US, 5 to 15 business days EU &amp; UK).</p></details>';
+            '<details><summary>Material &amp; Care</summary><p>60% cotton, 40% acrylic breathable knit blend (OTTO 82-480) with durable Tajima embroidered front emblem. Spot clean with warm water and mild soap.</p></details>' +
+            '<details><summary>Shipping &amp; Delivery</summary><p>Tracked shipping worldwide ($5.99 US / $10.99 international, FREE on orders $65+ US / $85+ international). Fulfilled from US and EU centers in 2 to 5 business days (US) or 5 to 15 business days (EU &amp; UK).</p></details>';
         } else if (type === 'hat') {
           accordionsWrap.innerHTML =
             '<details open><summary>Size Guide</summary><table class="vcp-size-table"><thead><tr><th>Fit</th><th>Circumference</th><th>Height</th><th>Width</th></tr></thead><tbody>' +
             '<tr><td>One Size</td><td>24.0" - 26.0"</td><td>6.0"</td><td>8.6"</td></tr>' +
             '</tbody></table></details>' +
             '<details><summary>Material &amp; Care</summary><p>Otto 5-panel structured foam trucker hat, 100% polyester front with breathable mesh back, pre-curved visor, adjustable snap closure. Spot clean with warm water and mild soap.</p></details>' +
-            '<details><summary>Shipping &amp; Delivery</summary><p>Free tracked shipping from US and EU fulfillment centers (2 to 5 business days US, 5 to 15 business days EU &amp; UK).</p></details>';
+            '<details><summary>Shipping &amp; Delivery</summary><p>Tracked shipping worldwide ($5.99 US / $10.99 international, FREE on orders $65+ US / $85+ international). Fulfilled from US and EU centers in 2 to 5 business days (US) or 5 to 15 business days (EU &amp; UK).</p></details>';
         } else if (type === 'case') {
           accordionsWrap.innerHTML =
             '<details open><summary>Material &amp; Fit</summary><p>Slim protective phone case with crisp 300 DPI UV print and precision cutouts for camera and ports. Available for selected iPhone and Samsung Galaxy models.</p></details>' +
-            '<details><summary>Shipping &amp; Delivery</summary><p>Free tracked shipping in protective packaging. Typical delivery 7 to 15 business days (US, UK, EU, Canada, Australia).</p></details>';
+            '<details><summary>Shipping &amp; Delivery</summary><p>Tracked shipping worldwide ($5.99 US / $10.99 international, FREE on orders $65+ US / $85+ international) in protective packaging. Typical delivery 7 to 15 business days (US, UK, EU, Canada, Australia).</p></details>';
         } else {
           accordionsWrap.innerHTML =
             '<details open><summary>Size Guide</summary><table class="vcp-size-table"><thead><tr><th>Format</th><th>Width</th><th>Height</th><th>Mounting</th></tr></thead><tbody>' +
@@ -3955,7 +4609,7 @@
             '<tr><td>Metric</td><td>29.97 cm</td><td>15.49 cm</td><td>4 holes</td></tr>' +
             '</tbody></table></details>' +
             '<details><summary>Material &amp; Care</summary><p>Lightweight durable matte aluminum with vibrant 300 DPI eco-friendly print, compatible with 12.2" x 6.3" plate covers. Wipe clean with warm water and mild soap.</p></details>' +
-            '<details><summary>Shipping &amp; Packaging</summary><p>Packed in protective water- and dust-resistant poly bags. Tracked delivery in 7 to 15 business days (US, UK, EU, Canada, Australia) or 10 to 30 business days worldwide.</p></details>';
+            '<details><summary>Shipping &amp; Packaging</summary><p>Packed in protective water- and dust-resistant poly bags. Tracked shipping ($5.99 US / $10.99 international, FREE on orders $65+ US / $85+ international), arriving in 7 to 15 business days (US, UK, EU, Canada, Australia).</p></details>';
         }
       }
 
@@ -3980,6 +4634,7 @@
         const priceCents = (activeVariant && activeVariant.priceCents) || activeProduct.priceCents || UNIT_PRICE_CENTS;
         renderSubtlePrice(modalPriceNow, priceCents);
         if (modalPriceOld) modalPriceOld.textContent = formatCompareUsd(priceCents);
+        if (modalSaveTag) modalSaveTag.textContent = formatSaveLabel(priceCents);
         setModalQty(activeQty);
 
         if (activeVariant) {
@@ -4076,28 +4731,50 @@
         });
       }
 
-      function openModal(product) {
+      function getModalCraftSpec(p) {
+        const type = (p && p.productType) || 'plate';
+        if (type === 'beanie') return 'Tajima Embroidered';
+        if (type === 'polo') return '6.5 oz Ring-Spun Pique';
+        if (type === 'tote') return '8 oz Organic Cotton';
+        if (type === 'sweatshirt') return p.doubleSided ? '271g Fleece \u00B7 Front & Back' : '271g Heavy Blend Fleece';
+        if (type === 'tshirt') return p.doubleSided ? 'Kornit DTG \u00B7 Front & Back' : 'Kornit Atlas MAX DTG';
+        if (type === 'hat') return '5-Panel Structured';
+        if (type === 'blanket') return '315gsm Arctic Fleece';
+        if (type === 'airpods') return '3D Full-Wrap Print';
+        if (type === 'case') return '300 DPI UV Print';
+        return '300 DPI Matte Aluminum';
+      }
+
+      function openModal(product, initialColor) {
         if (!product || product.inStock === false) return;
         preloadProductImages(product);
         activeProduct = product;
         const variants = Array.isArray(product.variants) ? product.variants : [];
         const isSizedApparel = product.productType === 'tshirt' || product.productType === 'sweatshirt' || product.productType === 'polo';
-        const preferredApparel = isSizedApparel
-          ? (variants.find(v => v.color.toLowerCase().includes('black') && String(v.size).toUpperCase() === 'L') || variants.find(v => String(v.size).toUpperCase() === 'L'))
-          : null;
-        activeVariant = preferredApparel || variants.find(v => v.id === product.variantId) || variants[0] || null;
+        let preferred = null;
+        if (initialColor) {
+          preferred = isSizedApparel
+            ? (variants.find(v => v.color === initialColor && String(v.size).toUpperCase() === 'L') || variants.find(v => v.color === initialColor))
+            : variants.find(v => v.color === initialColor);
+        }
+        if (!preferred && isSizedApparel) {
+          preferred = variants.find(v => String(v.color || '').toLowerCase().includes('black') && String(v.size).toUpperCase() === 'L')
+            || variants.find(v => String(v.size).toUpperCase() === 'L');
+        }
+        activeVariant = preferred || variants.find(v => v.id === product.variantId) || variants[0] || null;
         selectedColor = activeVariant ? (activeVariant.color || '') : '';
         selectedSize = activeVariant ? (activeVariant.size || '') : '';
 
         modalTitle.textContent = product.title;
         const defaultDescs = {
           plate: 'Lightweight durable 11.8" x 6.1" matte aluminum novelty plate with vibrant 300 DPI full-color print and 4 pre-drilled holes for wall or setup display.',
-          tshirt: 'Heavyweight 203 g/m2 100% combed ring-spun cotton unisex tee with crisp direct-to-garment print.',
-          polo: 'Classic unisex pique knit polo shirt with ribbed collar and minimalist Vice City chest print.',
-          sweatshirt: 'Medium-heavy 271 g/m2 50/50 cotton-polyester unisex crewneck sweatshirt with ribbed knit collar and crisp direct-to-garment print.',
+          tshirt: '100% ring-spun cotton unisex tee with crisp Kornit Atlas MAX direct-to-garment print.',
+          polo: 'Heavyweight 220 g/m2 (6.5 oz) 100% ring-spun US cotton double pique polo with contoured welt collar and minimalist chest print.',
+          sweatshirt: 'Medium-heavy 271 g/m2 (8.0 oz) 50/50 cotton-polyester unisex sweatshirt with ribbed knit collar and crisp direct-to-garment print.',
           blanket: 'Ultra-soft 315gsm Arctic fleece throw blanket (50" x 60") with vivid fade-resistant dye-sublimation artwork.',
-          tote: 'Heavyweight 407 g/m2 (12 oz) 100% cotton canvas tote bag (15" x 16") with reinforced 20" handles.',
+          tote: '100% OCS & GOTS certified organic cotton twill tote bag (272 g/m2 / 8 oz, 16" x 14.5") with 5" gusseted base and 24.5" handles.',
           airpods: '3D full-wrap polycarbonate AirPods case with glossy Vice City sunset artwork, wireless charging support, and carabiner included.',
+          beanie: '60% cotton, 40% acrylic breathable knit beanie (One Size) with high-density Tajima embroidered front emblem.',
           hat: 'Structured 5-panel Otto foam trucker hat with breathable mesh back and adjustable snapback closure.',
           case: 'Slim protective UV-printed phone case with sharp full-color artwork and precision cutouts.'
         };
@@ -4105,6 +4782,7 @@
           ? product.description.slice(0, 220)
           : (defaultDescs[product.productType] || defaultDescs.plate);
 
+        if (modalCraftPill) modalCraftPill.textContent = getModalCraftSpec(product);
         renderAccordionsForType(product.productType);
         renderVariantSelectors(product);
         activeQty = 1;
@@ -4167,9 +4845,10 @@
 
       addCartBtn.addEventListener('click', () => {
         if (!activeProduct) return;
-        addToCart(activeProduct, activeQty, activeVariant);
-        closeModal();
-        openCart();
+        if (addToCart(activeProduct, activeQty, activeVariant)) {
+          closeModal();
+          openCart();
+        }
       });
 
       buyNowBtn.addEventListener('click', () => {
@@ -4237,7 +4916,9 @@
         if (platesSubnav) platesSubnav.classList.toggle('open', isPlateScope);
         if (platesParentBtn) platesParentBtn.classList.toggle('expanded', isPlateScope);
         if (mobileSubcats) mobileSubcats.classList.toggle('open', isPlateScope);
-        if (pageSubEl) pageSubEl.textContent = CAT_HEADINGS[activeCat] || 'Leonida & Vice City Collection';
+        const headingText = CAT_HEADINGS[activeCat] || 'Leonida & Vice City Collection';
+        if (pageSubEl) pageSubEl.textContent = headingText;
+        if (headMobTitleEl) headMobTitleEl.textContent = activeCat === 'all' ? 'Leonida & Vice City Drop' : headingText;
 
         sideCatButtons.forEach(b => {
           const bc = b.getAttribute('data-cat');
@@ -4251,20 +4932,48 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
+      function getCraftBadge(p) {
+        if (p.doubleSided) return 'Front & Back Print';
+        const type = p.productType || 'plate';
+        if (type === 'beanie') return 'Tajima Embroidered';
+        if (type === 'polo') return '6.5 oz Pique';
+        if (type === 'tote') return 'Organic Cotton';
+        if (type === 'plate') return 'Matte Aluminum';
+        if (type === 'blanket') return '315gsm Fleece';
+        if (type === 'airpods') return '3D Full-Wrap';
+        if (type === 'hat') return '5-Panel Structured';
+        if (type === 'sweatshirt') return '271g Fleece';
+        if (type === 'tshirt') return 'Ring-Spun Cotton';
+        if (p.badge && String(p.badge).toLowerCase() !== 'popular') return String(p.badge);
+        return '';
+      }
+
+      function getCardSpecFallback(p) {
+        const type = p.productType || 'plate';
+        if (type === 'plate') return '11.8" x 6.1" \u00B7 4 holes';
+        if (type === 'tote') return '16" x 14.5" \u00B7 8 oz Organic';
+        if (type === 'blanket') return '50" x 60" \u00B7 One Size';
+        if (type === 'airpods') return 'Gen 1-4 & Pro 1-3';
+        if (type === 'beanie' || type === 'hat') return 'One Size';
+        if (type === 'case') return 'iPhone & Galaxy';
+        if (Array.isArray(p.sizes) && p.sizes.length) return p.sizes.join(' \u00B7 ');
+        return 'One Size';
+      }
+
       function getMetaLabel(p) {
-        if (p.productType === 'tshirt') return p.doubleSided ? '100% Ring-Spun Cotton - Front & Back Print' : ('100% Ring-Spun Cotton - ' + ((p.sizes && p.sizes.length) ? p.sizes.join(' / ') : 'S - XL'));
-        if (p.productType === 'polo') return 'Classic Pique Polo - ' + ((p.sizes && p.sizes.length) ? p.sizes.join(' / ') : 'S - XL');
+        if (p.productType === 'tshirt') return p.doubleSided ? '100% Ring-Spun Cotton \u00B7 Front & Back' : ('100% Ring-Spun Cotton \u00B7 ' + ((p.sizes && p.sizes.length) ? p.sizes.join(' / ') : 'S - XL'));
+        if (p.productType === 'polo') return '6.5 oz Pique Polo \u00B7 ' + ((p.sizes && p.sizes.length) ? p.sizes.join(' / ') : 'S - XL');
         if (p.productType === 'sweatshirt') {
-          if (p.isHoodie) return '271g Hoodie - Front & Back Print';
-          return p.doubleSided ? '271g Crewneck - Front & Back Print' : ('271g Heavy Blend Crewneck - ' + ((p.sizes && p.sizes.length) ? p.sizes.join(' / ') : 'S - XL'));
+          if (p.isHoodie) return '271g Hoodie \u00B7 Front & Back';
+          return p.doubleSided ? '271g Crewneck \u00B7 Front & Back' : ('271g Heavy Blend Crewneck \u00B7 ' + ((p.sizes && p.sizes.length) ? p.sizes.join(' / ') : 'S - XL'));
         }
         if (p.productType === 'blanket') return '50" x 60" 315gsm Arctic Fleece';
-        if (p.productType === 'tote') return '16" x 14.5" Organic Cotton Tote';
-        if (p.productType === 'airpods') return '3D Full-Wrap Case - Gen 1-4 & Pro 1-3';
-        if (p.productType === 'beanie') return '60% Cotton Knit Beanie - One Size';
-        if (p.productType === 'hat') return 'Otto Foam Trucker Hat - One Size';
-        if (p.productType === 'case') return 'Protective Phone Case - iPhone & Galaxy';
-        return '11.8" x 6.1" Matte Aluminum';
+        if (p.productType === 'tote') return '8 oz Certified Organic Cotton';
+        if (p.productType === 'airpods') return '3D Full-Wrap Glossy Case';
+        if (p.productType === 'beanie') return '60% Cotton Knit \u00B7 Tajima Stitch';
+        if (p.productType === 'hat') return 'Otto Foam Trucker \u00B7 Snapback';
+        if (p.productType === 'case') return '300 DPI UV Protective Case';
+        return '300 DPI Matte Aluminum Plate';
       }
 
       function renderGrid() {
@@ -4288,10 +4997,11 @@
         grid.innerHTML = '';
         list.forEach((p, idx) => {
           const isOos = p.inStock === false;
+          let cardSelectedColor = '';
           const card = document.createElement('article');
           card.className = 'vcp-card' + (isOos ? ' is-oos' : '');
           if (!isOos) {
-            card.addEventListener('click', () => openModal(p));
+            card.addEventListener('click', () => openModal(p, cardSelectedColor));
             card.addEventListener('mouseenter', () => preloadProductImages(p), { once: true });
             card.addEventListener('touchstart', () => preloadProductImages(p), { once: true, passive: true });
           }
@@ -4313,17 +5023,16 @@
           if (img.complete) media.classList.add('loaded');
           media.appendChild(img);
 
-          const tLow = String(p.title || '').toLowerCase();
-          const isPop = tLow.includes('goodtime') || tLow.includes('trust no one') || tLow.includes('wasted');
+          const craftBadge = getCraftBadge(p);
           if (isOos) {
             const tag = document.createElement('span');
             tag.className = 'vcp-card-tag oos';
             tag.textContent = 'Out of Stock';
             media.appendChild(tag);
-          } else if (p.badge || isPop) {
+          } else if (craftBadge) {
             const tag = document.createElement('span');
             tag.className = 'vcp-card-tag';
-            tag.textContent = p.badge || 'Popular';
+            tag.textContent = craftBadge;
             media.appendChild(tag);
           }
 
@@ -4354,37 +5063,56 @@
           info.appendChild(title);
           info.appendChild(meta);
 
+          const swatchSlot = document.createElement('div');
+          swatchSlot.className = 'vcp-card-swatches-slot';
           if (p.productType !== 'plate' && Array.isArray(p.colors) && p.colors.length > 1) {
-            const dots = document.createElement('div');
-            dots.className = 'vcp-card-colors';
+            const variants = Array.isArray(p.variants) ? p.variants : [];
+            const defaultBlack = p.colors.find(c => String(c.title || '').toLowerCase().includes('black'));
+            cardSelectedColor = (defaultBlack || p.colors[0]).title;
             p.colors.forEach(c => {
-              const dot = document.createElement('span');
-              dot.className = 'vcp-card-dot' + (c.hex === 'transparent' ? ' transparent' : '');
+              const dot = document.createElement('button');
+              dot.type = 'button';
+              dot.className = 'vcp-card-dot' + (c.hex === 'transparent' ? ' transparent' : '') + (c.title === cardSelectedColor ? ' active' : '');
               dot.title = c.title;
+              dot.setAttribute('aria-label', 'Preview ' + c.title);
               if (c.hex && c.hex !== 'transparent') dot.style.background = c.hex;
-              dots.appendChild(dot);
+              dot.addEventListener('click', (e) => {
+                e.stopPropagation();
+                cardSelectedColor = c.title;
+                swatchSlot.querySelectorAll('.vcp-card-dot').forEach(d => d.classList.toggle('active', d === dot));
+                const mv = variants.find(v => v.color === c.title && isSafeImgUrl(v.image));
+                if (mv && mv.image) {
+                  img.src = mv.image;
+                }
+              });
+              swatchSlot.appendChild(dot);
             });
-            info.appendChild(dots);
+          } else {
+            const specLine = document.createElement('span');
+            specLine.className = 'vcp-card-spec-line';
+            specLine.textContent = getCardSpecFallback(p);
+            swatchSlot.appendChild(specLine);
           }
+          info.appendChild(swatchSlot);
 
           const unitPrice = p.priceCents || UNIT_PRICE_CENTS;
           const priceLine = document.createElement('div');
           priceLine.className = 'vcp-price-line';
 
-          const oldP = document.createElement('span');
-          oldP.className = 'vcp-price-old';
-          oldP.textContent = formatCompareUsd(unitPrice);
-
           const nowP = document.createElement('span');
           nowP.className = 'vcp-price-now';
           renderSubtlePrice(nowP, unitPrice);
 
+          const oldP = document.createElement('span');
+          oldP.className = 'vcp-price-old';
+          oldP.textContent = formatCompareUsd(unitPrice);
+
           const saveTag = document.createElement('span');
           saveTag.className = 'vcp-save-tag';
-          saveTag.textContent = '-20%';
+          saveTag.textContent = formatSaveLabel(unitPrice);
 
-          priceLine.appendChild(oldP);
           priceLine.appendChild(nowP);
+          priceLine.appendChild(oldP);
           priceLine.appendChild(saveTag);
 
           const addBtn = document.createElement('button');
@@ -4398,15 +5126,14 @@
             addBtn.innerHTML = '<span>Select Options</span>';
             addBtn.addEventListener('click', (e) => {
               e.stopPropagation();
-              openModal(p);
+              openModal(p, cardSelectedColor);
             });
           } else {
             addBtn.className = 'vcp-card-add';
             addBtn.innerHTML = CART_SVG + '<span>Add to Cart</span>';
             addBtn.addEventListener('click', (e) => {
               e.stopPropagation();
-              addToCart(p, 1);
-              openCart();
+              if (addToCart(p, 1)) openCart();
             });
           }
 
@@ -4477,16 +5204,43 @@
       function pruneOosFromCart(products) {
         if (!Array.isArray(products) || !products.length || !cart.length) return;
         const map = new Map(products.map(p => [p.id, p]));
-        const before = cart.length;
-        cart = cart.filter(item => {
+        let changed = false;
+        const nextCart = [];
+        for (const item of cart) {
           const prod = map.get(item.id);
-          if (!prod || prod.inStock === false) return false;
-          if (item.variantId && Array.isArray(prod.variants) && prod.variants.length) {
-            return prod.variants.some(v => v.id === item.variantId && v.inStock !== false);
+          if (!prod || prod.inStock === false) {
+            changed = true;
+            continue;
           }
-          return true;
-        });
-        if (cart.length !== before) saveCart();
+          const variants = Array.isArray(prod.variants) ? prod.variants : [];
+          let matchedVar = null;
+          if (item.variantId && variants.length) {
+            matchedVar = variants.find(v => v.id === item.variantId && v.inStock !== false);
+            if (!matchedVar) {
+              changed = true;
+              continue;
+            }
+          } else if (variants.length) {
+            matchedVar = variants.find(v => v.inStock !== false) || null;
+          }
+          const freshPrice = (matchedVar && Number(matchedVar.priceCents)) || Number(prod.priceCents) || UNIT_PRICE_CENTS;
+          const freshTitle = prod.title || item.title;
+          const freshLabel = (matchedVar && matchedVar.label) ? matchedVar.label : (item.variantLabel || '');
+          const freshImg = (matchedVar && isSafeImgUrl(matchedVar.image)) ? matchedVar.image : (isSafeImgUrl(prod.image) ? prod.image : item.image);
+          if (item.priceCents !== freshPrice || item.title !== freshTitle || item.variantLabel !== freshLabel || item.image !== freshImg) {
+            item.priceCents = freshPrice;
+            item.title = freshTitle;
+            item.variantLabel = freshLabel;
+            item.image = freshImg;
+            changed = true;
+          }
+          nextCart.push(item);
+        }
+        cart = nextCart;
+        if (changed) {
+          saveCart();
+          renderCart();
+        }
       }
 
       async function loadProducts() {
@@ -4619,6 +5373,7 @@
               lbl.textContent = (data.user.fullName || data.user.email || 'Account').split(' ')[0].slice(0, 16);
             }
             vchBackdrop.classList.remove('open');
+            renderCart();
             showBanner('Signed in to ViStore as ' + (data.user.fullName || data.user.email) + '.', false);
           } catch (err) {
             vchErr.textContent = err.message || 'Unable to connect account.';
@@ -4629,9 +5384,44 @@
         });
       }
 
-      fetch('/api/plates/auth', { credentials: 'same-origin' })
+      async function recoverPaidCheckoutCart() {
+        if (!currentViStoreUser || orderState === 'success') return;
+        let savedItems = [];
+        try {
+          const rawLast = localStorage.getItem(LAST_CHECKOUT_KEY);
+          const parsedLast = rawLast ? JSON.parse(rawLast) : null;
+          if (Array.isArray(parsedLast) && parsedLast.length) savedItems = parsedLast;
+        } catch (e) {}
+        if (!savedItems.length) return;
+        const startedAt = Number(savedItems[0] && savedItems[0].startedAt) || 0;
+        const savedSig = checkoutItemsSig(savedItems);
+        if (!savedSig) return;
+        try {
+          const res = await fetch('/api/plates/orders?mine=1', { credentials: 'same-origin' });
+          if (!res.ok) return;
+          const data = await res.json();
+          if (!data || !data.ok || !Array.isArray(data.orders) || !data.orders.length) return;
+          const cutoffMs = startedAt > 0 ? (startedAt - 120000) : (Date.now() - 30 * 60 * 1000);
+          const matched = data.orders.find(o => {
+            if (!o || String(o.paymentStatus || '').toLowerCase() !== 'paid') return false;
+            const createdMs = o.createdAt ? new Date(o.createdAt).getTime() : 0;
+            if (!Number.isFinite(createdMs) || createdMs < cutoffMs) return false;
+            return checkoutItemsSig(o.items) === savedSig;
+          });
+          if (matched) {
+            cart = [];
+            saveCart();
+            try { localStorage.removeItem(LAST_CHECKOUT_KEY); } catch (e) {}
+            renderCart();
+            const codeTxt = matched.orderCode ? (' ' + matched.orderCode) : '';
+            showToast('Your recent order' + codeTxt + ' was received!', 'View Orders', '/plates/orders');
+          }
+        } catch (e) {}
+      }
+
+      authReadyPromise = fetch('/api/plates/auth', { credentials: 'same-origin' })
         .then(r => r.json())
-        .then(data => {
+        .then(async data => {
           const lbl = document.getElementById('vcp-account-label');
           if (data && data.ok && data.user) {
             currentViStoreUser = data.user;
@@ -4639,6 +5429,8 @@
               const first = (data.user.fullName || data.user.email || 'Account').split(' ')[0].slice(0, 16);
               lbl.textContent = first;
             }
+            renderCart();
+            await recoverPaidCheckoutCart();
             if (params.get('checkout') === '1' && cart.length > 0) {
               try { window.history.replaceState({}, '', '/plates'); } catch (e) {}
               openCart();
@@ -4671,7 +5463,7 @@
             vchBackdrop.classList.add('open');
           }
         })
-        .catch(() => {});
+        .catch(() => null);
 
       const fbBackdrop = document.getElementById('vcp-fb-backdrop');
       const fbOpenBtn = document.getElementById('vcp-open-fb-btn');
