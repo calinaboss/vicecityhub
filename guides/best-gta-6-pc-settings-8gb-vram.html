@@ -96,7 +96,7 @@
     <article class="legal-card">
       <div class="legal-header">
         <div style="font-size: 0.76rem; font-weight: 700; color: var(--accent-cyan); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px;">
-          PC Optimization &bull; 6 min read &bull; Updated 2026-12-19
+          PC Optimization &bull; 6 min read &bull; Updated 2026-12-27
         </div>
         <h1 class="legal-title">Best GTA 6 PC Settings for 8GB VRAM GPUs (RTX 4060, RTX 3070, RX 7600)</h1>
         <p class="legal-meta">By ViceCityHub Editorial Team</p>
@@ -114,19 +114,102 @@
       <p>When a modern open-world engine exceeds available VRAM, the GPU driver spills textures and ray-tracing acceleration structures (BVH trees) into system RAM over the PCIe bus. Average frame rates can drop by 25% to 50%, while <strong>1% low frame rates</strong> collapse into noticeable micro-stutters whenever you turn a corner at high speed in Vice City. Even cards with strong raw compute like the RTX 3070 or RTX 4060 Ti 8GB feel sluggish once their 8GB buffer saturates.</p>
 
       <h2>Recommended GTA 6 Optimized Settings for 8GB GPUs</h2>
-      <p>The goal of an optimized 8GB profile is to stay comfortably under <strong>7.2 GB of allocated VRAM</strong> while preserving sharp lighting, reflections, and draw distance. Use the settings breakdown below as your baseline at 1080p or 1440p:</p>
-      <ul>
-        <li><strong>Texture Quality - Medium or High (Never Ultra):</strong> Texture pools are the largest single consumer of VRAM. Dropping textures one notch from Ultra to High saves 1.5 GB to 2.2 GB with minimal loss in clarity during motion.</li>
-        <li><strong>Ray Traced Reflections &amp; Shadows - Medium / Console Equivalent:</strong> Keep RTGI at its baseline level rather than pushing RT reflection resolution to Ultra, which inflates BVH memory overhead.</li>
-        <li><strong>Volumetric Clouds &amp; Fog - Medium:</strong> Coastal Vice Beach sunsets and Grassrivers mist look nearly identical on Medium while freeing 12% to 18% GPU frame time.</li>
-        <li><strong>Shadow Quality &amp; Grass Density - High at 1080p, Medium at 1440p:</strong> High shadow cascades consume both VRAM and CPU draw calls in crowded downtown blocks.</li>
-        <li><strong>Upscaling (DLSS / FSR / XeSS) - Quality at 1080p, Balanced at 1440p:</strong> Rendering internally at a lower resolution cuts frame-buffer VRAM usage by 1 GB to 2 GB and adds 28% to 48% more rendered FPS.</li>
-      </ul>
+      <p>The goal of an optimized 8GB profile is to stay comfortably under <strong>7.2 GB of allocated VRAM</strong> while preserving sharp lighting, reflections, and draw distance. Copy the exact table below for 1080p or 1440p:</p>
+      <div style="overflow-x:auto;margin:14px 0 22px;border:1px solid rgba(255,255,255,0.1);border-radius:10px;background:rgba(13,17,23,0.75);">
+        <table style="width:100%;border-collapse:collapse;font-size:0.86rem;color:#cbd5e1;text-align:left;">
+          <thead>
+            <tr style="border-bottom:1px solid rgba(255,255,255,0.12);color:#ffffff;">
+              <th style="padding:10px 12px;">Graphics Setting</th>
+              <th style="padding:10px 12px;">1080p Optimal (8GB)</th>
+              <th style="padding:10px 12px;">1440p Optimal (8GB)</th>
+              <th style="padding:10px 12px;">VRAM Saved / Impact</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+              <td style="padding:9px 12px;font-weight:700;color:#ffffff;">Texture Quality</td>
+              <td style="padding:9px 12px;color:#4ade80;font-weight:700;">High (or Medium)</td>
+              <td style="padding:9px 12px;color:#38bdf8;font-weight:700;">Medium</td>
+              <td style="padding:9px 12px;">Saves 1.5 - 2.2 GB vs Ultra</td>
+            </tr>
+            <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+              <td style="padding:9px 12px;font-weight:700;color:#ffffff;">Upscaling (DLSS / FSR / XeSS)</td>
+              <td style="padding:9px 12px;color:#4ade80;font-weight:700;">Quality</td>
+              <td style="padding:9px 12px;color:#38bdf8;font-weight:700;">Balanced</td>
+              <td style="padding:9px 12px;">Saves 1.0 - 2.0 GB (+28-48% FPS)</td>
+            </tr>
+            <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+              <td style="padding:9px 12px;font-weight:700;color:#ffffff;">Ray-Traced Reflections</td>
+              <td style="padding:9px 12px;">Medium (Console)</td>
+              <td style="padding:9px 12px;">Low / Base RTGI</td>
+              <td style="padding:9px 12px;">Saves ~900 MB BVH overhead</td>
+            </tr>
+            <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+              <td style="padding:9px 12px;font-weight:700;color:#ffffff;">Shadow Quality &amp; Grass</td>
+              <td style="padding:9px 12px;">High</td>
+              <td style="padding:9px 12px;">Medium</td>
+              <td style="padding:9px 12px;">Stabilizes 1% lows in Vice City</td>
+            </tr>
+            <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+              <td style="padding:9px 12px;font-weight:700;color:#ffffff;">Volumetric Clouds &amp; Fog</td>
+              <td style="padding:9px 12px;">Medium</td>
+              <td style="padding:9px 12px;">Medium</td>
+              <td style="padding:9px 12px;">+12-18% GPU frame time</td>
+            </tr>
+            <tr>
+              <td style="padding:9px 12px;font-weight:700;color:#ffffff;">Frame Generation</td>
+              <td style="padding:9px 12px;">Optional (if VRAM &lt; 6.8 GB)</td>
+              <td style="padding:9px 12px;">Off (unless Medium textures)</td>
+              <td style="padding:9px 12px;">Costs +0.8 - 1.2 GB VRAM</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Projected 1080p Optimized FPS by Popular 8GB GPU</h2>
+      <div style="overflow-x:auto;margin:12px 0 22px;border:1px solid rgba(255,255,255,0.1);border-radius:10px;background:rgba(13,17,23,0.75);">
+        <table style="width:100%;border-collapse:collapse;font-size:0.86rem;color:#cbd5e1;text-align:left;">
+          <thead>
+            <tr style="border-bottom:1px solid rgba(255,255,255,0.12);color:#ffffff;">
+              <th style="padding:10px 12px;">8GB Graphics Card</th>
+              <th style="padding:10px 12px;">1080p Optimized (DLSS/FSR Quality)</th>
+              <th style="padding:10px 12px;">Full Benchmark</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+              <td style="padding:9px 12px;font-weight:700;color:#ffffff;">NVIDIA RTX 5060 (8GB)</td>
+              <td style="padding:9px 12px;color:#4ade80;font-weight:700;">72 - 84 FPS</td>
+              <td style="padding:9px 12px;"><a href="/can-i-run-it/rtx-5060" style="color:#ff5ca1;font-weight:700;text-decoration:none;">RTX 5060 FPS Test &rarr;</a></td>
+            </tr>
+            <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+              <td style="padding:9px 12px;font-weight:700;color:#ffffff;">NVIDIA RTX 3070 (8GB)</td>
+              <td style="padding:9px 12px;color:#4ade80;font-weight:700;">68 - 78 FPS</td>
+              <td style="padding:9px 12px;"><a href="/can-i-run-it/rtx-3070" style="color:#ff5ca1;font-weight:700;text-decoration:none;">RTX 3070 FPS Test &rarr;</a></td>
+            </tr>
+            <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+              <td style="padding:9px 12px;font-weight:700;color:#ffffff;">NVIDIA RTX 4060 (8GB)</td>
+              <td style="padding:9px 12px;color:#4ade80;font-weight:700;">62 - 72 FPS</td>
+              <td style="padding:9px 12px;"><a href="/can-i-run-it/rtx-4060" style="color:#ff5ca1;font-weight:700;text-decoration:none;">RTX 4060 FPS Test &rarr;</a></td>
+            </tr>
+            <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+              <td style="padding:9px 12px;font-weight:700;color:#ffffff;">NVIDIA RTX 3060 Ti (8GB)</td>
+              <td style="padding:9px 12px;color:#4ade80;font-weight:700;">60 - 70 FPS</td>
+              <td style="padding:9px 12px;"><a href="/can-i-run-it/rtx-3060-ti" style="color:#ff5ca1;font-weight:700;text-decoration:none;">RTX 3060 Ti FPS Test &rarr;</a></td>
+            </tr>
+            <tr>
+              <td style="padding:9px 12px;font-weight:700;color:#ffffff;">AMD Radeon RX 7600 (8GB)</td>
+              <td style="padding:9px 12px;color:#38bdf8;font-weight:700;">56 - 65 FPS</td>
+              <td style="padding:9px 12px;"><a href="/can-i-run-it/rx-7600" style="color:#ff5ca1;font-weight:700;text-decoration:none;">RX 7600 FPS Test &rarr;</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 <h2>Should You Enable Frame Generation on an 8GB GPU?</h2>
       <p>Frame Generation (DLSS 3/4 Frame Gen on RTX 40/50 cards, or FSR 3/4 Frame Gen on RTX 30 and Radeon cards) requires roughly <strong>800 MB to 1.2 GB of extra VRAM</strong> for motion vectors and optical-flow buffers. If your GPU is already sitting at 7.6 GB out of 8 GB, turning Frame Generation on can actually make frame pacing worse by pushing you over the VRAM cliff. Always drop Texture Quality one step first, verify your base frame rate is at least 45 FPS, and then enable Frame Generation.</p>
 
       <h2>Test Your Exact 8GB GPU Build</h2>
-      <p>Every PC behaves differently depending on CPU pairing, system RAM (16GB vs 32GB), and NVMe SSD speed. Use our interactive <a href="/can-i-run-it" style="color: var(--accent-pink); font-weight: 700;">GTA 6 FPS &amp; VRAM Calculator</a> to test your exact graphics card and processor combination across 1080p, 1440p, and 4K presets.</p>
+      <p>Every PC behaves differently depending on CPU pairing, system RAM (16GB vs 32GB), and NVMe SSD speed. Use our interactive <a href="/can-i-run-it" style="color: var(--accent-pink); font-weight: 700;">Can My PC Run GTA 6? FPS &amp; VRAM Calculator</a> to test your exact graphics card and processor combination across 1080p, 1440p, and 4K presets.</p>
       <section class="guide-faq-block" style="margin-top:26px;padding:18px 20px;border-radius:12px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);">
         <h2 style="font-size:1.22rem;font-weight:800;color:#ffffff;margin:0 0 14px;">Frequently Asked Questions</h2>
         <div style="margin-bottom:14px;">
