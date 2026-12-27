@@ -62,8 +62,20 @@ export async function onRequest(context) {
     }
   }
 
-  const hasRichContent = Boolean(v.where || (v.summary && v.summary.length >= 40));
+  const hasRichContent = Boolean(v.where && String(v.where).trim().length >= 15);
   const robotsMeta = hasRichContent ? 'index, follow, max-image-preview:large' : 'noindex, follow';
+  const validSpeeds = sameCat.map(x => Number(x.speed)).filter(n => Number.isFinite(n) && n > 0);
+  const avgCatSpeed = validSpeeds.length ? validSpeeds.reduce((a, b) => a + b, 0) / validSpeeds.length : 0;
+  const speedRank = validSpeeds.length && Number.isFinite(Number(v.speed)) && Number(v.speed) > 0
+    ? validSpeeds.filter(s => s > Number(v.speed)).length + 1
+    : null;
+  const validAcc = sameCat.map(x => Number(x.acceleration)).filter(n => Number.isFinite(n) && n > 0);
+  const avgCatAcc = validAcc.length ? validAcc.reduce((a, b) => a + b, 0) / validAcc.length : 0;
+  const validHand = sameCat.map(x => Number(x.handling)).filter(n => Number.isFinite(n) && n > 0);
+  const avgCatHand = validHand.length ? validHand.reduce((a, b) => a + b, 0) / validHand.length : 0;
+  const classComparison = (avgCatSpeed > 0 && Number.isFinite(Number(v.speed)) && Number(v.speed) > 0)
+    ? `Among ${sameCat.length} cataloged ${v.category || 'GTA 6'} vehicles in ViceCityHub's database, the ${v.name} ranks #${speedRank} in top speed (${Number(v.speed).toFixed(1)}/10 vs the ${v.category || 'class'} average of ${avgCatSpeed.toFixed(1)}/10). Acceleration sits at ${Number(v.acceleration || 0).toFixed(1)}/10 (class avg ${avgCatAcc.toFixed(1)}/10) with ${Number(v.handling || 0).toFixed(1)}/10 handling (class avg ${avgCatHand.toFixed(1)}/10).`
+    : `The ${v.name} is cataloged under ${v.category || 'GTA 6 Vehicles'} across ${sameCat.length} tracked models in Leonida.`;
   const canonical = `https://vicecityhub.eu/vehicles/${encodeURIComponent(v.id)}`;
   let title = v.where
     ? `${v.name} GTA 6: Location & Stats | ViceCityHub.eu`
@@ -153,11 +165,8 @@ export async function onRequest(context) {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <script data-cfasync="false" src="https://cmp.gatekeeperconsent.com/min.js"></script>
-  <script data-cfasync="false" src="https://the.gatekeeperconsent.com/cmp.min.js"></script>
-  <script async src="//www.ezojs.com/ezoic/sa.min.js"></script>
-  <script>window.ezstandalone=window.ezstandalone||{};ezstandalone.cmd=ezstandalone.cmd||[];</script>
-  <script src="//ezoicanalytics.com/analytics.js"></script>
+  <meta name="google-adsense-account" content="ca-pub-3729233023466811">
+  ${hasRichContent ? '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3729233023466811" crossorigin="anonymous"></script>' : ''}
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(desc)}">
   <meta name="keywords" content="${esc(keywords)}">
@@ -228,6 +237,11 @@ export async function onRequest(context) {
     </section>
 
     <section style="background:#161b22;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:18px;margin-bottom:24px;">
+      <h2 style="font-size:1.05rem;font-weight:800;margin:0 0 8px;color:#ffffff;">Class Benchmark &amp; Driving Analysis</h2>
+      <p style="font-size:0.92rem;color:#cbd5e1;line-height:1.65;margin:0;">${esc(classComparison)}</p>
+    </section>
+
+    <section style="background:#161b22;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:18px;margin-bottom:24px;">
       <h2 style="font-size:1.05rem;font-weight:800;margin:0 0 12px;color:#ffffff;">Frequently Asked Questions</h2>
       <div style="display:flex;flex-direction:column;gap:12px;font-size:0.9rem;">
         <div><h3 style="font-size:0.96rem;color:#ffffff;margin:0 0 3px;">${esc(faqQ1)}</h3><p style="color:#cbd5e1;margin:0;">${esc(faqReal)}</p></div>
@@ -244,11 +258,18 @@ export async function onRequest(context) {
     </section>
     </article>
 
-    <script>ezstandalone.cmd.push(function(){ezstandalone.showAds({location:"bottom_of_page"});});</script>
-
-    <footer style="border-top:1px solid rgba(255,255,255,0.08);padding-top:18px;font-size:0.82rem;color:#94a3b8;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;">
-      <span>&copy; 2026 ViceCityHub.eu &bull; GTA VI Vehicle Database</span>
-      <span><a href="/vehicles" style="color:#ff5ca1;text-decoration:none;font-weight:700;">All 620+ GTA 6 Vehicles</a> &bull; <a href="/guides/gta-6-best-vehicles-and-cars-guide" style="color:#cbd5e1;text-decoration:none;">Best GTA 6 Cars Guide</a> &bull; <a href="/can-i-run-it" style="color:#38bdf8;text-decoration:none;font-weight:700;">GTA 6 FPS Test</a> &bull; <a href="/guesser" style="color:#4ade80;text-decoration:none;font-weight:700;">GTA 6 Guesser</a> &bull; <a href="https://shop.vicecityhub.eu/" style="color:#cbd5e1;text-decoration:none;">ViStore Shop</a></span>
+    <footer style="border-top:1px solid rgba(255,255,255,0.08);padding-top:18px;font-size:0.82rem;color:#94a3b8;display:flex;flex-direction:column;gap:10px;">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+        <span>&copy; 2026 ViceCityHub.eu &bull; GTA VI Vehicle Database</span>
+        <span><a href="/vehicles" style="color:#ff5ca1;text-decoration:none;font-weight:700;">All 620+ GTA 6 Vehicles</a> &bull; <a href="/guides/gta-6-best-vehicles-and-cars-guide" style="color:#cbd5e1;text-decoration:none;">Best GTA 6 Cars Guide</a> &bull; <a href="/can-i-run-it" style="color:#38bdf8;text-decoration:none;font-weight:700;">GTA 6 FPS Test</a> &bull; <a href="/guesser" style="color:#4ade80;text-decoration:none;font-weight:700;">GTA 6 Guesser</a></span>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;font-size:0.78rem;">
+        <a href="/about" style="color:#94a3b8;text-decoration:none;">About</a>
+        <a href="/contact" style="color:#94a3b8;text-decoration:none;">Contact</a>
+        <a href="/privacy" style="color:#94a3b8;text-decoration:none;">Privacy Policy</a>
+        <a href="/terms" style="color:#94a3b8;text-decoration:none;">Terms</a>
+        <a href="/cookies" style="color:#94a3b8;text-decoration:none;">Cookies</a>
+      </div>
     </footer>
   </main>
 </body>

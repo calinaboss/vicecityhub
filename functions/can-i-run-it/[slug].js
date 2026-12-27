@@ -497,11 +497,8 @@ export async function onRequest(context) {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <script data-cfasync="false" src="https://cmp.gatekeeperconsent.com/min.js"></script>
-  <script data-cfasync="false" src="https://the.gatekeeperconsent.com/cmp.min.js"></script>
-  <script async src="//www.ezojs.com/ezoic/sa.min.js"></script>
-  <script>window.ezstandalone=window.ezstandalone||{};ezstandalone.cmd=ezstandalone.cmd||[];</script>
-  <script src="//ezoicanalytics.com/analytics.js"></script>
+  <meta name="google-adsense-account" content="ca-pub-3729233023466811">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3729233023466811" crossorigin="anonymous"></script>
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(desc)}">
   <meta name="keywords" content="${esc(keywords)}">
@@ -615,11 +612,18 @@ export async function onRequest(context) {
       </div>
     </section>
 
-    <script>ezstandalone.cmd.push(function(){ezstandalone.showAds({location:"bottom_of_page"});});</script>
-
-    <footer style="border-top:1px solid rgba(255,255,255,0.08);padding-top:18px;font-size:0.82rem;color:#94a3b8;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;">
-      <span>&copy; 2026 ViceCityHub.eu &bull; GTA VI Hardware Benchmark Hub</span>
-      <span><a href="/can-i-run-it" style="color:#ff5ca1;text-decoration:none;font-weight:700;">GTA 6 FPS Test &amp; PC Calculator</a> &bull; <a href="/pc-compare" style="color:#38bdf8;text-decoration:none;">PC vs PS5 Pro Compare</a> &bull; <a href="/guides/best-gta-6-pc-settings-8gb-vram" style="color:#cbd5e1;text-decoration:none;">8GB VRAM Settings Guide</a> &bull; <a href="/guesser" style="color:#4ade80;text-decoration:none;font-weight:700;">GTA 6 Guesser</a> &bull; <a href="https://shop.vicecityhub.eu/" style="color:#cbd5e1;text-decoration:none;">ViStore Shop</a></span>
+    <footer style="border-top:1px solid rgba(255,255,255,0.08);padding-top:18px;font-size:0.82rem;color:#94a3b8;display:flex;flex-direction:column;gap:10px;">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+        <span>&copy; 2026 ViceCityHub.eu &bull; GTA VI Hardware Benchmark Hub</span>
+        <span><a href="/can-i-run-it" style="color:#ff5ca1;text-decoration:none;font-weight:700;">GTA 6 FPS Test &amp; PC Calculator</a> &bull; <a href="/pc-compare" style="color:#38bdf8;text-decoration:none;">PC vs PS5 Pro Compare</a> &bull; <a href="/guides/best-gta-6-pc-settings-8gb-vram" style="color:#cbd5e1;text-decoration:none;">8GB VRAM Settings Guide</a> &bull; <a href="/guesser" style="color:#4ade80;text-decoration:none;font-weight:700;">GTA 6 Guesser</a></span>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;font-size:0.78rem;">
+        <a href="/about" style="color:#94a3b8;text-decoration:none;">About</a>
+        <a href="/contact" style="color:#94a3b8;text-decoration:none;">Contact</a>
+        <a href="/privacy" style="color:#94a3b8;text-decoration:none;">Privacy Policy</a>
+        <a href="/terms" style="color:#94a3b8;text-decoration:none;">Terms</a>
+        <a href="/cookies" style="color:#94a3b8;text-decoration:none;">Cookies</a>
+      </div>
     </footer>
   </main>
 </body>

@@ -10,7 +10,7 @@ function escapeXml(str) {
 
 export async function onRequest(context) {
   const { env } = context;
-  const CORE_LASTMOD = '2026-12-26';
+  const CORE_LASTMOD = '2026-12-27';
   const GUIDE_LASTMOD = '2026-12-20';
 
   const urls = [
@@ -60,7 +60,8 @@ export async function onRequest(context) {
     { loc: 'https://vicecityhub.eu/discords', lastmod: CORE_LASTMOD },
     { loc: 'https://vicecityhub.eu/cheats', lastmod: CORE_LASTMOD },
     { loc: 'https://vicecityhub.eu/faq', lastmod: GUIDE_LASTMOD },
-    { loc: 'https://vicecityhub.eu/about', lastmod: GUIDE_LASTMOD },
+    { loc: 'https://vicecityhub.eu/about', lastmod: CORE_LASTMOD },
+    { loc: 'https://vicecityhub.eu/contact', lastmod: CORE_LASTMOD },
     { loc: 'https://vicecityhub.eu/advertise', lastmod: GUIDE_LASTMOD },
     { loc: 'https://vicecityhub.eu/trust', lastmod: GUIDE_LASTMOD },
     { loc: 'https://vicecityhub.eu/embed', lastmod: CORE_LASTMOD }
@@ -87,8 +88,8 @@ export async function onRequest(context) {
         const vd = await vRes.json();
         const arr = Array.isArray(vd) ? vd : (Array.isArray(vd.vehicles) ? vd.vehicles : []);
         const ranked = arr
-          .filter(v => v && v.id && Boolean(v.where || (v.summary && v.summary.length >= 40)))
-          .sort((a, b) => ((b.where ? 10 : 0) + (Number(b.speed) || 0)) - ((a.where ? 10 : 0) + (Number(a.speed) || 0)));
+          .filter(v => v && v.id && Boolean(v.where && String(v.where).trim().length >= 15))
+          .sort((a, b) => ((Number(b.speed) || 0) - (Number(a.speed) || 0)));
         for (const v of ranked) {
           urls.push({
             loc: `https://vicecityhub.eu/vehicles/${encodeURIComponent(v.id)}`,
