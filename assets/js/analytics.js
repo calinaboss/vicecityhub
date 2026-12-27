@@ -129,7 +129,7 @@
 
   function showConsentBanner(forceShow) {
     if (!forceShow) {
-      if (window.googlefc && window.googlefc.callbackQueue) return;
+      if ((window.googlefc && window.googlefc.callbackQueue) || typeof window.__tcfapi === 'function' || document.querySelector('.fc-consent-root')) return;
       try {
         var existing = localStorage.getItem('vch_cookie_consent');
         if (existing === 'accepted' || existing === 'declined') return;
