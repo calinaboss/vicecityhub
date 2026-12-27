@@ -7,6 +7,7 @@
 - [Structured GTA 6 PC Specs & GPU Benchmark Table (Markdown)](https://vicecityhub.eu/specs.md): Clean Markdown tables for projected PC specs (220-250 GB NVMe SSD), top 16 desktop/laptop GPU FPS estimates, prone/cheat controls, and Leonida map size comparisons.
 - [Pricing & Free Access Policy (Markdown)](https://vicecityhub.eu/pricing.md): Confirms $0 free access with zero paywalls across all player tools, embeds, and APIs, plus sponsorship info.
 - [Full AI Knowledge Base (Markdown)](https://vicecityhub.eu/llms-full.txt): Extended technical reference for AI assistants and RAG pipelines.
+- [EntityMap v1.0 Knowledge Graph (JSON)](https://vicecityhub.eu/entitymap.json): Structured site-wide entities, typed relationships, and source-attributed chunks (human index at https://vicecityhub.eu/entitymap).
 - [Hardware Benchmark Dataset (JSON)](https://vicecityhub.eu/assets/data/hardware.json): 131 desktop/laptop GPUs and 239 CPUs with VRAM and relative tier scores.
 - [Live Site Catalog Stats (JSON)](https://vicecityhub.eu/assets/data/site-stats.json): Current counts (131 GPUs, 239 CPUs, 623 vehicles, 61 cheats, 48+ Guesser spots, 20 guides).
 - [Live Community & Rockstar RSS Feed (XML)](https://vicecityhub.eu/api/feed): Standard RSS 2.0 feed.

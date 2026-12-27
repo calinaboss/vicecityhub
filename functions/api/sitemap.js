@@ -71,6 +71,7 @@ export async function onRequest(context) {
     { loc: 'https://vicecityhub.eu/contact', lastmod: CORE_LASTMOD },
     { loc: 'https://vicecityhub.eu/advertise', lastmod: GUIDE_LASTMOD },
     { loc: 'https://vicecityhub.eu/trust', lastmod: GUIDE_LASTMOD },
+    { loc: 'https://vicecityhub.eu/entitymap', lastmod: CORE_LASTMOD },
     { loc: 'https://vicecityhub.eu/embed', lastmod: CORE_LASTMOD }
   ];
 

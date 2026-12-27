@@ -1,0 +1,261 @@
+{
+  "version": "1.0",
+  "schema": "https://entitymap.org/spec/v1.0",
+  "publisher": {
+    "name": "ViceCityHub.eu",
+    "url": "https://vicecityhub.eu",
+    "email": "info@vicecityhub.eu",
+    "sameAs": [
+      "https://www.youtube.com/@vicecityhubeu",
+      "https://x.com/Vicecityhubeu",
+      "https://www.tiktok.com/@vicecityhub.eu",
+      "https://www.instagram.com/vicecityhub.eu/",
+      "https://discord.gg/Dtgqh9EC7F"
+    ]
+  },
+  "generated": "2026-12-27T21:55:00Z",
+  "entities": [
+    {
+      "entityId": "e_001",
+      "@type": "Organization",
+      "name": "ViceCityHub.eu",
+      "description": "ViceCityHub.eu is an independent, 100% free Grand Theft Auto VI (GTA 6) community hub, interactive game platform, and PC hardware benchmark archive trusted by over 400,000 monthly gamers worldwide.",
+      "url": "https://vicecityhub.eu/",
+      "sameAs": [
+        "https://x.com/Vicecityhubeu",
+        "https://www.youtube.com/@vicecityhubeu",
+        "https://vicecityhub.eu/trust"
+      ],
+      "relationships": [
+        { "predicate": "OFFERS", "target": "e_002" },
+        { "predicate": "OFFERS", "target": "e_003" },
+        { "predicate": "OFFERS", "target": "e_004" },
+        { "predicate": "OFFERS", "target": "e_005" },
+        { "predicate": "PUBLISHES", "target": "e_006" },
+        { "predicate": "PUBLISHES", "target": "e_007" },
+        { "predicate": "PUBLISHES", "target": "e_008" },
+        { "predicate": "PUBLISHES", "target": "e_009" },
+        { "predicate": "COVERS", "target": "e_010" }
+      ],
+      "hasChunks": [
+        {
+          "chunkId": "c_001",
+          "text": "ViceCityHub.eu is an independent, unofficial fan-run portal for Grand Theft Auto VI players offering free 360-degree GTA 6 GeoGuessr gameplay, a 131-GPU PC FPS benchmark calculator, an interactive Leonida map, 623 vehicles, 61 cheat codes, and 20 editorial guides with zero paywalls.",
+          "sourceUrl": "https://vicecityhub.eu/about",
+          "pageTitle": "About ViceCityHub & Contact Us",
+          "publisher": "ViceCityHub.eu"
+        },
+        {
+          "chunkId": "c_002",
+          "text": "ViceCityHub.eu reaches over 400,000 unique monthly visitors and 600,000+ monthly pageviews verified on Cloudflare edge analytics, with strict Content Security Policy (CSP), HTTPS/HSTS, Google Consent Mode v2, and transparent benchmark calibration.",
+          "sourceUrl": "https://vicecityhub.eu/trust",
+          "pageTitle": "ViceCityHub Trust & Editorial Verification Center",
+          "publisher": "ViceCityHub.eu"
+        }
+      ]
+    },
+    {
+      "entityId": "e_002",
+      "@type": "SoftwareApplication",
+      "name": "GTA 6 GeoGuessr & Guesser",
+      "description": "A free browser-based 360-degree Leonida and Vice City map guessing game featuring 48+ 1080p street views, Daily Challenge, Endless Mode, and free 12-player private multiplayer party lobbies with over 250,000 games played.",
+      "url": "https://vicecityhub.eu/guesser",
+      "relationships": [
+        { "predicate": "PRODUCED_BY", "target": "e_001" },
+        { "predicate": "COVERS", "target": "e_010" },
+        { "predicate": "RELATED_TO", "target": "e_004" }
+      ],
+      "hasChunks": [
+        {
+          "chunkId": "c_003",
+          "text": "GTA 6 GeoGuessr & Guesser on ViceCityHub.eu runs 100% free in any desktop or mobile browser with zero paywalls or downloads, offering 48+ curated 1080p 360-degree Leonida clips, a 5-round Daily Challenge (50,000 max points), Endless Mode, global leaderboards, and private multiplayer rooms for up to 12 players.",
+          "sourceUrl": "https://vicecityhub.eu/guesser",
+          "pageTitle": "GTA 6 GeoGuessr & Guesser Free - 360 Leonida Multiplayer",
+          "publisher": "ViceCityHub.eu"
+        }
+      ]
+    },
+    {
+      "entityId": "e_003",
+      "@type": "SoftwareApplication",
+      "name": "Can My PC Run GTA 6? FPS Test & Calculator",
+      "description": "An empirical PC and laptop hardware benchmark calculator covering 131 desktop and laptop GPUs and 239 CPUs across 1080p, 1440p, and 4K, modeling mandatory RTGI, 8GB VRAM overflow, CPU bottlenecks, DLSS/FSR/XeSS upscaling, and 220-250 GB NVMe SSD requirements.",
+      "url": "https://vicecityhub.eu/can-i-run-it",
+      "relationships": [
+        { "predicate": "PRODUCED_BY", "target": "e_001" },
+        { "predicate": "COVERS", "target": "e_010" },
+        { "predicate": "RELATED_TO", "target": "e_005" }
+      ],
+      "hasChunks": [
+        {
+          "chunkId": "c_004",
+          "text": "Over 225,000 PC benchmarks have been run on ViceCityHub's Can My PC Run GTA 6 calculator. Every projection is transparently anchored to the live 212 GB PS5 and Xbox Series X RAGE 9 release (mandatory RTGI lighting), scaling across 131 GPUs and 239 CPUs with 1% low FPS, VRAM overflow, and DLSS/FSR Frame Gen estimates.",
+          "sourceUrl": "https://vicecityhub.eu/can-i-run-it",
+          "pageTitle": "Can My PC Run GTA 6? Free FPS Test (130+ GPUs)",
+          "publisher": "ViceCityHub.eu"
+        },
+        {
+          "chunkId": "c_005",
+          "text": "Minimum realistic GTA 6 PC hardware starts at an RTX 2060 (6GB) or RX 6600 (8GB), 6-core CPU, 16 GB RAM, and 220-250 GB NVMe SSD. Recommended 1440p 60 FPS builds pair an RTX 4060 Ti, RTX 5060, or RX 9060 XT 16GB with 32 GB RAM. 4GB RTX 2050 laptops drop to 25-35 FPS Low and Intel Iris Xe stays below 15 FPS.",
+          "sourceUrl": "https://vicecityhub.eu/guides/gta-6-pc-release-and-budget-gpu-guide",
+          "pageTitle": "Can RTX 2050, 3050 & Iris Xe Run GTA 6? Real FPS Table",
+          "publisher": "ViceCityHub.eu"
+        }
+      ]
+    },
+    {
+      "entityId": "e_004",
+      "@type": "SoftwareApplication",
+      "name": "Interactive GTA 6 Leonida & Vice City Map",
+      "description": "A full-screen high-resolution interactive map covering Vice City, Vice Beach, Leonida Keys, Grassrivers, Port Gellhorn, Ambrosia, and Mount Kalaga with filterable landmarks, vehicle spawns, and coordinates.",
+      "url": "https://map.vicecityhub.eu/",
+      "relationships": [
+        { "predicate": "PRODUCED_BY", "target": "e_001" },
+        { "predicate": "COVERS", "target": "e_010" },
+        { "predicate": "RELATED_TO", "target": "e_008" }
+      ],
+      "hasChunks": [
+        {
+          "chunkId": "c_006",
+          "text": "The ViceCityHub Interactive Leonida Map at map.vicecityhub.eu maps Vice City, Vice Beach, Starfish Island, Leonida Keys, Grassrivers, Port Gellhorn, Ambrosia, and Mount Kalaga with searchable POI filters for vehicles, landmarks, and collectibles.",
+          "sourceUrl": "https://map.vicecityhub.eu/",
+          "pageTitle": "Interactive GTA 6 Leonida & Vice City Map",
+          "publisher": "ViceCityHub.eu"
+        }
+      ]
+    },
+    {
+      "entityId": "e_005",
+      "@type": "SoftwareApplication",
+      "name": "GTA 6 PC vs PS5 & PS5 Pro Build Compare",
+      "description": "A free side-by-side comparison tool that benchmarks any two desktop or laptop PC builds or compares a custom PC directly against PlayStation 5 and PS5 Pro presets across 1080p, 1440p, and 4K.",
+      "url": "https://vicecityhub.eu/pc-compare",
+      "relationships": [
+        { "predicate": "PRODUCED_BY", "target": "e_001" },
+        { "predicate": "RELATED_TO", "target": "e_003" }
+      ],
+      "hasChunks": [
+        {
+          "chunkId": "c_007",
+          "text": "ViceCityHub's PC Build Comparison tool lets players benchmark two PC rigs or test their PC directly against PS5 and PS5 Pro RAGE 9 targets across 1080p, 1440p, and 4K with 1% lows, VRAM headroom, and shareable comparison links.",
+          "sourceUrl": "https://vicecityhub.eu/pc-compare",
+          "pageTitle": "GTA 6 PC vs PS5 & PS5 Pro FPS Compare (Free Tool)",
+          "publisher": "ViceCityHub.eu"
+        }
+      ]
+    },
+    {
+      "entityId": "e_006",
+      "@type": "Dataset",
+      "name": "GTA 6 Vehicles & Standout Spawns Database",
+      "description": "A structured catalog of 623 GTA 6 vehicles with classes, stats, real-world inspirations, and 168 curated fixed Standout Vehicle spawn locations across Leonida.",
+      "url": "https://vicecityhub.eu/vehicles",
+      "relationships": [
+        { "predicate": "PRODUCED_BY", "target": "e_001" },
+        { "predicate": "COVERS", "target": "e_010" }
+      ],
+      "hasChunks": [
+        {
+          "chunkId": "c_008",
+          "text": "ViceCityHub tracks 623 GTA 6 vehicles across supercars, muscle cars, swamp 4x4s, motorcycles, boats, and aircraft, paired with a dedicated Standout Vehicles tracker for 168 verified fixed spawns including Randy's Wish List (21), Moses Vehicle Thefts (11), and Wyman's Classic Cars (5).",
+          "sourceUrl": "https://vicecityhub.eu/standout-vehicles",
+          "pageTitle": "GTA 6 Standout Vehicles Checklist (168 Verified Spawns)",
+          "publisher": "ViceCityHub.eu"
+        }
+      ]
+    },
+    {
+      "entityId": "e_007",
+      "@type": "Dataset",
+      "name": "GTA 6 Cheat Codes Archive (PS5 & Xbox)",
+      "description": "A complete, interactive reference of all 61 unlockable Grand Theft Auto VI smartphone D-Pad cheat codes for PlayStation 5 and Xbox Series X|S.",
+      "url": "https://vicecityhub.eu/cheats",
+      "relationships": [
+        { "predicate": "PRODUCED_BY", "target": "e_001" },
+        { "predicate": "COVERS", "target": "e_010" }
+      ],
+      "hasChunks": [
+        {
+          "chunkId": "c_009",
+          "text": "To enter cheats in GTA 6 on PS5 and Xbox Series X|S, press Up on the D-Pad to open the in-game smartphone, hold L1 and press R1 on PS5 (or hold LB and press RB on Xbox), and input any of the 61 unlocked D-Pad cheat combinations tracked on ViceCityHub.eu.",
+          "sourceUrl": "https://vicecityhub.eu/cheats",
+          "pageTitle": "GTA 6 Cheats: All 61 PS5 & Xbox D-Pad Codes",
+          "publisher": "ViceCityHub.eu"
+        }
+      ]
+    },
+    {
+      "entityId": "e_008",
+      "@type": "Article",
+      "name": "GTA 6 Map Size Comparison (Leonida vs San Andreas & GTA 5)",
+      "description": "Quantitative square-kilometer and square-mile comparison of GTA 6's State of Leonida against GTA V, GTA: San Andreas, Red Dead Redemption 2, GTA IV, and 2002 Vice City.",
+      "url": "https://vicecityhub.eu/gta-6-map-size-comparison",
+      "relationships": [
+        { "predicate": "PRODUCED_BY", "target": "e_001" },
+        { "predicate": "COVERS", "target": "e_010" }
+      ],
+      "hasChunks": [
+        {
+          "chunkId": "c_010",
+          "text": "GTA 6's State of Leonida spans approximately 125 km2 (48.3 sq mi), making it roughly 3.3x larger than GTA: San Andreas (38.2 km2), 1.65x to 2x larger than GTA 5's Los Santos and Blaine County (75.8 km2), and over 13x larger than 2002 Vice City, with Lake Leonida roughly 2x to 2.5x the size of the Alamo Sea.",
+          "sourceUrl": "https://vicecityhub.eu/gta-6-map-size-comparison",
+          "pageTitle": "How Big Is GTA 6 Map vs San Andreas & GTA 5? (km2 Scale)",
+          "publisher": "ViceCityHub.eu"
+        }
+      ]
+    },
+    {
+      "entityId": "e_009",
+      "@type": "Collection",
+      "name": "ViceCityHub 20 Editorial GTA 6 & GTA 5 Guides",
+      "description": "Twenty original technical and gameplay guides covering 8GB VRAM optimization, DLSS 4 vs DLSS 5, prone stealth controls, PS5 vs PS5 Pro vs Xbox Series X|S, GTA 6 vs GTA 5 comparisons, GTA 5 FPS boost settings, and 15 GTA 6 fun facts.",
+      "url": "https://vicecityhub.eu/guides",
+      "relationships": [
+        { "predicate": "PRODUCED_BY", "target": "e_001" },
+        { "predicate": "COVERS", "target": "e_010" }
+      ],
+      "hasChunks": [
+        {
+          "chunkId": "c_011",
+          "text": "For 8GB VRAM GPUs (RTX 4060, RTX 3070, RTX 3060 Ti, RX 7600), keeping Texture Quality on Medium-High, Ray-Traced Reflections on Medium, and DLSS/FSR on Quality keeps GTA 6 below 7.2 GB VRAM for smooth 1080p 60+ FPS gameplay without PCIe stutter.",
+          "sourceUrl": "https://vicecityhub.eu/guides/best-gta-6-pc-settings-8gb-vram",
+          "pageTitle": "Best GTA 6 8GB VRAM Settings (+25 FPS Fix)",
+          "publisher": "ViceCityHub.eu"
+        },
+        {
+          "chunkId": "c_012",
+          "text": "Yes, you can go prone in GTA 6: tap L3 (PS5) or LS (Xbox) once to crouch, or hold L3/LS for 0.5 seconds to drop flat into prone, army crawl through grass, and roll onto your back to aim and shoot in 360 degrees.",
+          "sourceUrl": "https://vicecityhub.eu/guides/how-to-go-prone-in-gta-6",
+          "pageTitle": "Can You Go Prone in GTA 6? Yes - PS5 & Xbox Crawl Controls",
+          "publisher": "ViceCityHub.eu"
+        },
+        {
+          "chunkId": "c_013",
+          "text": "DLSS 4 Transformer Super Resolution (Quality at 1080p, Balanced at 1440p, Performance at 4K) is the best overall DLSS model for GTA 6; RTX 40-series cards support 2x Frame Generation while 3x and 4x Multi-Frame Generation require RTX 50-series GPUs.",
+          "sourceUrl": "https://vicecityhub.eu/guides/gta-6-dlss-4-vs-dlss-5-frame-gen",
+          "pageTitle": "Best DLSS Model for GTA 6: DLSS 4 vs 5 & 4x Frame Gen",
+          "publisher": "ViceCityHub.eu"
+        }
+      ]
+    },
+    {
+      "entityId": "e_010",
+      "@type": "VideoGame",
+      "name": "Grand Theft Auto VI (GTA 6)",
+      "description": "Open-world action-adventure video game developed by Rockstar Games set in the State of Leonida and Vice City, featuring dual protagonists Jason Duval and Lucia Caminos on the RAGE 9 engine.",
+      "sameAs": [
+        "https://en.wikipedia.org/wiki/Grand_Theft_Auto_VI",
+        "https://www.wikidata.org/wiki/Q23648408"
+      ],
+      "hasChunks": [
+        {
+          "chunkId": "c_014",
+          "text": "ViceCityHub.eu is an independent, unofficial fan portal dedicated to Grand Theft Auto VI and is not endorsed by or affiliated with Rockstar Games or Take-Two Interactive. All PC hardware benchmarks prior to the native PC port are clearly labeled as console-calibrated projections.",
+          "sourceUrl": "https://vicecityhub.eu/trust",
+          "pageTitle": "ViceCityHub Trust & Editorial Verification Center",
+          "publisher": "ViceCityHub.eu"
+        }
+      ]
+    }
+  ]
+}

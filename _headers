@@ -10,7 +10,7 @@
   Access-Control-Allow-Headers: Content-Type, Authorization
   Cross-Origin-Resource-Policy: cross-origin
   X-Permitted-Cross-Domain-Policies: none
-  Link: <https://vicecityhub.eu/llms.txt>; rel="describedby"; type="text/markdown", <https://vicecityhub.eu/specs.md>; rel="alternate"; type="text/markdown"
+  Link: <https://vicecityhub.eu/llms.txt>; rel="describedby"; type="text/markdown", <https://vicecityhub.eu/specs.md>; rel="alternate"; type="text/markdown", <https://vicecityhub.eu/entitymap.json>; rel="entitymap"; type="application/json"
   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://*.googletagmanager.com https://challenges.cloudflare.com https://*.googlesyndication.com https://*.googletagservices.com https://*.doubleclick.net https://*.2mdn.net https://static.cloudflareinsights.com https://*.adtrafficquality.google https://*.google.com https://*.gstatic.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://*.google.com https://*.gstatic.com https://fonts.googleapis.com; font-src 'self' data: https://cdnjs.cloudflare.com https://*.gstatic.com https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://*.tiktokcdn.com https://*.tiktokcdn-eu.com https://*.tiktok.com https://*.googlevideo.com; connect-src 'self' data: blob: https://challenges.cloudflare.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.googlesyndication.com https://*.googletagservices.com https://*.doubleclick.net https://*.2mdn.net https://*.google.com https://*.adtrafficquality.google https://cloudflareinsights.com; worker-src 'self' blob:; frame-src 'self' https://map.vicecityhub.eu https://challenges.cloudflare.com https://*.googletagmanager.com https://*.doubleclick.net https://*.googlesyndication.com https://*.googletagservices.com https://*.adtrafficquality.google https://*.google.com https://*.2mdn.net https://*.tiktok.com https://www.youtube.com https://www.youtube-nocookie.com https://*.instagram.com; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://accounts.google.com; upgrade-insecure-requests;
 
 /interactive-map/images/*
@@ -56,6 +56,11 @@
 /llms.txt
   Cache-Control: public, max-age=86400, must-revalidate
   Content-Type: text/markdown; charset=utf-8
+  Access-Control-Allow-Origin: *
+
+/entitymap.json
+  Cache-Control: public, max-age=86400, must-revalidate
+  Content-Type: application/json; charset=utf-8
   Access-Control-Allow-Origin: *
 
 /llms-full.txt

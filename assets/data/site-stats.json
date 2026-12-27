@@ -14,6 +14,8 @@
   "priceUsd": 0,
   "endpoints": {
     "llmsTxt": "https://vicecityhub.eu/llms.txt",
+    "entityMapJson": "https://vicecityhub.eu/entitymap.json",
+    "entityMapHtml": "https://vicecityhub.eu/entitymap",
     "llmsFullTxt": "https://vicecityhub.eu/llms-full.txt",
     "specsMd": "https://vicecityhub.eu/specs.md",
     "pricingMd": "https://vicecityhub.eu/pricing.md",
