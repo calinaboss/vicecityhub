@@ -124,7 +124,7 @@ export async function onRequest(context) {
         description: desc,
         keywords,
         datePublished: '2026-12-18',
-        dateModified: '2026-12-26',
+        dateModified: '2026-12-27',
         inLanguage: 'en',
         author: { '@type': 'Organization', name: 'ViceCityHub.eu Editorial Team', url: 'https://vicecityhub.eu/about' },
         publisher: {
@@ -185,7 +185,7 @@ export async function onRequest(context) {
   <meta name="twitter:image" content="${esc(imgUrl)}">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/brand/favicon-192x192.png?v=3">
   <link rel="stylesheet" href="/fonts/fonts.css">
-  <link rel="stylesheet" href="/assets/css/style.min.css?v=8.3">
+  <link rel="stylesheet" href="/assets/css/style.min.css?v=8.5">
   <script src="/assets/js/analytics.js?v=5.5" defer></script>
   <script type="application/ld+json">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script>
 </head>
@@ -198,8 +198,13 @@ export async function onRequest(context) {
     </nav>
 
     <article>
-    <div style="display:inline-block;padding:4px 12px;border-radius:999px;background:rgba(255,42,133,0.14);color:#ff5ca1;font-size:0.76rem;font-weight:800;margin-bottom:10px;">
-      GTA 6 Vehicle Guide &bull; ${esc(v.category || 'Vehicle')}${v.manufacturer ? ` &bull; ${esc(v.manufacturer)}` : ''} &bull; Updated Dec 2026
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px;">
+      <div style="display:inline-block;padding:4px 12px;border-radius:999px;background:rgba(255,42,133,0.14);color:#ff5ca1;font-size:0.76rem;font-weight:800;">
+        GTA 6 Vehicle Guide &bull; ${esc(v.category || 'Vehicle')}${v.manufacturer ? ` &bull; ${esc(v.manufacturer)}` : ''} &bull; Updated Dec 2026
+      </div>
+      <div style="display:inline-block;padding:4px 12px;border-radius:999px;background:${hasRichContent ? 'rgba(74,222,128,0.12)' : 'rgba(251,191,36,0.12)'};border:1px solid ${hasRichContent ? 'rgba(74,222,128,0.35)' : 'rgba(251,191,36,0.35)'};color:${hasRichContent ? '#4ade80' : '#fbbf24'};font-size:0.74rem;font-weight:800;">
+        ${hasRichContent ? 'Status: Verified In-Game Spawn' : 'Status: Community-Reported Catalog Entry'}
+      </div>
     </div>
     <h1 style="font-size:clamp(1.7rem,4vw,2.4rem);font-weight:900;margin:0 0 12px;color:#ffffff;">${esc(v.name)} (GTA 6)</h1>
     ${v.summary ? `<p style="font-size:0.98rem;color:#cbd5e1;line-height:1.65;margin:0 0 20px;">${esc(v.summary)}</p>` : ''}
@@ -239,7 +244,8 @@ export async function onRequest(context) {
 
     <section style="background:#161b22;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:18px;margin-bottom:24px;">
       <h2 style="font-size:1.05rem;font-weight:800;margin:0 0 8px;color:#ffffff;">Class Benchmark &amp; Driving Analysis</h2>
-      <p style="font-size:0.92rem;color:#cbd5e1;line-height:1.65;margin:0;">${esc(classComparison)}</p>
+      <p style="font-size:0.92rem;color:#cbd5e1;line-height:1.65;margin:0 0 10px;">${esc(classComparison)}</p>
+      <p style="font-size:0.78rem;color:#94a3b8;margin:0;">Data verification: ${hasRichContent ? 'Fixed spawn location and stats audited against live Leonida gameplay reports.' : 'General traffic catalog entry; fixed spawn not yet verified.'} Read our <a href="/trust" style="color:#38bdf8;">Trust &amp; Verification Center</a>.</p>
     </section>
 
     <section style="background:#161b22;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:18px;margin-bottom:24px;">
