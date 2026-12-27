@@ -149,7 +149,7 @@
     bar.innerHTML = '<div style="flex:1 1 320px;min-width:220px;"><strong style="color:#ffffff;display:block;margin-bottom:2px;">Your Privacy &amp; Cookie Choices</strong>We use cookies for essential security, analytics, and Google AdSense advertising. Read our <a href="/privacy" style="color:#ff5ca1;text-decoration:underline;">Privacy Policy</a> and <a href="/cookies" style="color:#ff5ca1;text-decoration:underline;">Cookie Policy</a>.</div>'
       + '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">'
       + '<button type="button" id="vch-consent-decline" style="padding:8px 14px;border-radius:8px;border:1px solid rgba(255,255,255,0.22);background:#0d1117;color:#e2e8f0;font-weight:700;font-size:12.5px;cursor:pointer;">Reject Non-Essential</button>'
-      + '<button type="button" id="vch-consent-accept" style="padding:8px 14px;border-radius:8px;border:none;background:#ff2a85;color:#ffffff;font-weight:800;font-size:12.5px;cursor:pointer;">Accept All</button>'
+      + '<button type="button" id="vch-consent-accept" style="padding:8px 14px;border-radius:8px;border:none;background:#c8105f;color:#ffffff;font-weight:800;font-size:12.5px;cursor:pointer;">Accept All</button>'
       + '</div>';
     document.body.appendChild(bar);
     var acc = document.getElementById('vch-consent-accept');
@@ -196,15 +196,21 @@
     document.head.appendChild(s);
   }
   function scheduleDeferredGtm() {
-    setTimeout(loadDeferredGtm, 350);
+    var fireIdle = function () {
+      if (typeof window.requestIdleCallback === 'function') {
+        window.requestIdleCallback(loadDeferredGtm, { timeout: 2000 });
+      } else {
+        loadDeferredGtm();
+      }
+    };
+    setTimeout(fireIdle, 5500);
   }
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', scheduleDeferredGtm, { once: true });
-  } else {
+  if (document.readyState === 'complete') {
     scheduleDeferredGtm();
+  } else {
+    window.addEventListener('load', scheduleDeferredGtm, { once: true });
   }
-  window.addEventListener('load', loadDeferredGtm, { once: true });
-  ['pointerdown', 'keydown', 'scroll'].forEach(function (ev) {
+  ['pointerdown', 'keydown', 'scroll', 'touchstart', 'mousemove'].forEach(function (ev) {
     window.addEventListener(ev, loadDeferredGtm, { once: true, passive: true });
   });
 
