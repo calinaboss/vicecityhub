@@ -42,7 +42,7 @@
 - [RTX 4060 vs RTX 5060 vs RX 9060 XT (16GB) for GTA 6](https://vicecityhub.eu/guides/gta-6-rtx-4060-vs-rtx-5060-vs-rx-9060-xt): 8GB vs 16GB VRAM comparison at 1080p and 1440p.
 - [GTA 6 CPU Bottleneck, 32GB RAM & NVMe SSD Guide](https://vicecityhub.eu/guides/gta-6-cpu-bottleneck-and-ssd-guide): X3D L3 cache, 16GB vs 32GB RAM, and DirectStorage streaming analysis.
 - [GTA 6 DLSS 4 vs DLSS 5 & Frame Generation Explained](https://vicecityhub.eu/guides/gta-6-dlss-4-vs-dlss-5-frame-gen): Real FPS vs Frame Gen latency and ~1 GB VRAM overhead.
-- [How to Go Prone & Lay Prone in GTA 6 (PS5 & Xbox)](https://vicecityhub.eu/guides/how-to-go-prone-in-gta-6): Hold L3 to lay prone, shoot on back, crawl stealth controls.
+- [Can You Go Prone in GTA 6? (Cut Controls & Real Crouch Guide)](https://vicecityhub.eu/guides/how-to-go-prone-in-gta-6): Explains why manual prone controls were disabled before launch, hidden crawl animations in files, and working L3/LS crouch stealth.
 - [GTA 6 Guesser & GeoGuessr Pro Tips (Score 50,000)](https://vicecityhub.eu/guides/gta-6-guesser-pro-tips-and-landmarks): Regional clues for Vice City, Vice Beach, Port Gellhorn, Grassrivers, and Leonida Keys.
 - [GTA 6 Leonida Map Regions Guide](https://vicecityhub.eu/guides/leonida-map-regions-guide): Complete county, city, and biome breakdown.
 - [Best Cars & Vehicles in GTA 6](https://vicecityhub.eu/guides/gta-6-best-vehicles-and-cars-guide): Top supercars, 4x4 swamp trucks, and Standout Vehicles.
