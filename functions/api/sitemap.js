@@ -11,7 +11,7 @@ function escapeXml(str) {
 export async function onRequest(context) {
   const { env } = context;
   const CORE_LASTMOD = '2026-12-27';
-  const GUIDE_LASTMOD = '2026-12-20';
+  const GUIDE_LASTMOD = '2026-12-27';
 
   const urls = [
     { loc: 'https://vicecityhub.eu/', lastmod: CORE_LASTMOD },
@@ -51,6 +51,10 @@ export async function onRequest(context) {
     { loc: 'https://vicecityhub.eu/guides/leonida-map-regions-guide', lastmod: GUIDE_LASTMOD },
     { loc: 'https://vicecityhub.eu/guides/gta-6-pc-release-date-specs', lastmod: GUIDE_LASTMOD },
     { loc: 'https://vicecityhub.eu/guides/gta-6-steam-deck-remote-play', lastmod: GUIDE_LASTMOD },
+    { loc: 'https://vicecityhub.eu/guides/gta-6-vs-gta-5-graphics-map-physics', lastmod: GUIDE_LASTMOD },
+    { loc: 'https://vicecityhub.eu/guides/gta-6-fun-facts-easter-eggs-vice-city-callbacks', lastmod: GUIDE_LASTMOD },
+    { loc: 'https://vicecityhub.eu/guides/gta-5-pc-settings-and-fps-boost-guide', lastmod: GUIDE_LASTMOD },
+    { loc: 'https://vicecityhub.eu/guides/gta-6-ps5-vs-ps5-pro-vs-xbox-series-x-s', lastmod: GUIDE_LASTMOD },
     { loc: 'https://vicecityhub.eu/giveaway', lastmod: CORE_LASTMOD },
     { loc: 'https://vicecityhub.eu/database', lastmod: CORE_LASTMOD },
     { loc: 'https://vicecityhub.eu/vehicles', lastmod: CORE_LASTMOD },

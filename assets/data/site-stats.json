@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-20",
+  "updated": "2026-12-27",
   "domain": "https://vicecityhub.eu",
   "gpus": 131,
   "cpus": 239,
@@ -7,7 +7,7 @@
   "weapons": 200,
   "cheats": 61,
   "guesserSpots": 48,
-  "guides": 16,
+  "guides": 20,
   "radioStations": 26,
   "consoleInstallGb": 212,
   "pcSsdEstimateGb": "220-250",
