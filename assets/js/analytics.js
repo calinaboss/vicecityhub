@@ -127,9 +127,13 @@
     if (bar) bar.remove();
   }
 
+  function hasActiveGoogleCmpDom() {
+    return Boolean(document.querySelector('.fc-consent-root, .fc-dialog-container, .fc-message-root'));
+  }
+
   function showConsentBanner(forceShow) {
     if (!forceShow) {
-      if ((window.googlefc && window.googlefc.callbackQueue) || typeof window.__tcfapi === 'function' || document.querySelector('.fc-consent-root')) return;
+      if (hasActiveGoogleCmpDom()) return;
       try {
         var existing = localStorage.getItem('vch_cookie_consent');
         if (existing === 'accepted' || existing === 'declined') return;
@@ -152,6 +156,16 @@
     var dec = document.getElementById('vch-consent-decline');
     if (acc) acc.addEventListener('click', function () { applyConsentChoice('accepted'); });
     if (dec) dec.addEventListener('click', function () { applyConsentChoice('declined'); });
+    if (typeof MutationObserver !== 'undefined') {
+      var obs = new MutationObserver(function () {
+        if (hasActiveGoogleCmpDom()) {
+          var existingBar = document.getElementById('vch-consent-bar');
+          if (existingBar) existingBar.remove();
+          obs.disconnect();
+        }
+      });
+      obs.observe(document.body, { childList: true, subtree: true });
+    }
   }
 
   function mountFooterConsentButton() {

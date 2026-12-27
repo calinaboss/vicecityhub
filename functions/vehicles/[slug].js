@@ -186,7 +186,7 @@ export async function onRequest(context) {
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/brand/favicon-192x192.png?v=3">
   <link rel="stylesheet" href="/fonts/fonts.css">
   <link rel="stylesheet" href="/assets/css/style.min.css?v=8.3">
-  <script src="/assets/js/analytics.js?v=5.1" defer></script>
+  <script src="/assets/js/analytics.js?v=5.2" defer></script>
   <script type="application/ld+json">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script>
 </head>
 <body style="background:#0d1117;color:#f0f6fc;font-family:'Plus Jakarta Sans',system-ui,sans-serif;margin:0;padding:0;">
