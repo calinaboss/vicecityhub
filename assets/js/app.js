@@ -2976,22 +2976,54 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function bindBtcCopyButtons() {
-    const VCH_BTC_ADDR = 'bc1qqeq04rs2r6s9deacvt7a9magm5zdd2me2twhke';
+    const VCH_CRYPTO = Object.freeze({
+      btc: { label: 'BTC', addr: 'bc1qqeq04rs2r6s9deacvt7a9magm5zdd2me2twhke' },
+      eth: { label: 'ETH', addr: '0xF31445Df8F520849a02D04ba0E0FE431Dc58CA76' },
+      sol: { label: 'SOL', addr: 'F8zmhRgqnRMGczk18P8UMujAk5SA5YVx2YQHguesguoj' },
+      xmr: { label: 'XMR', addr: '45M28i7KoysQVYpojVFzeLfES1VXTQkohhAwvTDi8pW3Go1GWHwrjpr8c8KaFer3phEXzw88DK26BhQBuMJ8J9vWUs9yFSe' }
+    });
     document.addEventListener('click', (e) => {
+      const tab = e.target && e.target.closest ? e.target.closest('[data-crypto-tab]') : null;
+      if (tab) {
+        const key = String(tab.getAttribute('data-crypto-tab') || '').toLowerCase();
+        if (!Object.prototype.hasOwnProperty.call(VCH_CRYPTO, key)) return;
+        const box = tab.closest('[data-crypto-box]');
+        if (!box) return;
+        box.setAttribute('data-active-crypto', key);
+        box.querySelectorAll('[data-crypto-tab]').forEach((b) => {
+          const active = b === tab;
+          b.setAttribute('aria-pressed', active ? 'true' : 'false');
+          b.style.background = active ? '#f7931a' : '#0d1117';
+          b.style.color = active ? '#0d1117' : '#e2e8f0';
+          b.style.borderColor = active ? '#f7931a' : 'rgba(255,255,255,0.14)';
+        });
+        const codeEl = box.querySelector('[data-crypto-addr]');
+        if (codeEl) codeEl.textContent = VCH_CRYPTO[key].addr;
+        const copyBtn = box.querySelector('[data-copy-btc]');
+        if (copyBtn) {
+          const nextLbl = 'Copy ' + VCH_CRYPTO[key].label;
+          copyBtn.setAttribute('data-label', nextLbl);
+          copyBtn.textContent = nextLbl;
+        }
+        return;
+      }
       const btn = e.target && e.target.closest ? e.target.closest('[data-copy-btc]') : null;
       if (!btn) return;
+      const box = btn.closest('[data-crypto-box]');
+      const key = (box && box.getAttribute('data-active-crypto')) || 'btc';
+      const entry = Object.prototype.hasOwnProperty.call(VCH_CRYPTO, key) ? VCH_CRYPTO[key] : VCH_CRYPTO.btc;
       const done = () => {
-        const prev = btn.getAttribute('data-label') || 'Copy BTC Address';
+        const prev = btn.getAttribute('data-label') || ('Copy ' + entry.label);
         btn.setAttribute('data-label', prev);
         btn.textContent = 'Copied!';
         setTimeout(() => { btn.textContent = prev; }, 2200);
       };
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(VCH_BTC_ADDR).then(done).catch(() => {});
+        navigator.clipboard.writeText(entry.addr).then(done).catch(() => {});
       } else {
         try {
           const ta = document.createElement('textarea');
-          ta.value = VCH_BTC_ADDR;
+          ta.value = entry.addr;
           ta.setAttribute('readonly', '');
           ta.style.position = 'fixed';
           ta.style.opacity = '0';
