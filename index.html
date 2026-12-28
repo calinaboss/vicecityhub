@@ -47,7 +47,7 @@
   </noscript>
   <link rel="preload" as="image" href="/assets/brand/logo.webp" type="image/webp">
   <link rel="preload" as="fetch" href="/api/posts" crossorigin="use-credentials">
-  <link rel="stylesheet" href="/assets/css/style.min.css?v=8.5">
+  <link rel="stylesheet" href="/assets/css/style.min.css?v=8.6">
   <link rel="canonical" href="https://vicecityhub.eu/">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
@@ -201,6 +201,29 @@
       </div>
     </section>
 
+    <section class="vch-crypto-strip" data-crypto-box="1" data-active-crypto="btc" aria-label="Support ViceCityHub via Crypto">
+      <div class="vch-crypto-top">
+        <div>
+          <div class="vch-crypto-title">Support ViceCityHub</div>
+          <p class="vch-crypto-sub">100% free GTA 6 tools - voluntary crypto tip to help cover servers.</p>
+        </div>
+        <div class="vch-crypto-seg" role="group" aria-label="Choose Cryptocurrency">
+          <span class="vch-crypto-slider" aria-hidden="true"></span>
+          <button type="button" class="vch-crypto-tab" data-crypto-tab="btc" aria-pressed="true"><img src="/assets/images/crypto/btc.webp" alt="" width="16" height="16" loading="lazy" decoding="async"><span>BTC</span></button>
+          <button type="button" class="vch-crypto-tab" data-crypto-tab="eth" aria-pressed="false"><img src="/assets/images/crypto/eth.webp" alt="" width="16" height="16" loading="lazy" decoding="async"><span>ETH</span></button>
+          <button type="button" class="vch-crypto-tab" data-crypto-tab="sol" aria-pressed="false"><img src="/assets/images/crypto/sol.webp" alt="" width="16" height="16" loading="lazy" decoding="async"><span>SOL</span></button>
+          <button type="button" class="vch-crypto-tab" data-crypto-tab="xmr" aria-pressed="false"><img src="/assets/images/crypto/xmr.webp" alt="" width="16" height="16" loading="lazy" decoding="async"><span>XMR</span></button>
+        </div>
+      </div>
+      <div class="vch-crypto-row">
+        <div class="vch-crypto-addr-wrap">
+          <img class="vch-crypto-active-icon" data-crypto-active-icon="1" src="/assets/images/crypto/btc.webp" alt="Bitcoin" width="22" height="22" loading="lazy" decoding="async">
+          <code class="vch-crypto-code" data-crypto-addr="1" title="bc1qqeq04rs2r6s9deacvt7a9magm5zdd2me2twhke">bc1qqeq04rs2r6s9deacvt7a9magm5zdd2me2twhke</code>
+        </div>
+        <button type="button" class="vch-crypto-copy" data-copy-btc="1" data-label="Copy BTC">Copy BTC</button>
+      </div>
+    </section>
+
     <section class="seo-editorial-section" aria-label="GTA 6 Complete Portal Guide">
       <h2><i class="fa-solid fa-city" style="color: var(--accent-pink);"></i> ViceCityHub.eu: GTA 6 Tools, Maps &amp; Guides</h2>
       <p>
@@ -344,29 +367,6 @@
     </div>
   </section>
 
-  <section class="vch-crypto-strip" data-crypto-box="1" data-active-crypto="btc" aria-label="Support ViceCityHub via Crypto">
-    <div class="vch-crypto-top">
-      <div>
-        <div class="vch-crypto-title">Support ViceCityHub</div>
-        <p class="vch-crypto-sub">100% free GTA 6 tools - voluntary crypto tip to help cover servers.</p>
-      </div>
-      <div class="vch-crypto-seg" role="group" aria-label="Choose Cryptocurrency">
-        <span class="vch-crypto-slider" aria-hidden="true"></span>
-        <button type="button" class="vch-crypto-tab" data-crypto-tab="btc" aria-pressed="true"><img src="/assets/images/crypto/btc.webp" alt="" width="16" height="16" loading="lazy" decoding="async"><span>BTC</span></button>
-        <button type="button" class="vch-crypto-tab" data-crypto-tab="eth" aria-pressed="false"><img src="/assets/images/crypto/eth.webp" alt="" width="16" height="16" loading="lazy" decoding="async"><span>ETH</span></button>
-        <button type="button" class="vch-crypto-tab" data-crypto-tab="sol" aria-pressed="false"><img src="/assets/images/crypto/sol.webp" alt="" width="16" height="16" loading="lazy" decoding="async"><span>SOL</span></button>
-        <button type="button" class="vch-crypto-tab" data-crypto-tab="xmr" aria-pressed="false"><img src="/assets/images/crypto/xmr.webp" alt="" width="16" height="16" loading="lazy" decoding="async"><span>XMR</span></button>
-      </div>
-    </div>
-    <div class="vch-crypto-row">
-      <div class="vch-crypto-addr-wrap">
-        <img class="vch-crypto-active-icon" data-crypto-active-icon="1" src="/assets/images/crypto/btc.webp" alt="Bitcoin" width="22" height="22" loading="lazy" decoding="async">
-        <code class="vch-crypto-code" data-crypto-addr="1">bc1qqeq04rs2r6s9deacvt7a9magm5zdd2me2twhke</code>
-      </div>
-      <button type="button" class="vch-crypto-copy" data-copy-btc="1" data-label="Copy BTC">Copy BTC</button>
-    </div>
-  </section>
-
   <footer class="footer">
     <div class="footer-container">
       <div class="footer-brand">
@@ -436,6 +436,6 @@
     </div>
   </footer>
 
-  <script src="/assets/js/app.min.js?v=8.2" defer></script>
+  <script src="/assets/js/app.min.js?v=8.3" defer></script>
 </body>
 </html>

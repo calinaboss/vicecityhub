@@ -3003,36 +3003,6 @@ document.addEventListener('DOMContentLoaded', () => {
       })
     });
 
-    if (!document.getElementById('vch-crypto-css')) {
-      const st = document.createElement('style');
-      st.id = 'vch-crypto-css';
-      st.textContent = [
-        '.vch-crypto-strip{max-width:960px;margin:20px auto 24px;padding:18px 20px;border-radius:12px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.08);display:flex;flex-direction:column;gap:14px;}',
-        '.vch-crypto-strip--inline{max-width:none;margin:16px 0 20px;padding:16px 18px;}',
-        '.vch-crypto-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;}',
-        '.vch-crypto-title{font-size:0.94rem;font-weight:800;color:#ffffff;letter-spacing:-0.01em;}',
-        '.vch-crypto-sub{margin:2px 0 0;font-size:0.8rem;color:#94a3b8;line-height:1.45;}',
-        '.vch-crypto-seg{position:relative;display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:10px;background:#0d1117;border:1px solid rgba(255,255,255,0.08);}',
-        '.vch-crypto-slider{position:absolute;top:3px;left:0;height:calc(100% - 6px);border-radius:7px;background:rgba(255,255,255,0.12);pointer-events:none;transition:transform .24s cubic-bezier(.22,1,.36,1),width .24s cubic-bezier(.22,1,.36,1);z-index:0;}',
-        '.vch-crypto-tab{position:relative;z-index:1;display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:7px;border:none;background:transparent;color:#94a3b8;font-weight:700;font-size:0.78rem;cursor:pointer;font-family:inherit;transition:color .18s ease,transform .14s ease;}',
-        '.vch-crypto-tab:hover{color:#ffffff;}',
-        '.vch-crypto-tab:active{transform:scale(0.96);}',
-        '.vch-crypto-tab[aria-pressed="true"]{color:#ffffff;}',
-        '.vch-crypto-tab img{width:16px;height:16px;object-fit:contain;display:block;flex-shrink:0;}',
-        '.vch-crypto-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.07);}',
-        '.vch-crypto-addr-wrap{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 260px;}',
-        '.vch-crypto-active-icon{width:22px;height:22px;object-fit:contain;display:block;flex-shrink:0;transition:transform .22s cubic-bezier(.22,1,.36,1),opacity .18s ease;}',
-        '.vch-crypto-code{color:#f1f5f9;font-size:0.82rem;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;word-break:break-all;user-select:all;line-height:1.45;}',
-        '.vch-crypto-copy{padding:8px 16px;border-radius:8px;border:none;background:#f1f5f9;color:#0d1117;font-weight:800;font-size:0.8rem;cursor:pointer;font-family:inherit;white-space:nowrap;transition:background-color .18s ease,transform .14s ease,opacity .16s ease;}',
-        '.vch-crypto-copy:hover{background:#ffffff;transform:translateY(-1px);}',
-        '.vch-crypto-copy:active{transform:scale(0.96);}',
-        '.vch-crypto-copy.is-copied{background:#4ade80;color:#0d1117;}',
-        '@keyframes vchSwapIn{from{opacity:0;transform:translateY(3px);}to{opacity:1;transform:translateY(0);}}',
-        '.vch-swap-in{animation:vchSwapIn .2s cubic-bezier(.22,1,.36,1);}'
-      ].join('');
-      document.head.appendChild(st);
-    }
-
     function positionSlider(box, immediate) {
       const slider = box.querySelector('.vch-crypto-slider');
       const activeBtn = box.querySelector('[data-crypto-tab][aria-pressed="true"]');
@@ -3070,6 +3040,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const codeEl = box.querySelector('[data-crypto-addr]');
       if (codeEl) {
         codeEl.textContent = entry.addr;
+        codeEl.title = entry.addr;
         if (animate) {
           codeEl.classList.remove('vch-swap-in');
           void codeEl.offsetWidth;
