@@ -2980,46 +2980,26 @@ document.addEventListener('DOMContentLoaded', () => {
       btc: Object.freeze({
         label: 'BTC',
         name: 'Bitcoin',
-        color: '#f7931a',
-        btnBg: '#f7931a',
-        btnFg: '#0d1117',
-        glow: 'rgba(247,147,26,0.28)',
-        border: 'rgba(247,147,26,0.34)',
-        addr: 'bc1qqeq04rs2r6s9deacvt7a9magm5zdd2me2twhke',
-        svg: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1.9 14.3v1.5h-1.2v-1.5h-1v1.5h-1.2v-1.5H8.7v-1.3h.9c.3 0 .4-.1.4-.4V9.4c0-.3-.1-.4-.4-.4h-.9V7.7h1.8V6.2h1.2v1.5h1V6.2h1.2v1.5c1.5.2 2.4.9 2.4 2.1 0 .9-.5 1.5-1.3 1.8 1 .3 1.6 1 1.6 2 0 1.5-1 2.4-2.7 2.7zm-.6-7.3h-1.6v2.3h1.6c.8 0 1.3-.4 1.3-1.1 0-.8-.5-1.2-1.3-1.2zm.3 3.4h-1.9v2.5h1.9c.9 0 1.5-.4 1.5-1.2 0-.9-.6-1.3-1.5-1.3z"/></svg>'
+        icon: '/assets/images/crypto/btc.webp',
+        addr: 'bc1qqeq04rs2r6s9deacvt7a9magm5zdd2me2twhke'
       }),
       eth: Object.freeze({
         label: 'ETH',
         name: 'Ethereum',
-        color: '#8fa8ff',
-        btnBg: '#8fa8ff',
-        btnFg: '#0d1117',
-        glow: 'rgba(143,168,255,0.28)',
-        border: 'rgba(143,168,255,0.34)',
-        addr: '0xF31445Df8F520849a02D04ba0E0FE431Dc58CA76',
-        svg: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 2 5.8 12.2 12 15.9l6.2-3.7L12 2zm0 15.2L5.8 13.5 12 22l6.2-8.5L12 17.2z"/></svg>'
+        icon: '/assets/images/crypto/eth.webp',
+        addr: '0xF31445Df8F520849a02D04ba0E0FE431Dc58CA76'
       }),
       sol: Object.freeze({
         label: 'SOL',
         name: 'Solana',
-        color: '#14f195',
-        btnBg: '#14f195',
-        btnFg: '#0d1117',
-        glow: 'rgba(20,241,149,0.26)',
-        border: 'rgba(20,241,149,0.34)',
-        addr: 'F8zmhRgqnRMGczk18P8UMujAk5SA5YVx2YQHguesguoj',
-        svg: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M5.2 16.5a.8.8 0 0 1 .6-.3h13.5c.4 0 .6.4.3.7l-2.3 2.3a.8.8 0 0 1-.6.3H3.2c-.4 0-.6-.4-.3-.7l2.3-2.3zm0-11.7a.8.8 0 0 1 .6-.3h13.5c.4 0 .6.4.3.7l-2.3 2.3a.8.8 0 0 1-.6.3H3.2c-.4 0-.6-.4-.3-.7l2.3-2.3zm13.5 5.8a.8.8 0 0 1 .6.3l.3.3c.3.3.1.7-.3.7H5.8a.8.8 0 0 1-.6-.3l-2.3-2.3c-.3-.3-.1-.7.3-.7h15.5z"/></svg>'
+        icon: '/assets/images/crypto/sol.webp',
+        addr: 'F8zmhRgqnRMGczk18P8UMujAk5SA5YVx2YQHguesguoj'
       }),
       xmr: Object.freeze({
         label: 'XMR',
         name: 'Monero',
-        color: '#ff7a29',
-        btnBg: '#ff7a29',
-        btnFg: '#0d1117',
-        glow: 'rgba(255,122,41,0.28)',
-        border: 'rgba(255,122,41,0.34)',
-        addr: '45M28i7KoysQVYpojVFzeLfES1VXTQkohhAwvTDi8pW3Go1GWHwrjpr8c8KaFer3phEXzw88DK26BhQBuMJ8J9vWUs9yFSe',
-        svg: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-5.4 13.5H4.8a7.8 7.8 0 0 1-.6-3.5A7.8 7.8 0 0 1 12 4.2a7.8 7.8 0 0 1 7.8 7.8c0 1.2-.2 2.4-.6 3.5h-1.8V8.8L12 14.2 6.6 8.8v6.7zm2.2 0v-3.5l3.2 3.2 3.2-3.2v3.5h2.6A7.8 7.8 0 0 1 12 19.8a7.8 7.8 0 0 1-5.8-2.6h2.6v-1.7z"/></svg>'
+        icon: '/assets/images/crypto/xmr.webp',
+        addr: '45M28i7KoysQVYpojVFzeLfES1VXTQkohhAwvTDi8pW3Go1GWHwrjpr8c8KaFer3phEXzw88DK26BhQBuMJ8J9vWUs9yFSe'
       })
     });
 
@@ -3027,69 +3007,73 @@ document.addEventListener('DOMContentLoaded', () => {
       const st = document.createElement('style');
       st.id = 'vch-crypto-css';
       st.textContent = [
-        '[data-crypto-box]{transition:border-color .22s ease,box-shadow .22s ease;}',
-        '[data-crypto-tab]{display:inline-flex;align-items:center;gap:5px;transition:transform .16s ease,background-color .18s ease,border-color .18s ease,box-shadow .18s ease,color .18s ease;}',
-        '[data-crypto-tab]:hover{transform:translateY(-1px);border-color:rgba(255,255,255,0.32)!important;}',
-        '[data-crypto-tab]:active{transform:scale(0.96);}',
-        '[data-copy-btc]{display:inline-flex;align-items:center;gap:6px;transition:transform .16s ease,background-color .18s ease,box-shadow .18s ease,filter .18s ease;}',
-        '[data-copy-btc]:hover{transform:translateY(-1px);filter:brightness(1.06);}',
-        '[data-copy-btc]:active{transform:scale(0.96);}',
-        '.vch-crypto-icon-badge{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;transition:transform .2s cubic-bezier(.22,1,.36,1),background-color .2s ease,color .2s ease;}',
-        '.vch-crypto-pop{transform:scale(1.12);}',
-        '@keyframes vchAddrFade{from{opacity:.35;transform:translateY(2px);}to{opacity:1;transform:translateY(0);}}',
-        '.vch-addr-swap{animation:vchAddrFade .2s ease;}'
+        '.vch-crypto-strip{max-width:960px;margin:20px auto 24px;padding:18px 20px;border-radius:12px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.08);display:flex;flex-direction:column;gap:14px;}',
+        '.vch-crypto-strip--inline{max-width:none;margin:16px 0 20px;padding:16px 18px;}',
+        '.vch-crypto-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;}',
+        '.vch-crypto-title{font-size:0.94rem;font-weight:800;color:#ffffff;letter-spacing:-0.01em;}',
+        '.vch-crypto-sub{margin:2px 0 0;font-size:0.8rem;color:#94a3b8;line-height:1.45;}',
+        '.vch-crypto-seg{position:relative;display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:10px;background:#0d1117;border:1px solid rgba(255,255,255,0.08);}',
+        '.vch-crypto-slider{position:absolute;top:3px;left:0;height:calc(100% - 6px);border-radius:7px;background:rgba(255,255,255,0.12);pointer-events:none;transition:transform .24s cubic-bezier(.22,1,.36,1),width .24s cubic-bezier(.22,1,.36,1);z-index:0;}',
+        '.vch-crypto-tab{position:relative;z-index:1;display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:7px;border:none;background:transparent;color:#94a3b8;font-weight:700;font-size:0.78rem;cursor:pointer;font-family:inherit;transition:color .18s ease,transform .14s ease;}',
+        '.vch-crypto-tab:hover{color:#ffffff;}',
+        '.vch-crypto-tab:active{transform:scale(0.96);}',
+        '.vch-crypto-tab[aria-pressed="true"]{color:#ffffff;}',
+        '.vch-crypto-tab img{width:16px;height:16px;object-fit:contain;display:block;flex-shrink:0;}',
+        '.vch-crypto-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.07);}',
+        '.vch-crypto-addr-wrap{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 260px;}',
+        '.vch-crypto-active-icon{width:22px;height:22px;object-fit:contain;display:block;flex-shrink:0;transition:transform .22s cubic-bezier(.22,1,.36,1),opacity .18s ease;}',
+        '.vch-crypto-code{color:#f1f5f9;font-size:0.82rem;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;word-break:break-all;user-select:all;line-height:1.45;}',
+        '.vch-crypto-copy{padding:8px 16px;border-radius:8px;border:none;background:#f1f5f9;color:#0d1117;font-weight:800;font-size:0.8rem;cursor:pointer;font-family:inherit;white-space:nowrap;transition:background-color .18s ease,transform .14s ease,opacity .16s ease;}',
+        '.vch-crypto-copy:hover{background:#ffffff;transform:translateY(-1px);}',
+        '.vch-crypto-copy:active{transform:scale(0.96);}',
+        '.vch-crypto-copy.is-copied{background:#4ade80;color:#0d1117;}',
+        '@keyframes vchSwapIn{from{opacity:0;transform:translateY(3px);}to{opacity:1;transform:translateY(0);}}',
+        '.vch-swap-in{animation:vchSwapIn .2s cubic-bezier(.22,1,.36,1);}'
       ].join('');
       document.head.appendChild(st);
+    }
+
+    function positionSlider(box, immediate) {
+      const slider = box.querySelector('.vch-crypto-slider');
+      const activeBtn = box.querySelector('[data-crypto-tab][aria-pressed="true"]');
+      if (!slider || !activeBtn) return;
+      if (immediate) slider.style.transition = 'none';
+      slider.style.width = activeBtn.offsetWidth + 'px';
+      slider.style.transform = 'translateX(' + activeBtn.offsetLeft + 'px)';
+      if (immediate) {
+        void slider.offsetWidth;
+        slider.style.transition = '';
+      }
     }
 
     function applyCoinState(box, key, animate) {
       const entry = Object.prototype.hasOwnProperty.call(VCH_CRYPTO, key) ? VCH_CRYPTO[key] : VCH_CRYPTO.btc;
       box.setAttribute('data-active-crypto', key);
-      box.style.borderColor = entry.border;
-      box.style.boxShadow = '0 6px 22px -12px ' + entry.glow;
-
-      let badge = box.querySelector('.vch-crypto-icon-badge');
-      if (!badge) {
-        const legacyIcon = box.querySelector('.fa-bitcoin');
-        if (legacyIcon) {
-          badge = document.createElement('span');
-          badge.className = 'vch-crypto-icon-badge';
-          legacyIcon.replaceWith(badge);
-        }
-      }
-      if (badge) {
-        badge.innerHTML = entry.svg;
-        badge.style.backgroundColor = entry.glow;
-        badge.style.color = entry.color;
-        if (animate) {
-          badge.classList.add('vch-crypto-pop');
-          setTimeout(() => { badge.classList.remove('vch-crypto-pop'); }, 200);
-        }
-      }
 
       box.querySelectorAll('[data-crypto-tab]').forEach((b) => {
         const k = String(b.getAttribute('data-crypto-tab') || '').toLowerCase();
-        const c = VCH_CRYPTO[k];
-        if (!c) return;
-        const active = k === key;
-        if (!b.dataset.vchIconReady) {
-          b.dataset.vchIconReady = '1';
-          b.innerHTML = c.svg.replace('width="16" height="16"', 'width="13" height="13"') + '<span>' + c.label + '</span>';
-        }
-        b.setAttribute('aria-pressed', active ? 'true' : 'false');
-        b.style.background = active ? c.btnBg : '#0d1117';
-        b.style.color = active ? c.btnFg : '#e2e8f0';
-        b.style.borderColor = active ? c.btnBg : 'rgba(255,255,255,0.14)';
-        b.style.boxShadow = active ? ('0 0 12px ' + c.glow) : 'none';
+        b.setAttribute('aria-pressed', k === key ? 'true' : 'false');
       });
+      positionSlider(box, !animate);
+
+      const iconEl = box.querySelector('[data-crypto-active-icon]');
+      if (iconEl) {
+        iconEl.src = entry.icon;
+        iconEl.alt = entry.name;
+        if (animate) {
+          iconEl.classList.remove('vch-swap-in');
+          void iconEl.offsetWidth;
+          iconEl.classList.add('vch-swap-in');
+        }
+      }
 
       const codeEl = box.querySelector('[data-crypto-addr]');
       if (codeEl) {
         codeEl.textContent = entry.addr;
         if (animate) {
-          codeEl.classList.remove('vch-addr-swap');
+          codeEl.classList.remove('vch-swap-in');
           void codeEl.offsetWidth;
-          codeEl.classList.add('vch-addr-swap');
+          codeEl.classList.add('vch-swap-in');
         }
       }
 
@@ -3097,10 +3081,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (copyBtn) {
         const nextLbl = 'Copy ' + entry.label;
         copyBtn.setAttribute('data-label', nextLbl);
+        copyBtn.classList.remove('is-copied');
         copyBtn.textContent = nextLbl;
-        copyBtn.style.background = entry.btnBg;
-        copyBtn.style.color = entry.btnFg;
-        copyBtn.style.boxShadow = '0 0 12px ' + entry.glow;
       }
     }
 
@@ -3110,6 +3092,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (window.__vchCryptoBound) return;
     window.__vchCryptoBound = true;
+
+    window.addEventListener('resize', () => {
+      document.querySelectorAll('[data-crypto-box]').forEach((box) => positionSlider(box, true));
+    }, { passive: true });
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        document.querySelectorAll('[data-crypto-box]').forEach((box) => positionSlider(box, true));
+      });
+    }
 
     document.addEventListener('click', (e) => {
       const tab = e.target && e.target.closest ? e.target.closest('[data-crypto-tab]') : null;
@@ -3129,15 +3120,11 @@ document.addEventListener('DOMContentLoaded', () => {
       const done = () => {
         const prev = btn.getAttribute('data-label') || ('Copy ' + entry.label);
         btn.setAttribute('data-label', prev);
-        btn.textContent = 'Copied ' + entry.label + '!';
-        btn.style.background = '#4ade80';
-        btn.style.color = '#0d1117';
-        btn.style.boxShadow = '0 0 14px rgba(74,222,128,0.35)';
+        btn.classList.add('is-copied');
+        btn.textContent = 'Copied ' + entry.label;
         setTimeout(() => {
+          btn.classList.remove('is-copied');
           btn.textContent = prev;
-          btn.style.background = entry.btnBg;
-          btn.style.color = entry.btnFg;
-          btn.style.boxShadow = '0 0 12px ' + entry.glow;
         }, 2000);
       };
       if (navigator.clipboard && navigator.clipboard.writeText) {
