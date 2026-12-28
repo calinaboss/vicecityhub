@@ -2975,8 +2975,39 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  function bindBtcCopyButtons() {
+    const VCH_BTC_ADDR = 'bc1qqeq04rs2r6s9deacvt7a9magm5zdd2me2twhke';
+    document.addEventListener('click', (e) => {
+      const btn = e.target && e.target.closest ? e.target.closest('[data-copy-btc]') : null;
+      if (!btn) return;
+      const done = () => {
+        const prev = btn.getAttribute('data-label') || 'Copy BTC Address';
+        btn.setAttribute('data-label', prev);
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = prev; }, 2200);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(VCH_BTC_ADDR).then(done).catch(() => {});
+      } else {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = VCH_BTC_ADDR;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          done();
+        } catch (err) {}
+      }
+    });
+  }
+
   function mountGiveaway() {
     bindHomeViStoreCard();
+    bindBtcCopyButtons();
     const p = (window.location.pathname || '/').toLowerCase();
     if (/\/(admin|guesser-admin|login|hp|403|404|embed|privacy|terms|cookies|dsa|giveaway)/.test(p)) return;
     if (document.getElementById('vch-gw-ticker')) return;
