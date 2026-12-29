@@ -213,18 +213,33 @@
   }
 
   function buildThreadCard(t) {
-    const likeCountSpan = el('span', { 'data-like-count': '1', text: t.likes });
-    const voteBtn = el('button', {
-      type: 'button',
-      className: 'th-vote-btn' + (t.isLiked ? ' is-liked' : ''),
-      'data-like-target': 'thread',
-      'data-target-id': t.id,
-      'aria-pressed': t.isLiked ? 'true' : 'false',
-      'aria-label': 'Like theory'
+    const profileHref = '/profile?u=' + encodeURIComponent(t.username);
+    const pfpLink = el('a', {
+      href: profileHref,
+      className: 'th-card-pfp-link',
+      'aria-label': t.author + ' profile'
     }, [
-      el('i', { className: 'fa-solid fa-heart' }),
-      likeCountSpan
+      el('img', {
+        src: safeAvatar(t.avatar),
+        alt: t.author,
+        className: 'th-card-pfp',
+        width: 42,
+        height: 42,
+        loading: 'lazy',
+        decoding: 'async'
+      })
     ]);
+
+    const metaItems = [
+      el('a', { href: profileHref, className: 'th-author-link', text: t.author })
+    ];
+    if (t.badge === 'Official') {
+      metaItems.push(el('span', { className: 'th-badge-official', text: 'Official' }));
+    }
+    metaItems.push(
+      el('span', { text: '·' }),
+      el('time', { datetime: t.createdAt, text: formatDate(t.createdAt) })
+    );
 
     const pills = [
       el('span', { className: 'th-game-pill th-game-pill--' + t.game, text: t.gameLabel }),
@@ -237,6 +252,7 @@
 
     const threadUrl = '/theories/' + encodeURIComponent(t.slug);
     const mainChildren = [
+      el('div', { className: 'th-card-meta-head' }, metaItems),
       el('div', { className: 'th-pill-row' }, pills),
       el('h2', { className: 'th-card-title' }, [
         el('a', { href: threadUrl, text: t.title })
@@ -259,29 +275,29 @@
       );
     }
 
-    const authorLink = el('a', {
-      href: '/profile?u=' + encodeURIComponent(t.username),
-      className: 'th-author-link'
+    const likeBtn = el('button', {
+      type: 'button',
+      className: 'th-foot-like-btn' + (t.isLiked ? ' is-liked' : ''),
+      'data-like-target': 'thread',
+      'data-target-id': t.id,
+      'aria-pressed': t.isLiked ? 'true' : 'false',
+      'aria-label': 'Like theory'
     }, [
-      el('img', { src: safeAvatar(t.avatar), alt: t.author, className: 'th-avatar', width: 22, height: 22, loading: 'lazy' }),
-      el('span', { text: t.author })
+      el('i', { className: 'fa-solid fa-heart' }),
+      el('span', { 'data-like-count': '1', text: t.likes })
     ]);
 
-    const footItems = [authorLink];
-    if (t.badge === 'Official') {
-      footItems.push(el('span', { className: 'th-badge-official', text: 'Official' }));
-    }
-    footItems.push(
-      el('time', { datetime: t.createdAt, text: formatDate(t.createdAt) }),
+    const footItems = [
+      likeBtn,
       el('a', { href: threadUrl + '#comments', className: 'th-foot-link' }, [
         el('i', { className: 'fa-regular fa-comment' }),
         ' ' + t.commentsCount + (t.commentsCount === 1 ? ' Reply' : ' Replies')
       ])
-    );
+    ];
     mainChildren.push(el('div', { className: 'th-card-foot' }, footItems));
 
     return el('article', { className: 'th-card', 'data-thread-id': t.id }, [
-      el('div', { className: 'th-vote-col' }, [voteBtn]),
+      el('div', { className: 'th-avatar-col' }, [pfpLink]),
       el('div', { className: 'th-card-main' }, mainChildren)
     ]);
   }

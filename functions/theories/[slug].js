@@ -273,7 +273,7 @@ export async function onRequest(context) {
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" media="print" data-async-css>
   <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer"></noscript>
   <link rel="stylesheet" href="/assets/css/style.min.css?v=8.6">
-  <link rel="stylesheet" href="/assets/css/theories.min.css?v=1.0">
+  <link rel="stylesheet" href="/assets/css/theories.min.css?v=1.1">
   <script src="/assets/js/analytics.js?v=5.5" defer></script>
   <script type="application/ld+json">${safeJsonLd(forumSchema)}</script>
 </head>
@@ -418,7 +418,7 @@ export async function onRequest(context) {
   </footer>
 
   <script src="/assets/js/app.min.js?v=8.3" defer></script>
-  <script src="/assets/js/theories.min.js?v=1.0" defer></script>
+  <script src="/assets/js/theories.min.js?v=1.1" defer></script>
 </body>
 </html>`;
 

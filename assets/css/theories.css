@@ -250,7 +250,7 @@
 
 .th-card {
   display: grid;
-  grid-template-columns: 58px 1fr;
+  grid-template-columns: 44px 1fr;
   gap: 14px;
   padding: 16px 18px;
   border-radius: 12px;
@@ -263,41 +263,72 @@
   border-color: rgba(255, 255, 255, 0.18);
 }
 
-.th-vote-col {
+.th-avatar-col {
   display: flex;
-  flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 2px;
 }
 
-.th-vote-btn {
-  width: 52px;
-  padding: 9px 4px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: #0d1117;
-  color: #94a3b8;
+.th-card-pfp-link {
+  display: block;
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  flex-shrink: 0;
+  transition: border-color 0.16s ease, transform 0.14s ease;
+}
+
+.th-card-pfp-link:hover {
+  border-color: rgba(255, 255, 255, 0.36);
+  transform: scale(1.03);
+}
+
+.th-card-pfp {
+  width: 42px;
+  height: 42px;
+  object-fit: cover;
+  display: block;
+}
+
+.th-card-meta-head {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
-  font-family: inherit;
-  font-weight: 800;
+  gap: 7px;
   font-size: 0.8rem;
+  color: #94a3b8;
+}
+
+.th-foot-like-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: transparent;
+  color: #94a3b8;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.78rem;
   cursor: pointer;
   transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
 }
 
-.th-vote-btn:hover {
-  border-color: rgba(255, 92, 161, 0.45);
+.th-foot-like-btn:hover {
+  border-color: rgba(255, 92, 161, 0.4);
   color: #ffffff;
 }
 
-.th-vote-btn:active {
+.th-foot-like-btn:active {
   transform: scale(0.95);
 }
 
-.th-vote-btn.is-liked {
-  border-color: rgba(255, 42, 133, 0.55);
+.th-foot-like-btn.is-liked {
+  border-color: rgba(255, 42, 133, 0.5);
   background: rgba(255, 42, 133, 0.12);
   color: #ff5ca1;
 }
@@ -871,16 +902,14 @@
     font-size: 1.5rem;
   }
   .th-card {
-    grid-template-columns: 1fr;
-    gap: 10px;
+    grid-template-columns: 38px 1fr;
+    gap: 11px;
+    padding: 14px;
   }
-  .th-vote-col {
-    flex-direction: row;
-  }
-  .th-vote-btn {
-    width: auto;
-    flex-direction: row;
-    padding: 6px 12px;
+  .th-card-pfp-link,
+  .th-card-pfp {
+    width: 36px;
+    height: 36px;
   }
   .th-form-grid {
     grid-template-columns: 1fr;

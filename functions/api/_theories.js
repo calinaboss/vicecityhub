@@ -160,32 +160,32 @@ let theoriesSchemaPromise = null;
 const STARTER_THEORIES = [
   {
     id: 'a10f6e20-66a1-4b11-9001-000000000001',
-    slug: 'jason-and-lucia-split-ending-leonida-keys-clue-a10f6e20',
+    slug: 'gta-6-online-map-expansion-north-or-island-a10f6e20',
     game: 'gta6',
-    tag: 'story',
+    tag: 'map',
     evidence_level: 'theory',
-    title: 'Could GTA 6 end with a trust choice between Jason and Lucia near the Leonida Keys?',
-    content: 'Looking at how Rockstar structured GTA V (three endings) and Red Dead Redemption 2 (high vs low honor), the whole Bonnie-and-Clyde dynamic in Leonida feels built around whether Jason and Lucia actually trust each other when heat from Vice City police closes in.\n\nNotice how early dialogue emphasizes "Trust?" right before big scores. My theory is that late-game choices around who holds the stash and how loud you play certain robberies determine whether both escape south through the Keys or one flips on the other.\n\nWhat clues have you noticed in Leonida dialogue or side encounters so far?',
+    title: 'Next GTA 6 Online map expansion: new island or opening the north past Mount Kalaga?',
+    content: 'Now that everyone has been exploring Leonida for over a month, what do you think Rockstar adds first for GTA 6 Online?\n\nBetween Vice City Airport and the blocked roads north of Mount Kalaga, it feels pretty clear they left room for a future map update. Would you rather get a new Caribbean island like Cayo Perico or a full northern highway expansion?',
     pinned: 1
   },
   {
     id: 'a10f6e20-66a1-4b11-9001-000000000002',
-    slug: 'will-rockstar-expand-leonida-north-or-add-caribbean-islands-a10f6e20',
+    slug: 'weirdest-unsolved-easter-eggs-in-leonida-so-far-a10f6e20',
     game: 'gta6',
-    tag: 'map',
+    tag: 'easter_eggs',
     evidence_level: 'clue',
-    title: 'Will GTA 6 Online expand Leonida northward past Mount Kalaga or add Caribbean islands?',
-    content: 'Take-Two CEO Strauss Zelnick hinted that content velocity for GTA will look very different over the next decade. Looking at the northern border past Mount Kalaga and Vice City International Airport, both feel designed to support future map expansions.\n\nPersonally I think adding a fly-to Caribbean island or a Gloriana-style northern county makes way more sense than waiting 10+ years for a brand-new map. Which expansion direction would you rather explore first?',
+    title: 'What is the weirdest unsolved mystery or easter egg you found in Leonida so far?',
+    content: 'Remember how Mount Chiliad kept people hunting for years in GTA 5? Drop any strange graffiti, locked doors, weird radio lines, or creepy swamp spots you found while playing GTA 6.\n\nYou can attach a screenshot (under 5 MB) in your own thread too if you spotted something nobody else has explained yet.',
     pinned: 0
   },
   {
     id: 'a10f6e20-66a1-4b11-9001-000000000003',
-    slug: 'gta-7-liberty-state-vs-chicago-carcer-city-next-setting-a10f6e20',
+    slug: 'gta-7-liberty-city-or-new-city-like-chicago-a10f6e20',
     game: 'gta7',
     tag: 'map',
     evidence_level: 'speculation',
-    title: 'GTA 7 setting debate: expanded Liberty State vs brand-new Chicago / Carcer City?',
-    content: 'Now that Rockstar has modernized Liberty City (GTA IV), Los Santos (GTA V), and Vice City / Leonida (GTA VI), GTA 7 is the first time the HD Universe cycle is wide open.\n\nTeam Liberty State points out GTA IV had zero countryside or upstate snow, so a PS6-era New York State would feel massive. Team Chicago argues that after twenty years of sunny California and tropical Florida, a gritty four-season Great Lakes map tying into Carcer City lore would hit completely different.\n\nWhich city would you pick for GTA 7 and why?',
+    title: 'GTA 7 location: should Rockstar go back to Liberty City or try somewhere new like Chicago?',
+    content: 'Now that we have modern versions of Liberty City, Los Santos, and Vice City, GTA 7 is totally open.\n\nWould you want a huge snowy Liberty State, a brand-new Midwest city like Chicago / Carcer City, or Las Venturas and San Fierro? Drop your pick below.',
     pinned: 0
   }
 ];
@@ -261,22 +261,23 @@ export async function ensureTheoriesSchema(env) {
       ];
       await runTursoBatch(env, statements);
 
-      const { rows: countRows } = await runTursoSql(
-        env,
-        'SELECT COUNT(*) AS cnt FROM theory_threads',
-        []
-      );
-      const existingCount = Number(countRows && countRows[0] ? countRows[0].cnt : 0);
-      if (existingCount === 0) {
-        for (const seed of STARTER_THEORIES) {
-          await runTursoSql(
-            env,
-            `INSERT OR IGNORE INTO theory_threads
-              (id, slug, user_id, author, username, author_avatar, badge, game, tag, evidence_level, title, content, media_url, likes_count, comments_count, pinned, status)
-             VALUES (?, ?, 'system_vch', 'ViceCityHub', 'vicecityhub', '/assets/brand/favicon-64x64.webp', 'Official', ?, ?, ?, ?, ?, NULL, 1, 0, ?, 'approved')`,
-            [seed.id, seed.slug, seed.game, seed.tag, seed.evidence_level, seed.title, seed.content, seed.pinned]
-          );
-        }
+      for (const seed of STARTER_THEORIES) {
+        await runTursoSql(
+          env,
+          `INSERT INTO theory_threads
+            (id, slug, user_id, author, username, author_avatar, badge, game, tag, evidence_level, title, content, media_url, likes_count, comments_count, pinned, status)
+           VALUES (?, ?, 'system_vch', 'ViceCityHub', 'vicecityhub', '/assets/brand/favicon-64x64.webp', 'Official', ?, ?, ?, ?, ?, NULL, 1, 0, ?, 'approved')
+           ON CONFLICT(id) DO UPDATE SET
+             slug = excluded.slug,
+             game = excluded.game,
+             tag = excluded.tag,
+             evidence_level = excluded.evidence_level,
+             title = excluded.title,
+             content = excluded.content,
+             pinned = excluded.pinned
+           WHERE theory_threads.user_id = 'system_vch'`,
+          [seed.id, seed.slug, seed.game, seed.tag, seed.evidence_level, seed.title, seed.content, seed.pinned]
+        );
       }
 
       theoriesSchemaReady = true;
