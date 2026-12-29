@@ -16,6 +16,7 @@
     limit: 20,
     total: 0,
     loading: false,
+    uploading: false,
     uploadedMediaUrl: '',
     replyParentId: null
   };
@@ -70,6 +71,27 @@
       currentUser = null;
     }
     updateAuthStrip();
+    updateDetailAuthNotice();
+  }
+
+  function updateDetailAuthNotice() {
+    const wrap = document.getElementById('th-reply-composer-wrap');
+    if (!wrap) return;
+    let notice = document.getElementById('th-guest-reply-notice');
+    if (!currentUser) {
+      if (!notice) {
+        notice = el('div', { id: 'th-guest-reply-notice', className: 'th-auth-strip', style: 'margin-bottom:12px;' }, [
+          el('span', { text: 'Log in or sign up free to reply or like comments.' }),
+          el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;' }, [
+            el('a', { href: '/login?tab=signup', className: 'th-btn-primary', text: 'Sign Up Free' }),
+            el('a', { href: '/login', className: 'th-btn-secondary', text: 'Log In' })
+          ])
+        ]);
+        wrap.insertBefore(notice, wrap.firstChild);
+      }
+    } else if (notice) {
+      notice.remove();
+    }
   }
 
   function updateAuthStrip() {
@@ -496,13 +518,17 @@
         if (!window.confirm('Delete this ' + targetType + ' permanently?')) return;
         delBtn.disabled = true;
         try {
-          await apiPost('delete', { targetType, targetId });
+          const delRes = await apiPost('delete', { targetType, targetId });
           if (targetType === 'thread') {
             window.location.href = '/theories';
           } else {
             const card = delBtn.closest('[data-comment-id]');
             if (card) card.remove();
-            bumpCommentCount(-1);
+            if (typeof delRes.commentsCount === 'number') {
+              setCommentCount(delRes.commentsCount);
+            } else {
+              bumpCommentCount(-1);
+            }
           }
         } catch (err) {
           window.alert(err.message);
@@ -536,6 +562,25 @@
         document.body.appendChild(lb);
       }
     });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      const lb = document.querySelector('.th-lightbox');
+      if (lb) {
+        lb.remove();
+        return;
+      }
+      const modal = document.getElementById('th-composer-modal');
+      if (modal && !modal.hidden) closeComposerModal();
+    });
+  }
+
+  function setCommentCount(val) {
+    const safe = String(Math.max(0, Number(val) || 0));
+    const a = document.getElementById('th-comment-total');
+    const b = document.getElementById('th-comment-heading-count');
+    if (a) a.textContent = safe;
+    if (b) b.textContent = safe;
   }
 
   function bumpCommentCount(delta) {
@@ -630,6 +675,7 @@
     const uploadStatus = document.getElementById('th-upload-status');
     const previewImg = document.getElementById('th-upload-preview');
     const clearPhotoBtn = document.getElementById('th-clear-photo');
+    const submitBtn = document.getElementById('th-create-submit');
 
     if (clearPhotoBtn) {
       clearPhotoBtn.addEventListener('click', () => {
@@ -667,6 +713,8 @@
           fileInput.value = '';
           return;
         }
+        state.uploading = true;
+        if (submitBtn) submitBtn.disabled = true;
         try {
           const mediaUrl = await uploadPhoto(file, (msg) => {
             if (uploadStatus) {
@@ -691,16 +739,25 @@
             uploadStatus.textContent = err.message || 'Upload failed.';
             uploadStatus.className = 'th-status-msg is-error';
           }
+        } finally {
+          state.uploading = false;
+          if (submitBtn) submitBtn.disabled = false;
         }
       });
     }
 
     const form = document.getElementById('th-create-form');
     const formStatus = document.getElementById('th-create-status');
-    const submitBtn = document.getElementById('th-create-submit');
     if (form) {
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
+        if (state.uploading) {
+          if (formStatus) {
+            formStatus.textContent = 'Please wait for the photo upload to finish.';
+            formStatus.className = 'th-status-msg';
+          }
+          return;
+        }
         if (!requireLoginToast('Please log in to publish your theory.')) return;
         const game = (document.getElementById('th-new-game') || {}).value || 'gta6';
         const tag = (document.getElementById('th-new-tag') || {}).value || 'story';
@@ -755,9 +812,13 @@
       });
     }
 
-    loadThreads(false);
-    if (window.location.hash === '#new') {
-      setTimeout(() => { if (currentUser) openComposerModal(); }, 350);
+    const listEl = document.getElementById('th-list');
+    if (listEl && listEl.getAttribute('data-ssr') === '1') {
+      state.offset = parseInt(listEl.getAttribute('data-ssr-count') || '0', 10) || 0;
+      state.total = parseInt(listEl.getAttribute('data-ssr-total') || '0', 10) || 0;
+      if (loadMoreBtn) loadMoreBtn.hidden = state.offset >= state.total;
+    } else {
+      loadThreads(false);
     }
   }
 
@@ -777,9 +838,10 @@
       shareBtn.addEventListener('click', async () => {
         try {
           await navigator.clipboard.writeText(window.location.href);
-          shareBtn.textContent = 'Link Copied';
+          const lbl = shareBtn.querySelector('[data-share-lbl]') || shareBtn;
+          lbl.textContent = 'Link Copied';
           setTimeout(() => {
-            shareBtn.textContent = 'Copy Link';
+            lbl.textContent = 'Copy Link';
           }, 1800);
         } catch (e) {}
       });
@@ -857,13 +919,15 @@
     }
   }
 
-  document.addEventListener('DOMContentLoaded', () => {
+  document.addEventListener('DOMContentLoaded', async () => {
     setupGlobalClicks();
-    fetchAuthUser();
     const mainEl = document.querySelector('[data-theory-page]');
-    if (!mainEl) return;
-    const mode = mainEl.getAttribute('data-theory-page');
+    const mode = mainEl ? mainEl.getAttribute('data-theory-page') : '';
     if (mode === 'hub') initHubPage();
     else if (mode === 'detail') initDetailPage(mainEl);
+    await fetchAuthUser();
+    if (mode === 'hub' && window.location.hash === '#new') {
+      openComposerModal();
+    }
   });
 })();

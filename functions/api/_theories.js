@@ -261,23 +261,31 @@ export async function ensureTheoriesSchema(env) {
       ];
       await runTursoBatch(env, statements);
 
-      for (const seed of STARTER_THEORIES) {
-        await runTursoSql(
-          env,
-          `INSERT INTO theory_threads
-            (id, slug, user_id, author, username, author_avatar, badge, game, tag, evidence_level, title, content, media_url, likes_count, comments_count, pinned, status)
-           VALUES (?, ?, 'system_vch', 'ViceCityHub', 'vicecityhub', '/assets/brand/favicon-64x64.webp', 'Official', ?, ?, ?, ?, ?, NULL, 1, 0, ?, 'approved')
-           ON CONFLICT(id) DO UPDATE SET
-             slug = excluded.slug,
-             game = excluded.game,
-             tag = excluded.tag,
-             evidence_level = excluded.evidence_level,
-             title = excluded.title,
-             content = excluded.content,
-             pinned = excluded.pinned
-           WHERE theory_threads.user_id = 'system_vch'`,
-          [seed.id, seed.slug, seed.game, seed.tag, seed.evidence_level, seed.title, seed.content, seed.pinned]
-        );
+      const { rows: seedCheck } = await runTursoSql(
+        env,
+        `SELECT slug FROM theory_threads WHERE id = ? LIMIT 1`,
+        [STARTER_THEORIES[0].id]
+      );
+      const needsSeedSync = !seedCheck || seedCheck.length === 0 || seedCheck[0].slug !== STARTER_THEORIES[0].slug;
+      if (needsSeedSync) {
+        for (const seed of STARTER_THEORIES) {
+          await runTursoSql(
+            env,
+            `INSERT INTO theory_threads
+              (id, slug, user_id, author, username, author_avatar, badge, game, tag, evidence_level, title, content, media_url, likes_count, comments_count, pinned, status)
+             VALUES (?, ?, 'system_vch', 'ViceCityHub', 'vicecityhub', '/assets/brand/favicon-64x64.webp', 'Official', ?, ?, ?, ?, ?, NULL, 1, 0, ?, 'approved')
+             ON CONFLICT(id) DO UPDATE SET
+               slug = excluded.slug,
+               game = excluded.game,
+               tag = excluded.tag,
+               evidence_level = excluded.evidence_level,
+               title = excluded.title,
+               content = excluded.content,
+               pinned = excluded.pinned
+             WHERE theory_threads.user_id = 'system_vch'`,
+            [seed.id, seed.slug, seed.game, seed.tag, seed.evidence_level, seed.title, seed.content, seed.pinned]
+          );
+        }
       }
 
       theoriesSchemaReady = true;

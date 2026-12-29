@@ -357,7 +357,7 @@ export async function onRequest(context) {
           <i class="fa-solid fa-heart"></i> <span data-like-count="1">${Number(thread.likes_count) || 0}</span> Likes
         </button>
         <span class="th-stat-chip"><i class="fa-regular fa-comment"></i> <span id="th-comment-total">${(commentRows || []).length}</span> Replies</span>
-        <button type="button" class="th-action-btn" id="th-share-btn"><i class="fa-solid fa-link"></i> Copy Link</button>
+        <button type="button" class="th-action-btn" id="th-share-btn"><i class="fa-solid fa-link"></i> <span data-share-lbl="1">Copy Link</span></button>
         <button type="button" class="th-action-btn" data-report-target="thread" data-target-id="${escapeHtml(thread.id)}"><i class="fa-regular fa-flag"></i> Report</button>
         ${threadCanDel ? `<button type="button" class="th-action-btn th-action-btn--danger" data-delete-target="thread" data-target-id="${escapeHtml(thread.id)}"><i class="fa-regular fa-trash-can"></i> Delete Thread</button>` : ''}
       </div>
@@ -391,13 +391,12 @@ export async function onRequest(context) {
   </main>
 
   <div class="mobile-drawer" id="mobile-drawer" aria-hidden="true">
-    <div class="mobile-drawer-overlay" id="mobile-drawer-overlay"></div>
-    <div class="mobile-drawer-panel">
-      <div class="mobile-drawer-header">
-        <span class="drawer-title">Menu</span>
-        <button class="drawer-close-btn" id="mobile-drawer-close" aria-label="Close Menu"><i class="fa-solid fa-xmark"></i></button>
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <img src="/assets/brand/logo.webp" alt="ViceCityHub" class="drawer-logo-img" width="140" height="64" loading="lazy">
+        <button class="modal-close-btn" id="close-drawer" aria-label="Close Navigation"><i class="fa-solid fa-xmark"></i></button>
       </div>
-      <ul class="mobile-drawer-links">
+      <ul class="drawer-links">
         <li><a href="/" class="drawer-link"><i class="fa-solid fa-house"></i> Community Feed</a></li>
         <li><a href="/theories" class="drawer-link active"><i class="fa-solid fa-comments"></i> Theories Forum</a></li>
         <li><a href="/guesser" class="drawer-link"><i class="fa-solid fa-earth-americas"></i> GTA 6 Guesser</a></li>
@@ -418,7 +417,7 @@ export async function onRequest(context) {
   </footer>
 
   <script src="/assets/js/app.min.js?v=8.3" defer></script>
-  <script src="/assets/js/theories.min.js?v=1.1" defer></script>
+  <script src="/assets/js/theories.min.js?v=1.2" defer></script>
 </body>
 </html>`;
 

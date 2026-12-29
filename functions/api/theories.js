@@ -583,13 +583,23 @@ export async function onRequest(context) {
           `UPDATE theory_comments SET status = 'deleted' WHERE id = ? OR parent_id = ?`,
           [targetId, targetId]
         );
+        const { rows: cntAfter } = await runTursoSql(
+          env,
+          `SELECT COUNT(*) AS cnt FROM theory_comments WHERE thread_id = ? AND status = 'approved'`,
+          [tid]
+        );
+        const updatedCommentsCount = Number(cntAfter && cntAfter[0] ? cntAfter[0].cnt : 0);
         await runTursoSql(
           env,
-          `UPDATE theory_threads
-           SET comments_count = (SELECT COUNT(*) FROM theory_comments WHERE thread_id = ? AND status = 'approved')
-           WHERE id = ?`,
-          [tid, tid]
+          `UPDATE theory_threads SET comments_count = ? WHERE id = ?`,
+          [updatedCommentsCount, tid]
         );
+        await runTursoSql(
+          env,
+          `INSERT INTO audit_logs (id, event_type, actor_id, ip_hash, details) VALUES (?, 'theory_delete', ?, ?, ?)`,
+          [generateUuid(), authUser.id, ipHash, JSON.stringify({ targetType, targetId })]
+        ).catch(() => {});
+        return jsonResponse({ ok: true, targetType, targetId, commentsCount: updatedCommentsCount });
       }
 
       await runTursoSql(
