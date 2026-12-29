@@ -1,3 +1,5 @@
+import { isTursoConfigured, runTursoSql } from './_turso.js';
+
 function escapeXml(str) {
   if (!str) return '';
   return String(str)
@@ -65,6 +67,7 @@ export async function onRequest(context) {
     { loc: 'https://vicecityhub.eu/locations', lastmod: GUIDE_LASTMOD },
     { loc: 'https://vicecityhub.eu/gta-6-map-size-comparison', lastmod: GUIDE_LASTMOD },
     { loc: 'https://vicecityhub.eu/gta-7', lastmod: CORE_LASTMOD },
+    { loc: 'https://vicecityhub.eu/theories', lastmod: CORE_LASTMOD },
     { loc: 'https://vicecityhub.eu/discords', lastmod: CORE_LASTMOD },
     { loc: 'https://vicecityhub.eu/cheats', lastmod: CORE_LASTMOD },
     { loc: 'https://vicecityhub.eu/faq', lastmod: GUIDE_LASTMOD },
@@ -103,6 +106,25 @@ export async function onRequest(context) {
           urls.push({
             loc: `https://vicecityhub.eu/vehicles/${encodeURIComponent(v.id)}`,
             lastmod: CORE_LASTMOD
+          });
+        }
+      }
+    }
+    if (isTursoConfigured(env)) {
+      const { rows: tRows } = await runTursoSql(
+        env,
+        `SELECT slug, updated_at, created_at FROM theory_threads
+         WHERE status = 'approved' AND LENGTH(content) >= 120
+         ORDER BY pinned DESC, likes_count DESC, created_at DESC
+         LIMIT 100`,
+        []
+      );
+      for (const tr of tRows || []) {
+        if (tr && tr.slug) {
+          const dt = String(tr.updated_at || tr.created_at || CORE_LASTMOD).slice(0, 10);
+          urls.push({
+            loc: `https://vicecityhub.eu/theories/${encodeURIComponent(tr.slug)}`,
+            lastmod: /^\d{4}-\d{2}-\d{2}$/.test(dt) ? dt : CORE_LASTMOD
           });
         }
       }
