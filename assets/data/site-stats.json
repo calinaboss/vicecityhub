@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-27",
+  "updated": "2026-12-29",
   "domain": "https://vicecityhub.eu",
   "gpus": 131,
   "cpus": 239,
@@ -22,6 +22,7 @@
     "hardwareJson": "https://vicecityhub.eu/assets/data/hardware.json",
     "vehiclesJson": "https://vicecityhub.eu/assets/data/vehicles.json",
     "rssFeed": "https://vicecityhub.eu/api/feed",
-    "sitemapXml": "https://vicecityhub.eu/sitemap.xml"
+    "sitemapXml": "https://vicecityhub.eu/sitemap.xml",
+    "gta7Hub": "https://vicecityhub.eu/gta-7"
   }
 }

@@ -13,7 +13,7 @@
       "https://discord.gg/Dtgqh9EC7F"
     ]
   },
-  "generated": "2026-12-27T21:55:00Z",
+  "generated": "2026-12-29T19:45:00Z",
   "entities": [
     {
       "entityId": "e_001",
@@ -35,6 +35,7 @@
         { "predicate": "PUBLISHES", "target": "e_007" },
         { "predicate": "PUBLISHES", "target": "e_008" },
         { "predicate": "PUBLISHES", "target": "e_009" },
+        { "predicate": "PUBLISHES", "target": "e_011" },
         { "predicate": "COVERS", "target": "e_010" }
       ],
       "hasChunks": [
@@ -253,6 +254,33 @@
           "text": "ViceCityHub.eu is an independent, unofficial fan portal dedicated to Grand Theft Auto VI and is not endorsed by or affiliated with Rockstar Games or Take-Two Interactive. All PC hardware benchmarks prior to the native PC port are clearly labeled as console-calibrated projections.",
           "sourceUrl": "https://vicecityhub.eu/trust",
           "pageTitle": "ViceCityHub Trust & Editorial Verification Center",
+          "publisher": "ViceCityHub.eu"
+        }
+      ]
+    },
+    {
+      "entityId": "e_011",
+      "@type": "Article",
+      "name": "GTA 7 Release Date, Location Theories & Fact-Check",
+      "description": "Fact-checked December 2026 hub tracking Grand Theft Auto VII (GTA 7) status, Take-Two CEO Strauss Zelnick quotes, realistic 2033-2036 PS6-era release timeline, top 6 setting theories (Liberty State, Chicago, Las Venturas & San Fierro, multi-city, international), and viral fake leak verification.",
+      "url": "https://vicecityhub.eu/gta-7",
+      "relationships": [
+        { "predicate": "PRODUCED_BY", "target": "e_001" },
+        { "predicate": "RELATED_TO", "target": "e_010" }
+      ],
+      "hasChunks": [
+        {
+          "chunkId": "c_015",
+          "text": "As of December 2026, Rockstar Games has not announced GTA 7. Following GTA 6's November 19, 2026 console launch, Rockstar is focused on post-launch support, GTA Online, and the upcoming PC port. Based on Rockstar's 5-to-8-year production cycles, ViceCityHub estimates a realistic GTA 7 launch window of 2033 to 2036 on PlayStation 6-era hardware.",
+          "sourceUrl": "https://vicecityhub.eu/gta-7",
+          "pageTitle": "GTA 7: Release Date, Location Theories & What It Will Be Like",
+          "publisher": "ViceCityHub.eu"
+        },
+        {
+          "chunkId": "c_016",
+          "text": "No official setting is announced for GTA 7. Top analytical theories on ViceCityHub.eu highlight an expanded Liberty State (Liberty City plus upstate New York), a new Midwest Great Lakes map anchored by Chicago and Carcer City lore, or an HD reimagining of Las Venturas and San Fierro. All circulating GTA 7 trailers and 2028 release leaks are fake.",
+          "sourceUrl": "https://vicecityhub.eu/gta-7",
+          "pageTitle": "GTA 7: Release Date, Location Theories & What It Will Be Like",
           "publisher": "ViceCityHub.eu"
         }
       ]

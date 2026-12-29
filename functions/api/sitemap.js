@@ -10,8 +10,8 @@ function escapeXml(str) {
 
 export async function onRequest(context) {
   const { env } = context;
-  const CORE_LASTMOD = '2026-12-27';
-  const GUIDE_LASTMOD = '2026-12-27';
+  const CORE_LASTMOD = '2026-12-29';
+  const GUIDE_LASTMOD = '2026-12-29';
 
   const urls = [
     { loc: 'https://vicecityhub.eu/', lastmod: CORE_LASTMOD },
@@ -64,6 +64,7 @@ export async function onRequest(context) {
     { loc: 'https://vicecityhub.eu/characters', lastmod: GUIDE_LASTMOD },
     { loc: 'https://vicecityhub.eu/locations', lastmod: GUIDE_LASTMOD },
     { loc: 'https://vicecityhub.eu/gta-6-map-size-comparison', lastmod: GUIDE_LASTMOD },
+    { loc: 'https://vicecityhub.eu/gta-7', lastmod: CORE_LASTMOD },
     { loc: 'https://vicecityhub.eu/discords', lastmod: CORE_LASTMOD },
     { loc: 'https://vicecityhub.eu/cheats', lastmod: CORE_LASTMOD },
     { loc: 'https://vicecityhub.eu/faq', lastmod: GUIDE_LASTMOD },
