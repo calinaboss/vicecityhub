@@ -3059,6 +3059,31 @@ document.addEventListener('DOMContentLoaded', () => {
       applyCoinState(box, box.getAttribute('data-active-crypto') || 'btc', false);
     });
 
+    const homeForumList = document.getElementById('home-forum-list');
+    if (homeForumList) {
+      fetch('/api/theories?limit=4&sort=hot')
+        .then((r) => r.ok ? r.json() : null)
+        .then((data) => {
+          if (!data || !Array.isArray(data.threads) || data.threads.length === 0) return;
+          homeForumList.textContent = '';
+          data.threads.slice(0, 4).forEach((t) => {
+            const a = document.createElement('a');
+            a.href = '/theories/' + encodeURIComponent(t.slug);
+            a.style.cssText = 'display:block;padding:13px 15px;border-radius:10px;background:#0d1117;border:1px solid rgba(255,255,255,0.08);text-decoration:none;';
+            const meta = document.createElement('div');
+            meta.style.cssText = 'font-size:0.72rem;font-weight:700;color:#94a3b8;margin-bottom:4px;';
+            meta.textContent = (t.gameLabel || 'GTA 6') + ' \u00b7 ' + (t.tagLabel || 'Forum') + ' \u00b7 ' + (Number(t.likes) || 0) + ' likes';
+            const ttl = document.createElement('div');
+            ttl.style.cssText = 'font-size:0.86rem;font-weight:700;color:#ffffff;line-height:1.4;';
+            ttl.textContent = t.title || '';
+            a.appendChild(meta);
+            a.appendChild(ttl);
+            homeForumList.appendChild(a);
+          });
+        })
+        .catch(() => {});
+    }
+
     if (window.__vchCryptoBound) return;
     window.__vchCryptoBound = true;
 

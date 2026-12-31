@@ -724,6 +724,121 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  const btnShareCard = document.getElementById('btn-share-fps-card');
+  const btnShareX = document.getElementById('btn-share-fps-x');
+
+  function getShareSummaryData() {
+    const gpuSel = document.getElementById('gpu-select');
+    const cpuSel = document.getElementById('cpu-select');
+    const ramSel = document.getElementById('ram-select');
+    const resSel = document.getElementById('resolution-select');
+    const presetSel = document.getElementById('preset-select');
+    const fpsEl = document.getElementById('fps-number');
+    const rangeEl = document.getElementById('fps-range');
+    const verdictEl = document.getElementById('verdict-summary');
+
+    const pickText = (sel, fb) => (sel && sel.options && sel.selectedIndex >= 0 ? sel.options[sel.selectedIndex].text.trim() : fb);
+    return {
+      gpu: pickText(gpuSel, 'Desktop GPU'),
+      cpu: pickText(cpuSel, 'Desktop CPU'),
+      ram: pickText(ramSel, '32 GB RAM'),
+      res: pickText(resSel, '1080p'),
+      preset: pickText(presetSel, 'High'),
+      fps: (fpsEl ? fpsEl.textContent.trim() : '--') || '--',
+      range: (rangeEl ? rangeEl.textContent.trim() : '') || '',
+      verdict: (verdictEl ? verdictEl.textContent.trim() : '') || ''
+    };
+  }
+
+  function renderAndDownloadFpsCard() {
+    const d = getShareSummaryData();
+    const canvas = document.createElement('canvas');
+    canvas.width = 1200;
+    canvas.height = 630;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    ctx.fillStyle = '#0d1117';
+    ctx.fillRect(0, 0, 1200, 630);
+
+    ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(36, 36, 1128, 558);
+
+    ctx.fillStyle = '#ff2a85';
+    ctx.fillRect(36, 36, 1128, 6);
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '700 22px system-ui, -apple-system, sans-serif';
+    ctx.fillText('VICECITYHUB.EU  |  GTA 6 PC BENCHMARK RESULT', 74, 102);
+
+    const fpsNum = parseInt(d.fps, 10);
+    ctx.fillStyle = fpsNum >= 60 ? '#4ade80' : (fpsNum >= 35 ? '#fbbf24' : '#f87171');
+    ctx.font = '900 132px system-ui, -apple-system, sans-serif';
+    ctx.fillText(d.fps + ' FPS', 72, 245);
+
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '700 26px system-ui, -apple-system, sans-serif';
+    ctx.fillText((d.res + '  ·  ' + d.preset + (d.range ? '  ·  ' + d.range : '')).slice(0, 68), 74, 294);
+
+    ctx.fillStyle = 'rgba(255,255,255,0.04)';
+    ctx.fillRect(72, 330, 1056, 152);
+    ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+    ctx.strokeRect(72, 330, 1056, 152);
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '700 18px system-ui, -apple-system, sans-serif';
+    ctx.fillText('GRAPHICS CARD (GPU)', 100, 368);
+    ctx.fillText('PROCESSOR (CPU)', 620, 368);
+    ctx.fillText('MEMORY', 100, 434);
+    ctx.fillText('VERDICT', 340, 434);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 22px system-ui, -apple-system, sans-serif';
+    ctx.fillText(d.gpu.slice(0, 34), 100, 398);
+    ctx.fillText(d.cpu.slice(0, 34), 620, 398);
+    ctx.fillText(d.ram.slice(0, 18), 100, 464);
+
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '600 19px system-ui, -apple-system, sans-serif';
+    ctx.fillText(d.verdict.slice(0, 62), 340, 464);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 22px system-ui, -apple-system, sans-serif';
+    ctx.fillText('Test your own PC free at https://vicecityhub.eu/can-i-run-it', 74, 548);
+
+    const a = document.createElement('a');
+    a.download = 'gta6-fps-result-vicecityhub.png';
+    a.href = canvas.toDataURL('image/png');
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+
+  if (btnShareCard) {
+    btnShareCard.addEventListener('click', () => {
+      renderAndDownloadFpsCard();
+      const prev = btnShareCard.textContent;
+      btnShareCard.textContent = 'Card Saved!';
+      setTimeout(() => {
+        btnShareCard.textContent = '';
+        const ic = document.createElement('i');
+        ic.className = 'fa-solid fa-image';
+        btnShareCard.appendChild(ic);
+        btnShareCard.appendChild(document.createTextNode(' Share FPS Card'));
+      }, 1800);
+    });
+  }
+
+  if (btnShareX) {
+    btnShareX.addEventListener('click', () => {
+      const d = getShareSummaryData();
+      const txt = 'My PC (' + d.gpu + ') gets ~' + d.fps + ' FPS in GTA 6 (' + d.res + ' ' + d.preset + ') on ViceCityHub! Check your PC free:';
+      const url = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(txt) + '&url=' + encodeURIComponent('https://vicecityhub.eu/can-i-run-it');
+      window.open(url, '_blank', 'noopener,noreferrer');
+    });
+  }
+
   if (btnCalculate) {
     btnCalculate.addEventListener('click', () => {
       btnCalculate.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Calculating...';

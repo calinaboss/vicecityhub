@@ -550,6 +550,9 @@ export async function onRequest(context) {
       <a href="/pc-compare" style="display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:10px;background:#161b22;border:1px solid rgba(255,255,255,0.14);color:#f0f6fc;font-weight:700;font-size:0.9rem;text-decoration:none;">
         Compare vs PS5 &amp; PS5 Pro
       </a>
+      <a href="/theories" style="display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:10px;background:#161b22;border:1px solid rgba(255,255,255,0.12);color:#cbd5e1;font-weight:700;font-size:0.88rem;text-decoration:none;">
+        Ask in Community Forum
+      </a>
     </div>
 
     <section style="background:#161b22;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:20px;margin-bottom:24px;overflow-x:auto;">
@@ -619,6 +622,9 @@ export async function onRequest(context) {
         <span><a href="/can-i-run-it" style="color:#ff5ca1;text-decoration:none;font-weight:700;">GTA 6 FPS Test &amp; PC Calculator</a> &bull; <a href="/pc-compare" style="color:#38bdf8;text-decoration:none;">PC vs PS5 Pro Compare</a> &bull; <a href="/guides/best-gta-6-pc-settings-8gb-vram" style="color:#cbd5e1;text-decoration:none;">8GB VRAM Settings Guide</a> &bull; <a href="/guesser" style="color:#4ade80;text-decoration:none;font-weight:700;">GTA 6 Guesser</a></span>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:12px;font-size:0.78rem;">
+        <a href="/theories" style="color:#94a3b8;text-decoration:none;">Forum &amp; Theories</a>
+        <a href="/gta-7" style="color:#94a3b8;text-decoration:none;">GTA 7 Hub</a>
+        <a href="/trust" style="color:#94a3b8;text-decoration:none;">Trust &amp; Methodology</a>
         <a href="/about" style="color:#94a3b8;text-decoration:none;">About</a>
         <a href="/contact" style="color:#94a3b8;text-decoration:none;">Contact</a>
         <a href="/privacy" style="color:#94a3b8;text-decoration:none;">Privacy Policy</a>

@@ -271,6 +271,9 @@ export async function onRequest(context) {
         <span><a href="/vehicles" style="color:#ff5ca1;text-decoration:none;font-weight:700;">All 620+ GTA 6 Vehicles</a> &bull; <a href="/guides/gta-6-best-vehicles-and-cars-guide" style="color:#cbd5e1;text-decoration:none;">Best GTA 6 Cars Guide</a> &bull; <a href="/can-i-run-it" style="color:#38bdf8;text-decoration:none;font-weight:700;">GTA 6 FPS Test</a> &bull; <a href="/guesser" style="color:#4ade80;text-decoration:none;font-weight:700;">GTA 6 Guesser</a></span>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:12px;font-size:0.78rem;">
+        <a href="/theories" style="color:#94a3b8;text-decoration:none;">Forum &amp; Theories</a>
+        <a href="/gta-7" style="color:#94a3b8;text-decoration:none;">GTA 7 Hub</a>
+        <a href="/trust" style="color:#94a3b8;text-decoration:none;">Trust Center</a>
         <a href="/about" style="color:#94a3b8;text-decoration:none;">About</a>
         <a href="/contact" style="color:#94a3b8;text-decoration:none;">Contact</a>
         <a href="/privacy" style="color:#94a3b8;text-decoration:none;">Privacy Policy</a>
