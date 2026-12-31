@@ -124,8 +124,11 @@ export async function onRequest(context) {
   const evLabel = ALLOWED_EVIDENCE[evKey];
 
   const canonicalUrl = `https://vicecityhub.eu/theories/${thread.slug}`;
-  const cleanExcerpt = String(thread.content || '').replace(/\s+/g, ' ').trim().slice(0, 155);
-  const metaTitle = `${thread.title.slice(0, 62)} | ${gameLabel} Theory`;
+  const rawBodyFlat = String(thread.content || '').replace(/\s+/g, ' ').trim();
+  const cleanExcerpt = rawBodyFlat.length <= 155 ? rawBodyFlat : rawBodyFlat.slice(0, 152).replace(/\s+\S*$/, '') + '...';
+  const rawTitleFlat = String(thread.title || '').replace(/\s+/g, ' ').trim();
+  const shortTitle = rawTitleFlat.length <= 44 ? rawTitleFlat : rawTitleFlat.slice(0, 44).replace(/\s+\S*$/, '');
+  const metaTitle = `${shortTitle} | ${gameLabel} Forum`;
   const isoDate = formatIsoTime(thread.created_at);
   const displayDate = formatDisplayDate(thread.created_at);
   const avatarUrl = normalizeAvatar(thread.author_avatar);
