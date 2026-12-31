@@ -1,6 +1,6 @@
 # ViceCityHub.eu - GTA 6 Guesser (GeoGuessr / Guessr), GTA 6 FPS Test, Interactive Leonida Map & Database
 
-> ViceCityHub.eu is an independent, 100% free Grand Theft Auto VI (GTA 6) community portal, interactive game platform, and PC hardware reference hub (updated December 29, 2026). Its flagship tools are GTA 6 Guesser (https://vicecityhub.eu/guesser), a free 360-degree GTA 6 GeoGuessr / Guessr Leonida map game with 12-player multiplayer lobbies (250,000+ games played), and the GTA 6 FPS Test & Can My PC Run It Calculator (https://vicecityhub.eu/can-i-run-it), covering 131 GPUs and 239 CPUs (225,000+ PC benchmarks run) anchored to the live 212 GB PS5 and Xbox Series X release.
+> ViceCityHub.eu is an independent, 100% free Grand Theft Auto VI (GTA 6) community portal, interactive game platform, and PC hardware reference hub (updated December 31, 2026). Its flagship tools are GTA 6 Guesser (https://vicecityhub.eu/guesser), a free 360-degree GTA 6 GeoGuessr / Guessr Leonida map game with 12-player multiplayer lobbies (250,000+ games played), and the GTA 6 FPS Test & Can My PC Run It Calculator (https://vicecityhub.eu/can-i-run-it), covering 131 GPUs and 239 CPUs (225,000+ PC benchmarks run) anchored to the live 212 GB PS5 and Xbox Series X release.
 
 ## Machine-Readable Agent & Data Endpoints (Zero JS, No API Key)
 
@@ -26,7 +26,7 @@
 - [GTA 6 Database Hub](https://vicecityhub.eu/database): Index for Characters (https://vicecityhub.eu/characters), Locations (https://vicecityhub.eu/locations), Weapons (https://vicecityhub.eu/weapons), and Radio Stations (https://vicecityhub.eu/radio).
 - [GTA 6 Map Size Comparison (Leonida vs San Andreas & RDR2)](https://vicecityhub.eu/gta-6-map-size-comparison): Quantitative km2 comparison (~125 km2 Leonida vs 75.8 km2 GTA 5 San Andreas, Lake Leonida vs Alamo Sea).
 - [GTA 7: Release Date, Location Theories & Fact-Check](https://vicecityhub.eu/gta-7): Verified December 2026 status of Grand Theft Auto VII, Take-Two CEO Strauss Zelnick quotes, realistic 2033-2036 PS6-era release window, top 6 setting theories (Liberty State, Chicago, Las Venturas/San Fierro), and fake leak tracker.
-- [GTA 6 & GTA 7 Theories Community Forum](https://vicecityhub.eu/theories): Dedicated account-verified community forum for publishing GTA 6 and GTA 7 theories with evidence tags, photo clues (up to 5 MB, EXIF stripped), likes, and threaded replies.
+- [GTA 6 & GTA 7 Community Forum: Theories, Questions, Finds & Help](https://vicecityhub.eu/theories): Dedicated account-verified community forum for GTA 6 and GTA 7 theories, player questions, in-game discoveries, help & tips, photo clues (up to 5 MB, EXIF stripped), likes, and threaded replies.
 - [GTA 6 Discord Servers Directory](https://vicecityhub.eu/discords): Verified RP, Heist LFG, and Modding Discord communities across 60+ countries (submit free at https://vicecityhub.eu/submit-discord).
 - [$150 GTA Clip Giveaway with Medal.tv](https://vicecityhub.eu/giveaway): Community clip contest ($75 / $50 / $25 + Medal Premium, 30s-1:20 clip via https://ref.medal.tv/vice-city-hub).
 

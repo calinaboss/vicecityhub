@@ -11,10 +11,13 @@ export const ALLOWED_GAMES = Object.freeze({
 });
 
 export const ALLOWED_TAGS = Object.freeze({
-  story: 'Story & Ending',
-  map: 'Map & Locations',
-  characters: 'Characters',
+  questions: 'Questions',
+  discoveries: 'Found In-Game',
+  help: 'Help & Tips',
   easter_eggs: 'Easter Eggs',
+  map: 'Map & Locations',
+  story: 'Story & Ending',
+  characters: 'Characters',
   tech: 'Gameplay & Tech',
   leaks: 'Leaks Fact-Check'
 });
@@ -187,6 +190,26 @@ const STARTER_THEORIES = [
     title: 'GTA 7 location: should Rockstar go back to Liberty City or try somewhere new like Chicago?',
     content: 'Now that we have modern versions of Liberty City, Los Santos, and Vice City, GTA 7 is totally open.\n\nWould you want a huge snowy Liberty State, a brand-new Midwest city like Chicago / Carcer City, or Las Venturas and San Fierro? Drop your pick below.',
     pinned: 0
+  },
+  {
+    id: 'a10f6e20-66a1-4b11-9001-000000000004',
+    slug: 'coolest-small-details-and-hidden-spots-found-in-leonida-a10f6e20',
+    game: 'gta6',
+    tag: 'discoveries',
+    evidence_level: 'clue',
+    title: 'Drop the coolest small detail or hidden spot you found in Leonida so far',
+    content: 'Rockstar always hides crazy details off the main roads - funny NPC interactions, secret alleys in Vice City, weird signs in Port Gellhorn, or hidden interiors.\n\nReply with what you spotted or start a new Found In-Game thread with a screenshot (up to 5 MB) so other players can check it out too.',
+    pinned: 0
+  },
+  {
+    id: 'a10f6e20-66a1-4b11-9001-000000000005',
+    slug: 'gta-6-help-thread-missions-money-and-pc-settings-questions-a10f6e20',
+    game: 'gta6',
+    tag: 'questions',
+    evidence_level: 'clue',
+    title: 'Need help with GTA 6 missions, making money, cheats, or PC specs? Ask here',
+    content: 'Stuck on a robbery, looking for a specific Standout Vehicle spawn, or unsure if your laptop/PC GPU can handle GTA 6?\n\nDrop your question below (or open a Questions / Help & Tips thread) and community players will help you out. Include your console or PC specs if it is a performance question.',
+    pinned: 0
   }
 ];
 
@@ -264,9 +287,9 @@ export async function ensureTheoriesSchema(env) {
       const { rows: seedCheck } = await runTursoSql(
         env,
         `SELECT slug FROM theory_threads WHERE id = ? LIMIT 1`,
-        [STARTER_THEORIES[0].id]
+        [STARTER_THEORIES[STARTER_THEORIES.length - 1].id]
       );
-      const needsSeedSync = !seedCheck || seedCheck.length === 0 || seedCheck[0].slug !== STARTER_THEORIES[0].slug;
+      const needsSeedSync = !seedCheck || seedCheck.length === 0 || seedCheck[0].slug !== STARTER_THEORIES[STARTER_THEORIES.length - 1].slug;
       if (needsSeedSync) {
         for (const seed of STARTER_THEORIES) {
           await runTursoSql(

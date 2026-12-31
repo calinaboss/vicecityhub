@@ -88,6 +88,16 @@ export async function onRequest(context) {
     [thread.id]
   );
 
+  const { rows: relatedRows } = await runTursoSql(
+    env,
+    `SELECT slug, game, tag, title, likes_count, comments_count
+     FROM theory_threads
+     WHERE status = 'approved' AND id != ?
+     ORDER BY (CASE WHEN game = ? THEN 1 ELSE 0 END) DESC, likes_count DESC, created_at DESC
+     LIMIT 5`,
+    [thread.id, thread.game]
+  );
+
   const likedThread = new Set();
   const likedComments = new Set();
   if (authUser) {
@@ -273,7 +283,7 @@ export async function onRequest(context) {
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" media="print" data-async-css>
   <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer"></noscript>
   <link rel="stylesheet" href="/assets/css/style.min.css?v=8.6">
-  <link rel="stylesheet" href="/assets/css/theories.min.css?v=1.1">
+  <link rel="stylesheet" href="/assets/css/theories.min.css?v=1.2">
   <script src="/assets/js/analytics.js?v=5.5" defer></script>
   <script type="application/ld+json">${safeJsonLd(forumSchema)}</script>
 </head>
@@ -329,64 +339,95 @@ export async function onRequest(context) {
       <span aria-current="page">${escapeHtml(thread.title.slice(0, 60))}</span>
     </nav>
 
-    <article class="th-detail-card">
-      <div class="th-pill-row">
-        <span class="th-game-pill th-game-pill--${escapeHtml(gameKey)}">${escapeHtml(gameLabel)}</span>
-        <span class="th-tag-pill">${escapeHtml(tagLabel)}</span>
-        <span class="th-ev-pill th-ev-pill--${escapeHtml(evKey)}">${escapeHtml(evLabel)}</span>
-      </div>
-
-      <h1 class="th-detail-title">${escapeHtml(thread.title)}</h1>
-
-      <div class="th-author-bar">
-        <a href="/profile?u=${encodeURIComponent(thread.username)}" class="th-author-link">
-          <img src="${escapeHtml(avatarUrl)}" alt="${escapeHtml(thread.author)}" class="th-avatar" width="30" height="30">
-          <span class="th-author-name">${escapeHtml(thread.author)}</span>
-        </a>
-        ${thread.badge === 'Official' ? '<span class="th-badge-official">Official</span>' : ''}
-        <span class="th-dot">&bull;</span>
-        <time class="th-time" datetime="${escapeHtml(isoDate)}">${escapeHtml(displayDate)}</time>
-      </div>
-
-      <div class="th-detail-body">${renderParagraphsHtml(thread.content)}</div>
-
-      ${mediaUrl ? `<figure class="th-detail-figure"><img src="${escapeHtml(mediaUrl)}" alt="${escapeHtml(thread.title)}" class="th-detail-img" loading="lazy" decoding="async"></figure>` : ''}
-
-      <div class="th-detail-actions">
-        <button type="button" class="th-like-btn${threadLiked ? ' is-liked' : ''}" data-like-target="thread" data-target-id="${escapeHtml(thread.id)}" aria-pressed="${threadLiked ? 'true' : 'false'}">
-          <i class="fa-solid fa-heart"></i> <span data-like-count="1">${Number(thread.likes_count) || 0}</span> Likes
-        </button>
-        <span class="th-stat-chip"><i class="fa-regular fa-comment"></i> <span id="th-comment-total">${(commentRows || []).length}</span> Replies</span>
-        <button type="button" class="th-action-btn" id="th-share-btn"><i class="fa-solid fa-link"></i> <span data-share-lbl="1">Copy Link</span></button>
-        <button type="button" class="th-action-btn" data-report-target="thread" data-target-id="${escapeHtml(thread.id)}"><i class="fa-regular fa-flag"></i> Report</button>
-        ${threadCanDel ? `<button type="button" class="th-action-btn th-action-btn--danger" data-delete-target="thread" data-target-id="${escapeHtml(thread.id)}"><i class="fa-regular fa-trash-can"></i> Delete Thread</button>` : ''}
-      </div>
-    </article>
-
-    <section class="th-comments-section" id="comments" aria-label="Replies">
-      <h2 class="th-comments-heading">Discussion (<span id="th-comment-heading-count">${(commentRows || []).length}</span>)</h2>
-
-      <div id="th-reply-composer-wrap" class="th-composer-box">
-        <div id="th-replying-banner" class="th-replying-banner" hidden>
-          <span>Replying to <strong id="th-replying-user"></strong></span>
-          <button type="button" id="th-cancel-reply" class="th-cancel-reply">Cancel</button>
-        </div>
-        <form id="th-comment-form" novalidate>
-          <input type="text" name="website_url_hp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;" aria-hidden="true">
-          <label for="th-comment-input" class="sr-only">Write a reply</label>
-          <textarea id="th-comment-input" class="th-textarea" rows="3" maxlength="1500" placeholder="Add your take, counter-evidence, or follow-up clue..."></textarea>
-          <div class="th-composer-foot">
-            <span id="th-comment-status" class="th-status-msg"></span>
-            <button type="submit" id="th-comment-submit" class="th-btn-primary">Post Reply</button>
+    <div class="th-layout">
+      <div class="th-primary">
+        <article class="th-detail-card">
+          <div class="th-pill-row">
+            <span class="th-game-pill th-game-pill--${escapeHtml(gameKey)}">${escapeHtml(gameLabel)}</span>
+            <span class="th-tag-pill th-tag-pill--${escapeHtml(tagKey)}">${escapeHtml(tagLabel)}</span>
+            <span class="th-ev-pill th-ev-pill--${escapeHtml(evKey)}">${escapeHtml(evLabel)}</span>
           </div>
-        </form>
+
+          <h1 class="th-detail-title">${escapeHtml(thread.title)}</h1>
+
+          <div class="th-author-bar">
+            <a href="/profile?u=${encodeURIComponent(thread.username)}" class="th-author-link">
+              <img src="${escapeHtml(avatarUrl)}" alt="${escapeHtml(thread.author)}" class="th-avatar" width="30" height="30">
+              <span class="th-author-name">${escapeHtml(thread.author)}</span>
+            </a>
+            ${thread.badge === 'Official' ? '<span class="th-badge-official">Official</span>' : ''}
+            <span class="th-dot">&bull;</span>
+            <time class="th-time" datetime="${escapeHtml(isoDate)}">${escapeHtml(displayDate)}</time>
+          </div>
+
+          <div class="th-detail-body">${renderParagraphsHtml(thread.content)}</div>
+
+          ${mediaUrl ? `<figure class="th-detail-figure"><img src="${escapeHtml(mediaUrl)}" alt="${escapeHtml(thread.title)}" class="th-detail-img" loading="lazy" decoding="async"></figure>` : ''}
+
+          <div class="th-detail-actions">
+            <button type="button" class="th-like-btn${threadLiked ? ' is-liked' : ''}" data-like-target="thread" data-target-id="${escapeHtml(thread.id)}" aria-pressed="${threadLiked ? 'true' : 'false'}">
+              <i class="fa-solid fa-heart"></i> <span data-like-count="1">${Number(thread.likes_count) || 0}</span> Likes
+            </button>
+            <span class="th-stat-chip"><i class="fa-regular fa-comment"></i> <span id="th-comment-total">${(commentRows || []).length}</span> Replies</span>
+            <button type="button" class="th-action-btn" id="th-share-btn"><i class="fa-solid fa-link"></i> <span data-share-lbl="1">Copy Link</span></button>
+            <button type="button" class="th-action-btn" data-report-target="thread" data-target-id="${escapeHtml(thread.id)}"><i class="fa-regular fa-flag"></i> Report</button>
+            ${threadCanDel ? `<button type="button" class="th-action-btn th-action-btn--danger" data-delete-target="thread" data-target-id="${escapeHtml(thread.id)}"><i class="fa-regular fa-trash-can"></i> Delete Thread</button>` : ''}
+          </div>
+        </article>
+
+        <section class="th-comments-section" id="comments" aria-label="Replies">
+          <h2 class="th-comments-heading">Discussion (<span id="th-comment-heading-count">${(commentRows || []).length}</span>)</h2>
+
+          <div id="th-reply-composer-wrap" class="th-composer-box">
+            <div id="th-replying-banner" class="th-replying-banner" hidden>
+              <span>Replying to <strong id="th-replying-user"></strong></span>
+              <button type="button" id="th-cancel-reply" class="th-cancel-reply">Cancel</button>
+            </div>
+            <form id="th-comment-form" novalidate>
+              <input type="text" name="website_url_hp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;" aria-hidden="true">
+              <label for="th-comment-input" class="sr-only">Write a reply</label>
+              <textarea id="th-comment-input" class="th-textarea" rows="3" maxlength="1500" placeholder="Add your answer, clue, or follow-up take..."></textarea>
+              <div class="th-composer-foot">
+                <span id="th-comment-status" class="th-status-msg"></span>
+                <button type="submit" id="th-comment-submit" class="th-btn-primary">Post Reply</button>
+              </div>
+            </form>
+          </div>
+
+          <div id="th-comments-list" class="th-comments-list">${commentsHtml}</div>
+        </section>
+
+        <div style="margin-top:24px;">
+          <a href="/theories" class="th-back-link"><i class="fa-solid fa-arrow-left"></i> Back to All Forum Discussions</a>
+        </div>
       </div>
 
-      <div id="th-comments-list" class="th-comments-list">${commentsHtml}</div>
-    </section>
+      <aside class="th-sidebar" aria-label="More Discussions and Tools">
+        <div class="th-side-card">
+          <h2 class="th-side-title"><i class="fa-solid fa-comments" style="color:#ff5ca1;"></i> More Discussions</h2>
+          <ul class="th-side-list">
+            ${(relatedRows || []).map(r => {
+              const rg = Object.prototype.hasOwnProperty.call(ALLOWED_GAMES, r.game) ? ALLOWED_GAMES[r.game] : 'GTA 6';
+              const rt = Object.prototype.hasOwnProperty.call(ALLOWED_TAGS, r.tag) ? ALLOWED_TAGS[r.tag] : 'Discussion';
+              return `<li><a href="/theories/${escapeHtml(encodeURIComponent(r.slug))}" class="th-side-link">${escapeHtml(r.title)}</a><span class="th-side-meta">${escapeHtml(rg)} &bull; ${escapeHtml(rt)} &bull; ${Number(r.likes_count) || 0} likes</span></li>`;
+            }).join('')}
+          </ul>
+          <a href="/theories#new" class="th-btn-primary" style="width:100%;margin-top:12px;"><i class="fa-solid fa-plus"></i> Start a New Thread</a>
+        </div>
 
-    <div style="margin-top:24px;">
-      <a href="/theories" class="th-back-link"><i class="fa-solid fa-arrow-left"></i> Back to All GTA 6 &amp; GTA 7 Theories</a>
+        <div class="th-side-card">
+          <h2 class="th-side-title"><i class="fa-solid fa-toolbox" style="color:#38bdf8;"></i> Free GTA 6 &amp; GTA 7 Tools</h2>
+          <div class="th-side-tools">
+            <a href="/can-i-run-it" class="th-side-tool-link"><span>Can My PC Run GTA 6?</span><i class="fa-solid fa-arrow-right"></i></a>
+            <a href="/guesser" class="th-side-tool-link"><span>GTA 6 GeoGuessr Free</span><i class="fa-solid fa-arrow-right"></i></a>
+            <a href="/gta-7" class="th-side-tool-link"><span>GTA 7 Release &amp; Map Hub</span><i class="fa-solid fa-arrow-right"></i></a>
+            <a href="/gta-6-map-size-comparison" class="th-side-tool-link"><span>Leonida vs San Andreas Size</span><i class="fa-solid fa-arrow-right"></i></a>
+            <a href="/guides/best-gta-6-pc-settings-8gb-vram" class="th-side-tool-link"><span>Best 8GB VRAM Settings</span><i class="fa-solid fa-arrow-right"></i></a>
+            <a href="/cheats" class="th-side-tool-link"><span>All 61 PS5 &amp; Xbox Cheats</span><i class="fa-solid fa-arrow-right"></i></a>
+            <a href="/vehicles" class="th-side-tool-link"><span>623 Vehicles Database</span><i class="fa-solid fa-arrow-right"></i></a>
+          </div>
+        </div>
+      </aside>
     </div>
   </main>
 
@@ -417,7 +458,7 @@ export async function onRequest(context) {
   </footer>
 
   <script src="/assets/js/app.min.js?v=8.3" defer></script>
-  <script src="/assets/js/theories.min.js?v=1.2" defer></script>
+  <script src="/assets/js/theories.min.js?v=1.3" defer></script>
 </body>
 </html>`;
 

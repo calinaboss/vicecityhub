@@ -265,7 +265,7 @@
 
     const pills = [
       el('span', { className: 'th-game-pill th-game-pill--' + t.game, text: t.gameLabel }),
-      el('span', { className: 'th-tag-pill', text: t.tagLabel }),
+      el('span', { className: 'th-tag-pill th-tag-pill--' + t.tag, text: t.tagLabel }),
       el('span', { className: 'th-ev-pill th-ev-pill--' + t.evidence, text: t.evidenceLabel })
     ];
     if (t.pinned) {
@@ -644,6 +644,14 @@
 
     const openBtn = document.getElementById('th-open-composer');
     if (openBtn) openBtn.addEventListener('click', openComposerModal);
+
+    const sideNewBtn = document.getElementById('th-side-new-btn');
+    if (sideNewBtn) {
+      sideNewBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        openComposerModal();
+      });
+    }
 
     const closeBtn = document.getElementById('th-close-composer');
     if (closeBtn) closeBtn.addEventListener('click', closeComposerModal);

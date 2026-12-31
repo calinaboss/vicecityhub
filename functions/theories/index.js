@@ -46,7 +46,7 @@ function renderThreadCardHtml(row, likedSet) {
       <div class="th-pill-row">
         ${Number(row.pinned) === 1 ? '<span class="th-pin-pill">Pinned</span>' : ''}
         <span class="th-game-pill th-game-pill--${escapeHtml(gameKey)}">${escapeHtml(ALLOWED_GAMES[gameKey])}</span>
-        <span class="th-tag-pill">${escapeHtml(ALLOWED_TAGS[tagKey])}</span>
+        <span class="th-tag-pill th-tag-pill--${escapeHtml(tagKey)}">${escapeHtml(ALLOWED_TAGS[tagKey])}</span>
         <span class="th-ev-pill th-ev-pill--${escapeHtml(evKey)}">${escapeHtml(ALLOWED_EVIDENCE[evKey])}</span>
       </div>
       <h2 class="th-card-title"><a href="${escapeHtml(threadUrl)}">${escapeHtml(row.title)}</a></h2>
@@ -98,10 +98,11 @@ export async function onRequest(context) {
 
     const { rows: cntRows } = await runTursoSql(
       env,
-      `SELECT COUNT(*) AS total FROM theory_threads WHERE status = 'approved'`,
+      `SELECT COUNT(*) AS total, COALESCE(SUM(comments_count), 0) AS replies FROM theory_threads WHERE status = 'approved'`,
       []
     );
     const total = Number(cntRows && cntRows[0] ? cntRows[0].total : 0);
+    const totalReplies = Number(cntRows && cntRows[0] ? cntRows[0].replies : 0);
 
     const likedSet = new Set();
     if (authUser && threadRows && threadRows.length > 0) {
@@ -115,12 +116,18 @@ export async function onRequest(context) {
 
     const cardsHtml = (threadRows || []).length > 0
       ? threadRows.map(r => renderThreadCardHtml(r, likedSet)).join('\n')
-      : '<div class="th-empty-state">No theories yet. Be the first to start a thread!</div>';
+      : '<div class="th-empty-state">No threads yet. Be the first to start a discussion!</div>';
+
+    const trendingHtml = (threadRows || []).slice(0, 5).map(r => {
+      const gKey = Object.prototype.hasOwnProperty.call(ALLOWED_GAMES, r.game) ? r.game : 'gta6';
+      const tKey = Object.prototype.hasOwnProperty.call(ALLOWED_TAGS, r.tag) ? r.tag : 'story';
+      return `<li><a href="/theories/${escapeHtml(encodeURIComponent(r.slug))}" class="th-side-link">${escapeHtml(r.title)}</a><span class="th-side-meta">${escapeHtml(ALLOWED_GAMES[gKey])} &bull; ${escapeHtml(ALLOWED_TAGS[tKey])} &bull; ${Number(r.likes_count) || 0} likes</span></li>`;
+    }).join('');
 
     const itemListSchema = {
       '@context': 'https://schema.org',
       '@type': 'ItemList',
-      name: 'Latest GTA 6 & GTA 7 Community Theories',
+      name: 'Latest GTA 6 & GTA 7 Community Forum Threads',
       itemListElement: (threadRows || []).slice(0, 15).map((r, idx) => ({
         '@type': 'ListItem',
         position: idx + 1,
@@ -131,9 +138,23 @@ export async function onRequest(context) {
 
     let html = await assetRes.text();
     html = html.replace(
-      '<span id="th-total-count">3</span>',
+      '<span id="th-total-count">5</span>',
       `<span id="th-total-count">${total}</span>`
     );
+    html = html.replace(
+      '<strong id="th-side-threads">5</strong>',
+      `<strong id="th-side-threads">${total}</strong>`
+    );
+    html = html.replace(
+      '<strong id="th-side-replies">0</strong>',
+      `<strong id="th-side-replies">${totalReplies}</strong>`
+    );
+    if (trendingHtml) {
+      html = html.replace(
+        /<ul id="th-side-trending" class="th-side-list">[\s\S]*?<\/ul>/,
+        `<ul id="th-side-trending" class="th-side-list">${trendingHtml}</ul>`
+      );
+    }
     html = html.replace(
       /<div id="th-list" class="th-list">[\s\S]*?<\/div>/,
       `<div id="th-list" class="th-list" data-ssr="1" data-ssr-count="${(threadRows || []).length}" data-ssr-total="${total}">${cardsHtml}</div>`

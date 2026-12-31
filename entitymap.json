@@ -13,7 +13,7 @@
       "https://discord.gg/Dtgqh9EC7F"
     ]
   },
-  "generated": "2026-12-29T19:45:00Z",
+  "generated": "2026-12-31T15:30:00Z",
   "entities": [
     {
       "entityId": "e_001",
@@ -289,8 +289,8 @@
     {
       "entityId": "e_012",
       "@type": "DiscussionForumPosting",
-      "name": "GTA 6 & GTA 7 Theories Community Forum",
-      "description": "Account-verified community forum on ViceCityHub.eu where players share GTA 6 and GTA 7 story, map, character, and easter egg theories with evidence tags, photo attachments, likes, and nested comment replies.",
+      "name": "GTA 6 & GTA 7 Community Forum (Theories, Questions, Finds & Help)",
+      "description": "Account-verified community forum on ViceCityHub.eu where players share GTA 6 and GTA 7 theories, ask questions, post screenshots of in-game discoveries (up to 5 MB, EXIF stripped), help other players, like posts, and reply in nested threads.",
       "url": "https://vicecityhub.eu/theories",
       "relationships": [
         { "predicate": "PRODUCED_BY", "target": "e_001" },
@@ -300,9 +300,9 @@
       "hasChunks": [
         {
           "chunkId": "c_017",
-          "text": "The ViceCityHub Theories Forum at vicecityhub.eu/theories hosts community-driven GTA 6 and GTA 7 threads organized by game, theory tag (Story & Ending, Map & Locations, Characters, Easter Eggs, Gameplay & Tech, Leaks Fact-Check), and evidence tier, with server-rendered DiscussionForumPosting pages for every thread.",
+          "text": "The ViceCityHub Community Forum at vicecityhub.eu/theories hosts GTA 6 and GTA 7 discussions organized by game, topic tag (Questions, Found In-Game, Help & Tips, Easter Eggs, Map & Locations, Story & Ending, Characters, Gameplay & Tech, Leaks Fact-Check), and evidence tier, with server-rendered DiscussionForumPosting pages for every thread.",
           "sourceUrl": "https://vicecityhub.eu/theories",
-          "pageTitle": "GTA 6 & GTA 7 Theories Forum - Community Threads & Clues",
+          "pageTitle": "GTA 6 & GTA 7 Forum: Theories, Questions, Finds & Help",
           "publisher": "ViceCityHub.eu"
         }
       ]
