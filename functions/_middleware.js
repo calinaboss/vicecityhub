@@ -199,11 +199,10 @@ export async function onRequest(context) {
     const shopXml = [
       '<?xml version="1.0" encoding="UTF-8"?>',
       '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-      '  <url><loc>https://shop.vicecityhub.eu/</loc><lastmod>2026-12-26</lastmod></url>',
-      '  <url><loc>https://shop.vicecityhub.eu/contact</loc><lastmod>2026-12-26</lastmod></url>',
-      '  <url><loc>https://shop.vicecityhub.eu/terms</loc><lastmod>2026-12-26</lastmod></url>',
-      '  <url><loc>https://shop.vicecityhub.eu/privacy</loc><lastmod>2026-12-26</lastmod></url>',
-      '  <url><loc>https://shop.vicecityhub.eu/cookies</loc><lastmod>2026-12-26</lastmod></url>',
+      '  <url><loc>https://shop.vicecityhub.eu/</loc><lastmod>2026-12-31</lastmod></url>',
+      '  <url><loc>https://shop.vicecityhub.eu/terms</loc><lastmod>2026-12-31</lastmod></url>',
+      '  <url><loc>https://shop.vicecityhub.eu/privacy</loc><lastmod>2026-12-31</lastmod></url>',
+      '  <url><loc>https://shop.vicecityhub.eu/cookies</loc><lastmod>2026-12-31</lastmod></url>',
       '</urlset>'
     ].join('\n');
     return new Response(shopXml, {

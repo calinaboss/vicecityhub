@@ -12,8 +12,8 @@ function escapeXml(str) {
 
 export async function onRequest(context) {
   const { env } = context;
-  const CORE_LASTMOD = '2026-12-29';
-  const GUIDE_LASTMOD = '2026-12-29';
+  const CORE_LASTMOD = '2026-12-31';
+  const GUIDE_LASTMOD = '2026-12-31';
 
   const urls = [
     { loc: 'https://vicecityhub.eu/', lastmod: CORE_LASTMOD },
