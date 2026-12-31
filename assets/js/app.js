@@ -2399,14 +2399,11 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="cheat-row-card" data-cheat-id="${escapeHtml(c.id)}" style="${isUnlocked ? 'border-color: rgba(74, 222, 128, 0.35);' : ''}">
           <div class="cheat-row-info">
             <div class="cheat-row-title-line">
-              <label class="cheat-unlock-check" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:0.74rem;color:${isUnlocked ? '#4ade80' : '#94a3b8'};font-weight:700;"><input type="checkbox" class="cheat-unlocked-cb" data-cheat-unlock="${escapeHtml(c.id)}" ${isUnlocked ? 'checked' : ''} aria-label="Mark ${escapeHtml(c.title)} as unlocked"><span>${isUnlocked ? 'Unlocked' : 'Mark Unlocked'}</span></label>
+              <label class="cheat-unlock-check" data-nosnippet style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:0.74rem;color:${isUnlocked ? '#4ade80' : '#94a3b8'};font-weight:700;"><input type="checkbox" class="cheat-unlocked-cb" data-cheat-unlock="${escapeHtml(c.id)}" ${isUnlocked ? 'checked' : ''} aria-label="Mark ${escapeHtml(c.title)} as unlocked"><span>${isUnlocked ? 'Unlocked' : 'Mark Unlocked'}</span></label>
               <h3 class="cheat-row-title">${escapeHtml(c.title)}</h3>
               <span class="cheat-unlock-tag">${escapeHtml(c.tag)}</span>
             </div>
             <p class="cheat-row-desc">${escapeHtml(c.desc)}</p>
-            <div class="cheat-prefix-row">
-              ${renderPrefixBadges(currentPlatform)}
-            </div>
           </div>
 
           <div class="cheat-row-sequence-box">
@@ -2925,6 +2922,7 @@ document.addEventListener('DOMContentLoaded', () => {
     backdrop.setAttribute('role', 'dialog');
     backdrop.setAttribute('aria-modal', 'true');
     backdrop.setAttribute('aria-labelledby', 'vch-drop-title');
+    backdrop.setAttribute('data-nosnippet', '');
     backdrop.innerHTML = ''
       + '<div class="vch-drop-modal">'
       + '  <button type="button" class="vch-drop-close" id="vch-gw-close" aria-label="Close">&times;</button>'

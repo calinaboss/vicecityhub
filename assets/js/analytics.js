@@ -142,6 +142,7 @@
     if (document.getElementById('vch-consent-bar') || !document.body) return;
     var bar = document.createElement('div');
     bar.id = 'vch-consent-bar';
+    bar.setAttribute('data-nosnippet', '');
     bar.setAttribute('role', 'dialog');
     bar.setAttribute('aria-label', 'Cookie and Privacy Preferences');
     var bottomOffset = window.innerWidth <= 900 ? '74px' : '16px';

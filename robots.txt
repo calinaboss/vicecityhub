@@ -24,6 +24,8 @@ Disallow: /404
 Disallow: /404.html
 Disallow: /api/
 Disallow: /cdn-cgi/
+Disallow: /*?*sort=
+Disallow: /*?*filter=
 
 Sitemap: https://vicecityhub.eu/sitemap.xml
 Sitemap: https://map.vicecityhub.eu/sitemap.xml

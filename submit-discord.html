@@ -140,10 +140,7 @@
       <section class="posting-form-card" aria-label="Submit Discord Server Form">
         <form id="dedicated-discord-form" class="dedicated-form" autocomplete="off">
 
-          <div style="position: absolute; left: -9999px; opacity: 0; pointer-events: none;" aria-hidden="true">
-            <label for="discord_hp_url">Leave this field blank</label>
-            <input type="text" id="discord_hp_url" name="discord_hp_url" tabindex="-1" autocomplete="off">
-          </div>
+          <div style="position: absolute; left: -9999px; opacity: 0; pointer-events: none;" aria-hidden="true" data-nosnippet><input type="text" id="discord_hp_url" name="discord_hp_url" tabindex="-1" autocomplete="off" aria-hidden="true"></div>
 
           <div class="form-group">
             <label for="discord-name-input" class="form-label">Discord Server Name <span style="color: var(--accent-pink);">*</span></label>
@@ -271,7 +268,7 @@
             <div class="cf-turnstile" data-sitekey="0x4AAAAAAGKbR5q-KyH7QJsw" data-action="submit_discord" data-theme="dark" data-size="flexible"></div>
           </div>
 
-          <div id="discord-moderation-banner" style="display: none; padding: 12px 14px; border-left: 3px solid var(--color-discord); background: rgba(88, 101, 242, 0.1); color: var(--text-main); font-size: 0.85rem;">
+          <div id="discord-moderation-banner" data-nosnippet style="display: none; padding: 12px 14px; border-left: 3px solid var(--color-discord); background: rgba(88, 101, 242, 0.1); color: var(--text-main); font-size: 0.85rem;">
             <strong style="display: block; color: #a5b4fc; margin-bottom: 3px;"><i class="fa-solid fa-clock"></i> Waiting for the moderators' approval</strong>
             <span>Your Discord server has been submitted and is currently waiting for the moderators' approval before appearing in the directory.</span>
           </div>
