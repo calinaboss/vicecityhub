@@ -28,4 +28,4 @@ Disallow: /*?*filter=
 Sitemap: https://vicecityhub.eu/sitemap.xml
 Sitemap: https://map.vicecityhub.eu/sitemap.xml
 Sitemap: https://shop.vicecityhub.eu/sitemap.xml
-EntityMap: https://vicecityhub.eu/entitymap.json
+# EntityMap: https://vicecityhub.eu/entitymap.json

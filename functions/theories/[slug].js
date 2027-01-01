@@ -57,7 +57,7 @@ export async function onRequest(context) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, follow">
   <title>Theory Not Found | ViceCityHub Theories Forum</title>
-  <link rel="stylesheet" href="/assets/css/style.min.css?v=8.7">
+  <link rel="stylesheet" href="/assets/css/style.min.css?v=8.8">
 </head>
 <body style="display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center;background:#0d1117;color:#c9d1d9;padding:24px;">
   <div style="max-width:460px;">
@@ -283,7 +283,7 @@ export async function onRequest(context) {
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" media="print" data-async-css>
   <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer"></noscript>
-  <link rel="stylesheet" href="/assets/css/style.min.css?v=8.7">
+  <link rel="stylesheet" href="/assets/css/style.min.css?v=8.8">
   <link rel="stylesheet" href="/assets/css/theories.min.css?v=1.2">
   <script src="/assets/js/analytics.js?v=5.5" defer></script>
   <script type="application/ld+json">${safeJsonLd(forumSchema)}</script>

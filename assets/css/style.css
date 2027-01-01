@@ -6725,11 +6725,27 @@ body {
   text-underline-offset: 3px;
 }
 
+.legal-main,
+.legal-card,
+.gh-toolbar,
+.gh-grid,
+.gh-card {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.legal-card {
+  width: 100%;
+  overflow-x: clip;
+}
+
 .gh-toolbar {
   display: flex;
   flex-direction: column;
   gap: 12px;
   margin: 18px 0 14px;
+  width: 100%;
 }
 
 .gh-search-wrap {
@@ -6768,6 +6784,9 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   overflow-x: auto;
   scrollbar-width: none;
   padding-bottom: 2px;
@@ -6800,8 +6819,8 @@ body {
 }
 
 .gh-tab.active {
-  background: #ff2a85;
-  border-color: #ff2a85;
+  background: #c81264;
+  border-color: #c81264;
   color: #ffffff;
 }
 
