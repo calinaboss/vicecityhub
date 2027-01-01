@@ -80,6 +80,10 @@ document.addEventListener('DOMContentLoaded', () => {
             ${v.seats ? `<span class="catalog-pill">Seats: <span class="catalog-pill-value">${escapeHtml(v.seats)}</span></span>` : ''}
             ${v.where ? `<span class="catalog-pill" title="${escapeHtml(v.where)}">Spawn: <span class="catalog-pill-value">Story / Map</span></span>` : ''}
           </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.06);">
+            <a href="https://map.vicecityhub.eu/?q=${encodeURIComponent(v.name)}${(() => { const m = String(v.where || v.summary || '').match(/Peacock Estates|Ambrosia|Vice Beach|Starfish Island|Stockyard|Port Gellhorn|Key Lento|Grassrivers|Capri|Kelly County|Downtown|Vice City/i); return m ? '&area=' + encodeURIComponent(m[0]) : ''; })()}" style="display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:7px;background:rgba(74,222,128,0.12);border:1px solid rgba(74,222,128,0.32);color:#4ade80;font-size:0.76rem;font-weight:700;text-decoration:none;" title="Search ${escapeHtml(v.name)} on the Interactive Leonida Map for its exact or approximate spawn zone"><i class="fa-solid fa-map-location-dot"></i> Find on Map</a>
+            <a href="/vehicles/${encodeURIComponent(v.id)}" style="display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:7px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);color:#cbd5e1;font-size:0.76rem;font-weight:600;text-decoration:none;">Full Specs &rarr;</a>
+          </div>
         </div>
       </article>
     `;

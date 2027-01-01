@@ -238,8 +238,12 @@ export async function onRequest(context) {
 
     <section style="background:#161b22;border:1px solid ${v.where ? 'rgba(74,222,128,0.3)' : 'rgba(255,255,255,0.08)'};border-radius:14px;padding:18px;margin-bottom:24px;">
       <h2 style="font-size:1.05rem;font-weight:800;margin:0 0 8px;color:${v.where ? '#4ade80' : '#ffffff'};">${v.where ? `Where to Find ${esc(v.name)} in Leonida` : `How to Get ${esc(v.name)} in GTA 6`}</h2>
-      <p style="font-size:0.92rem;color:#e2e8f0;line-height:1.65;margin:0 0 12px;">${esc(howToGetText)}</p>
-      <a href="https://map.vicecityhub.eu/?q=${encodeURIComponent(v.name)}" style="display:inline-block;padding:10px 16px;border-radius:8px;background:#4ade80;color:#050816;font-weight:800;font-size:0.86rem;text-decoration:none;">Open Interactive Leonida Map &rarr;</a>
+      <p style="font-size:0.92rem;color:#e2e8f0;line-height:1.65;margin:0 0 10px;">${esc(howToGetText)}</p>
+      <p style="font-size:0.84rem;color:#94a3b8;line-height:1.55;margin:0 0 14px;">Tip: Searching <strong style="color:#ffffff;">${esc(v.name)}</strong> on our <a href="https://map.vicecityhub.eu/?q=${encodeURIComponent(v.name)}${(() => { const locSrc = String(v.where || v.summary || ''); const m = locSrc.match(/Peacock Estates|Ambrosia|Vice Beach|Starfish Island|Stockyard|Port Gellhorn|Key Lento|Grassrivers|Capri|Kelly County|Downtown|Vice City/i); return m ? '&area=' + encodeURIComponent(m[0]) : ''; })()}" style="color:#4ade80;font-weight:700;">Interactive Leonida Map</a> jumps straight to its fixed spawn pin or an approximate estimated area in Leonida.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+        <a href="https://map.vicecityhub.eu/?q=${encodeURIComponent(v.name)}${(() => { const locSrc = String(v.where || v.summary || ''); const m = locSrc.match(/Peacock Estates|Ambrosia|Vice Beach|Starfish Island|Stockyard|Port Gellhorn|Key Lento|Grassrivers|Capri|Kelly County|Downtown|Vice City/i); return m ? '&area=' + encodeURIComponent(m[0]) : ''; })()}" style="display:inline-block;padding:10px 16px;border-radius:8px;background:#4ade80;color:#050816;font-weight:800;font-size:0.86rem;text-decoration:none;">Find ${esc(v.name)} on Leonida Map &rarr;</a>
+        <a href="/guides/gta-6-bulletproof-cars-locations-and-garage-saving" style="display:inline-block;padding:10px 14px;border-radius:8px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);color:#cbd5e1;font-weight:700;font-size:0.84rem;text-decoration:none;">Bulletproof Cars &amp; Garage Guide</a>
+      </div>
     </section>
 
     <section style="background:#161b22;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:18px;margin-bottom:24px;">
@@ -268,7 +272,7 @@ export async function onRequest(context) {
     <footer style="border-top:1px solid rgba(255,255,255,0.08);padding-top:18px;font-size:0.82rem;color:#94a3b8;display:flex;flex-direction:column;gap:10px;">
       <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;">
         <span>&copy; 2027 ViceCityHub.eu &bull; GTA VI Vehicle Database</span>
-        <span><a href="/vehicles" style="color:#ff5ca1;text-decoration:none;font-weight:700;">All 620+ GTA 6 Vehicles</a> &bull; <a href="/guides/gta-6-best-vehicles-and-cars-guide" style="color:#cbd5e1;text-decoration:none;">Best GTA 6 Cars Guide</a> &bull; <a href="/can-i-run-it" style="color:#38bdf8;text-decoration:none;font-weight:700;">GTA 6 FPS Test</a> &bull; <a href="/guesser" style="color:#4ade80;text-decoration:none;font-weight:700;">GTA 6 Guesser</a></span>
+        <span><a href="/vehicles" style="color:#ff5ca1;text-decoration:none;font-weight:700;">All 620+ GTA 6 Vehicles</a> &bull; <a href="/standout-vehicles" style="color:#cbd5e1;text-decoration:none;">Standout Spawns</a> &bull; <a href="/guides/gta-6-bulletproof-cars-locations-and-garage-saving" style="color:#4ade80;text-decoration:none;">Bulletproof Cars</a> &bull; <a href="/guides/gta-6-best-vehicles-and-cars-guide" style="color:#cbd5e1;text-decoration:none;">Best Cars Guide</a> &bull; <a href="/can-i-run-it" style="color:#38bdf8;text-decoration:none;font-weight:700;">GTA 6 FPS Test</a> &bull; <a href="/guesser" style="color:#4ade80;text-decoration:none;font-weight:700;">GTA 6 Guesser</a></span>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:12px;font-size:0.78rem;">
         <a href="/theories" style="color:#94a3b8;text-decoration:none;">Forum &amp; Theories</a>
