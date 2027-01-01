@@ -69,6 +69,10 @@
     .cr-table tr:last-child td { border-bottom: none; }
     .cr-cta-panel { padding: 24px; border-radius: 14px; background: linear-gradient(135deg, rgba(255,42,133,0.13), rgba(56,189,248,0.08)); border: 1px solid rgba(255,42,133,0.35); margin-bottom: 22px; }
     .cr-cta-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
+    .cr-btn-primary { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 10px; background: linear-gradient(135deg, #ff2a85, #d81b60); color: #ffffff; font-size: 0.88rem; font-weight: 800; text-decoration: none; border: 1px solid rgba(255,92,161,0.45); transition: transform 0.15s ease, filter 0.15s ease; }
+    .cr-btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); color: #ffffff; }
+    .cr-btn-secondary { display: inline-flex; align-items: center; gap: 8px; padding: 11px 16px; border-radius: 10px; background: rgba(255,255,255,0.05); color: #f1f5f9; font-size: 0.86rem; font-weight: 700; text-decoration: none; border: 1px solid rgba(255,255,255,0.16); transition: background 0.15s ease, border-color 0.15s ease; }
+    .cr-btn-secondary:hover { background: rgba(56,189,248,0.12); border-color: rgba(56,189,248,0.45); color: #ffffff; }
     .cr-legal-box { padding: 16px 18px; border-radius: 12px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.07); font-size: 0.79rem; color: #94a3b8; line-height: 1.6; }
     @media (max-width: 640px) { .cr-hero { padding: 20px 16px; } .cr-section { padding: 16px; } }
   </style>
@@ -141,10 +145,10 @@
         Built for YouTube Shorts, TikTok, Instagram Reels, Twitch, Kick, and tech journalists. Use ViceCityHub's free interactive GTA 6 tools, 12-player viewer lobbies, and live PC hardware datasets to produce high-retention content with zero DMCA risk.
       </p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        <a href="mailto:info@vicecityhub.eu?subject=Creator%20Partnership%20-%20ViceCityHub.eu" class="btn-primary" style="text-decoration:none;display:inline-flex;align-items:center;gap:8px;">
+        <a href="mailto:info@vicecityhub.eu?subject=Creator%20Partnership%20-%20ViceCityHub.eu" class="cr-btn-primary">
           <i class="fa-solid fa-envelope"></i> Submit Your Channel / Video
         </a>
-        <a href="/advertise" class="btn-secondary" style="text-decoration:none;display:inline-flex;align-items:center;gap:8px;">
+        <a href="/advertise" class="cr-btn-secondary">
           <i class="fa-solid fa-bullhorn"></i> Commercial Media Kit &amp; Sponsors
         </a>
       </div>
@@ -255,13 +259,13 @@
         Creators: send your live collab link or pitch to <strong>info@vicecityhub.eu</strong>. Commercial brands, hardware partners, VPNs, hosting providers, and GTA 6 RP Discord servers looking for pinned Featured slots can view our Media Kit below.
       </p>
       <div class="cr-cta-actions">
-        <a href="mailto:info@vicecityhub.eu?subject=Creator%20Partnership%20-%20ViceCityHub.eu" class="btn-primary" style="text-decoration:none;display:inline-flex;align-items:center;gap:8px;">
+        <a href="mailto:info@vicecityhub.eu?subject=Creator%20Partnership%20-%20ViceCityHub.eu" class="cr-btn-primary">
           <i class="fa-solid fa-envelope"></i> Contact info@vicecityhub.eu
         </a>
-        <a href="/advertise" class="btn-secondary" style="text-decoration:none;display:inline-flex;align-items:center;gap:8px;">
+        <a href="/advertise" class="cr-btn-secondary">
           <i class="fa-solid fa-bullhorn"></i> Advertise &amp; Featured Slots
         </a>
-        <a href="/gta-6-pc-hardware-survey" class="btn-secondary" style="text-decoration:none;display:inline-flex;align-items:center;gap:8px;">
+        <a href="/gta-6-pc-hardware-survey" class="cr-btn-secondary">
           <i class="fa-solid fa-chart-column"></i> Explore 2027 Hardware Data
         </a>
       </div>

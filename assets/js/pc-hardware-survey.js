@@ -4,6 +4,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const savedEl = document.getElementById('sv-saved-rigs');
   const vram8El = document.getElementById('sv-vram-8');
   const ram32El = document.getElementById('sv-ram-32');
+  const ram16El = document.getElementById('sv-ram-16');
   const ready60El = document.getElementById('sv-ready-60');
   const statusEl = document.getElementById('sv-status-line');
   const gpuListEl = document.getElementById('sv-top-gpus');
@@ -53,7 +54,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  fetch('/api/pc-builds?action=summary', { credentials: 'omit' })
+  fetch('/api/pc-builds?action=summary&v=2', { credentials: 'omit' })
     .then(r => r.ok ? r.json() : null)
     .then(data => {
       if (!data || !data.ok) return;
@@ -67,6 +68,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (savedEl) savedEl.textContent = saved.toLocaleString();
       if (vram8El && total > 0) vram8El.textContent = Number(m.vramLe8Pct || 0).toFixed(1) + '%';
       if (ram32El && total > 0) ram32El.textContent = Number(m.ramGe32Pct || 0).toFixed(1) + '%';
+      if (ram16El && total > 0) ram16El.textContent = Number(m.ramLe16Pct || 0).toFixed(1) + '%';
       if (ready60El && total > 0) ready60El.textContent = Number(m.ready60Pct || 0).toFixed(1) + '%';
       if (statusEl && total > 0) {
         const updated = String(data.updatedAt || '').slice(0, 16).replace('T', ' ');

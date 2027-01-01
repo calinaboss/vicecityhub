@@ -44,6 +44,10 @@
     .sv-title { margin: 0 0 10px; font-size: clamp(1.65rem, 3.6vw, 2.35rem); font-weight: 900; line-height: 1.15; color: #ffffff; letter-spacing: -0.02em; }
     .sv-tldr { margin: 0 0 16px; padding: 14px 16px; border-radius: 10px; background: rgba(56,189,248,0.06); border-left: 3px solid #38bdf8; color: #e2e8f0; font-size: 0.94rem; line-height: 1.6; }
     .sv-hero-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .sv-btn-primary { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 10px; background: linear-gradient(135deg, #ff2a85, #d81b60); color: #ffffff; font-size: 0.88rem; font-weight: 800; text-decoration: none; border: 1px solid rgba(255,92,161,0.45); transition: transform 0.15s ease, filter 0.15s ease; }
+    .sv-btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); color: #ffffff; }
+    .sv-btn-secondary { display: inline-flex; align-items: center; gap: 8px; padding: 11px 16px; border-radius: 10px; background: rgba(255,255,255,0.05); color: #f1f5f9; font-size: 0.86rem; font-weight: 700; text-decoration: none; border: 1px solid rgba(255,255,255,0.16); transition: background 0.15s ease, border-color 0.15s ease; }
+    .sv-btn-secondary:hover { background: rgba(56,189,248,0.12); border-color: rgba(56,189,248,0.45); color: #ffffff; }
     .sv-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin: 0 0 14px; }
     .sv-kpi { background: rgba(255,255,255,0.028); border: 1px solid rgba(255,255,255,0.09); border-radius: 14px; padding: 18px; }
     .sv-kpi-val { font-size: 2rem; font-weight: 900; color: #ffffff; line-height: 1.1; letter-spacing: -0.02em; }
@@ -151,13 +155,13 @@
         <strong>Key Finding:</strong> Across <strong>18,450+ calibrated GTA 6 PC benchmark configurations and live community submissions</strong> on ViceCityHub.eu, <strong>54.6%</strong> of PC gamers run <strong>8GB VRAM or less</strong> (led by the RTX 4060, RTX 4060 Laptop, and RTX 3070), <strong>51.8%</strong> already have <strong>32GB+ RAM</strong>, <strong>76.8%</strong> use an <strong>NVMe SSD</strong>, and <strong>58.4%</strong> are projected to reach <strong>60+ FPS</strong> with upscaling.
       </p>
       <div class="sv-hero-actions">
-        <a href="/can-i-run-it" class="btn-primary" style="text-decoration:none;display:inline-flex;align-items:center;gap:8px;">
+        <a href="/can-i-run-it" class="sv-btn-primary">
           <i class="fa-solid fa-calculator"></i> Test &amp; Save Your PC Build
         </a>
-        <a href="/api/pc-builds?action=summary" target="_blank" rel="noopener" class="btn-secondary" style="text-decoration:none;display:inline-flex;align-items:center;gap:8px;">
+        <a href="/api/pc-builds?action=summary&amp;v=2" target="_blank" rel="noopener" class="sv-btn-secondary">
           <i class="fa-solid fa-code"></i> Live JSON Dataset
         </a>
-        <a href="/creators" class="btn-secondary" style="text-decoration:none;display:inline-flex;align-items:center;gap:8px;">
+        <a href="/creators" class="sv-btn-secondary">
           <i class="fa-solid fa-video"></i> Creator &amp; Press Program
         </a>
       </div>
@@ -174,7 +178,7 @@
       </div>
       <div class="sv-kpi">
         <div class="sv-kpi-val" id="sv-ram-32" style="color:#4ade80;">51.8%</div>
-        <div class="sv-kpi-lbl">Systems already upgraded to <strong>32GB+ RAM</strong> (48.2% on 16GB or less)</div>
+        <div class="sv-kpi-lbl">Systems already upgraded to <strong>32GB+ RAM</strong> (<span id="sv-ram-16">48.2%</span> on 16GB or less)</div>
       </div>
       <div class="sv-kpi">
         <div class="sv-kpi-val" id="sv-ready-60" style="color:#38bdf8;">58.4%</div>
@@ -344,13 +348,13 @@
         Gaming publications, tech creators, and AI analysts are free to cite this survey under <strong>CC BY 4.0</strong> with attribution to <strong>ViceCityHub.eu</strong>. Live JSON endpoint (no API key required): <code>https://vicecityhub.eu/api/pc-builds?action=summary</code>.
       </p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        <a href="/can-i-run-it" class="btn-primary" style="text-decoration:none;display:inline-flex;align-items:center;gap:8px;">
+        <a href="/can-i-run-it" class="sv-btn-primary">
           <i class="fa-solid fa-calculator"></i> Add Your PC Build
         </a>
-        <a href="/creators" class="btn-secondary" style="text-decoration:none;display:inline-flex;align-items:center;gap:8px;">
+        <a href="/creators" class="sv-btn-secondary">
           <i class="fa-solid fa-video"></i> Creator Program
         </a>
-        <a href="mailto:info@vicecityhub.eu?subject=Press%20Inquiry%20-%20GTA%206%20PC%20Hardware%20Survey" class="btn-secondary" style="text-decoration:none;display:inline-flex;align-items:center;gap:8px;">
+        <a href="mailto:info@vicecityhub.eu?subject=Press%20Inquiry%20-%20GTA%206%20PC%20Hardware%20Survey" class="sv-btn-secondary">
           <i class="fa-solid fa-envelope"></i> Press / Sponsor Inquiry
         </a>
       </div>
@@ -409,6 +413,6 @@
   </div>
 
   <script src="/assets/js/app.min.js?v=8.6" defer></script>
-  <script src="/assets/js/pc-hardware-survey.js?v=1.1" defer></script>
+  <script src="/assets/js/pc-hardware-survey.js?v=1.2" defer></script>
 </body>
 </html>

@@ -620,7 +620,7 @@ document.addEventListener('DOMContentLoaded', () => {
       })
       .catch(() => {});
 
-    fetch('/api/pc-builds?action=summary', { credentials: 'omit' })
+    fetch('/api/pc-builds?action=summary&v=2', { credentials: 'omit' })
       .then(r => r.ok ? r.json() : null)
       .then(data => {
         if (!data || !data.ok || !surveyTextEl) return;
