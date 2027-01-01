@@ -260,8 +260,6 @@ export async function onRequest(context) {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="google-adsense-account" content="ca-pub-3729233023466811">
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3729233023466811" crossorigin="anonymous"></script>
   <title>${escapeHtml(metaTitle)}</title>
   <meta name="description" content="${escapeHtml(cleanExcerpt)}">
   <meta name="robots" content="${robotsContent}">
