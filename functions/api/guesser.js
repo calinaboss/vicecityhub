@@ -10,6 +10,7 @@ import {
   getAuthenticatedUser,
   sanitizePlainText
 } from './_turso.js';
+import { detectFormBot, recordHoneypotHit } from './_honeypot.js';
 
 const ALLOWED_REGIONS = new Set([
   'Vice City',
@@ -336,6 +337,16 @@ export async function onRequest(context) {
           const code = e.message === 'PAYLOAD_TOO_LARGE' ? 413 : 400;
           return jsonResponse({ error: code === 413 ? 'Payload too large' : 'Invalid JSON body' }, code, SEC_HEADERS);
         }
+        const fbBot = detectFormBot(fbBody, ['website_url_hp', 'website_url'], 800);
+        if (fbBot.isBot) {
+          recordHoneypotHit(context, {
+            eventType: 'HONEYPOT_FORM_BOT',
+            action: 'guesser_feedback',
+            identifier: fbBot.reason,
+            actorId: authUser ? authUser.id : null
+          });
+          return jsonResponse({ ok: true, id: generateUuid() }, 201, SEC_HEADERS);
+        }
         const fbIpHash = await sha256Hex(getClientIp(request));
         const fbKey = authUser ? `geo_fb_${authUser.id}` : `geo_fb_${fbIpHash}`;
         const fbAllowed = await checkRateLimit(env, fbKey, 5, 3600000);
@@ -383,6 +394,21 @@ export async function onRequest(context) {
       const ipHash = await sha256Hex(ip);
 
       if (action === 'submit_spot') {
+        const spotBot = detectFormBot(body, ['website_url_hp', 'website_url'], 1200);
+        if (spotBot.isBot) {
+          recordHoneypotHit(context, {
+            eventType: 'HONEYPOT_FORM_BOT',
+            action: 'guesser_spot',
+            identifier: spotBot.reason,
+            actorId: authUser.id
+          });
+          return jsonResponse({
+            ok: true,
+            id: generateUuid(),
+            status: 'pending',
+            message: 'Spot submitted for admin review. Once approved you earn +1 on Top Contributors.'
+          }, 201, SEC_HEADERS);
+        }
         const isAdmin = authUser.role === 'admin';
         if (!isAdmin) {
           const allowed = await checkRateLimit(env, `geo_spot_${authUser.id}_${ipHash}`, 10, 3600000);

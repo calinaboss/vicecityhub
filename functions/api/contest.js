@@ -9,6 +9,7 @@ import {
   getAuthenticatedUser,
   sanitizePlainText
 } from './_turso.js';
+import { detectFormBot, recordHoneypotHit } from './_honeypot.js';
 
 let contestTableReady = false;
 
@@ -98,7 +99,14 @@ export async function onRequest(context) {
       return jsonResponse({ error: 'Invalid JSON body' }, 400);
     }
 
-    if (typeof body.website_url === 'string' && body.website_url.trim().length > 0) {
+    const botCheck = detectFormBot(body, ['website_url', 'website_url_hp']);
+    if (botCheck.isBot) {
+      recordHoneypotHit(context, {
+        eventType: 'HONEYPOT_FORM_BOT',
+        action: 'contest_submit',
+        identifier: botCheck.reason,
+        actorId: authUser.id
+      });
       return jsonResponse({ ok: true, id: generateUuid() }, 201);
     }
 

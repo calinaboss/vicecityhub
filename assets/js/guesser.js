@@ -1947,6 +1947,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   if (fbSubmitBtn) {
+    const fbLoadedAt = Date.now();
     fbSubmitBtn.addEventListener('click', async () => {
       if (selectedRating < 1) return;
       fbSubmitBtn.disabled = true;
@@ -1958,7 +1959,9 @@ document.addEventListener('DOMContentLoaded', () => {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             rating: selectedRating,
-            note: fbNoteInput ? fbNoteInput.value.trim() : ''
+            note: fbNoteInput ? fbNoteInput.value.trim() : '',
+            website_url_hp: document.getElementById('geo-feedback-hp')?.value || '',
+            form_loaded_at: fbLoadedAt
           })
         });
         const data = await res.json();

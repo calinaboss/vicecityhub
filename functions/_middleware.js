@@ -1,5 +1,6 @@
 import { onRequest as serveDynamicSitemap } from './api/sitemap.js';
 import { getAuthenticatedUser } from './api/_turso.js';
+import { classifyHoneypotPath, buildHoneypotBlockResponse, recordHoneypotHit } from './api/_honeypot.js';
 
 const ALLOWED_ORIGINS = [
   'https://vicecityhub.eu',
@@ -49,8 +50,14 @@ export async function onRequest(context) {
   const cleanPathname = decodedPathname.replace(/\/{2,}/g, '/');
   const normPath = cleanPathname.toLowerCase().replace(/\/+$/, '');
 
-  if (/^\/(\.git|\.env)/i.test(cleanPathname)) {
-    return new Response('Not Found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
+  const honeypotEvent = classifyHoneypotPath(normPath);
+  if (honeypotEvent) {
+    recordHoneypotHit(context, {
+      eventType: honeypotEvent,
+      action: request.method.toLowerCase(),
+      identifier: normPath
+    });
+    return buildHoneypotBlockResponse(honeypotEvent === 'HONEYPOT_API_TRAP');
   }
 
   const origin = request.headers.get('Origin') || '';

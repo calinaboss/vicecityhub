@@ -16,6 +16,7 @@ import {
   verifyOauthPayload,
   sanitizeUsernameCandidate
 } from './_oauth.js';
+import { recordHoneypotHit } from '../_honeypot.js';
 
 function constantTimeEqual(a, b) {
   if (typeof a !== 'string' || typeof b !== 'string') return false;
@@ -131,22 +132,12 @@ function isSqliPayload(val, isPassword = false) {
   return patterns.some(re => re.test(val));
 }
 
-function sanitizeLogText(val, maxLen = 120) {
-  if (typeof val !== 'string') return '';
-  return val.replace(/[\r\n\t\x00-\x1F\x7F]/g, ' ').trim().slice(0, maxLen);
-}
-
-async function logHoneypotEvent(env, request, ipHash, eventType, action, rawIdentifier) {
-  if (!isTursoConfigured(env)) return;
-  const country = sanitizeLogText(request.cf?.country || 'XX', 8);
-  const ua = sanitizeLogText(request.headers.get('User-Agent') || 'unknown', 120);
-  const identifier = sanitizeLogText(rawIdentifier || '', 120);
-  const details = JSON.stringify({ action, identifier, country, ua });
-  await runTursoSql(
-    env,
-    'INSERT INTO audit_logs (id, event_type, actor_id, ip_hash, details) VALUES (?, ?, NULL, ?, ?)',
-    [generateUuid(), eventType, ipHash, details]
-  ).catch(() => {});
+function logHoneypotEvent(context, eventType, action, rawIdentifier) {
+  recordHoneypotHit(context, {
+    eventType,
+    action,
+    identifier: rawIdentifier || ''
+  });
 }
 
 export async function onRequest(context) {
@@ -242,7 +233,7 @@ export async function onRequest(context) {
 
       if (isSqliPayload(rawEmail) || isSqliPayload(rawUsername) || isSqliPayload(password, true)) {
         const hpAllowed = await checkRateLimit(env, `auth_hp_${ipHash}`, 3, 900000, true, true);
-        await logHoneypotEvent(env, request, ipHash, 'HONEYPOT_SQLI_ATTEMPT', action, rawEmail || rawUsername || '[payload]');
+        logHoneypotEvent(context, 'HONEYPOT_SQLI_ATTEMPT', action, rawEmail || rawUsername || '[payload]');
         if (!hpAllowed) {
           return jsonResponse({ error: 'Too many authentication attempts. Please wait 15 minutes.' }, 429);
         }
@@ -256,10 +247,8 @@ export async function onRequest(context) {
 
       if (action === 'register' && (domainTrapHit || adminTrapHit)) {
         const hpAllowed = await checkRateLimit(env, `auth_hp_${ipHash}`, 3, 900000, true, true);
-        await logHoneypotEvent(
-          env,
-          request,
-          ipHash,
+        logHoneypotEvent(
+          context,
           domainTrapHit ? 'HONEYPOT_DOMAIN_TRAP' : 'HONEYPOT_ADMIN_TRAP',
           action,
           rawEmail || rawUsername
@@ -362,10 +351,8 @@ export async function onRequest(context) {
         const failTrapOrUniform = async () => {
           if (domainTrapHit || adminTrapHit) {
             const hpAllowed = await checkRateLimit(env, `auth_hp_${ipHash}`, 3, 900000, true, true);
-            await logHoneypotEvent(
-              env,
-              request,
-              ipHash,
+            logHoneypotEvent(
+              context,
               domainTrapHit ? 'HONEYPOT_DOMAIN_TRAP' : 'HONEYPOT_ADMIN_TRAP',
               action,
               rawEmail

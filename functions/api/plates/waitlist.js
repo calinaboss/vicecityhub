@@ -1,5 +1,6 @@
 import { runTursoSql, generateUuid, getClientIp, getAuthenticatedUser } from '../_turso.js';
 import { checkAuthRateLimit, hmacIpHash } from './_auth.js';
+import { detectFormBot, recordHoneypotHit } from '../_honeypot.js';
 
 const NO_CACHE_HEADERS = {
   'Content-Type': 'application/json; charset=utf-8',
@@ -152,7 +153,13 @@ export async function onRequestPost(context) {
     return new Response(JSON.stringify({ ok: false, error: 'Invalid request header' }), { status: 400, headers: NO_CACHE_HEADERS });
   }
 
-  if (String(body?.website || '').trim().length > 0) {
+  const botCheck = detectFormBot(body, ['website', 'website_url_hp']);
+  if (botCheck.isBot) {
+    recordHoneypotHit(context, {
+      eventType: 'HONEYPOT_FORM_BOT',
+      action: 'vistore_waitlist',
+      identifier: botCheck.reason
+    });
     return new Response(JSON.stringify({
       ok: true,
       message: "You're on the list. We will notify you as soon as the collection drops."

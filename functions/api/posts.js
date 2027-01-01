@@ -13,6 +13,7 @@ import {
   sanitizeExternalUrl,
   verifyTurnstileToken
 } from './_turso.js';
+import { detectFormBot, recordHoneypotHit } from './_honeypot.js';
 
 const RESERVED_NAMES = [
   'admin', 'administrator', 'system', 'vicecityhub', 'whatscr',
@@ -277,8 +278,14 @@ export async function onRequest(context) {
       return jsonResponse({ error: 'Invalid JSON request body' }, 400);
     }
 
-    if (body.website_url_hp && String(body.website_url_hp).trim().length > 0) {
-      return jsonResponse({ error: 'Automated bot submission rejected' }, 400);
+    const botCheck = detectFormBot(body, ['website_url_hp', 'website_url']);
+    if (botCheck.isBot) {
+      recordHoneypotHit(context, {
+        eventType: 'HONEYPOT_FORM_BOT',
+        action: 'post_submit',
+        identifier: botCheck.reason
+      });
+      return jsonResponse({ ok: true, pending: true, message: 'Post received' }, 201);
     }
 
     const authUser = await getAuthenticatedUser(request, env);

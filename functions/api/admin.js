@@ -11,6 +11,7 @@ import {
   sanitizePlainText,
   sanitizeExternalUrl
 } from './_turso.js';
+import { recordHoneypotHit } from './_honeypot.js';
 
 function formatTutorialRow(r) {
   let tUrl = (r.thumbnail_url || '').trim();
@@ -59,15 +60,13 @@ export async function onRequest(context) {
     }
 
     if (!authUser || authUser.role !== 'admin') {
-      const country = sanitizePlainText(request.cf?.country || 'XX', 8);
-      const ua = sanitizePlainText(request.headers.get('User-Agent') || 'unknown', 120);
       const who = authUser ? `@${sanitizePlainText(authUser.username || authUser.email || 'user', 60)}` : 'guest';
-      const details = JSON.stringify({ action: 'admin_panel', identifier: who, country, ua });
-      runTursoSql(
-        env,
-        'INSERT INTO audit_logs (id, event_type, actor_id, ip_hash, details) VALUES (?, ?, ?, ?, ?)',
-        [generateUuid(), 'HONEYPOT_ADMIN_PANEL', authUser ? authUser.id : null, ipHash, details]
-      ).catch(() => {});
+      recordHoneypotHit(context, {
+        eventType: 'HONEYPOT_ADMIN_PANEL',
+        action: 'admin_panel',
+        identifier: who,
+        actorId: authUser ? authUser.id : null
+      });
       return jsonResponse({ honeypot: true, redirect: '/hp', error: 'Forbidden: Administrator privileges required' }, 403);
     }
 

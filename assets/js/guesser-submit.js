@@ -25,6 +25,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const submitBtn = document.getElementById('gs-submit-btn');
   const submitMsg = document.getElementById('gs-submit-msg');
+  const formLoadedAt = Date.now();
 
   let uploadedClipUrl = '';
   let uploadedRefUrl = '';
@@ -459,7 +460,9 @@ document.addEventListener('DOMContentLoaded', () => {
             imageUrl: uploadedClipUrl,
             mapScreenshotUrl: uploadedRefUrl,
             x: pickedCoords.x,
-            y: pickedCoords.y
+            y: pickedCoords.y,
+            website_url_hp: document.getElementById('gs-website-hp')?.value || '',
+            form_loaded_at: formLoadedAt
           })
         });
         const data = await res.json();

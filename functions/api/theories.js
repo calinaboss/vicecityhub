@@ -21,6 +21,7 @@ import {
   normalizeTheoryMediaUrl,
   verifyOwnedImageMedia
 } from './_theories.js';
+import { detectFormBot, recordHoneypotHit } from './_honeypot.js';
 
 const ALLOWED_ORIGINS = new Set([
   'https://vicecityhub.eu',
@@ -264,8 +265,14 @@ export async function onRequest(context) {
     if (!body || typeof body !== 'object') {
       return jsonResponse({ error: 'Invalid payload.' }, 400);
     }
-    if (body.website_url_hp && String(body.website_url_hp).trim().length > 0) {
-      return jsonResponse({ error: 'Automated submission rejected.' }, 400);
+    const botCheck = detectFormBot(body, ['website_url_hp', 'website_url']);
+    if (botCheck.isBot) {
+      recordHoneypotHit(context, {
+        eventType: 'HONEYPOT_FORM_BOT',
+        action: 'theory_submit',
+        identifier: botCheck.reason
+      });
+      return jsonResponse({ ok: true }, 201);
     }
 
     const authUser = await getAuthenticatedUser(request, env);
