@@ -6735,6 +6735,10 @@ body {
   box-sizing: border-box;
 }
 
+.legal-main {
+  width: 100%;
+}
+
 .legal-card {
   width: 100%;
   overflow-x: clip;
