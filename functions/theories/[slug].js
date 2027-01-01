@@ -455,7 +455,7 @@ export async function onRequest(context) {
 
   <footer class="footer">
     <div class="footer-bottom-bar" style="margin-top:0;border-top:none;">
-      <p class="footer-disclaimer-text">&copy; 2026 ViceCityHub.eu &bull; Independent GTA VI &amp; GTA VII Community Theories Forum.</p>
+      <p class="footer-disclaimer-text">&copy; 2027 ViceCityHub.eu &bull; Independent GTA VI &amp; GTA VII Community Theories Forum.</p>
       <span>vicecityhub.eu</span>
     </div>
   </footer>

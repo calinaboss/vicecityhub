@@ -486,7 +486,7 @@ export async function onRequest(context) {
 
   <footer class="footer">
     <div class="footer-bottom-bar" style="margin-top:0;border-top:none;flex-wrap:wrap;gap:12px;">
-      <p class="footer-disclaimer-text">&copy; 2026 ViceCityHub.eu &bull; Unofficial GTA VI Community Portal.</p>
+      <p class="footer-disclaimer-text">&copy; 2027 ViceCityHub.eu &bull; Unofficial GTA VI Community Portal.</p>
       <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;">
         <a href="/guesser" style="color:#4ade80;font-size:0.8rem;font-weight:700;">GTA 6 Guesser</a>
         <a href="/can-i-run-it" style="color:#38bdf8;font-size:0.8rem;font-weight:700;">GTA 6 FPS Test</a>
