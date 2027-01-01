@@ -76,6 +76,8 @@ export async function onRequest(context) {
     { loc: 'https://vicecityhub.eu/cheats', lastmod: CORE_LASTMOD },
     { loc: 'https://vicecityhub.eu/faq', lastmod: GUIDE_LASTMOD },
     { loc: 'https://vicecityhub.eu/about', lastmod: CORE_LASTMOD },
+    { loc: 'https://vicecityhub.eu/creators', lastmod: '2027-01-01' },
+    { loc: 'https://vicecityhub.eu/gta-6-pc-hardware-survey', lastmod: '2027-01-01' },
     { loc: 'https://vicecityhub.eu/contact', lastmod: CORE_LASTMOD },
     { loc: 'https://vicecityhub.eu/advertise', lastmod: GUIDE_LASTMOD },
     { loc: 'https://vicecityhub.eu/trust', lastmod: GUIDE_LASTMOD },

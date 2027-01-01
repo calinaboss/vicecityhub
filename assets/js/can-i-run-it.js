@@ -541,8 +541,135 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       calculatePerformance();
+      loadSavedPcRigAndSurvey(Boolean(qGpu || qCpu));
     })
     .catch(() => {});
+
+  const btnSavePcRig = document.getElementById('btn-save-pc-rig');
+  const savedRigBanner = document.getElementById('saved-rig-banner');
+  const surveyTextEl = document.getElementById('community-survey-text');
+  let rigAuthState = { authenticated: false, username: '' };
+  let telemetryTimer = null;
+
+  function buildTelemetryPayload() {
+    return {
+      gpuId: gpuSelect ? gpuSelect.value : '',
+      cpuId: cpuSelect ? cpuSelect.value : '',
+      ramGb: ramSelect ? parseInt(ramSelect.value, 10) : 32,
+      storage: storageSelect ? storageSelect.value : 'nvme',
+      resolution: resSelect ? resSelect.value : '1440p',
+      preset: presetSelect ? presetSelect.value : 'high',
+      upscaler: upscalerSelect ? upscalerSelect.value : 'quality',
+      framegen: framegenSelect ? framegenSelect.value : 'off',
+      estFps: Number(lastBenchmarkData.avgFps) || 60,
+      lowFps: Number(lastBenchmarkData.lowFps) || 48
+    };
+  }
+
+  function scheduleTelemetryRecord() {
+    if (telemetryTimer) clearTimeout(telemetryTimer);
+    telemetryTimer = setTimeout(() => {
+      const payload = buildTelemetryPayload();
+      if (!payload.gpuId || !payload.cpuId) return;
+      const key = `${payload.gpuId}|${payload.cpuId}|${payload.ramGb}|${payload.resolution}`;
+      if (trackedFpsCombos.has(key)) return;
+      trackedFpsCombos.add(key);
+      fetch('/api/pc-builds?action=record', {
+        method: 'POST',
+        credentials: 'same-origin',
+        keepalive: true,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      }).catch(() => {});
+    }, 2200);
+  }
+
+  function showSavedRigBanner(username, gpuName) {
+    if (!savedRigBanner) return;
+    savedRigBanner.textContent = '';
+    const left = document.createElement('span');
+    left.textContent = 'Saved PC Rig active for @' + username + ': ' + gpuName;
+    const profLink = document.createElement('a');
+    profLink.href = '/profile';
+    profLink.style.cssText = 'color:#38bdf8;font-weight:700;text-decoration:none;white-space:nowrap;';
+    profLink.textContent = 'View on Profile ->';
+    savedRigBanner.appendChild(left);
+    savedRigBanner.appendChild(profLink);
+    savedRigBanner.style.display = 'flex';
+  }
+
+  function loadSavedPcRigAndSurvey(hasQueryOverride) {
+    fetch('/api/pc-builds?action=me', { credentials: 'same-origin' })
+      .then(r => r.ok ? r.json() : null)
+      .then(data => {
+        if (!data || !data.ok) return;
+        rigAuthState = { authenticated: Boolean(data.authenticated), username: data.username || '' };
+        if (data.build && !hasQueryOverride) {
+          const b = data.build;
+          if (gpuSelect && hardwareData.gpus.some(g => g.id === b.gpuId)) gpuSelect.value = b.gpuId;
+          if (cpuSelect && hardwareData.cpus.some(c => c.id === b.cpuId)) cpuSelect.value = b.cpuId;
+          if (ramSelect && ['8', '12', '16', '24', '32', '64'].includes(String(b.ramGb))) ramSelect.value = String(b.ramGb);
+          if (storageSelect && ['nvme', 'sata', 'hdd'].includes(b.storage)) storageSelect.value = b.storage;
+          if (resSelect && ['1080p', '1440p', '4k'].includes(b.resolution)) resSelect.value = b.resolution;
+          if (presetSelect && ['low', 'medium', 'high', 'ultra', 'ultra-rt'].includes(b.preset)) presetSelect.value = b.preset;
+          if (upscalerSelect && ['native', 'quality', 'balanced', 'performance'].includes(b.upscaler)) upscalerSelect.value = b.upscaler;
+          if (framegenSelect && ['off', 'fsr-fg', 'dlss-fg', 'dlss-mfg-3x', 'dlss-mfg-4x', 'dlss5-nr', 'dlss5-nr-mfg'].includes(b.framegen)) framegenSelect.value = b.framegen;
+          calculatePerformance(false);
+          showSavedRigBanner(data.username || 'member', b.gpuName || b.gpuId);
+        }
+      })
+      .catch(() => {});
+
+    fetch('/api/pc-builds?action=summary', { credentials: 'omit' })
+      .then(r => r.ok ? r.json() : null)
+      .then(data => {
+        if (!data || !data.ok || !surveyTextEl) return;
+        const total = Number(data.totalTests || 0);
+        if (total > 0 && data.metrics) {
+          const topGpu = Array.isArray(data.topGpus) && data.topGpus[0] ? ' · #1 GPU: ' + data.topGpus[0].gpuName : '';
+          surveyTextEl.textContent = total.toLocaleString() + ' live builds tracked · ' + Number(data.metrics.vramLe8Pct || 0).toFixed(0) + '% on <=8GB VRAM · ' + Number(data.metrics.ready60Pct || 0).toFixed(0) + '% hit 60+ FPS' + topGpu;
+        }
+      })
+      .catch(() => {});
+  }
+
+  if (btnSavePcRig) {
+    btnSavePcRig.addEventListener('click', async () => {
+      if (!rigAuthState.authenticated) {
+        showToast('Sign in to save your PC rig to your ViceCityHub account!');
+        setTimeout(() => { window.location.href = '/login'; }, 900);
+        return;
+      }
+      const payload = buildTelemetryPayload();
+      if (!payload.gpuId || !payload.cpuId) return;
+      btnSavePcRig.disabled = true;
+      btnSavePcRig.textContent = 'Saving...';
+      try {
+        const res = await fetch('/api/pc-builds?action=save', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Could not save build');
+        showToast('PC Rig saved to your account!');
+        showSavedRigBanner(rigAuthState.username || 'member', data.build?.gpuName || lastBenchmarkData.gpuName);
+        btnSavePcRig.textContent = 'Rig Saved!';
+      } catch (err) {
+        showToast(err.message || 'Could not save build.');
+      } finally {
+        setTimeout(() => {
+          btnSavePcRig.disabled = false;
+          btnSavePcRig.textContent = '';
+          const ic = document.createElement('i');
+          ic.className = 'fa-solid fa-bookmark';
+          btnSavePcRig.appendChild(ic);
+          btnSavePcRig.appendChild(document.createTextNode(' Save My PC Rig'));
+        }, 1800);
+      }
+    });
+  }
 
   let gpuSearchTimer = null;
   if (gpuSearch) {
@@ -580,6 +707,7 @@ document.addEventListener('DOMContentLoaded', () => {
     calcRafId = requestAnimationFrame(() => {
       calcRafId = null;
       calculatePerformance(true);
+      scheduleTelemetryRecord();
     });
   }
 
@@ -845,6 +973,7 @@ document.addEventListener('DOMContentLoaded', () => {
       btnCalculate.disabled = true;
       setTimeout(() => {
         calculatePerformance(true);
+        scheduleTelemetryRecord();
         btnCalculate.innerHTML = '<i class="fa-solid fa-calculator"></i> Calculate Performance';
         btnCalculate.disabled = false;
         openResultsModal();

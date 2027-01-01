@@ -195,6 +195,73 @@ document.addEventListener('DOMContentLoaded', () => {
     }).join('');
   }
 
+  function loadProfilePcRig(username, own) {
+    const box = document.getElementById('profile-pc-rig-box');
+    if (!box || !username) return;
+    const ep = own
+      ? '/api/pc-builds?action=me'
+      : '/api/pc-builds?action=user&u=' + encodeURIComponent(String(username).toLowerCase());
+    fetch(ep, { credentials: own ? 'same-origin' : 'omit' })
+      .then(r => r.ok ? r.json() : null)
+      .then(res => {
+        const b = res && res.build ? res.build : null;
+        if (!b) {
+          box.style.display = 'none';
+          return;
+        }
+        box.textContent = '';
+
+        const header = document.createElement('div');
+        header.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;';
+
+        const title = document.createElement('strong');
+        title.style.cssText = 'font-size:0.84rem;color:#38bdf8;';
+        title.textContent = 'Saved GTA 6 PC Rig (~' + Number(b.estFps || 0) + ' FPS at ' + String(b.resolution || '1440p').toUpperCase() + ')';
+        header.appendChild(title);
+
+        const actions = document.createElement('div');
+        actions.style.cssText = 'display:flex;align-items:center;gap:10px;';
+
+        const testLink = document.createElement('a');
+        testLink.href = '/can-i-run-it?gpu=' + encodeURIComponent(b.gpuId) + '&cpu=' + encodeURIComponent(b.cpuId) + '&ram=' + encodeURIComponent(String(b.ramGb || 32)) + '&storage=' + encodeURIComponent(b.storage || 'nvme');
+        testLink.style.cssText = 'font-size:0.76rem;font-weight:700;color:#4ade80;text-decoration:none;';
+        testLink.textContent = own ? 'Update Rig ->' : 'Compare Rig ->';
+        actions.appendChild(testLink);
+
+        if (own) {
+          const rmBtn = document.createElement('button');
+          rmBtn.type = 'button';
+          rmBtn.style.cssText = 'background:none;border:none;color:#f87171;font-size:0.74rem;font-weight:700;cursor:pointer;padding:0;font-family:inherit;';
+          rmBtn.textContent = 'Remove';
+          rmBtn.addEventListener('click', () => {
+            fetch('/api/pc-builds?action=delete', {
+              method: 'POST',
+              credentials: 'same-origin',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({})
+            }).then(r => {
+              if (r.ok) {
+                box.style.display = 'none';
+                showToast('Saved PC rig removed.');
+              }
+            }).catch(() => {});
+          });
+          actions.appendChild(rmBtn);
+        }
+
+        header.appendChild(actions);
+
+        const specs = document.createElement('div');
+        specs.style.cssText = 'font-size:0.8rem;color:#e2e8f0;line-height:1.5;';
+        specs.textContent = b.gpuName + ' · ' + b.cpuName + ' · ' + Number(b.ramGb || 32) + 'GB RAM · ' + String(b.storage || 'nvme').toUpperCase();
+
+        box.appendChild(header);
+        box.appendChild(specs);
+        box.style.display = 'block';
+      })
+      .catch(() => {});
+  }
+
   function populateProfileUI(data) {
     currentProfile = data.profile;
     isOwnProfile = Boolean(data.isOwnProfile);
@@ -226,6 +293,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     renderSocialsBar(currentProfile);
     renderUserPosts(data.posts || []);
+    loadProfilePcRig(currentProfile.username, isOwnProfile);
 
     let schemaTag = document.getElementById('dynamic-profile-jsonld');
     if (!schemaTag) {

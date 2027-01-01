@@ -322,6 +322,9 @@
             <div id="upgrade-cta-desc" style="font-size: 0.75rem; color: #cbd5e1; margin-top: 2px;">See recommended GPU, CPU &amp; SSD upgrades for your build.</div>
           </div>
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" id="btn-save-pc-rig" style="padding: 8px 13px; border-radius: 8px; border: 1px solid rgba(56, 189, 248, 0.5); background: rgba(56, 189, 248, 0.14); color: #38bdf8; font-size: 0.78rem; font-weight: 700; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;">
+              <i class="fa-solid fa-bookmark"></i> Save My PC Rig
+            </button>
             <button type="button" id="btn-share-fps-card" style="padding: 8px 13px; border-radius: 8px; border: 1px solid rgba(74, 222, 128, 0.45); background: rgba(13, 17, 23, 0.85); color: #4ade80; font-size: 0.78rem; font-weight: 700; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;">
               <i class="fa-solid fa-image"></i> Share FPS Card
             </button>
@@ -335,6 +338,16 @@
               <i class="fa-solid fa-bolt"></i> Upgrade PC
             </button>
           </div>
+        </div>
+
+        <div id="saved-rig-banner" data-nosnippet style="display:none;margin-top:10px;padding:9px 12px;border-radius:8px;background:rgba(56,189,248,0.09);border:1px solid rgba(56,189,248,0.3);font-size:0.78rem;color:#e2e8f0;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;"></div>
+
+        <div id="community-survey-strip" style="margin-top:12px;padding:11px 14px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.09);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+          <div style="text-align:left;flex:1;min-width:190px;">
+            <div style="font-size:0.8rem;font-weight:800;color:#ffffff;"><i class="fa-solid fa-chart-column" style="color:#38bdf8;margin-right:6px;"></i>Live 2027 GTA 6 PC Hardware Survey</div>
+            <div id="community-survey-text" style="font-size:0.74rem;color:#94a3b8;margin-top:2px;">See what GPUs, VRAM tiers &amp; RAM setups GTA 6 PC gamers are actually running.</div>
+          </div>
+          <a href="/gta-6-pc-hardware-survey" style="padding:7px 12px;border-radius:8px;border:1px solid rgba(56,189,248,0.4);color:#38bdf8;font-size:0.76rem;font-weight:700;text-decoration:none;white-space:nowrap;">View Live Report &rarr;</a>
         </div>
 
                 <a href="/giveaway" style="margin-top: 12px; padding: 11px 14px; border-radius: 10px; background: #0d1117; border: 1px solid rgba(74, 222, 128, 0.35); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; text-decoration: none;"><div style="text-align: left; flex: 1; min-width: 180px;"><div style="font-size: 0.84rem; font-weight: 800; color: #4ade80;">$150 GTA Clip Contest Prize Pool</div><div style="font-size: 0.75rem; color: #cbd5e1; margin-top: 2px;">Sponsored by Medal.tv &bull; Win $75 / $50 / $25 + 1 Month Medal Premium.</div></div><span style="padding: 7px 14px; border-radius: 8px; background: #ff2a85; color: #ffffff; font-size: 0.78rem; font-weight: 700; white-space: nowrap;">Enter Now &rarr;</span></a>
@@ -930,6 +943,8 @@
           <h4>About &amp; Help</h4>
           <ul>
             <li><a href="/about">About ViceCityHub</a></li>
+            <li><a href="/creators">Creator &amp; Streamer Program</a></li>
+            <li><a href="/gta-6-pc-hardware-survey">PC Hardware Survey</a></li>
             <li><a href="/contact">Contact Us</a></li>
             <li><a href="/advertise">Advertise / Sponsor</a></li>
             <li><a href="/faq">FAQ</a></li>
@@ -960,6 +975,6 @@
 
   <script src="/assets/js/app.min.js?v=8.3" defer></script>
   <script src="/assets/js/fps-engine.js?v=1.0" defer></script>
-  <script src="/assets/js/can-i-run-it.js?v=4.1" defer></script>
+  <script src="/assets/js/can-i-run-it.js?v=4.2" defer></script>
 </body>
 </html>

@@ -1824,6 +1824,90 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  const btnShareCard = document.getElementById('geo-share-card');
+  function renderAndDownloadGuesserCard() {
+    const scoreText = (document.getElementById('geo-summary-score')?.textContent || '0 / 50,000').replace(/\s+/g, ' ').trim();
+    const modeLabel = (document.getElementById('geo-summary-label')?.textContent || 'GTA 6 Guesser Complete').trim();
+    const metaLine = (document.getElementById('geo-summary-meta-line')?.textContent || '').trim();
+    const playerTag = currentUser && currentUser.username ? `@${currentUser.username}` : 'Guest Player';
+
+    const canvas = document.createElement('canvas');
+    canvas.width = 1200;
+    canvas.height = 630;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    ctx.fillStyle = '#0d1117';
+    ctx.fillRect(0, 0, 1200, 630);
+
+    ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(36, 36, 1128, 558);
+
+    const grad = ctx.createLinearGradient(36, 36, 1164, 36);
+    grad.addColorStop(0, '#ff2a85');
+    grad.addColorStop(1, '#38bdf8');
+    ctx.fillStyle = grad;
+    ctx.fillRect(36, 36, 1128, 7);
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '700 22px system-ui, -apple-system, sans-serif';
+    ctx.fillText('VICECITYHUB.EU  |  GTA 6 360 GUESSER RESULT', 74, 102);
+
+    ctx.fillStyle = '#ff5ca1';
+    ctx.font = '800 26px system-ui, -apple-system, sans-serif';
+    ctx.fillText(modeLabel.toUpperCase().slice(0, 48), 74, 152);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 108px system-ui, -apple-system, sans-serif';
+    ctx.fillText(scoreText.slice(0, 22), 72, 276);
+
+    ctx.fillStyle = '#4ade80';
+    ctx.font = '700 28px system-ui, -apple-system, sans-serif';
+    ctx.fillText(metaLine.slice(0, 68), 74, 336);
+
+    ctx.fillStyle = 'rgba(255,255,255,0.04)';
+    ctx.fillRect(72, 376, 1056, 104);
+    ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+    ctx.strokeRect(72, 376, 1056, 104);
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '700 18px system-ui, -apple-system, sans-serif';
+    ctx.fillText('PLAYER', 100, 414);
+    ctx.fillText('CHALLENGE LINK', 480, 414);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 24px system-ui, -apple-system, sans-serif';
+    ctx.fillText(playerTag.slice(0, 28), 100, 452);
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillText('https://vicecityhub.eu/guesser', 480, 452);
+
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '700 22px system-ui, -apple-system, sans-serif';
+    ctx.fillText('Can you beat this Leonida score? Play free at vicecityhub.eu/guesser', 74, 548);
+
+    const a = document.createElement('a');
+    a.download = 'gta6-guesser-score-vicecityhub.png';
+    a.href = canvas.toDataURL('image/png');
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+
+  if (btnShareCard) {
+    btnShareCard.addEventListener('click', () => {
+      renderAndDownloadGuesserCard();
+      btnShareCard.textContent = 'Card Saved!';
+      setTimeout(() => {
+        btnShareCard.textContent = '';
+        const ic = document.createElement('i');
+        ic.className = 'fa-solid fa-image';
+        btnShareCard.appendChild(ic);
+        btnShareCard.appendChild(document.createTextNode(' Share Result Card'));
+      }, 1800);
+    });
+  }
+
   lbTabs.forEach(btn => {
     btn.addEventListener('click', () => {
       activeLbTab = btn.getAttribute('data-lb-tab') || 'alltime';
