@@ -306,6 +306,47 @@
           "publisher": "ViceCityHub.eu"
         }
       ]
+    },
+    {
+      "entityId": "e_013",
+      "@type": "Article",
+      "name": "GTA 6 Online Release Date, SixM Trademark & 2027 Patch Trackers",
+      "description": "Fact-checked January 2027 editorial guides on ViceCityHub.eu covering GTA 6 Online & Take-Two's SixM trademark, hidden Reduce Vignetting patch settings, the Jason & Lucia relationship nerf, all 4 verified bulletproof cars, and Chapter 1-5 story choices.",
+      "url": "https://vicecityhub.eu/guides",
+      "relationships": [
+        { "predicate": "PRODUCED_BY", "target": "e_001" },
+        { "predicate": "RELATED_TO", "target": "e_010" }
+      ],
+      "hasChunks": [
+        {
+          "chunkId": "c_018",
+          "text": "As of January 2027, Rockstar Games has not launched GTA 6 Online or announced crossplay or GTA 5 Online character transfers. Take-Two Interactive filed US and UK trademarks for SixM in late December 2026 covering multiplayer mod software and dedicated server hosting.",
+          "sourceUrl": "https://vicecityhub.eu/guides/gta-6-online-release-date-sixm-crossplay-tracker",
+          "pageTitle": "GTA 6 Online Release Date, SixM Trademark & Crossplay",
+          "publisher": "ViceCityHub.eu"
+        },
+        {
+          "chunkId": "c_019",
+          "text": "GTA 6 spans a Prologue and 5 chapters (~91 core missions; 42-50h rushed, 50-80h standard, 200+ hours 100%). In Chapter 4 Headliners, pick Donatello Lambrini, The Game Developer ($50k upfront, then move them for Sexyy Red as an upgrade to keep the $50k), and KD or Jimmy De Santa. Raul Bautista cannot be saved in Sunset.",
+          "sourceUrl": "https://vicecityhub.eu/guides/gta-6-story-choices-headliners-save-raul-missables",
+          "pageTitle": "GTA 6 Story Choices: Headliners VIPs, Raul & Missables",
+          "publisher": "ViceCityHub.eu"
+        },
+        {
+          "chunkId": "c_020",
+          "text": "Post-launch GTA 6 patch files contain a hidden Reduce Vignetting toggle not yet enabled in console menus, while Title Update 1.003.001 quietly cut Jason and Lucia's relationship decay timer from 6 in-game hours down to 3 in-game hours (~15 real minutes).",
+          "sourceUrl": "https://vicecityhub.eu/guides/gta-6-update-vignette-setting-and-relationship-nerf",
+          "pageTitle": "GTA 6 Patch: Hidden Vignette Setting & Relationship Nerf",
+          "publisher": "ViceCityHub.eu"
+        },
+        {
+          "chunkId": "c_021",
+          "text": "GTA 6 features four verified bullet-resistant cars: Granforma Tsunami Zorrusso (Peacock Estates, factory bulletproof tires + Advanced Tracker), Bravado Devil's Rope Gauntlet (Hog Stars Garage Ambrosia via roof skylight), Buckingham Bourbon Windsor (Sound4Sound Studio NW Stockyard), and Classique Emancipator Stallion (West Ambrosia keypad 120113). Permanent garages unlock after Chapter 2 Daily Driver.",
+          "sourceUrl": "https://vicecityhub.eu/guides/gta-6-bulletproof-cars-locations-and-garage-saving",
+          "pageTitle": "GTA 6 Bulletproof Cars: All 4 Locations & Garage Guide",
+          "publisher": "ViceCityHub.eu"
+        }
+      ]
     }
   ]
 }

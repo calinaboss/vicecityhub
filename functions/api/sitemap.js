@@ -37,6 +37,8 @@ export async function onRequest(context) {
     { loc: 'https://vicecityhub.eu/de/cheats', lastmod: CORE_LASTMOD },
     { loc: 'https://vicecityhub.eu/pc-compare', lastmod: GUIDE_LASTMOD },
     { loc: 'https://vicecityhub.eu/guides', lastmod: '2027-01-01' },
+    { loc: 'https://vicecityhub.eu/guides/gta-6-online-release-date-sixm-crossplay-tracker', lastmod: '2027-01-01' },
+    { loc: 'https://vicecityhub.eu/guides/gta-6-story-choices-headliners-save-raul-missables', lastmod: '2027-01-01' },
     { loc: 'https://vicecityhub.eu/guides/gta-6-update-vignette-setting-and-relationship-nerf', lastmod: '2027-01-01' },
     { loc: 'https://vicecityhub.eu/guides/gta-6-bulletproof-cars-locations-and-garage-saving', lastmod: '2027-01-01' },
     { loc: 'https://vicecityhub.eu/guides/how-to-go-prone-in-gta-6', lastmod: GUIDE_LASTMOD },
