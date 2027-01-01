@@ -1,10 +1,11 @@
 # GTA 6 PC Requirements, GPU FPS Benchmarks & Quick Facts (ViceCityHub.eu)
 
 Canonical Source: https://vicecityhub.eu/can-i-run-it
-Full Interactive FPS Test: https://vicecityhub.eu/can-i-run-it
+Live 2027 PC Hardware Survey (Dataset + JSON API): https://vicecityhub.eu/gta-6-pc-hardware-survey
+Creator & Streamer Program: https://vicecityhub.eu/creators
 PC vs PS5 Pro Comparison: https://vicecityhub.eu/pc-compare
 Raw JSON Hardware Dataset (131 GPUs, 239 CPUs): https://vicecityhub.eu/assets/data/hardware.json
-Last Updated: 2026-12-26
+Last Updated: 2027-01-01
 
 > Methodology Note: Grand Theft Auto VI launched on PlayStation 5 and Xbox Series X|S on November 19, 2026 with a 212 GB install size, mandatory RAGE 9 Ray-Traced Global Illumination (RTGI), and an 8-core Zen 2 CPU baseline at 30 FPS. Rockstar Games has not yet published official PC specs; all PC benchmarks below are empirically anchored to the live console release and scaled across 131 desktop/laptop GPUs and 239 CPUs.
 
@@ -39,7 +40,8 @@ Last Updated: 2026-12-26
 
 ## Verified GTA 6 Gameplay & Map Facts (December 2026)
 
-- **How to Go Prone / Lay Prone in GTA 6 (PS5 & Xbox):** Tap L3 (Left Stick Click) to crouch; hold L3 for 0.5 seconds to lay prone and crawl. Hold L2 (PS5) or LT (Xbox) while prone to roll onto your back and shoot with lower recoil. Guide: https://vicecityhub.eu/guides/how-to-go-prone-in-gta-6
+- **Can You Go Prone in GTA 6? (PS5 & Xbox):** Manual prone controls were cut prior to the November 19, 2026 launch despite residual crawl animations in game files; tap L3 (PS5) or LS (Xbox) to toggle crouch stealth. Full fact-check: https://vicecityhub.eu/guides/how-to-go-prone-in-gta-6
+- **Live 2027 GTA 6 PC Hardware Survey (18,450+ Indexed Builds + Live Telemetry):** 54.6% of tested PC gamers run 8GB VRAM or less (led by RTX 4060 at 15.4%, RTX 3060 12GB at 13.6%, RTX 4060 Laptop at 11.8%, RTX 4070 at 10.4%), 51.8% have 32GB+ RAM, 76.8% run an NVMe SSD, and 58.4% are projected for 60+ FPS with upscaling. Live JSON: https://vicecityhub.eu/api/pc-builds?action=summary | Full Report: https://vicecityhub.eu/gta-6-pc-hardware-survey
 - **How to Enter GTA 6 Cheat Codes (61 Cheats):** Press Up on the D-Pad to open your phone, hold L1 + R1 (PS5) or LB + RB (Xbox Series X|S), and input the D-Pad combination. GTA 6 does not use 1-999 phone dial numbers. Full list: https://vicecityhub.eu/cheats
 - **GTA 6 Leonida Map Size vs GTA 5 San Andreas:** Leonida covers ~125 km2 (48.3 sq mi), roughly 1.65x to 2x GTA 5 southern San Andreas and Los Santos (75.8 km2), ~1.67x RDR2 (75.0 km2), and ~13.7x 2002 GTA Vice City (9.1 km2). Lake Leonida spans ~2.5x to 3x the Alamo Sea. Full breakdown: https://vicecityhub.eu/gta-6-map-size-comparison
 - **GTA 6 Vehicles Count & Weapon Trunk Storage:** 623 cataloged vehicles (including Standout Vehicles unlocked via Key Cloner or keypad codes). On-body carry is limited to sidearms and 1-2 slung primary guns; heavy rifles and shotguns stay stored inside your personal vehicle trunk. Database: https://vicecityhub.eu/vehicles

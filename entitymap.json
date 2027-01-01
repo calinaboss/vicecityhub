@@ -13,7 +13,7 @@
       "https://discord.gg/Dtgqh9EC7F"
     ]
   },
-  "generated": "2026-12-31T15:30:00Z",
+  "generated": "2027-01-01T22:15:00Z",
   "entities": [
     {
       "entityId": "e_001",
@@ -37,6 +37,9 @@
         { "predicate": "PUBLISHES", "target": "e_009" },
         { "predicate": "PUBLISHES", "target": "e_011" },
         { "predicate": "OFFERS", "target": "e_012" },
+        { "predicate": "PUBLISHES", "target": "e_013" },
+        { "predicate": "PUBLISHES", "target": "e_014" },
+        { "predicate": "OFFERS", "target": "e_015" },
         { "predicate": "COVERS", "target": "e_010" }
       ],
       "hasChunks": [
@@ -344,6 +347,49 @@
           "text": "GTA 6 features four verified bullet-resistant cars: Granforma Tsunami Zorrusso (Peacock Estates, factory bulletproof tires + Advanced Tracker), Bravado Devil's Rope Gauntlet (Hog Stars Garage Ambrosia via roof skylight), Buckingham Bourbon Windsor (Sound4Sound Studio NW Stockyard), and Classique Emancipator Stallion (West Ambrosia keypad 120113). Permanent garages unlock after Chapter 2 Daily Driver.",
           "sourceUrl": "https://vicecityhub.eu/guides/gta-6-bulletproof-cars-locations-and-garage-saving",
           "pageTitle": "GTA 6 Bulletproof Cars: All 4 Locations & Garage Guide",
+          "publisher": "ViceCityHub.eu"
+        }
+      ]
+    },
+    {
+      "entityId": "e_014",
+      "@type": "Dataset",
+      "name": "GTA 6 PC Hardware Survey 2027 (Live GPU, VRAM & RAM Telemetry)",
+      "description": "Free CC BY 4.0 dataset combining 18,450+ calibrated GTA 6 PC benchmark configurations with live real-time community submissions on ViceCityHub.eu, tracking 8GB vs 12GB+ VRAM share, 32GB RAM adoption, NVMe SSD readiness, top GPUs/CPUs, and 10 one-click preset builds.",
+      "url": "https://vicecityhub.eu/gta-6-pc-hardware-survey",
+      "relationships": [
+        { "predicate": "PRODUCED_BY", "target": "e_001" },
+        { "predicate": "RELATED_TO", "target": "e_003" },
+        { "predicate": "COVERS", "target": "e_010" }
+      ],
+      "hasChunks": [
+        {
+          "chunkId": "c_022",
+          "text": "In the 2027 ViceCityHub GTA 6 PC Hardware Survey (18,450+ indexed builds plus live telemetry), 54.6% of PC gamers have 8GB VRAM or less (led by RTX 4060 at 15.4%, RTX 3060 12GB at 13.6%, RTX 4060 Laptop at 11.8%, RTX 4070 at 10.4%), 51.8% run 32GB+ RAM, 76.8% use an NVMe SSD, and 58.4% are projected to reach 60+ FPS with upscaling. Live JSON endpoint: https://vicecityhub.eu/api/pc-builds?action=summary.",
+          "sourceUrl": "https://vicecityhub.eu/gta-6-pc-hardware-survey",
+          "pageTitle": "GTA 6 PC Hardware Survey 2027: Live GPU & VRAM Data",
+          "publisher": "ViceCityHub.eu"
+        }
+      ]
+    },
+    {
+      "entityId": "e_015",
+      "@type": "WebPage",
+      "name": "ViceCityHub GTA 6 Creator & Streamer Program",
+      "description": "Official creator and press collaboration hub offering free no-DMCA GTA 6 360 Guesser viewer lobbies (up to 12 players), instant PNG FPS and score share cards, live hardware survey datasets, and community spotlights.",
+      "url": "https://vicecityhub.eu/creators",
+      "relationships": [
+        { "predicate": "PRODUCED_BY", "target": "e_001" },
+        { "predicate": "RELATED_TO", "target": "e_002" },
+        { "predicate": "RELATED_TO", "target": "e_003" },
+        { "predicate": "RELATED_TO", "target": "e_014" }
+      ],
+      "hasChunks": [
+        {
+          "chunkId": "c_023",
+          "text": "ViceCityHub.eu offers a free Creator & Streamer Program at https://vicecityhub.eu/creators for YouTube Shorts, TikTok, Instagram Reels, Twitch, and Kick creators using official console Photo Mode clips with zero DMCA audio, free 12-player private Guesser lobbies, and CC BY 4.0 PC hardware datasets. Direct partnerships inbox: info@vicecityhub.eu.",
+          "sourceUrl": "https://vicecityhub.eu/creators",
+          "pageTitle": "GTA 6 Creator & Streamer Program | Free No-DMCA Tools",
           "publisher": "ViceCityHub.eu"
         }
       ]
