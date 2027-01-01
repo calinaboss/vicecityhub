@@ -185,7 +185,7 @@ export async function onRequest(context) {
   <meta name="twitter:image" content="${esc(imgUrl)}">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/brand/favicon-192x192.png?v=3">
   <link rel="stylesheet" href="/fonts/fonts.css">
-  <link rel="stylesheet" href="/assets/css/style.min.css?v=8.5">
+  <link rel="stylesheet" href="/assets/css/style.min.css?v=8.7">
   <script src="/assets/js/analytics.js?v=5.5" defer></script>
   <script type="application/ld+json">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script>
 </head>
