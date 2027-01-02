@@ -1,7 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
   const totalEl = document.getElementById('sv-total-tests');
-  const liveEl = document.getElementById('sv-live-tests');
-  const savedEl = document.getElementById('sv-saved-rigs');
   const vram8El = document.getElementById('sv-vram-8');
   const ram32El = document.getElementById('sv-ram-32');
   const ram16El = document.getElementById('sv-ram-16');
@@ -59,13 +57,9 @@ document.addEventListener('DOMContentLoaded', () => {
     .then(data => {
       if (!data || !data.ok) return;
       const total = Number(data.totalTests || 0);
-      const live = Number(data.liveTests || 0);
-      const saved = Number(data.savedRigs || 0);
       const m = data.metrics || {};
 
       if (totalEl && total > 0) totalEl.textContent = total.toLocaleString();
-      if (liveEl) liveEl.textContent = live.toLocaleString() + ' live';
-      if (savedEl) savedEl.textContent = saved.toLocaleString();
       if (vram8El && total > 0) vram8El.textContent = Number(m.vramLe8Pct || 0).toFixed(1) + '%';
       if (ram32El && total > 0) ram32El.textContent = Number(m.ramGe32Pct || 0).toFixed(1) + '%';
       if (ram16El && total > 0) ram16El.textContent = Number(m.ramLe16Pct || 0).toFixed(1) + '%';
