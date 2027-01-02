@@ -453,7 +453,7 @@ export async function onRequest(context) {
         description: desc,
         keywords,
         datePublished: '2026-12-18',
-        dateModified: '2026-12-26',
+        dateModified: '2027-01-02',
         inLanguage: 'en',
         author: { '@type': 'Organization', name: 'ViceCityHub.eu Editorial Team', url: 'https://vicecityhub.eu/about' },
         publisher: {
@@ -530,7 +530,7 @@ export async function onRequest(context) {
     </nav>
 
     <div style="display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,0.06);border:1px solid ${verdict.color};color:${verdict.color};font-size:0.78rem;font-weight:800;margin-bottom:12px;">
-      ${esc(verdict.label)} &bull; Updated Dec 2026
+      ${esc(verdict.label)} &bull; Updated Jan 2027
     </div>
 
     <h1 style="font-size:clamp(1.65rem,4vw,2.45rem);font-weight:900;line-height:1.18;margin:0 0 12px;color:#ffffff;">
@@ -549,6 +549,9 @@ export async function onRequest(context) {
       </a>
       <a href="/pc-compare" style="display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:10px;background:#161b22;border:1px solid rgba(255,255,255,0.14);color:#f0f6fc;font-weight:700;font-size:0.9rem;text-decoration:none;">
         Compare vs PS5 &amp; PS5 Pro
+      </a>
+      <a href="/gta-6-pc-hardware-survey" style="display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:10px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.38);color:#7dd3fc;font-weight:700;font-size:0.88rem;text-decoration:none;">
+        2027 PC Hardware Survey (18.6K+ Builds)
       </a>
       <a href="/theories" style="display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:10px;background:#161b22;border:1px solid rgba(255,255,255,0.12);color:#cbd5e1;font-weight:700;font-size:0.88rem;text-decoration:none;">
         Ask in Community Forum
@@ -594,6 +597,8 @@ export async function onRequest(context) {
       <p style="font-size:0.92rem;color:#cbd5e1;line-height:1.65;margin:0 0 10px;">${esc(vramNote)}</p>
       <p style="font-size:0.92rem;color:#94a3b8;line-height:1.65;margin:0 0 12px;">Pair the ${esc(gpu.name)} with at least 16-32 GB dual-channel RAM, a 6-core/8-core modern CPU (Ryzen 5 5600 / Core i5-12400F or newer), and 220-250 GB of free NVMe SSD storage.</p>
       <div style="display:flex;flex-wrap:wrap;gap:8px;font-size:0.82rem;">
+        <a href="/gta-6-pc-hardware-survey" style="color:#7dd3fc;text-decoration:none;font-weight:700;">2027 PC Hardware Survey (18.6K+ Builds) &rarr;</a> &bull;
+        <a href="/guides/gta-6-pc-port-rumors-ces-2027-and-january-dlc-fact-check" style="color:#ff80b5;text-decoration:none;font-weight:700;">CES 2027 PC Port &amp; CPU Tracker &rarr;</a> &bull;
         <a href="/guides/gta-6-pc-release-date-specs" style="color:#38bdf8;text-decoration:none;font-weight:700;">GTA 6 PC Specs &amp; 250GB SSD Guide &rarr;</a> &bull;
         <a href="/guides/gta-6-dlss-4-vs-dlss-5-frame-gen" style="color:#4ade80;text-decoration:none;font-weight:700;">DLSS 4 &amp; Frame Gen Guide &rarr;</a> &bull;
         <a href="/guides/gta-6-cpu-bottleneck-and-ssd-guide" style="color:#cbd5e1;text-decoration:none;font-weight:700;">CPU Bottleneck &amp; 32GB RAM Guide &rarr;</a>
@@ -619,9 +624,10 @@ export async function onRequest(context) {
     <footer style="border-top:1px solid rgba(255,255,255,0.08);padding-top:18px;font-size:0.82rem;color:#94a3b8;display:flex;flex-direction:column;gap:10px;">
       <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;">
         <span>&copy; 2027 ViceCityHub.eu &bull; GTA VI Hardware Benchmark Hub</span>
-        <span><a href="/can-i-run-it" style="color:#ff5ca1;text-decoration:none;font-weight:700;">GTA 6 FPS Test &amp; PC Calculator</a> &bull; <a href="/pc-compare" style="color:#38bdf8;text-decoration:none;">PC vs PS5 Pro Compare</a> &bull; <a href="/guides/best-gta-6-pc-settings-8gb-vram" style="color:#cbd5e1;text-decoration:none;">8GB VRAM Settings Guide</a> &bull; <a href="/guesser" style="color:#4ade80;text-decoration:none;font-weight:700;">GTA 6 Guesser</a></span>
+        <span><a href="/can-i-run-it" style="color:#ff5ca1;text-decoration:none;font-weight:700;">GTA 6 FPS Test &amp; PC Calculator</a> &bull; <a href="/gta-6-pc-hardware-survey" style="color:#7dd3fc;text-decoration:none;font-weight:700;">2027 PC Hardware Survey</a> &bull; <a href="/pc-compare" style="color:#38bdf8;text-decoration:none;">PC vs PS5 Pro Compare</a> &bull; <a href="/guides/best-gta-6-pc-settings-8gb-vram" style="color:#cbd5e1;text-decoration:none;">8GB VRAM Settings Guide</a> &bull; <a href="/guesser" style="color:#4ade80;text-decoration:none;font-weight:700;">GTA 6 Guesser</a></span>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:12px;font-size:0.78rem;">
+        <a href="/creators" style="color:#94a3b8;text-decoration:none;">Creators &amp; Press</a>
         <a href="/theories" style="color:#94a3b8;text-decoration:none;">Forum &amp; Theories</a>
         <a href="/gta-7" style="color:#94a3b8;text-decoration:none;">GTA 7 Hub</a>
         <a href="/trust" style="color:#94a3b8;text-decoration:none;">Trust &amp; Methodology</a>
