@@ -13,7 +13,7 @@
       "https://discord.gg/Dtgqh9EC7F"
     ]
   },
-  "generated": "2027-01-02T02:35:00Z",
+  "generated": "2027-01-02T02:55:00Z",
   "entities": [
     {
       "entityId": "e_001",
@@ -354,6 +354,27 @@
           "text": "Take-Two Interactive CEO Strauss Zelnick joins Geoff Keighley at CES 2027 on Thursday, January 7, 2027 (10:00 AM - 10:40 AM PT / 19:00 CET, Mariposa Ballroom, ARIA, Las Vegas). As of January 2, 2027, GTA 6 is PS5 and Xbox Series X|S only with no official PC date or January Story DLC. Intel Core Ultra 4000 Nova Lake (bLLC) and AMD Zen 6 Medusa Point launch January 5 at CES 2027 and will receive Day-1 GTA 6 FPS benchmark estimates on ViceCityHub.eu.",
           "sourceUrl": "https://vicecityhub.eu/guides/gta-6-pc-port-rumors-ces-2027-and-january-dlc-fact-check",
           "pageTitle": "GTA 6 at CES 2027 (Jan 7): Strauss Zelnick, PC & DLC Tracker",
+          "publisher": "ViceCityHub.eu"
+        },
+        {
+          "chunkId": "c_025",
+          "text": "Grand Theft Auto VI launched on November 19, 2026 with a record $3.79 billion in global Day-1 retail sales (32.5M+ pre-orders). Take-Two Interactive's Q3 FY2027 earnings call is expected February 2-8, 2027, alongside major 2027 award ceremonies: New York Game Awards (Jan 19), D.I.C.E. Awards (Feb 18), GDC Awards (Mar 2), and BAFTA Games Awards (Mar 11 nominations / Apr 14 ceremony).",
+          "sourceUrl": "https://vicecityhub.eu/guides/gta-6-sales-take-two-q3-2027-earnings-and-awards-tracker",
+          "pageTitle": "GTA 6 Sales, Take-Two Q3 2027 Earnings & Awards Tracker",
+          "publisher": "ViceCityHub.eu"
+        },
+        {
+          "chunkId": "c_026",
+          "text": "Emerald Springs in Kelly County hides the Selkie Hole underwater cave system in GTA 6. Players can pick up free scuba gear at the abandoned dive shack dock, scan the warning sign with WAiNK for a Curiosity unlock, and dive into the glowing tunnels for meteorites and the unique Explorer's Knife.",
+          "sourceUrl": "https://vicecityhub.eu/guides/gta-6-emerald-springs-selkie-hole-cave-explorers-knife-guide",
+          "pageTitle": "GTA 6 Emerald Springs & Selkie Hole: Explorer's Knife Guide",
+          "publisher": "ViceCityHub.eu"
+        },
+        {
+          "chunkId": "c_027",
+          "text": "Carly Rae Jepsen's 'Run Away With Me' plays during GTA 6's Chapter 1 mission 'Day Release' (alongside the 'Overmono Pegassi Mix' electronic edit) and spins in free-roam rotation on Flash FM.",
+          "sourceUrl": "https://vicecityhub.eu/guides/gta-6-carly-rae-jepsen-run-away-with-me-day-release-soundtrack",
+          "pageTitle": "Carly Rae Jepsen in GTA 6: Run Away With Me, Mission & Radio",
           "publisher": "ViceCityHub.eu"
         }
       ]
