@@ -34,7 +34,7 @@
 
 ## All 25 Editorial Guides (https://vicecityhub.eu/guides)
 
-- [GTA 6 PC Port Rumors, CES 2027 Keynote & January 2027 DLC Fact-Check](https://vicecityhub.eu/guides/gta-6-pc-port-rumors-ces-2027-and-january-dlc-fact-check): Verified Jan 2, 2027 update covering Take-Two CEO Strauss Zelnick's Jan 7 CES 2027 keynote, debunking the viral January Story DLC rumor, and safety warnings on unofficial PC port launchers.
+- [GTA 6 at CES 2027 (Jan 7): Strauss Zelnick Keynote, New CPUs/GPUs & DLC Fact-Check](https://vicecityhub.eu/guides/gta-6-pc-port-rumors-ces-2027-and-january-dlc-fact-check): Live CES 2027 tracker for Take-Two CEO Strauss Zelnick & Geoff Keighley (Jan 7, 10:00 AM PT / 19:00 CET), Intel Nova Lake (bLLC) & AMD Zen 6 Medusa Point Day-1 GTA 6 benchmark plans, January Story DLC debunk, and unofficial PC port safety warning.
 - [¿Cuándo Sale GTA 6 Online? Fecha, Marca SixM y Crossplay (ES)](https://vicecityhub.eu/es/gta-6-online-fecha-lanzamiento): Spanish verified January 2027 tracker for GTA 6 Online release window, SixM trademark, and crossplay.
 - [GTA 6 Online Release Date, SixM Trademark & Crossplay Tracker](https://vicecityhub.eu/guides/gta-6-online-release-date-sixm-crossplay-tracker): Fact-checked 2027 status of GTA 6 Online, Take-Two's US/UK SixM trademark filing, March 2027 PC reports, crossplay, and GTA 5 Online character transfers.
 - [GTA 6 Story Choices: All 5 Chapters (91 Missions), Headliners VIPs & Saving Raul](https://vicecityhub.eu/guides/gta-6-story-choices-headliners-save-raul-missables): Verified playtime, Chapter 1 missables before Tourist Trap, optimal Club VYB Headliners VIP picks ($50k Game Developer swap trick), DWNPLY's K17 Pistol, and Sunset Raul outcome.
