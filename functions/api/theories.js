@@ -247,8 +247,9 @@ export async function onRequest(context) {
   }
 
   if (request.method === 'POST') {
-    const origin = request.headers.get('Origin') || '';
-    if (origin && !ALLOWED_ORIGINS.has(origin)) {
+    const origin = (request.headers.get('Origin') || '').trim();
+    const secFetchSite = (request.headers.get('Sec-Fetch-Site') || '').toLowerCase();
+    if (origin ? !ALLOWED_ORIGINS.has(origin) : secFetchSite === 'cross-site') {
       return jsonResponse({ error: 'Forbidden origin.' }, 403);
     }
     const ct = (request.headers.get('Content-Type') || '').toLowerCase();
@@ -258,7 +259,11 @@ export async function onRequest(context) {
 
     let body;
     try {
-      body = await request.json();
+      const rawText = await request.text();
+      if (!rawText || rawText.length > 32768) {
+        return jsonResponse({ error: 'Invalid payload size.' }, 400);
+      }
+      body = JSON.parse(rawText);
     } catch (e) {
       return jsonResponse({ error: 'Invalid JSON request body.' }, 400);
     }
@@ -549,6 +554,10 @@ export async function onRequest(context) {
     }
 
     if (action === 'delete') {
+      const delAllowed = await checkRateLimit(env, `theory_del_usr_${authUser.id}`, 20, 300000, true, false);
+      if (!delAllowed) {
+        return jsonResponse({ error: 'Too many delete requests. Please wait a moment.' }, 429);
+      }
       const targetType = String(body.targetType || '').trim().toLowerCase();
       const targetId = String(body.targetId || '').trim();
       if ((targetType !== 'thread' && targetType !== 'comment') || !/^[0-9a-fA-F-]{20,40}$/.test(targetId)) {

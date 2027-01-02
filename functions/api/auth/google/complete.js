@@ -7,11 +7,13 @@ import {
   isTursoConfigured,
   runTursoSql,
   ensureTursoSchema,
-  checkRateLimit
+  checkRateLimit,
+  isAllowedMutationOrigin
 } from '../../_turso.js';
 import {
   getGoogleCredentials,
-  verifyOauthPayload
+  verifyOauthPayload,
+  sanitizeOauthPictureUrl
 } from '../_oauth.js';
 
 function generateRandomSessionToken() {
@@ -26,12 +28,20 @@ export async function onRequest(context) {
       return jsonResponse({ error: 'Method not allowed' }, 405);
     }
 
+    if (!isAllowedMutationOrigin(request)) {
+      return jsonResponse({ error: 'Forbidden origin' }, 403);
+    }
+    const ct = (request.headers.get('Content-Type') || '').toLowerCase();
+    if (!ct.includes('application/json')) {
+      return jsonResponse({ error: 'Content-Type must be application/json' }, 415);
+    }
+
     const ip = getClientIp(request);
     const ipHash = await sha256Hex(ip);
 
-    const allowed = await checkRateLimit(env, `oauth_comp_${ipHash}`, 20, 60000);
+    const allowed = await checkRateLimit(env, `oauth_comp_${ipHash}`, 10, 900000, true, true);
     if (!allowed) {
-      return jsonResponse({ error: 'Troppi tentativi. Attendi un momento prima di riprovare.' }, 429);
+      return jsonResponse({ error: 'Too many attempts. Please wait before trying again.' }, 429);
     }
 
     const cookies = parseCookies(request.headers.get('Cookie'));
@@ -54,7 +64,11 @@ export async function onRequest(context) {
 
     let body;
     try {
-      body = await request.json();
+      const rawText = await request.text();
+      if (!rawText || rawText.length > 4096) {
+        return jsonResponse({ error: 'Invalid payload size' }, 400);
+      }
+      body = JSON.parse(rawText);
     } catch (e) {
       return jsonResponse({ error: 'Invalid JSON request payload' }, 400);
     }
@@ -99,7 +113,7 @@ export async function onRequest(context) {
 
     const googleId = String(oauthData.googleId).trim();
     const email = String(oauthData.email).trim().toLowerCase();
-    const avatarUrl = oauthData.picture || '/assets/brand/favicon-192x192.png';
+    const avatarUrl = sanitizeOauthPictureUrl(oauthData.picture) || '/assets/brand/favicon-192x192.png';
 
     const { rows: existingAccount } = await runTursoSql(
       env,
@@ -144,6 +158,11 @@ export async function onRequest(context) {
         avatar_url: avatarUrl,
         banner_color: '#ff2a85'
       };
+    }
+
+    if (cookies.vicecityhub_session && cookies.vicecityhub_session.length >= 32) {
+      const prevHash = await sha256Hex(cookies.vicecityhub_session);
+      await runTursoSql(env, 'DELETE FROM sessions WHERE token_hash = ?', [prevHash]).catch(() => {});
     }
 
     const rawToken = generateRandomSessionToken();

@@ -26,7 +26,7 @@ function sanitizeAvatarUrl(raw) {
   if (!raw || typeof raw !== 'string') return '';
   const val = raw.trim();
   if (!val) return '';
-  if (/^\/?assets\/[a-zA-Z0-9/_.-]+\.(png|webp|jpg|jpeg)$/i.test(val)) {
+  if (/^\/?assets\/[a-zA-Z0-9/_.-]+\.(png|webp|jpg|jpeg)$/i.test(val) && !val.includes('..')) {
     return val.startsWith('/') ? val : '/' + val;
   }
   if (/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(val) && val.length <= 140000) {
@@ -46,7 +46,8 @@ function sanitizeAvatarUrl(raw) {
 
 function isSameOrigin(request) {
   const origin = (request.headers.get('Origin') || '').trim();
-  if (!origin) return true;
+  const secFetchSite = (request.headers.get('Sec-Fetch-Site') || '').toLowerCase();
+  if (!origin) return secFetchSite !== 'cross-site';
   try {
     return new URL(origin).origin === new URL(request.url).origin;
   } catch (e) {
@@ -237,6 +238,10 @@ export async function onRequestPost(context) {
     }
 
     if (action === 'delete_account') {
+      const delAllowed = await checkAuthRateLimit(request, env, 'delete_account', 5);
+      if (!delAllowed) {
+        return new Response(JSON.stringify({ ok: false, error: 'Too many attempts. Please wait 15 minutes.' }), { status: 429, headers: NO_CACHE_HEADERS });
+      }
       const user = await getViStoreUser(request, env);
       if (!user) {
         return new Response(JSON.stringify({ ok: false, error: 'Not signed in' }), { status: 401, headers: NO_CACHE_HEADERS });

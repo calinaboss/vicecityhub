@@ -263,10 +263,13 @@
       el('time', { datetime: t.createdAt, text: formatDate(t.createdAt) })
     );
 
+    const safeGame = String(t.game || '').replace(/[^a-z0-9_-]/gi, '');
+    const safeTag = String(t.tag || '').replace(/[^a-z0-9_-]/gi, '');
+    const safeEv = String(t.evidence || '').replace(/[^a-z0-9_-]/gi, '');
     const pills = [
-      el('span', { className: 'th-game-pill th-game-pill--' + t.game, text: t.gameLabel }),
-      el('span', { className: 'th-tag-pill th-tag-pill--' + t.tag, text: t.tagLabel }),
-      el('span', { className: 'th-ev-pill th-ev-pill--' + t.evidence, text: t.evidenceLabel })
+      el('span', { className: 'th-game-pill th-game-pill--' + safeGame, text: t.gameLabel }),
+      el('span', { className: 'th-tag-pill th-tag-pill--' + safeTag, text: t.tagLabel }),
+      el('span', { className: 'th-ev-pill th-ev-pill--' + safeEv, text: t.evidenceLabel })
     ];
     if (t.pinned) {
       pills.unshift(el('span', { className: 'th-pin-pill', text: 'Pinned' }));
@@ -804,7 +807,7 @@
             mediaUrl: state.uploadedMediaUrl,
             website_url_hp: hp
           });
-          if (res && res.thread && res.thread.url) {
+          if (res && res.thread && typeof res.thread.url === 'string' && /^\/theories\/[a-zA-Z0-9_-]{1,120}$/.test(res.thread.url)) {
             window.location.href = res.thread.url;
           } else {
             closeComposerModal();

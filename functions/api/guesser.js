@@ -8,7 +8,8 @@ import {
   ensureTursoSchema,
   checkRateLimit,
   getAuthenticatedUser,
-  sanitizePlainText
+  sanitizePlainText,
+  sanitizeExternalUrl
 } from './_turso.js';
 import { detectFormBot, recordHoneypotHit } from './_honeypot.js';
 
@@ -55,24 +56,42 @@ function normalizeAvatar(url) {
   if (!raw || /favicon-(?:192x192|512x512)\.png$/i.test(raw)) {
     return '/assets/brand/favicon-64x64.webp';
   }
-  if (/^https:\/\//i.test(raw) || /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/i.test(raw) || /^\/(?!\/)/.test(raw)) return raw;
-  if (/^assets\//i.test(raw) && !raw.includes('..')) return `/${raw}`;
+  if (/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/i.test(raw) && raw.length <= 140000) return raw;
+  if (/^\/(?!\/)[a-zA-Z0-9/_.?=&%-]+$/.test(raw) && !raw.includes('..')) return raw;
+  if (/^assets\/[a-zA-Z0-9/_.-]+$/i.test(raw) && !raw.includes('..')) return `/${raw}`;
+  const safeHttps = sanitizeExternalUrl(raw);
+  if (safeHttps) return safeHttps;
   return '/assets/brand/favicon-64x64.webp';
 }
 
-function sanitizeSpotMediaUrl(rawVal) {
+function sanitizeSpotMediaUrl(rawVal, allowStaticAsset = false) {
   const val = String(rawVal || '').trim();
   if (/^\/api\/media\?id=[0-9a-fA-F-]{20,40}$/.test(val)) return val;
-  if (/^\/?assets\/images\/guesser\/[a-zA-Z0-9._/-]+\.(?:webp|jpg|jpeg|png|mp4)$/i.test(val)) {
+  if (allowStaticAsset && /^\/?assets\/images\/guesser\/[a-zA-Z0-9._/-]+\.(?:webp|jpg|jpeg|png|mp4)$/i.test(val)) {
     if (val.includes('..')) return '';
     return val.startsWith('/') ? val : `/${val}`;
   }
   return '';
 }
 
+async function verifyOwnedSpotMedia(env, rawUrl, userId, allowedMimes) {
+  const match = String(rawUrl || '').match(/^\/api\/media\?id=([0-9a-fA-F-]{20,40})$/);
+  if (!match) return false;
+  const { rows } = await runTursoSql(
+    env,
+    'SELECT user_id, mime_type FROM media_uploads WHERE id = ? LIMIT 1',
+    [match[1]]
+  );
+  if (!rows || rows.length === 0) return false;
+  if (String(rows[0].user_id) !== String(userId)) return false;
+  if (allowedMimes && !allowedMimes.has(String(rows[0].mime_type || '').toLowerCase())) return false;
+  return true;
+}
+
 function isOriginAllowed(request) {
   const origin = request.headers.get('Origin');
-  if (!origin) return true;
+  const secFetchSite = (request.headers.get('Sec-Fetch-Site') || '').toLowerCase();
+  if (!origin) return secFetchSite !== 'cross-site';
   return ALLOWED_ORIGINS.has(origin);
 }
 
@@ -159,6 +178,12 @@ export async function onRequest(context) {
     await ensureGuesserSchema(env);
 
     if (request.method === 'GET') {
+      const getIpHash = await sha256Hex(getClientIp(request));
+      const getAllowed = await checkRateLimit(env, `geo_get_${getIpHash}`, 120, 60000, false);
+      if (!getAllowed) {
+        return jsonResponse({ error: 'Rate limit exceeded' }, 429, NO_STORE_HEADERS);
+      }
+
       if (action === 'spots') {
         const { rows } = await runTursoSql(
           env,
@@ -288,7 +313,17 @@ export async function onRequest(context) {
       if (action === 'admin_spots') {
         const authUser = await getAuthenticatedUser(request, env);
         if (!authUser || authUser.role !== 'admin') {
-          return jsonResponse({ error: 'Admin access required' }, 403, SEC_HEADERS);
+          recordHoneypotHit(context, {
+            eventType: 'HONEYPOT_ADMIN_PANEL',
+            action: 'guesser_admin_spots',
+            identifier: authUser ? `@${authUser.username}` : 'guest',
+            actorId: authUser ? authUser.id : null
+          });
+          return jsonResponse({ error: 'Admin access required' }, 403, NO_STORE_HEADERS);
+        }
+        const adminAllowed = await checkRateLimit(env, `geo_adm_${authUser.id}`, 60, 60000, false);
+        if (!adminAllowed) {
+          return jsonResponse({ error: 'Rate limit exceeded' }, 429, NO_STORE_HEADERS);
         }
         const { rows } = await runTursoSql(
           env,
@@ -303,7 +338,17 @@ export async function onRequest(context) {
       if (action === 'admin_feedback') {
         const authUser = await getAuthenticatedUser(request, env);
         if (!authUser || authUser.role !== 'admin') {
+          recordHoneypotHit(context, {
+            eventType: 'HONEYPOT_ADMIN_PANEL',
+            action: 'guesser_admin_feedback',
+            identifier: authUser ? `@${authUser.username}` : 'guest',
+            actorId: authUser ? authUser.id : null
+          });
           return jsonResponse({ error: 'Admin access required' }, 403, NO_STORE_HEADERS);
+        }
+        const adminAllowed = await checkRateLimit(env, `geo_adm_${authUser.id}`, 60, 60000, false);
+        if (!adminAllowed) {
+          return jsonResponse({ error: 'Rate limit exceeded' }, 429, NO_STORE_HEADERS);
         }
         const { rows } = await runTursoSql(
           env,
@@ -419,8 +464,8 @@ export async function onRequest(context) {
 
         const regionRaw = sanitizePlainText(body.region || 'Leonida', 40);
         const region = ALLOWED_REGIONS.has(regionRaw) ? regionRaw : 'Leonida';
-        const imageUrl = sanitizeSpotMediaUrl(body.imageUrl);
-        const mapScreenshotUrl = sanitizeSpotMediaUrl(body.mapScreenshotUrl || '');
+        const imageUrl = sanitizeSpotMediaUrl(body.imageUrl, isAdmin);
+        const mapScreenshotUrl = sanitizeSpotMediaUrl(body.mapScreenshotUrl || '', isAdmin);
         const x = Number(body.x);
         const y = Number(body.y);
 
@@ -429,6 +474,18 @@ export async function onRequest(context) {
         }
         if (!isAdmin && !mapScreenshotUrl) {
           return jsonResponse({ error: 'A pause-map location screenshot is required.' }, 400, SEC_HEADERS);
+        }
+        if (!isAdmin) {
+          const spotMediaMimes = new Set(['video/mp4', 'video/webm', 'image/webp', 'image/jpeg', 'image/png']);
+          const refImgMimes = new Set(['image/webp', 'image/jpeg', 'image/png']);
+          const ownsSpotMedia = await verifyOwnedSpotMedia(env, imageUrl, authUser.id, spotMediaMimes);
+          if (!ownsSpotMedia) {
+            return jsonResponse({ error: 'Uploaded clip was not found or belongs to another account.' }, 403, SEC_HEADERS);
+          }
+          const ownsRefMedia = await verifyOwnedSpotMedia(env, mapScreenshotUrl, authUser.id, refImgMimes);
+          if (!ownsRefMedia) {
+            return jsonResponse({ error: 'Uploaded pause-map screenshot was not found or is not a valid image.' }, 403, SEC_HEADERS);
+          }
         }
         if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || x > 100 || y < 0 || y > 100) {
           return jsonResponse({ error: 'Please drop a valid pin on the Leonida map.' }, 400, SEC_HEADERS);
@@ -467,15 +524,16 @@ export async function onRequest(context) {
       }
 
       if (action === 'submit_score') {
-        const allowed = await checkRateLimit(env, `geo_score_${authUser.id}_${ipHash}`, 10, 60000);
+        const allowed = await checkRateLimit(env, `geo_score_${authUser.id}_${ipHash}`, 8, 300000);
         if (!allowed) {
           return jsonResponse({ error: 'Rate limit exceeded.' }, 429, SEC_HEADERS);
         }
 
         const mode = body.mode === 'endless' ? 'endless' : 'daily';
-        const rounds = Math.max(1, Math.min(100, parseInt(body.rounds, 10) || 5));
+        const maxRounds = mode === 'daily' ? 5 : 100;
+        const rounds = Math.max(1, Math.min(maxRounds, parseInt(body.rounds, 10) || (mode === 'daily' ? 5 : 1)));
         const elapsedSec = Math.max(3, Math.min(86400, Math.round(Number(body.elapsedSec) || 0)));
-        const maxPossible = mode === 'daily' ? 50000 : rounds * 10000;
+        const maxPossible = rounds * 10000;
         const score = Math.max(0, Math.min(maxPossible, Math.round(Number(body.score) || 0)));
         const avgDistanceM = Math.max(0, Math.min(25000, Math.round(Number(body.avgDistanceM) || 0)));
 
@@ -529,7 +587,17 @@ export async function onRequest(context) {
 
       if (action === 'approve_spot' || action === 'reject_spot' || action === 'delete_spot' || action === 'update_spot_pin') {
         if (authUser.role !== 'admin') {
-          return jsonResponse({ error: 'Admin access required' }, 403, SEC_HEADERS);
+          recordHoneypotHit(context, {
+            eventType: 'HONEYPOT_ADMIN_PANEL',
+            action: `guesser_${action}`,
+            identifier: `@${authUser.username}`,
+            actorId: authUser.id
+          });
+          return jsonResponse({ error: 'Admin access required' }, 403, NO_STORE_HEADERS);
+        }
+        const adminPostAllowed = await checkRateLimit(env, `geo_adm_mut_${authUser.id}`, 60, 60000, false);
+        if (!adminPostAllowed) {
+          return jsonResponse({ error: 'Rate limit exceeded' }, 429, NO_STORE_HEADERS);
         }
         const spotId = sanitizePlainText(body.spotId, 64);
         if (!spotId || !/^[a-zA-Z0-9_-]{4,64}$/.test(spotId)) {
@@ -564,7 +632,17 @@ export async function onRequest(context) {
 
       if (action === 'delete_feedback') {
         if (authUser.role !== 'admin') {
-          return jsonResponse({ error: 'Admin access required' }, 403, SEC_HEADERS);
+          recordHoneypotHit(context, {
+            eventType: 'HONEYPOT_ADMIN_PANEL',
+            action: 'guesser_delete_feedback',
+            identifier: `@${authUser.username}`,
+            actorId: authUser.id
+          });
+          return jsonResponse({ error: 'Admin access required' }, 403, NO_STORE_HEADERS);
+        }
+        const adminPostAllowed = await checkRateLimit(env, `geo_adm_mut_${authUser.id}`, 60, 60000, false);
+        if (!adminPostAllowed) {
+          return jsonResponse({ error: 'Rate limit exceeded' }, 429, NO_STORE_HEADERS);
         }
         const fbId = sanitizePlainText(body.feedbackId, 64);
         if (!fbId || !/^[a-zA-Z0-9_-]{4,64}$/.test(fbId)) {

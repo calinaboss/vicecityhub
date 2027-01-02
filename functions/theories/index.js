@@ -152,20 +152,21 @@ export async function onRequest(context) {
     if (trendingHtml) {
       html = html.replace(
         /<ul id="th-side-trending" class="th-side-list">[\s\S]*?<\/ul>/,
-        `<ul id="th-side-trending" class="th-side-list">${trendingHtml}</ul>`
+        () => `<ul id="th-side-trending" class="th-side-list">${trendingHtml}</ul>`
       );
     }
     html = html.replace(
       /<div id="th-list" class="th-list">[\s\S]*?<\/div>/,
-      `<div id="th-list" class="th-list" data-ssr="1" data-ssr-count="${(threadRows || []).length}" data-ssr-total="${total}">${cardsHtml}</div>`
+      () => `<div id="th-list" class="th-list" data-ssr="1" data-ssr-count="${(threadRows || []).length}" data-ssr-total="${total}">${cardsHtml}</div>`
     );
     html = html.replace(
       '</head>',
-      `  <script type="application/ld+json">${safeJsonLd(itemListSchema)}</script>\n</head>`
+      () => `  <script type="application/ld+json">${safeJsonLd(itemListSchema)}</script>\n</head>`
     );
 
     const headers = new Headers(assetRes.headers);
     headers.set('Content-Type', 'text/html; charset=utf-8');
+    headers.set('X-Content-Type-Options', 'nosniff');
     headers.set('Cache-Control', authUser ? 'private, no-store' : 'public, max-age=20, stale-while-revalidate=60');
     return new Response(html, { status: 200, headers });
   } catch (e) {

@@ -4,6 +4,34 @@ export function getGoogleCredentials(env) {
   return { clientId, clientSecret };
 }
 
+export function getSafeAuthOrigin(request) {
+  try {
+    const url = new URL(request.url);
+    const host = url.hostname.toLowerCase();
+    if (host === 'www.vicecityhub.eu') return 'https://www.vicecityhub.eu';
+    if (host === 'shop.vicecityhub.eu') return 'https://shop.vicecityhub.eu';
+    if ((host === 'localhost' || host === '127.0.0.1') && (url.protocol === 'http:' || url.protocol === 'https:')) {
+      return url.origin;
+    }
+  } catch (e) {}
+  return 'https://vicecityhub.eu';
+}
+
+export function sanitizeOauthPictureUrl(rawVal) {
+  if (!rawVal || typeof rawVal !== 'string') return '';
+  const val = rawVal.trim();
+  if (!val || val.length > 400 || /[\u0000-\u001F\u007F\s"'<>]/.test(val)) return '';
+  try {
+    const u = new URL(val);
+    if (u.protocol !== 'https:' || u.username || u.password) return '';
+    const h = u.hostname.toLowerCase();
+    if (!h || !h.includes('.') || h.includes(':') || /^(\d{1,3}\.){3}\d{1,3}$/.test(h)) return '';
+    return u.href;
+  } catch (e) {
+    return '';
+  }
+}
+
 export function getGoogleRedirectUri(request) {
   const url = new URL(request.url);
   const host = url.hostname.toLowerCase();
@@ -53,7 +81,7 @@ export async function verifyOauthPayload(token, secret) {
   const parts = token.split('.');
   if (parts.length !== 2) return null;
   const [b64, sigHex] = parts;
-  if (!sigHex || sigHex.length !== 64) return null;
+  if (!sigHex || !/^[0-9a-f]{64}$/i.test(sigHex)) return null;
   if (!secret || typeof secret !== 'string') return null;
   const keySecret = 'vch-oauth-hmac-v2:' + secret;
   const enc = new TextEncoder();

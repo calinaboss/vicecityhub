@@ -44,10 +44,12 @@ function verifyMagicBytes(mime, b64Chunk) {
     return b(0) === 0xff && b(1) === 0xd8 && b(2) === 0xff;
   }
   if (mime === 'image/png') {
-    return b(0) === 0x89 && b(1) === 0x50 && b(2) === 0x4e && b(3) === 0x47;
+    return b(0) === 0x89 && b(1) === 0x50 && b(2) === 0x4e && b(3) === 0x47 &&
+           b(4) === 0x0d && b(5) === 0x0a && b(6) === 0x1a && b(7) === 0x0a;
   }
   if (mime === 'image/gif') {
-    return b(0) === 0x47 && b(1) === 0x49 && b(2) === 0x46 && b(3) === 0x38;
+    return b(0) === 0x47 && b(1) === 0x49 && b(2) === 0x46 && b(3) === 0x38 &&
+           (b(4) === 0x37 || b(4) === 0x39) && b(5) === 0x61;
   }
   if (mime === 'video/mp4') {
 
@@ -108,13 +110,21 @@ export async function onRequest(context) {
       const byteArrays = [];
       let totalLen = 0;
       for (const row of chunkRows) {
-        const bin = atob(row.data_b64);
+        let bin;
+        try {
+          bin = atob(row.data_b64);
+        } catch (decodeErr) {
+          return new Response('Corrupted Media', { status: 422, headers: { 'X-Content-Type-Options': 'nosniff' } });
+        }
+        totalLen += bin.length;
+        if (totalLen > MAX_MEDIA_BYTES + 4096) {
+          return new Response('Media Exceeds Size Limit', { status: 413, headers: { 'X-Content-Type-Options': 'nosniff' } });
+        }
         const arr = new Uint8Array(bin.length);
         for (let i = 0; i < bin.length; i++) {
           arr[i] = bin.charCodeAt(i);
         }
         byteArrays.push(arr);
-        totalLen += arr.byteLength;
       }
 
       const combined = new Uint8Array(totalLen);
@@ -129,7 +139,7 @@ export async function onRequest(context) {
         'Content-Type': mimeType,
         'X-Content-Type-Options': 'nosniff',
         'Content-Disposition': 'inline',
-        'Content-Security-Policy': "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'",
+        'Content-Security-Policy': "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'; frame-ancestors 'self'; object-src 'none'",
         'Cache-Control': 'public, max-age=31536000, immutable',
         'Accept-Ranges': 'bytes'
       };
@@ -167,8 +177,9 @@ export async function onRequest(context) {
     }
 
     if (request.method === 'POST') {
-      const origin = request.headers.get('Origin');
-      if (origin && !ALLOWED_ORIGINS.has(origin)) {
+      const origin = (request.headers.get('Origin') || '').trim();
+      const secFetchSite = (request.headers.get('Sec-Fetch-Site') || '').toLowerCase();
+      if (origin ? !ALLOWED_ORIGINS.has(origin) : secFetchSite === 'cross-site') {
         return jsonResponse({ error: 'Invalid request origin.' }, 403);
       }
       const ct = (request.headers.get('Content-Type') || '').toLowerCase();
@@ -209,15 +220,19 @@ export async function onRequest(context) {
         if (!ALLOWED_MEDIA_MIMES.has(mimeType)) {
           return jsonResponse({ error: 'Unsupported media format. Allowed: JPG, PNG, WebP, GIF, MP4, WebM.' }, 400);
         }
-        if (totalBytes <= 0 || totalBytes > MAX_MEDIA_BYTES) {
+        if (!Number.isInteger(totalBytes) || totalBytes <= 0 || totalBytes > MAX_MEDIA_BYTES) {
           return jsonResponse({ error: 'File exceeds the 15 MB maximum size limit.' }, 400);
         }
         const maxExpectedChunks = Math.min(35, Math.ceil(totalBytes / 400000) + 1);
-        if (totalChunks < 1 || totalChunks > maxExpectedChunks) {
+        if (!Number.isInteger(totalChunks) || totalChunks < 1 || totalChunks > maxExpectedChunks) {
           return jsonResponse({ error: 'Invalid chunk count.' }, 400);
         }
         if (!firstChunkB64 || firstChunkB64.length > 1100000 || !/^[A-Za-z0-9+/=]+$/.test(firstChunkB64)) {
           return jsonResponse({ error: 'Invalid base64 media chunk.' }, 400);
+        }
+        const maxDeclaredB64 = Math.ceil(Math.min(MAX_MEDIA_BYTES, totalBytes) * 1.37) + 1024;
+        if (firstChunkB64.length > maxDeclaredB64) {
+          return jsonResponse({ error: 'Chunk size exceeds declared file size.' }, 400);
         }
 
         if (!verifyMagicBytes(mimeType, firstChunkB64)) {
@@ -249,7 +264,7 @@ export async function onRequest(context) {
         const chunkIndex = Number(body.chunk_index || 0);
         const chunkB64 = (body.data_b64 || '').trim();
 
-        if (!/^[0-9a-fA-F-]{20,40}$/.test(mediaId) || chunkIndex < 1 || chunkIndex > 35) {
+        if (!/^[0-9a-fA-F-]{20,40}$/.test(mediaId) || !Number.isInteger(chunkIndex) || chunkIndex < 1 || chunkIndex > 35) {
           return jsonResponse({ error: 'Invalid media ID or chunk index.' }, 400);
         }
         if (!chunkB64 || chunkB64.length > 1100000 || !/^[A-Za-z0-9+/=]+$/.test(chunkB64)) {
@@ -258,7 +273,7 @@ export async function onRequest(context) {
 
         const { rows: ownerRows } = await runTursoSql(
           env,
-          'SELECT user_id, total_chunks FROM media_uploads WHERE id = ? LIMIT 1',
+          'SELECT user_id, total_chunks, total_bytes FROM media_uploads WHERE id = ? LIMIT 1',
           [mediaId]
         );
         if (ownerRows.length === 0 || ownerRows[0].user_id !== user.id) {
@@ -274,8 +289,12 @@ export async function onRequest(context) {
           [mediaId]
         );
         const currentTotalB64 = Number(sizeRows && sizeRows[0] ? sizeRows[0].total_b64 : 0);
-        if (currentTotalB64 + chunkB64.length > MAX_TOTAL_B64_CHARS) {
-          return jsonResponse({ error: 'Total uploaded media size exceeds the 15 MB limit.' }, 413);
+        const declaredLimitB64 = Math.min(
+          MAX_TOTAL_B64_CHARS,
+          Math.ceil(Math.max(1, Number(ownerRows[0].total_bytes || MAX_MEDIA_BYTES)) * 1.37) + 2048
+        );
+        if (currentTotalB64 + chunkB64.length > declaredLimitB64) {
+          return jsonResponse({ error: 'Total uploaded media size exceeds the declared limit.' }, 413);
         }
 
         const insertRes = await runTursoSql(

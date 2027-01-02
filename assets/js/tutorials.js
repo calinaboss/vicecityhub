@@ -36,9 +36,43 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function safeHttpsUrl(url) {
+    const raw = String(url || '').trim();
+    if (!raw || /[\s"'<>\\\u0000-\u001F]/.test(raw)) return '';
     try {
-      const u = new URL(String(url || '').trim());
+      const u = new URL(raw);
       return u.protocol === 'https:' ? u.href : '';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function safeThumbUrl(url) {
+    const raw = String(url || '').trim();
+    if (!raw || /[\s"'<>\\\u0000-\u001F]/.test(raw)) return '';
+    if (/^\/(?!\/|\\)[a-zA-Z0-9/_.?=&%-]+$/.test(raw) && !raw.includes('..')) return raw;
+    return safeHttpsUrl(raw);
+  }
+
+  function safeEmbedUrl(url, platform) {
+    const raw = String(url || '').trim();
+    if (!raw || /[\s"'<>\\\u0000-\u001F]/.test(raw)) return '';
+    try {
+      const u = new URL(raw);
+      if (u.protocol !== 'https:') return '';
+      const host = u.hostname.toLowerCase();
+      if (platform === 'youtube') {
+        if ((host === 'www.youtube-nocookie.com' || host === 'www.youtube.com') && /^\/embed\/[a-zA-Z0-9_-]{11}$/.test(u.pathname)) {
+          return u.href;
+        }
+        return '';
+      }
+      if (platform === 'tiktok') {
+        if (host === 'www.tiktok.com' && /^\/(?:player\/v1|embed\/v2|embed)\/\d{5,30}$/.test(u.pathname)) {
+          return u.href;
+        }
+        return '';
+      }
+      return '';
     } catch (e) {
       return '';
     }
@@ -133,13 +167,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (container) {
       container.style.display = 'grid';
       container.innerHTML = items.map(tut => {
-        const platform = (tut.platform || 'youtube').toLowerCase();
+        const rawPlat = String(tut.platform || 'youtube').toLowerCase();
+        const platform = ['youtube', 'tiktok', 'instagram'].includes(rawPlat) ? rawPlat : 'video';
         const videoUrl = safeHttpsUrl(tut.video_url);
         const safeVideoHref = videoUrl || '#';
-        let thumbUrl = tut.thumbnail_url || '';
-        if (thumbUrl && !thumbUrl.startsWith('/')) {
-          thumbUrl = safeHttpsUrl(thumbUrl);
-        }
+        let thumbUrl = safeThumbUrl(tut.thumbnail_url || '');
         if (platform === 'instagram') {
           thumbUrl = '/assets/brand/instagram-fallback.webp';
         } else if (!thumbUrl || thumbUrl === '/assets/brand/vicecityhub-og.jpg' || thumbUrl === '/assets/brand/video-fallback-16x9.webp') {
@@ -154,7 +186,7 @@ document.addEventListener('DOMContentLoaded', () => {
         let mediaHtml = '';
 
         if (platform === 'tiktok') {
-          let tiktokEmbed = safeHttpsUrl(tut.embed_url);
+          let tiktokEmbed = safeEmbedUrl(tut.embed_url, 'tiktok');
           if (!tiktokEmbed) {
             const m = videoUrl.match(/\/video\/(\d+)/) || videoUrl.match(/\/v1\/(\d+)/) || videoUrl.match(/[?&]item_id=(\d+)/);
             if (m && m[1]) {
@@ -177,7 +209,7 @@ document.addEventListener('DOMContentLoaded', () => {
             `;
           }
         } else if (platform === 'youtube') {
-          let ytEmbed = safeHttpsUrl(tut.embed_url);
+          let ytEmbed = safeEmbedUrl(tut.embed_url, 'youtube');
           if (!ytEmbed) {
             const m = videoUrl.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([a-zA-Z0-9_-]{11})/);
             if (m && m[1]) {
@@ -250,8 +282,8 @@ document.addEventListener('DOMContentLoaded', () => {
         container.addEventListener('click', (e) => {
           const btn = e.target.closest('.tutorial-lazy-embed');
           if (!btn) return;
-          const src = safeHttpsUrl(btn.getAttribute('data-embed-src'));
           const plat = btn.getAttribute('data-embed-platform');
+          const src = safeEmbedUrl(btn.getAttribute('data-embed-src'), plat);
           const title = btn.getAttribute('data-embed-title') || 'Video tutorial';
           if (!src) return;
           const frameWrap = document.createElement('div');
@@ -260,6 +292,7 @@ document.addEventListener('DOMContentLoaded', () => {
           iframe.src = src + (src.includes('?') ? '&' : '?') + 'autoplay=1';
           iframe.className = plat === 'tiktok' ? 'tutorial-tiktok-iframe' : 'tutorial-youtube-iframe';
           iframe.setAttribute('frameborder', '0');
+          iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
           iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture; web-share');
           iframe.setAttribute('allowfullscreen', '');
           iframe.title = title;

@@ -65,7 +65,7 @@ async function verifyStripeSignature(rawBody, sigHeader, secret) {
     .map(b => b.toString(16).padStart(2, '0'))
     .join('');
 
-  return signatures.some(sig => timingSafeEqual(sig.toLowerCase(), expectedHex));
+  return signatures.some(sig => /^[0-9a-f]{64}$/i.test(sig) && timingSafeEqual(sig.toLowerCase(), expectedHex));
 }
 
 function cleanStr(val, maxLen = 120) {
@@ -119,7 +119,9 @@ export async function onRequestPost(context) {
   const { request, env } = context;
   const jsonHeaders = {
     'Content-Type': 'application/json; charset=utf-8',
-    'Cache-Control': 'no-store'
+    'Cache-Control': 'no-store, private',
+    'X-Content-Type-Options': 'nosniff',
+    'X-Robots-Tag': 'noindex, nofollow'
   };
 
   const webhookSecret = (env.STRIPE_WEBHOOK_SECRET || '').trim();

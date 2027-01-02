@@ -7,7 +7,8 @@ import {
   runTursoSql,
   checkRateLimit,
   getAuthenticatedUser,
-  sanitizePlainText
+  sanitizePlainText,
+  isAllowedMutationOrigin
 } from './_turso.js';
 import { detectFormBot, recordHoneypotHit } from './_honeypot.js';
 
@@ -75,6 +76,13 @@ export async function onRequest(context) {
     if (request.method !== 'POST') {
       return jsonResponse({ error: 'Method not allowed' }, 405);
     }
+    if (!isAllowedMutationOrigin(request)) {
+      return jsonResponse({ error: 'Forbidden origin' }, 403);
+    }
+    const ct = (request.headers.get('Content-Type') || '').toLowerCase();
+    if (!ct.includes('application/json')) {
+      return jsonResponse({ error: 'Content-Type must be application/json' }, 415);
+    }
     if (!isTursoConfigured(env)) {
       return jsonResponse({ error: 'Database not configured' }, 500);
     }
@@ -94,7 +102,11 @@ export async function onRequest(context) {
 
     let body;
     try {
-      body = await request.json();
+      const rawText = await request.text();
+      if (!rawText || rawText.length > 8192) {
+        return jsonResponse({ error: 'Invalid request size' }, 413);
+      }
+      body = JSON.parse(rawText);
     } catch (e) {
       return jsonResponse({ error: 'Invalid JSON body' }, 400);
     }
@@ -130,8 +142,21 @@ export async function onRequest(context) {
     if (!medalUrl || !isValidMedalUrl(medalUrl)) {
       return jsonResponse({ error: 'You must import/post your edit or clip on Medal.tv and paste a valid https://medal.tv/... link.' }, 400);
     }
-    if (videoUrl && !isValidLocalMediaUrl(videoUrl)) {
-      return jsonResponse({ error: 'Invalid uploaded video reference.' }, 400);
+    if (videoUrl) {
+      if (!isValidLocalMediaUrl(videoUrl)) {
+        return jsonResponse({ error: 'Invalid uploaded video reference.' }, 400);
+      }
+      const vidMatch = videoUrl.match(/^\/api\/media\?id=([0-9a-fA-F-]{20,40})$/);
+      const { rows: mRows } = await runTursoSql(
+        env,
+        'SELECT user_id, mime_type FROM media_uploads WHERE id = ? LIMIT 1',
+        [vidMatch[1]]
+      );
+      const mRow = mRows && mRows[0];
+      const mime = String(mRow?.mime_type || '').toLowerCase();
+      if (!mRow || String(mRow.user_id) !== String(authUser.id) || (mime !== 'video/mp4' && mime !== 'video/webm')) {
+        return jsonResponse({ error: 'Unauthorized or invalid uploaded video reference.' }, 403);
+      }
     }
 
     if (medalUrl) {

@@ -17,7 +17,7 @@ export async function onRequestGet(context) {
   if (cacheUrl.searchParams.get('fresh') === '1') {
     const authUser = await getAuthenticatedUser(request, env).catch(() => null);
     const adminEmail = (env?.ADMIN_EMAIL || '').trim().toLowerCase();
-    const isAdmin = Boolean(authUser && (authUser.role === 'admin' || (adminEmail && authUser.email && authUser.email.toLowerCase() === adminEmail)));
+    const isAdmin = Boolean(authUser && (authUser.role === 'admin' || (authUser.google_id && adminEmail && authUser.email && authUser.email.toLowerCase() === adminEmail)));
     bypassCache = isAdmin;
   }
   cacheUrl.search = `?v=44&z=${shipCfg.zone}`;
@@ -34,6 +34,7 @@ export async function onRequestGet(context) {
   const headers = {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'public, max-age=60, s-maxage=60',
+    'X-Content-Type-Options': 'nosniff',
     'Vary': 'CF-IPCountry'
   };
 
@@ -63,7 +64,7 @@ export async function onRequestGet(context) {
       error: 'Unable to load products right now'
     }), {
       status: 500,
-      headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }
+      headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }
     });
   }
 }

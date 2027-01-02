@@ -92,11 +92,12 @@ export async function onRequest(context) {
     let html = await assetRes.text();
     html = html.replace(
       /<div class="discords-list" id="discords-page-grid">[\s\S]*?<\/div>/,
-      `<div class="discords-list" id="discords-page-grid">${cardsHtml}</div>`
+      () => `<div class="discords-list" id="discords-page-grid">${cardsHtml}</div>`
     );
 
     const headers = new Headers(assetRes.headers);
     headers.set('Content-Type', 'text/html; charset=utf-8');
+    headers.set('X-Content-Type-Options', 'nosniff');
     headers.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
     return new Response(html, { status: 200, headers });
   } catch (e) {

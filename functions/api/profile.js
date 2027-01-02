@@ -13,7 +13,9 @@ import {
   sanitizeHexColor,
   validateAndSanitizeAvatarDataUrl,
   sanitizeSocialLinks,
-  verifyTurnstileToken
+  sanitizeExternalUrl,
+  verifyTurnstileToken,
+  isAllowedMutationOrigin
 } from './_turso.js';
 
 function constantTimeEqual(a, b) {
@@ -50,6 +52,7 @@ async function verifyPassword(password, stored) {
   const saltHex = parts[1];
   const originalHashHex = parts[2];
   if (!saltHex || !originalHashHex) return false;
+  if (!/^[0-9a-f]{64}$/i.test(originalHashHex)) return false;
 
   if (prefix === 'sha256') {
     const derivedHex = await sha256Hex(`${saltHex}:${password}`);
@@ -57,7 +60,10 @@ async function verifyPassword(password, stored) {
   }
 
   try {
-    const iterations = Math.min(parseInt(prefix, 10) || 100000, 100000);
+    if (!/^[0-9a-f]{16,64}$/i.test(saltHex) || saltHex.length % 2 !== 0) return false;
+    const parsedIter = parseInt(prefix, 10);
+    if (!Number.isFinite(parsedIter) || parsedIter < 10000 || parsedIter > 100000) return false;
+    const iterations = parsedIter;
     const salt = new Uint8Array(saltHex.match(/.{1,2}/g).map(byte => parseInt(byte, 16)));
     const pwBuf = new TextEncoder().encode(password);
     const key = await crypto.subtle.importKey('raw', pwBuf, 'PBKDF2', false, ['deriveBits']);
@@ -71,6 +77,27 @@ async function verifyPassword(password, stored) {
   } catch (e) {
     return false;
   }
+}
+
+function generateSessionToken() {
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  return Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+function sanitizeOutputAvatar(rawVal) {
+  const val = String(rawVal || '').trim();
+  if (!val) return 'https://vicecityhub.eu/assets/brand/favicon-192x192.png';
+  if (/^assets\/[a-zA-Z0-9/_.-]+\.(?:png|webp|jpg|jpeg)$/i.test(val) && !val.includes('..')) {
+    return `https://vicecityhub.eu/${val}`;
+  }
+  if (/^\/assets\/[a-zA-Z0-9/_.-]+\.(?:png|webp|jpg|jpeg)$/i.test(val) && !val.includes('..')) {
+    return `https://vicecityhub.eu${val}`;
+  }
+  if (/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(val) && val.length <= 140000) {
+    return val;
+  }
+  const safeHttps = sanitizeExternalUrl(val);
+  return safeHttps || 'https://vicecityhub.eu/assets/brand/favicon-192x192.png';
 }
 
 function parseSocialJson(raw) {
@@ -155,6 +182,9 @@ export async function onRequest(context) {
       let targetUser = null;
 
       if (requestedUsername) {
+        if (!/^[a-zA-Z0-9._-]{1,40}$/.test(requestedUsername)) {
+          return jsonResponse({ error: 'User profile not found' }, 404);
+        }
         const { rows } = await runTursoSql(
           env,
           `SELECT id, username, role, avatar_url, banner_color, bio, discord_handle,
@@ -207,13 +237,13 @@ export async function onRequest(context) {
         ok: true,
         isOwnProfile,
         isFollowing,
-        viewer: viewer ? { id: viewer.id, username: viewer.username, avatar_url: viewer.avatar_url, role: viewer.role } : null,
+        viewer: viewer ? { id: viewer.id, username: viewer.username, avatar_url: sanitizeOutputAvatar(viewer.avatar_url), role: viewer.role } : null,
         profile: {
-          id: targetUser.id,
+          id: isOwnProfile ? targetUser.id : undefined,
           username: targetUser.username,
           email: isOwnProfile ? targetUser.email : undefined,
           role: targetUser.role || 'user',
-          avatar_url: targetUser.avatar_url ? (targetUser.avatar_url.startsWith('assets/') ? `https://vicecityhub.eu/${targetUser.avatar_url}` : targetUser.avatar_url) : 'https://vicecityhub.eu/assets/brand/favicon-192x192.png',
+          avatar_url: sanitizeOutputAvatar(targetUser.avatar_url),
           banner_color: sanitizeHexColor(targetUser.banner_color),
           bio: targetUser.bio || '',
           discord_handle: targetUser.discord_handle || '',
@@ -227,6 +257,14 @@ export async function onRequest(context) {
     }
 
     if (request.method === 'POST') {
+      if (!isAllowedMutationOrigin(request)) {
+        return jsonResponse({ error: 'Forbidden origin.' }, 403);
+      }
+      const ct = (request.headers.get('Content-Type') || '').toLowerCase();
+      if (!ct.includes('application/json')) {
+        return jsonResponse({ error: 'Content-Type must be application/json.' }, 415);
+      }
+
       const allowed = await checkRateLimit(env, `profile_${ipHash}`, 25, 60000);
       if (!allowed) {
         return jsonResponse({ error: 'Rate limit exceeded. Please wait a moment.' }, 429);
@@ -234,7 +272,12 @@ export async function onRequest(context) {
 
       let body = {};
       try {
-        body = await request.json();
+        const maxLen = action === 'update' ? 200000 : 16384;
+        const rawText = await request.text();
+        if (!rawText || rawText.length > maxLen) {
+          return jsonResponse({ error: 'Invalid request size' }, 413);
+        }
+        body = JSON.parse(rawText);
       } catch (e) {
         return jsonResponse({ error: 'Invalid JSON request body' }, 400);
       }
@@ -473,15 +516,25 @@ export async function onRequest(context) {
 
         const newHash = await hashPassword(newPassword);
         await runTursoSql(env, 'UPDATE users SET password_hash = ? WHERE id = ?', [newHash, viewer.id]);
-        const cookies = parseCookies(request.headers.get('Cookie'));
-        if (cookies.vicecityhub_session) {
-          const curHash = await sha256Hex(cookies.vicecityhub_session);
-          await runTursoSql(env, 'DELETE FROM sessions WHERE user_id = ? AND token_hash != ?', [viewer.id, curHash]).catch(() => {});
-        } else {
-          await runTursoSql(env, 'DELETE FROM sessions WHERE user_id = ?', [viewer.id]).catch(() => {});
-        }
+        await runTursoSql(env, 'DELETE FROM sessions WHERE user_id = ?', [viewer.id]).catch(() => {});
 
-        return jsonResponse({ ok: true, has_password: true });
+        const freshToken = generateSessionToken();
+        const freshHash = await sha256Hex(freshToken);
+        const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().replace('T', ' ').slice(0, 19);
+        await runTursoSql(
+          env,
+          'INSERT INTO sessions (id, user_id, token_hash, ip_hash, expires_at) VALUES (?, ?, ?, ?, ?)',
+          [generateUuid(), viewer.id, freshHash, ipHash, expiresAt]
+        );
+
+        const pwHeaders = new Headers({
+          'Content-Type': 'application/json; charset=utf-8',
+          'Cache-Control': 'no-store, private',
+          'X-Content-Type-Options': 'nosniff'
+        });
+        pwHeaders.append('Set-Cookie', `vicecityhub_session=${freshToken}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000`);
+        pwHeaders.append('Set-Cookie', 'vch_auth=1; Path=/; Secure; SameSite=Lax; Max-Age=2592000');
+        return new Response(JSON.stringify({ ok: true, has_password: true }), { status: 200, headers: pwHeaders });
       }
 
       if (action === 'support') {
@@ -491,11 +544,9 @@ export async function onRequest(context) {
             return jsonResponse({ error: 'Too many support tickets submitted. Please wait 15 minutes.' }, 429);
           }
           const turnstileToken = body.cfTurnstileResponse || body['cf-turnstile-response'] || '';
-          if (turnstileToken) {
-            const turnstileCheck = await verifyTurnstileToken(env, turnstileToken, ip, 'support_ticket');
-            if (!turnstileCheck.valid) {
-              return jsonResponse({ error: turnstileCheck.error || 'Security verification failed.' }, 403);
-            }
+          const turnstileCheck = await verifyTurnstileToken(env, turnstileToken, ip, 'support_ticket');
+          if (!turnstileCheck.valid) {
+            return jsonResponse({ error: turnstileCheck.error || 'Security verification failed.' }, 403);
           }
         } else {
           const supportAllowed = await checkRateLimit(env, `support_ticket_${viewer.id}`, 5, 3600000);
@@ -541,6 +592,10 @@ export async function onRequest(context) {
         if (!viewer) {
           return jsonResponse({ error: 'Authentication required.' }, 401);
         }
+        const replyAllowed = await checkRateLimit(env, `profile_treply_${viewer.id}`, 20, 300000, true, false);
+        if (!replyAllowed) {
+          return jsonResponse({ error: 'Too many messages. Please wait a moment.' }, 429);
+        }
         const ticketId = sanitizePlainText(body.ticket_id || '', 64);
         const replyMsg = sanitizePlainText(body.message || '', 1500);
         if (!ticketId || replyMsg.length < 1) {
@@ -550,7 +605,7 @@ export async function onRequest(context) {
         const { rows: tRows } = await runTursoSql(
           env,
           `SELECT id, user_id, email, status FROM support_tickets
-           WHERE id = ? AND user_id = ?
+           WHERE id = ? AND user_id = ? AND status = 'open'
            LIMIT 1`,
           [ticketId, viewer.id]
         );
@@ -582,6 +637,10 @@ export async function onRequest(context) {
       if (action === 'close_ticket') {
         if (!viewer) {
           return jsonResponse({ error: 'Authentication required.' }, 401);
+        }
+        const closeAllowed = await checkRateLimit(env, `profile_tclose_${viewer.id}`, 15, 300000, true, false);
+        if (!closeAllowed) {
+          return jsonResponse({ error: 'Too many requests. Please wait a moment.' }, 429);
         }
         const ticketId = sanitizePlainText(body.ticket_id || '', 64);
         const { rows: tRows } = await runTursoSql(

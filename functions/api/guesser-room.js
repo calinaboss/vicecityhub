@@ -8,7 +8,8 @@ import {
   ensureTursoSchema,
   checkRateLimit,
   getAuthenticatedUser,
-  sanitizePlainText
+  sanitizePlainText,
+  sanitizeExternalUrl
 } from './_turso.js';
 
 const MAP_SCALE_METERS = 10000;
@@ -37,7 +38,8 @@ let roomSchemaReady = false;
 
 function isOriginAllowed(request, env) {
   const origin = request.headers.get('Origin');
-  if (!origin) return true;
+  const secFetchSite = (request.headers.get('Sec-Fetch-Site') || '').toLowerCase();
+  if (!origin) return secFetchSite !== 'cross-site';
   if (ALLOWED_ORIGINS.has(origin)) return true;
   try {
     const u = new URL(origin);
@@ -96,7 +98,9 @@ function safeAvatarUrl(raw, username) {
   if (v.startsWith('data:')) {
     return username ? `/api/avatar?u=${encodeURIComponent(username)}` : '/assets/brand/favicon-64x64.webp';
   }
-  if (/^https:\/\//i.test(v) || /^\/(?!\/)/.test(v)) return v;
+  if (/^\/(?!\/)[a-zA-Z0-9/_.?=&%-]+$/.test(v) && !v.includes('..')) return v;
+  const safeHttps = sanitizeExternalUrl(v);
+  if (safeHttps) return safeHttps;
   return '/assets/brand/favicon-64x64.webp';
 }
 
@@ -685,12 +689,7 @@ export async function onRequest(context) {
           return jsonResponse({ error: 'Too many join attempts. Please wait.' }, 429, NO_STORE_HEADERS);
         }
 
-        const mutAllowed = await checkRateLimit(env, `groom_mut_${ipHash}`, 60, 60000);
-      if (!mutAllowed) {
-        return jsonResponse({ error: 'Too many room actions. Please slow down.' }, 429, NO_STORE_HEADERS);
-      }
-
-      const roomCode = normalizeRoomCode(body.roomCode);
+        const roomCode = normalizeRoomCode(body.roomCode);
         if (!roomCode) {
           return jsonResponse({ error: 'Invalid room code.' }, 400, NO_STORE_HEADERS);
         }
@@ -842,6 +841,12 @@ export async function onRequest(context) {
 
       if (action === 'guess') {
         if (room.status !== 'playing') {
+          const state = await buildRoomPayload(env, roomCode, verified.id);
+          return jsonResponse({ ok: true, alreadyClosed: true, state }, 200, NO_STORE_HEADERS);
+        }
+        const roundMs = (Number(room.round_seconds) || 60) * 1000;
+        const startedAt = Number(room.round_started_at) || now;
+        if (now > startedAt + roundMs + 2500) {
           const state = await buildRoomPayload(env, roomCode, verified.id);
           return jsonResponse({ ok: true, alreadyClosed: true, state }, 200, NO_STORE_HEADERS);
         }

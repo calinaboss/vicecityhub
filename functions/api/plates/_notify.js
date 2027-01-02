@@ -1,3 +1,9 @@
+const ALLOWED_PRIORITIES = new Set(['min', 'low', 'default', 'high', 'urgent']);
+
+function cleanHeaderVal(val, maxLen = 120) {
+  return String(val || '').replace(/[\r\n\u0000-\u001F\u007F]+/g, ' ').trim().slice(0, maxLen);
+}
+
 export async function sendAdminAlert(env, { title, body, priority = 'default', isError = false }) {
   const target = (env?.ADMIN_ALERT_WEBHOOK_URL || '').trim();
   if (!target || !/^https:\/\//i.test(target)) return;
@@ -23,11 +29,12 @@ export async function sendAdminAlert(env, { title, body, priority = 'default', i
       return;
     }
 
+    const safePriority = isError ? 'urgent' : (ALLOWED_PRIORITIES.has(String(priority)) ? String(priority) : 'default');
     await fetch(target, {
       method: 'POST',
       headers: {
-        'Title': String(title || 'ViStore Alert').slice(0, 120),
-        'Priority': isError ? 'urgent' : priority,
+        'Title': cleanHeaderVal(title || 'ViStore Alert', 120) || 'ViStore Alert',
+        'Priority': safePriority,
         'Icon': 'https://vicecityhub.eu/assets/brand/favicon-192x192.png',
         'Click': 'https://vicecityhub.eu/plates/admin',
         'Content-Type': 'text/plain; charset=utf-8'

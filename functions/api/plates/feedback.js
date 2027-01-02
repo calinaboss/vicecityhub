@@ -1,4 +1,4 @@
-import { runTursoSql, generateUuid, getClientIp, getAuthenticatedUser } from '../_turso.js';
+import { runTursoSql, generateUuid, getClientIp, getAuthenticatedUser, sanitizePlainText } from '../_turso.js';
 import { checkAuthRateLimit, hmacIpHash } from './_auth.js';
 import { sendAdminAlert } from './_notify.js';
 import { detectFormBot, recordHoneypotHit } from '../_honeypot.js';
@@ -44,7 +44,8 @@ async function ensureFeedbackTable(env) {
 
 function isAllowedOrigin(request) {
   const origin = (request.headers.get('Origin') || '').trim();
-  if (!origin) return true;
+  const secFetchSite = (request.headers.get('Sec-Fetch-Site') || '').toLowerCase();
+  if (!origin) return secFetchSite !== 'cross-site';
   try {
     const parsed = new URL(origin);
     const reqUrl = new URL(request.url);
@@ -69,7 +70,7 @@ async function requireAdmin(request, env) {
   const authUser = await getAuthenticatedUser(request, env);
   if (!authUser) return null;
   const adminEmail = (env?.ADMIN_EMAIL || '').trim().toLowerCase();
-  const isAdminEmail = Boolean(adminEmail && authUser.email && authUser.email.toLowerCase() === adminEmail);
+  const isAdminEmail = Boolean(authUser.google_id && adminEmail && authUser.email && authUser.email.toLowerCase() === adminEmail);
   if (authUser.role === 'admin' || isAdminEmail) {
     return authUser;
   }
@@ -80,7 +81,16 @@ export async function onRequestGet(context) {
   const { request, env } = context;
   const admin = await requireAdmin(request, env);
   if (!admin) {
+    recordHoneypotHit(context, {
+      eventType: 'HONEYPOT_ADMIN_PANEL',
+      action: 'plates_feedback_get',
+      identifier: 'unauthorized'
+    });
     return new Response(JSON.stringify({ ok: false, error: 'Forbidden' }), { status: 403, headers: NO_CACHE_HEADERS });
+  }
+  const admAllowed = await checkAuthRateLimit(request, env, 'fb_admin_get', 60, admin.id, 5 * 60 * 1000);
+  if (!admAllowed) {
+    return new Response(JSON.stringify({ ok: false, error: 'Too many requests' }), { status: 429, headers: NO_CACHE_HEADERS });
   }
   try {
     await ensureFeedbackTable(env);
@@ -133,7 +143,16 @@ export async function onRequestPost(context) {
     }
     const admin = await requireAdmin(request, env);
     if (!admin) {
+      recordHoneypotHit(context, {
+        eventType: 'HONEYPOT_ADMIN_PANEL',
+        action: 'plates_feedback_delete',
+        identifier: 'unauthorized'
+      });
       return new Response(JSON.stringify({ ok: false, error: 'Forbidden' }), { status: 403, headers: NO_CACHE_HEADERS });
+    }
+    const admDelAllowed = await checkAuthRateLimit(request, env, 'fb_admin_del', 60, admin.id, 5 * 60 * 1000);
+    if (!admDelAllowed) {
+      return new Response(JSON.stringify({ ok: false, error: 'Too many requests' }), { status: 429, headers: NO_CACHE_HEADERS });
     }
     const targetId = String(body?.id || '').trim();
     if (!/^[a-zA-Z0-9-]{8,64}$/.test(targetId)) {
@@ -167,7 +186,7 @@ export async function onRequestPost(context) {
     return new Response(JSON.stringify({ ok: false, error: 'Invalid category.' }), { status: 400, headers: NO_CACHE_HEADERS });
   }
 
-  const message = String(body?.message || '').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '').trim();
+  const message = sanitizePlainText(body?.message || '', 600);
   if (message.length < 4 || message.length > 600) {
     return new Response(JSON.stringify({ ok: false, error: 'Please write between 4 and 600 characters.' }), { status: 400, headers: NO_CACHE_HEADERS });
   }

@@ -11,7 +11,8 @@ import {
   getAuthenticatedUser,
   sanitizePlainText,
   sanitizeExternalUrl,
-  verifyTurnstileToken
+  verifyTurnstileToken,
+  isAllowedMutationOrigin
 } from './_turso.js';
 import { detectFormBot, recordHoneypotHit } from './_honeypot.js';
 
@@ -145,6 +146,43 @@ function sanitizeAuthorName(rawName, authUser) {
   return clean;
 }
 
+function hasValidInlineImageMagic(mimeSub, b64) {
+  let bin;
+  try {
+    bin = atob(b64.slice(0, 32));
+  } catch (e) {
+    return false;
+  }
+  if (bin.length < 12) return false;
+  const b = (i) => bin.charCodeAt(i) & 0xff;
+  if (mimeSub === 'jpeg') return b(0) === 0xff && b(1) === 0xd8 && b(2) === 0xff;
+  if (mimeSub === 'png') {
+    return b(0) === 0x89 && b(1) === 0x50 && b(2) === 0x4e && b(3) === 0x47 &&
+           b(4) === 0x0d && b(5) === 0x0a && b(6) === 0x1a && b(7) === 0x0a;
+  }
+  if (mimeSub === 'webp') {
+    return b(0) === 0x52 && b(1) === 0x49 && b(2) === 0x46 && b(3) === 0x46 &&
+           b(8) === 0x57 && b(9) === 0x45 && b(10) === 0x42 && b(11) === 0x50;
+  }
+  if (mimeSub === 'gif') {
+    return b(0) === 0x47 && b(1) === 0x49 && b(2) === 0x46 && b(3) === 0x38 &&
+           (b(4) === 0x37 || b(4) === 0x39) && b(5) === 0x61;
+  }
+  return false;
+}
+
+function normalizePostAvatar(raw) {
+  if (!raw || /favicon-(?:192x192|512x512)\.png$/i.test(raw)) {
+    return '/assets/brand/favicon-64x64.webp';
+  }
+  const s = String(raw).trim();
+  if (/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/i.test(s) && s.length <= 140000) return s;
+  if (/^\/(?!\/)[a-zA-Z0-9/_.?=&%-]+$/.test(s) && !s.includes('..')) return s;
+  if (/^assets\/[a-zA-Z0-9/_.-]+$/i.test(s) && !s.includes('..')) return `/${s}`;
+  const safeHttps = sanitizeExternalUrl(s);
+  return safeHttps || '/assets/brand/favicon-64x64.webp';
+}
+
 function formatIsoTime(val) {
   if (!val) return new Date().toISOString();
   let str = String(val).trim();
@@ -249,17 +287,20 @@ export async function onRequest(context) {
         if (br.post_id) userBookmarkedPostIds.add(br.post_id);
       }
 
-      const formatted = postRows.map(p => ({
-        ...p,
-        avatar: (!p.avatar || /favicon-(?:192x192|512x512)\.png$/i.test(p.avatar)) ? '/assets/brand/favicon-64x64.webp' : ((/^https:\/\//i.test(p.avatar) || /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/i.test(p.avatar) || /^\/(?!\/)/.test(p.avatar)) ? p.avatar : (p.avatar.startsWith('assets/') && !p.avatar.includes('..') ? `/${p.avatar}` : '/assets/brand/favicon-64x64.webp')),
-        pinned: Number(p.pinned) === 1,
-        likes: Number(p.likes) || 0,
-        isLiked: userLikedPostIds.has(p.id),
-        bookmarks: Number(p.bookmarks) || 0,
-        isBookmarked: userBookmarkedPostIds.has(p.id),
-        time: formatIsoTime(p.created_at),
-        comments: commentsByPost[p.id] || []
-      }));
+      const formatted = postRows.map(p => {
+        const { user_id: _uid, ...pub } = p;
+        return {
+          ...pub,
+          avatar: normalizePostAvatar(p.avatar),
+          pinned: Number(p.pinned) === 1,
+          likes: Number(p.likes) || 0,
+          isLiked: userLikedPostIds.has(p.id),
+          bookmarks: Number(p.bookmarks) || 0,
+          isBookmarked: userBookmarkedPostIds.has(p.id),
+          time: formatIsoTime(p.created_at),
+          comments: commentsByPost[p.id] || []
+        };
+      });
 
       const cacheHeader = authUser
         ? 'private, no-store'
@@ -271,9 +312,21 @@ export async function onRequest(context) {
   }
 
   if (request.method === 'POST') {
+    if (!isAllowedMutationOrigin(request)) {
+      return jsonResponse({ error: 'Forbidden origin.' }, 403);
+    }
+    const ct = (request.headers.get('Content-Type') || '').toLowerCase();
+    if (!ct.includes('application/json')) {
+      return jsonResponse({ error: 'Content-Type must be application/json.' }, 415);
+    }
+
     let body;
     try {
-      body = await request.json();
+      const rawText = await request.text();
+      if (!rawText || rawText.length > 2097152) {
+        return jsonResponse({ error: 'Invalid request size' }, 413);
+      }
+      body = JSON.parse(rawText);
     } catch (e) {
       return jsonResponse({ error: 'Invalid JSON request body' }, 400);
     }
@@ -320,15 +373,30 @@ export async function onRequest(context) {
 
       let mediaUrl = '';
       const rawMedia = typeof body.mediaUrl === 'string' ? body.mediaUrl.trim() : '';
-      if (/^\/api\/media\?id=[0-9a-fA-F-]{20,40}$/.test(rawMedia)) {
+      const localMediaMatch = rawMedia.match(/^\/api\/media\?id=([0-9a-fA-F-]{20,40})$/);
+      const inlineImgMatch = rawMedia.match(/^data:image\/(jpeg|png|webp|gif);base64,([A-Za-z0-9+/=]+)$/);
+      if (localMediaMatch) {
+        if (isTursoConfigured(env) && authUser.role !== 'admin') {
+          const { rows: mRows } = await runTursoSql(
+            env,
+            'SELECT user_id FROM media_uploads WHERE id = ? LIMIT 1',
+            [localMediaMatch[1]]
+          );
+          if (!mRows || mRows.length === 0 || String(mRows[0].user_id) !== String(authUser.id)) {
+            return jsonResponse({ error: 'Unauthorized media attachment.' }, 403);
+          }
+        }
         mediaUrl = rawMedia;
-      } else if (/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(rawMedia) && rawMedia.length < 2500000) {
+      } else if (inlineImgMatch && rawMedia.length < 1500000) {
+        if (!hasValidInlineImageMagic(inlineImgMatch[1].toLowerCase(), inlineImgMatch[2])) {
+          return jsonResponse({ error: 'Invalid image binary signature.' }, 400);
+        }
         mediaUrl = rawMedia;
       } else if (rawMedia) {
         mediaUrl = sanitizeExternalUrl(rawMedia);
       }
       const mediaType = body.mediaType === 'video' ? 'video' : 'image';
-      const authorAvatar = authUser.avatar_url || '/assets/brand/favicon-192x192.png';
+      const authorAvatar = normalizePostAvatar(authUser.avatar_url);
 
       if (title.length < 6) {
         return jsonResponse({ error: 'Post title must be at least 6 characters long.' }, 400);
@@ -441,7 +509,6 @@ export async function onRequest(context) {
             [postId]
           );
         } catch (e) {
-          console.error('Comment insertion error:', e);
           return jsonResponse({ error: 'Failed to save comment. Please try again later.' }, 500);
         }
       }
@@ -466,6 +533,14 @@ export async function onRequest(context) {
 
       if (isTursoConfigured(env)) {
         try {
+          const { rows: targetPost } = await runTursoSql(
+            env,
+            "SELECT id FROM community_posts WHERE id = ? AND status = 'approved' LIMIT 1",
+            [postId]
+          );
+          if (!targetPost || targetPost.length === 0) {
+            return jsonResponse({ error: 'Post not found.' }, 404);
+          }
           const { rows: existing } = await runTursoSql(
             env,
             'SELECT id FROM post_likes WHERE post_id = ? AND actor_fingerprint = ? LIMIT 1',
@@ -522,6 +597,14 @@ export async function onRequest(context) {
 
       if (isTursoConfigured(env)) {
         try {
+          const { rows: targetPost } = await runTursoSql(
+            env,
+            "SELECT id FROM community_posts WHERE id = ? AND status = 'approved' LIMIT 1",
+            [postId]
+          );
+          if (!targetPost || targetPost.length === 0) {
+            return jsonResponse({ error: 'Post not found.' }, 404);
+          }
           const { rows: existing } = await runTursoSql(
             env,
             'SELECT id FROM post_bookmarks WHERE post_id = ? AND actor_fingerprint = ? LIMIT 1',

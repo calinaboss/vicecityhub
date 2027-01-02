@@ -64,7 +64,8 @@ function discordJson(payload, status = 200) {
     status,
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
-      'Cache-Control': 'no-store'
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff'
     }
   });
 }
@@ -747,10 +748,24 @@ export async function onRequest(context) {
       return discordJson({ error: 'Method not allowed' }, 405);
     }
 
+    const cl = parseInt(request.headers.get('Content-Length') || '0', 10);
+    if (cl > 131072) {
+      return discordJson({ error: 'Payload too large' }, 413);
+    }
     const rawBody = await request.text();
+    if (!rawBody || rawBody.length > 131072) {
+      return discordJson({ error: 'Invalid payload size' }, 400);
+    }
     const isValid = await verifyDiscordSignature(request, rawBody, env.DISCORD_PUBLIC_KEY);
     if (!isValid) {
-      return new Response('Invalid request signature', { status: 401 });
+      return new Response('Invalid request signature', {
+        status: 401,
+        headers: {
+          'Content-Type': 'text/plain; charset=utf-8',
+          'Cache-Control': 'no-store',
+          'X-Content-Type-Options': 'nosniff'
+        }
+      });
     }
 
     let interaction;

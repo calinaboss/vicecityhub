@@ -73,27 +73,52 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  function safeHttpsUrl(url) {
+    const raw = String(url || '').trim();
+    if (!raw || /[\s"'<>\\\u0000-\u001F]/.test(raw)) return '';
+    try {
+      const u = new URL(raw);
+      return u.protocol === 'https:' ? u.href : '';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function safeAvatarSrc(url) {
+    const raw = String(url || '').trim();
+    if (!raw) return 'assets/brand/favicon-192x192.png';
+    if (/^\/api\/avatar\?u=[a-zA-Z0-9_.-]{1,40}$/.test(raw)) return raw;
+    if (/^\/?assets\/[a-zA-Z0-9/_.-]+$/.test(raw) && !raw.includes('..') && !raw.includes('//')) return raw;
+    if (/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(raw) && raw.length < 150000) return raw;
+    return safeHttpsUrl(raw) || 'assets/brand/favicon-192x192.png';
+  }
+
+  function safePostMediaSrc(url) {
+    const raw = String(url || '').trim();
+    if (!raw) return '';
+    if (/^\/api\/media\?id=[0-9a-fA-F-]{20,40}$/.test(raw)) return raw;
+    if (/^\/?assets\/[a-zA-Z0-9/_.?=&%-]+$/.test(raw) && !raw.includes('..') && !raw.includes('//')) return raw;
+    if (/^data:image\/(webp|jpeg|png|gif);base64,[A-Za-z0-9+/=]+$/.test(raw) && raw.length < 2200000) return raw;
+    return safeHttpsUrl(raw);
+  }
+
   function resolveAbsoluteImageUrl(url) {
     if (!url || typeof url !== 'string') return 'https://vicecityhub.eu/assets/brand/favicon-512x512.png';
     const clean = url.trim();
     if (!clean || clean.startsWith('data:') || clean.includes(';base64')) {
       return 'https://vicecityhub.eu/assets/brand/favicon-512x512.png';
     }
-    if (/^https?:\/\//i.test(clean)) {
-      return clean;
+    const httpsHref = safeHttpsUrl(clean);
+    if (httpsHref) return httpsHref;
+    if (/^\/?assets\/[a-zA-Z0-9/_.-]+$/.test(clean) && !clean.includes('..') && !clean.includes('//')) {
+      return `https://vicecityhub.eu/${clean.replace(/^\.?\//, '')}`;
     }
-    if (clean.startsWith('//')) {
-      return `https:${clean}`;
-    }
-    if (clean.startsWith('/')) {
-      return `https://vicecityhub.eu${clean}`;
-    }
-    return `https://vicecityhub.eu/${clean.replace(/^\.?\//, '')}`;
+    return 'https://vicecityhub.eu/assets/brand/favicon-512x512.png';
   }
 
   function renderSocialsBar(profile) {
     if (!socialsBar) return;
-    socialsBar.innerHTML = '';
+    socialsBar.textContent = '';
 
     const links = profile.social_links || {};
     const discordHandle = (profile.discord_handle || '').trim();
@@ -103,7 +128,14 @@ document.addEventListener('DOMContentLoaded', () => {
       discordBtn.type = 'button';
       discordBtn.className = 'profile-social-pill discord-copy-pill';
       discordBtn.title = 'Click to copy Discord username';
-      discordBtn.innerHTML = `<i class="fa-brands fa-discord"></i> <span>${escapeHtml(discordHandle)}</span> <i class="fa-regular fa-copy" style="font-size: 0.72rem; opacity: 0.75;"></i>`;
+      const dcIcon = document.createElement('i');
+      dcIcon.className = 'fa-brands fa-discord';
+      const dcSpan = document.createElement('span');
+      dcSpan.textContent = discordHandle;
+      const cpIcon = document.createElement('i');
+      cpIcon.className = 'fa-regular fa-copy';
+      cpIcon.style.cssText = 'font-size: 0.72rem; opacity: 0.75;';
+      discordBtn.append(dcIcon, document.createTextNode(' '), dcSpan, document.createTextNode(' '), cpIcon);
       discordBtn.addEventListener('click', () => {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(discordHandle).then(() => {
@@ -129,70 +161,127 @@ document.addEventListener('DOMContentLoaded', () => {
     ];
 
     iconMap.forEach(item => {
-      const url = links[item.key];
-      if (!url || typeof url !== 'string' || !url.startsWith('https://')) return;
+      const safeUrl = safeHttpsUrl(links[item.key]);
+      if (!safeUrl) return;
       const a = document.createElement('a');
-      a.href = url;
+      a.href = safeUrl;
       a.target = '_blank';
       a.rel = 'noopener noreferrer ugc';
       a.className = 'profile-social-pill';
       a.title = item.label;
       a.setAttribute('aria-label', item.label);
-      a.innerHTML = `<i class="${item.icon}"></i> <span>${item.label}</span>`;
+      const ic = document.createElement('i');
+      ic.className = item.icon;
+      const sp = document.createElement('span');
+      sp.textContent = item.label;
+      a.append(ic, document.createTextNode(' '), sp);
       socialsBar.appendChild(a);
     });
   }
 
   function renderUserPosts(posts) {
     if (!postsListEl) return;
+    postsListEl.textContent = '';
     if (!Array.isArray(posts) || posts.length === 0) {
-      postsListEl.innerHTML = `
-        <div class="empty-feed-state" style="padding: 28px 12px;">
-          <i class="fa-regular fa-message" style="font-size: 1.6rem; color: var(--text-dim); margin-bottom: 8px; display: block;"></i>
-          <p style="font-size: 0.85rem; color: var(--text-muted);">No community posts published yet.</p>
-        </div>
-      `;
+      const empty = document.createElement('div');
+      empty.className = 'empty-feed-state';
+      empty.style.padding = '28px 12px';
+      const ic = document.createElement('i');
+      ic.className = 'fa-regular fa-message';
+      ic.style.cssText = 'font-size: 1.6rem; color: var(--text-dim); margin-bottom: 8px; display: block;';
+      const p = document.createElement('p');
+      p.style.cssText = 'font-size: 0.85rem; color: var(--text-muted);';
+      p.textContent = 'No community posts published yet.';
+      empty.append(ic, p);
+      postsListEl.appendChild(empty);
       return;
     }
 
-    postsListEl.innerHTML = posts.map(p => {
-      let mediaHtml = '';
-      const mUrl = p.media_url || '';
+    const frag = document.createDocumentFragment();
+    posts.forEach(p => {
+      const article = document.createElement('article');
+      article.className = 'post-card';
+
+      const header = document.createElement('div');
+      header.className = 'post-header';
+      const catTag = document.createElement('span');
+      catTag.className = 'post-category-tag';
+      catTag.textContent = String(p.category_label || p.category || 'Discussions');
+      const timeTag = document.createElement('span');
+      timeTag.className = 'post-timestamp';
+      timeTag.textContent = String(p.created_at || '').slice(0, 10) || 'Recent';
+      header.append(catTag, timeTag);
+
+      const h3 = document.createElement('h3');
+      h3.className = 'post-title';
+      h3.textContent = String(p.title || '');
+
+      const bodyP = document.createElement('p');
+      bodyP.className = 'post-text';
+      bodyP.textContent = String(p.content || '');
+
+      article.append(header, h3, bodyP);
+
+      const mUrl = safePostMediaSrc(p.media_url || '');
       if (mUrl) {
         const isVideo = p.media_type === 'video' || /\.(mp4|webm)(\?.*)?$/i.test(mUrl);
+        const mediaWrap = document.createElement('div');
         if (isVideo) {
-          mediaHtml = `
-            <div class="post-media-container post-video-wrap">
-              <video src="${escapeHtml(mUrl)}" class="post-video-player" controls playsinline preload="metadata"></video>
-            </div>
-          `;
+          mediaWrap.className = 'post-media-container post-video-wrap';
+          const video = document.createElement('video');
+          video.src = mUrl;
+          video.className = 'post-video-player';
+          video.controls = true;
+          video.playsInline = true;
+          video.preload = 'metadata';
+          mediaWrap.appendChild(video);
         } else {
-          mediaHtml = `
-            <div class="post-media-container" data-full-img="${escapeHtml(mUrl)}" title="Click for Fullscreen Preview">
-              <img src="${escapeHtml(mUrl)}" alt="${escapeHtml(p.title)}" loading="lazy">
-            </div>
-          `;
+          mediaWrap.className = 'post-media-container';
+          mediaWrap.setAttribute('data-full-img', mUrl);
+          mediaWrap.title = 'Click for Fullscreen Preview';
+          const img = document.createElement('img');
+          img.src = mUrl;
+          img.alt = String(p.title || 'Post image');
+          img.loading = 'lazy';
+          mediaWrap.appendChild(img);
         }
+        article.appendChild(mediaWrap);
       }
-      return `
-      <article class="post-card">
-        <div class="post-header">
-          <span class="post-category-tag">${escapeHtml(p.category_label || p.category || 'Discussions')}</span>
-          <span class="post-timestamp">${escapeHtml((p.created_at || '').slice(0, 10) || 'Recent')}</span>
-        </div>
-        <h3 class="post-title">${escapeHtml(p.title)}</h3>
-        <p class="post-text">${escapeHtml(p.content)}</p>
-        ${mediaHtml}
-        <div class="post-footer">
-          <div class="post-actions-group">
-            <span class="action-btn" style="cursor: default;"><i class="fa-solid fa-heart" style="color: var(--accent-pink);"></i> ${Number(p.likes_count || 0)}</span>
-            <span class="action-btn" style="cursor: default;"><i class="fa-regular fa-comment"></i> ${Number(p.comments_count || 0)}</span>
-          </div>
-          <a href="index.html" style="font-size: 0.78rem; color: var(--accent-pink); font-weight: 600;">View in Feed <i class="fa-solid fa-arrow-right"></i></a>
-        </div>
-      </article>
-    `;
-    }).join('');
+
+      const footer = document.createElement('div');
+      footer.className = 'post-footer';
+      const group = document.createElement('div');
+      group.className = 'post-actions-group';
+
+      const likesSpan = document.createElement('span');
+      likesSpan.className = 'action-btn';
+      likesSpan.style.cursor = 'default';
+      const heartIc = document.createElement('i');
+      heartIc.className = 'fa-solid fa-heart';
+      heartIc.style.color = 'var(--accent-pink)';
+      likesSpan.append(heartIc, document.createTextNode(' ' + String(Number(p.likes_count || 0))));
+
+      const commentsSpan = document.createElement('span');
+      commentsSpan.className = 'action-btn';
+      commentsSpan.style.cursor = 'default';
+      const commIc = document.createElement('i');
+      commIc.className = 'fa-regular fa-comment';
+      commentsSpan.append(commIc, document.createTextNode(' ' + String(Number(p.comments_count || 0))));
+
+      group.append(likesSpan, commentsSpan);
+
+      const feedLink = document.createElement('a');
+      feedLink.href = 'index.html';
+      feedLink.style.cssText = 'font-size: 0.78rem; color: var(--accent-pink); font-weight: 600;';
+      const arrowIc = document.createElement('i');
+      arrowIc.className = 'fa-solid fa-arrow-right';
+      feedLink.append(document.createTextNode('View in Feed '), arrowIc);
+
+      footer.append(group, feedLink);
+      article.appendChild(footer);
+      frag.appendChild(article);
+    });
+    postsListEl.appendChild(frag);
   }
 
   function populateProfileUI(data) {
@@ -210,7 +299,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (avatarImg) {
-      avatarImg.src = currentProfile.avatar_url || 'assets/brand/favicon-192x192.png';
+      avatarImg.src = safeAvatarSrc(currentProfile.avatar_url);
     }
 
     applyBannerHex(currentProfile.banner_color || '#ff2a85');
@@ -235,7 +324,7 @@ document.addEventListener('DOMContentLoaded', () => {
       document.head.appendChild(schemaTag);
     }
     const resolvedAvatar = resolveAbsoluteImageUrl(currentProfile.avatar_url);
-    const socialUrls = Object.values(currentProfile.social_links || {}).filter(v => typeof v === 'string' && v.startsWith('https://'));
+    const socialUrls = Object.values(currentProfile.social_links || {}).map(safeHttpsUrl).filter(Boolean);
     schemaTag.textContent = JSON.stringify({
       '@context': 'https://schema.org',
       '@type': 'ProfilePage',
@@ -665,7 +754,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       currentProfile = { ...currentProfile, ...data.profile };
       pendingAvatarDataUrl = '';
-      if (avatarImg) avatarImg.src = currentProfile.avatar_url;
+      if (avatarImg) avatarImg.src = safeAvatarSrc(currentProfile.avatar_url);
       applyBannerHex(currentProfile.banner_color);
       if (bioDisplay) {
         bioDisplay.textContent = currentProfile.bio || 'ViceCityHub community member exploring Leonida & Vice City.';

@@ -9,6 +9,23 @@ function esc(str) {
     .replace(/'/g, '&#39;');
 }
 
+function safeJsonLd(obj) {
+  return JSON.stringify(obj)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+}
+
+function safeLocalImagePath(raw) {
+  const s = String(raw || '').trim().replace(/^\/+/, '');
+  if (!s || s.includes('..') || /^https?:/i.test(s) || !/^[a-zA-Z0-9/_.-]+\.(?:webp|png|jpg|jpeg)$/i.test(s)) {
+    return '';
+  }
+  return s;
+}
+
 async function loadVehicles(context) {
   if (cachedVehicles) return cachedVehicles;
   const reqUrl = new URL(context.request.url);
@@ -40,7 +57,7 @@ export async function onRequest(context) {
   const globalIdx = vehicles.findIndex(item => String(item.id || '').toLowerCase() === slug);
   const v = globalIdx !== -1 ? vehicles[globalIdx] : null;
   if (!v) {
-    return new Response('Vehicle not found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+    return new Response('Vehicle not found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store' } });
   }
 
   const sameCat = vehicles.filter(item => item.category === v.category);
@@ -88,7 +105,8 @@ export async function onRequest(context) {
   }
   const desc = rawDesc.length <= 155 ? rawDesc : rawDesc.slice(0, 152).trim() + '...';
   const keywords = `${v.name.toLowerCase()} gta 6, ${v.name.toLowerCase()} location gta 6, ${v.name.toLowerCase()} price stats${v.real_name ? `, ${v.real_name.toLowerCase()} gta 6` : ''}, gta 6 ${(v.category || 'vehicles').toLowerCase()}, vicecityhub.eu`;
-  const imgUrl = v.image ? `https://vicecityhub.eu/${String(v.image).replace(/^\//, '')}` : 'https://vicecityhub.eu/assets/brand/og-banner.jpg?v=5';
+  const safeImgPath = safeLocalImagePath(v.image);
+  const imgUrl = safeImgPath ? `https://vicecityhub.eu/${safeImgPath}` : 'https://vicecityhub.eu/assets/brand/og-banner.jpg?v=5';
 
   const combinedInfo = `${v.where || ''} ${v.summary || ''}`.toLowerCase();
   const isNotForSale = /\b(not sold|isn't sold|not for sale|cannot be purchased|reward for|side quest|conspiracy)\b/i.test(combinedInfo);
@@ -155,7 +173,7 @@ export async function onRequest(context) {
     ]
   };
 
-  const relatedHtml = related.map(r => `<a href="/vehicles/${esc(r.id)}" style="display:block;padding:12px 14px;border-radius:10px;background:#161b22;border:1px solid rgba(255,255,255,0.08);text-decoration:none;color:#f0f6fc;">
+  const relatedHtml = related.map(r => `<a href="/vehicles/${esc(encodeURIComponent(r.id))}" style="display:block;padding:12px 14px;border-radius:10px;background:#161b22;border:1px solid rgba(255,255,255,0.08);text-decoration:none;color:#f0f6fc;">
     <div style="font-weight:800;font-size:0.9rem;margin-bottom:3px;">${esc(r.name)}</div>
     <div style="font-size:0.78rem;color:#94a3b8;">${esc(r.category || '')}${r.price ? ` &bull; ${esc(r.price)}` : ''}</div>
   </a>`).join('');
@@ -187,7 +205,7 @@ export async function onRequest(context) {
   <link rel="stylesheet" href="/fonts/fonts.css">
   <link rel="stylesheet" href="/assets/css/style.min.css?v=8.8">
   <script src="/assets/js/analytics.js?v=5.5" defer></script>
-  <script type="application/ld+json">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script>
+  <script type="application/ld+json">${safeJsonLd(schema)}</script>
 </head>
 <body style="background:#0d1117;color:#f0f6fc;font-family:'Plus Jakarta Sans',system-ui,sans-serif;margin:0;padding:0;">
   <main style="max-width:880px;margin:0 auto;padding:28px 18px 72px;">
@@ -209,8 +227,8 @@ export async function onRequest(context) {
     <h1 style="font-size:clamp(1.7rem,4vw,2.4rem);font-weight:900;margin:0 0 12px;color:#ffffff;">${esc(v.name)} (GTA 6)</h1>
     ${v.summary ? `<p style="font-size:0.98rem;color:#cbd5e1;line-height:1.65;margin:0 0 20px;">${esc(v.summary)}</p>` : ''}
 
-    ${v.image ? `<div style="margin-bottom:22px;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,0.08);background:#161b22;">
-      <img src="/${esc(String(v.image).replace(/^\//, ''))}" alt="${esc(v.name)} in GTA 6" width="880" height="420" fetchpriority="high" decoding="async" style="width:100%;max-height:420px;object-fit:cover;display:block;">
+    ${safeImgPath ? `<div style="margin-bottom:22px;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,0.08);background:#161b22;">
+      <img src="/${esc(safeImgPath)}" alt="${esc(v.name)} in GTA 6" width="880" height="420" fetchpriority="high" decoding="async" style="width:100%;max-height:420px;object-fit:cover;display:block;">
     </div>` : ''}
 
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:24px;">
@@ -239,9 +257,9 @@ export async function onRequest(context) {
     <section style="background:#161b22;border:1px solid ${v.where ? 'rgba(74,222,128,0.3)' : 'rgba(255,255,255,0.08)'};border-radius:14px;padding:18px;margin-bottom:24px;">
       <h2 style="font-size:1.05rem;font-weight:800;margin:0 0 8px;color:${v.where ? '#4ade80' : '#ffffff'};">${v.where ? `Where to Find ${esc(v.name)} in Leonida` : `How to Get ${esc(v.name)} in GTA 6`}</h2>
       <p style="font-size:0.92rem;color:#e2e8f0;line-height:1.65;margin:0 0 10px;">${esc(howToGetText)}</p>
-      <p style="font-size:0.84rem;color:#94a3b8;line-height:1.55;margin:0 0 14px;">Tip: Searching <strong style="color:#ffffff;">${esc(v.name)}</strong> on our <a href="https://map.vicecityhub.eu/?q=${encodeURIComponent(v.name)}${(() => { const locSrc = String(v.where || v.summary || ''); const m = locSrc.match(/Peacock Estates|Ambrosia|Vice Beach|Starfish Island|Stockyard|Port Gellhorn|Key Lento|Grassrivers|Capri|Kelly County|Downtown|Vice City/i); return m ? '&area=' + encodeURIComponent(m[0]) : ''; })()}" style="color:#4ade80;font-weight:700;">Interactive Leonida Map</a> jumps straight to its fixed spawn pin or an approximate estimated area in Leonida.</p>
+      <p style="font-size:0.84rem;color:#94a3b8;line-height:1.55;margin:0 0 14px;">Tip: Searching <strong style="color:#ffffff;">${esc(v.name)}</strong> on our <a href="${esc(`https://map.vicecityhub.eu/?q=${encodeURIComponent(v.name)}${(() => { const locSrc = String(v.where || v.summary || ''); const m = locSrc.match(/Peacock Estates|Ambrosia|Vice Beach|Starfish Island|Stockyard|Port Gellhorn|Key Lento|Grassrivers|Capri|Kelly County|Downtown|Vice City/i); return m ? '&area=' + encodeURIComponent(m[0]) : ''; })()}`)}" style="color:#4ade80;font-weight:700;">Interactive Leonida Map</a> jumps straight to its fixed spawn pin or an approximate estimated area in Leonida.</p>
       <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
-        <a href="https://map.vicecityhub.eu/?q=${encodeURIComponent(v.name)}${(() => { const locSrc = String(v.where || v.summary || ''); const m = locSrc.match(/Peacock Estates|Ambrosia|Vice Beach|Starfish Island|Stockyard|Port Gellhorn|Key Lento|Grassrivers|Capri|Kelly County|Downtown|Vice City/i); return m ? '&area=' + encodeURIComponent(m[0]) : ''; })()}" style="display:inline-block;padding:10px 16px;border-radius:8px;background:#4ade80;color:#050816;font-weight:800;font-size:0.86rem;text-decoration:none;">Find ${esc(v.name)} on Leonida Map &rarr;</a>
+        <a href="${esc(`https://map.vicecityhub.eu/?q=${encodeURIComponent(v.name)}${(() => { const locSrc = String(v.where || v.summary || ''); const m = locSrc.match(/Peacock Estates|Ambrosia|Vice Beach|Starfish Island|Stockyard|Port Gellhorn|Key Lento|Grassrivers|Capri|Kelly County|Downtown|Vice City/i); return m ? '&area=' + encodeURIComponent(m[0]) : ''; })()}`)}" style="display:inline-block;padding:10px 16px;border-radius:8px;background:#4ade80;color:#050816;font-weight:800;font-size:0.86rem;text-decoration:none;">Find ${esc(v.name)} on Leonida Map &rarr;</a>
         <a href="/guides/gta-6-bulletproof-cars-locations-and-garage-saving" style="display:inline-block;padding:10px 14px;border-radius:8px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);color:#cbd5e1;font-weight:700;font-size:0.84rem;text-decoration:none;">Bulletproof Cars &amp; Garage Guide</a>
       </div>
     </section>
@@ -293,7 +311,8 @@ export async function onRequest(context) {
     status: 200,
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
-      'Cache-Control': 'public, max-age=3600, stale-while-revalidate=86400'
+      'Cache-Control': 'public, max-age=3600, stale-while-revalidate=86400',
+      'X-Content-Type-Options': 'nosniff'
     }
   });
 }

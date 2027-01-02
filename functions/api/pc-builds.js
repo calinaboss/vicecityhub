@@ -196,7 +196,8 @@ async function ensurePcBuildsSchema(env) {
 
 function isAllowedOrigin(request) {
   const origin = (request.headers.get('Origin') || '').trim();
-  if (!origin) return true;
+  const secFetchSite = (request.headers.get('Sec-Fetch-Site') || '').toLowerCase();
+  if (!origin) return secFetchSite !== 'cross-site';
   if (ALLOWED_ORIGINS.has(origin)) return true;
   try {
     return new URL(origin).origin === new URL(request.url).origin;
@@ -586,6 +587,10 @@ export async function onRequest(context) {
         const authUser = await getAuthenticatedUser(request, env);
         if (!authUser) {
           return jsonResponse({ error: 'Authentication required' }, 401, SEC_HEADERS);
+        }
+        const delAllowed = await checkRateLimit(env, `pc_del_${authUser.id}`, 10, 600000, true, false);
+        if (!delAllowed) {
+          return jsonResponse({ error: 'Too many requests. Please wait a moment.' }, 429, SEC_HEADERS);
         }
         await runTursoSql(env, `DELETE FROM user_pc_builds WHERE user_id = ?`, [authUser.id]);
         return jsonResponse({ ok: true, deleted: true }, 200, SEC_HEADERS);

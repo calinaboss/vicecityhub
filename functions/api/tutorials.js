@@ -9,8 +9,10 @@ import {
   checkRateLimit,
   getAuthenticatedUser,
   sanitizePlainText,
-  verifyTurnstileToken
+  verifyTurnstileToken,
+  isAllowedMutationOrigin
 } from './_turso.js';
+import { recordHoneypotHit } from './_honeypot.js';
 
 const CATEGORY_MAP = {
   free_cars: 'Free Cars',
@@ -128,8 +130,9 @@ function parseVideoInfo(rawUrl) {
   }
 
   if (host === 'tiktok.com' || host.endsWith('.tiktok.com')) {
-    const idMatch = cleanStr.match(/\/video\/(\d+)/i) || cleanStr.match(/\/v1\/(\d+)/i) || cleanStr.match(/[?&]item_id=(\d+)/i);
-    const videoId = idMatch ? idMatch[1] : '';
+    const idMatch = parsed.pathname.match(/\/video\/(\d{5,25})(?:\/|$)/i) || parsed.pathname.match(/\/v1\/(\d{5,25})(?:\/|$)/i);
+    const paramId = parsed.searchParams.get('item_id') || '';
+    const videoId = idMatch ? idMatch[1] : (/^\d{5,25}$/.test(paramId) ? paramId : '');
     if (!videoId) return null;
     return {
       platform: 'tiktok',
@@ -227,8 +230,10 @@ export async function onRequest(context) {
       const url = new URL(request.url);
       const category = (url.searchParams.get('category') || 'all').trim().toLowerCase();
       const search = (url.searchParams.get('q') || '').trim();
-      const limit = Math.min(Math.max(parseInt(url.searchParams.get('limit') || '30', 10), 1), 60);
-      const offset = Math.max(parseInt(url.searchParams.get('offset') || '0', 10), 0);
+      const rawLimit = parseInt(url.searchParams.get('limit') || '30', 10);
+      const rawOffset = parseInt(url.searchParams.get('offset') || '0', 10);
+      const limit = Math.min(Math.max(Number.isFinite(rawLimit) ? rawLimit : 30, 1), 60);
+      const offset = Math.max(Number.isFinite(rawOffset) ? rawOffset : 0, 0);
 
       const conditions = ["status = 'approved'"];
       const params = [];
@@ -241,8 +246,9 @@ export async function onRequest(context) {
       if (search) {
         const sanitizedSearch = sanitizePlainText(search, 80);
         if (sanitizedSearch) {
-          conditions.push('(title LIKE ? OR description LIKE ?)');
-          params.push(`%${sanitizedSearch}%`, `%${sanitizedSearch}%`);
+          const escapedSearch = sanitizedSearch.replace(/[\\%_]/g, '\\$&');
+          conditions.push("(title LIKE ? ESCAPE '\\' OR description LIKE ? ESCAPE '\\')");
+          params.push(`%${escapedSearch}%`, `%${escapedSearch}%`);
         }
       }
 
@@ -267,9 +273,21 @@ export async function onRequest(context) {
     }
 
     if (request.method === 'POST') {
+      if (!isAllowedMutationOrigin(request)) {
+        return jsonResponse({ error: 'Forbidden origin' }, 403);
+      }
+      const ct = (request.headers.get('Content-Type') || '').toLowerCase();
+      if (!ct.includes('application/json')) {
+        return jsonResponse({ error: 'Content-Type must be application/json' }, 415);
+      }
+
       let body;
       try {
-        body = await request.json();
+        const rawText = await request.text();
+        if (!rawText || rawText.length > 16384) {
+          return jsonResponse({ error: 'Invalid request size' }, 413);
+        }
+        body = JSON.parse(rawText);
       } catch (e) {
         return jsonResponse({ error: 'Invalid JSON request body' }, 400);
       }
@@ -292,7 +310,17 @@ export async function onRequest(context) {
 
       if (action === 'delete') {
         if (!authUser || authUser.role !== 'admin') {
+          recordHoneypotHit(context, {
+            eventType: 'HONEYPOT_ADMIN_PANEL',
+            action: 'tutorials_delete',
+            identifier: authUser ? `@${authUser.username}` : 'guest',
+            actorId: authUser ? authUser.id : null
+          });
           return jsonResponse({ error: 'Forbidden: Administrator privileges required' }, 403);
+        }
+        const delAllowed = await checkRateLimit(env, `tut_del_${authUser.id}`, 30, 60000, false);
+        if (!delAllowed) {
+          return jsonResponse({ error: 'Rate limit exceeded' }, 429);
         }
         const tutorialId = sanitizePlainText(body.targetId || body.id, 64);
         if (!tutorialId) {
@@ -309,6 +337,12 @@ export async function onRequest(context) {
         }
 
         if (body.tutorial_hp_url && String(body.tutorial_hp_url).trim().length > 0) {
+          recordHoneypotHit(context, {
+            eventType: 'HONEYPOT_FORM_BOT',
+            action: 'tutorial_submit',
+            identifier: 'field:tutorial_hp_url',
+            actorId: authUser ? authUser.id : null
+          });
           return jsonResponse({ error: 'Automated bot submission rejected' }, 400);
         }
 

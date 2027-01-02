@@ -91,7 +91,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function getSpotVideoUrl(spot) {
     if (!spot) return '';
-    return spot.videoUrl || (/\.mp4|\.webm|\/api\/media/i.test(spot.imageUrl || '') ? spot.imageUrl : '');
+    const candidate = spot.videoUrl || (/\.mp4|\.webm|\/api\/media/i.test(spot.imageUrl || '') ? spot.imageUrl : '');
+    return safeSpotMediaUrl(candidate);
   }
 
   function preloadSpotVideo(spot) {
@@ -211,6 +212,33 @@ document.addEventListener('DOMContentLoaded', () => {
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#039;');
+  }
+
+  function safeAvatarSrc(url) {
+    const raw = String(url || '').trim();
+    if (!raw || /[\s"'<>\\\u0000-\u001F]/.test(raw)) return '/assets/brand/favicon-64x64.webp';
+    if (/^\/api\/avatar\?u=[a-zA-Z0-9_.-]{1,40}$/.test(raw)) return raw;
+    if (/^\/?assets\/[a-zA-Z0-9/_.-]+$/.test(raw) && !raw.includes('..') && !raw.includes('//')) return raw;
+    if (/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(raw) && raw.length < 150000) return raw;
+    try {
+      const u = new URL(raw);
+      return u.protocol === 'https:' ? u.href : '/assets/brand/favicon-64x64.webp';
+    } catch (e) {
+      return '/assets/brand/favicon-64x64.webp';
+    }
+  }
+
+  function safeSpotMediaUrl(url) {
+    const raw = String(url || '').trim();
+    if (!raw || /[\s"'<>\\\u0000-\u001F]/.test(raw)) return '';
+    if (/^\/api\/media\?id=[0-9a-fA-F-]{20,40}$/.test(raw)) return raw;
+    if (/^\/?assets\/[a-zA-Z0-9/_.?=&%-]+$/.test(raw) && !raw.includes('..') && !raw.includes('//')) return raw;
+    try {
+      const u = new URL(raw);
+      return u.protocol === 'https:' ? u.href : '';
+    } catch (e) {
+      return '';
+    }
   }
 
   function getUtcDayKey() {
@@ -1159,7 +1187,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <td style="font-weight:800;color:${isMe ? '#ff5ca1' : (idx === 0 ? '#fbbf24' : '#8b949e')};">#${idx + 1}</td>
           <td>
             <a class="geo-lb-user-link" href="/profile?u=${encodeURIComponent(r.username)}">
-              <img class="geo-lb-avatar" src="${escapeHtml(r.avatarUrl)}" alt="${escapeHtml(r.username)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+              <img class="geo-lb-avatar" src="${escapeHtml(safeAvatarSrc(r.avatarUrl))}" alt="${escapeHtml(r.username)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">
               <span>@${escapeHtml(r.username)}</span>${isMe ? '<span class="geo-lb-you-pill">YOU</span>' : ''}
             </a>
           </td>
@@ -1182,7 +1210,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <td style="font-weight:800;color:${isMe ? '#ff5ca1' : (idx === 0 ? '#fbbf24' : '#8b949e')};">#${idx + 1}</td>
           <td>
             <a class="geo-lb-user-link" href="/profile?u=${encodeURIComponent(r.username)}">
-              <img class="geo-lb-avatar" src="${escapeHtml(r.avatarUrl)}" alt="${escapeHtml(r.username)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+              <img class="geo-lb-avatar" src="${escapeHtml(safeAvatarSrc(r.avatarUrl))}" alt="${escapeHtml(r.username)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">
               <span>@${escapeHtml(r.username)}</span>${isMe ? '<span class="geo-lb-you-pill">YOU</span>' : ''}
             </a>
           </td>
@@ -1205,7 +1233,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <td style="font-weight:800;color:${isMe ? '#ff5ca1' : (idx === 0 ? '#fbbf24' : '#8b949e')};">#${idx + 1}</td>
           <td>
             <a class="geo-lb-user-link" href="/profile?u=${encodeURIComponent(r.username)}">
-              <img class="geo-lb-avatar" src="${escapeHtml(r.avatarUrl)}" alt="${escapeHtml(r.username)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+              <img class="geo-lb-avatar" src="${escapeHtml(safeAvatarSrc(r.avatarUrl))}" alt="${escapeHtml(r.username)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">
               <span>@${escapeHtml(r.username)}</span>${isMe ? '<span class="geo-lb-you-pill">YOU</span>' : ''}
             </a>
           </td>
@@ -1228,7 +1256,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <td style="font-weight:800;color:${isMe ? '#ff5ca1' : (idx === 0 ? '#fbbf24' : '#8b949e')};">#${idx + 1}</td>
           <td>
             <a class="geo-lb-user-link" href="/profile?u=${encodeURIComponent(r.username)}">
-              <img class="geo-lb-avatar" src="${escapeHtml(r.avatarUrl)}" alt="${escapeHtml(r.username)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+              <img class="geo-lb-avatar" src="${escapeHtml(safeAvatarSrc(r.avatarUrl))}" alt="${escapeHtml(r.username)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">
               <span>@${escapeHtml(r.username)}</span>${isMe ? '<span class="geo-lb-you-pill">YOU</span>' : ''}
             </a>
           </td>
@@ -1524,13 +1552,16 @@ document.addEventListener('DOMContentLoaded', () => {
       video360El.load();
       return;
     }
-    const hasCube = Array.isArray(spot.cubeMap) && spot.cubeMap.length === 6 && typeof window.pannellum !== 'undefined';
+    const safeCube = Array.isArray(spot.cubeMap) && spot.cubeMap.length === 6
+      ? spot.cubeMap.map(u => safeSpotMediaUrl(u)).filter(Boolean)
+      : [];
+    const hasCube = safeCube.length === 6 && typeof window.pannellum !== 'undefined';
     if (hasCube && panoViewerEl) {
       if (singleImgEl) singleImgEl.style.display = 'none';
       panoViewerEl.style.display = 'block';
       panoInstance = window.pannellum.viewer('geo-pano-viewer', {
         type: 'cubemap',
-        cubeMap: spot.cubeMap.map(u => `${u}?v=2`),
+        cubeMap: safeCube.map(u => `${u}?v=2`),
         autoLoad: true,
         showControls: true,
         showZoomCtrl: true,
@@ -1548,7 +1579,7 @@ document.addEventListener('DOMContentLoaded', () => {
     } else if (singleImgEl) {
       if (panoViewerEl) panoViewerEl.style.display = 'none';
       singleImgEl.style.display = 'block';
-      singleImgEl.src = spot.imageUrl || (Array.isArray(spot.views) ? spot.views[0] : '') || '';
+      singleImgEl.src = safeSpotMediaUrl(spot.imageUrl || (Array.isArray(spot.views) ? spot.views[0] : '') || '');
     }
   }
 
@@ -2354,7 +2385,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }).addTo(mpRevealLayerGroup);
 
       const borderCol = isMe ? '#ff2a85' : '#ffffff';
-      const av = escapeHtml(p.avatarUrl || '/assets/brand/favicon-64x64.webp');
+      const av = escapeHtml(safeAvatarSrc(p.avatarUrl));
       const pIcon = L.divIcon({
         className: 'geo-lf-pin-icon',
         html: `<div style="width:26px;height:26px;border-radius:50%;overflow:hidden;border:2px solid ${borderCol};box-shadow:0 2px 10px rgba(0,0,0,0.85);background:#0d1117;"><img src="${av}" alt="" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;display:block;"></div>`,
@@ -2437,7 +2468,7 @@ document.addEventListener('DOMContentLoaded', () => {
       <div class="geo-mp-sb-row is-quit">
         <div class="geo-mp-player-left">
           <span class="geo-mp-sb-rank" style="color:#64748b;">-</span>
-          <img src="${escapeHtml(p.avatarUrl || '/assets/brand/favicon-64x64.webp')}" alt="" referrerpolicy="no-referrer">
+          <img src="${escapeHtml(safeAvatarSrc(p.avatarUrl))}" alt="" referrerpolicy="no-referrer">
           <span class="geo-mp-player-name">${p.isGuest ? '' : '@'}${escapeHtml(p.displayName)}</span>
           <span class="geo-mp-quit-badge">Quit</span>
         </div>
@@ -2498,7 +2529,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (currentUser && currentUser.username) {
       const av = currentUser.avatar_url && currentUser.avatar_url.startsWith('data:')
         ? `/api/avatar?u=${encodeURIComponent(currentUser.username)}`
-        : (currentUser.avatar_url || '/assets/brand/favicon-64x64.webp');
+        : safeAvatarSrc(currentUser.avatar_url);
       mpIdentityBox.style.display = 'flex';
       mpIdentityBox.innerHTML = `<img src="${escapeHtml(av)}" alt="" referrerpolicy="no-referrer"><span>Playing as <strong>@${escapeHtml(currentUser.username)}</strong> (Account + Avatar)</span>`;
     } else {
@@ -2583,7 +2614,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return `
           <div class="geo-mp-player-row${isMe ? ' is-me' : ''}">
             <div class="geo-mp-player-left">
-              <img src="${escapeHtml(p.avatarUrl || '/assets/brand/favicon-64x64.webp')}" alt="" referrerpolicy="no-referrer">
+              <img src="${escapeHtml(safeAvatarSrc(p.avatarUrl))}" alt="" referrerpolicy="no-referrer">
               <span class="geo-mp-player-name">${p.isGuest ? '' : '@'}${escapeHtml(p.displayName)}</span>
               ${p.isHost ? '<span class="geo-mp-host-badge">Host</span>' : ''}
               ${isMe ? '<span class="geo-lb-you-pill">YOU</span>' : ''}
@@ -2714,7 +2745,7 @@ document.addEventListener('DOMContentLoaded', () => {
       row.innerHTML = `
         <div class="geo-mp-player-left">
           <span class="geo-mp-sb-rank" style="color:${startRank === 1 ? '#fbbf24' : '#94a3b8'};">#${startRank}</span>
-          <img src="${escapeHtml(p.avatarUrl || '/assets/brand/favicon-64x64.webp')}" alt="" referrerpolicy="no-referrer">
+          <img src="${escapeHtml(safeAvatarSrc(p.avatarUrl))}" alt="" referrerpolicy="no-referrer">
           <span class="geo-mp-player-name">${p.isGuest ? '' : '@'}${escapeHtml(p.displayName)}</span>
           ${isMe ? '<span class="geo-lb-you-pill">YOU</span>' : ''}
           <span class="geo-mp-sb-delta-slot"></span>
@@ -2846,7 +2877,7 @@ document.addEventListener('DOMContentLoaded', () => {
       mpPodiumTop3.innerHTML = top3.map((p, i) => `
         <div class="geo-mp-podium-slot p${i + 1}">
           <span style="font-size:0.72rem;font-weight:900;text-transform:uppercase;color:${i === 0 ? '#fbbf24' : (i === 1 ? '#e2e8f0' : '#f59e0b')};">${medals[i]}</span>
-          <img src="${escapeHtml(p.avatarUrl || '/assets/brand/favicon-64x64.webp')}" alt="" referrerpolicy="no-referrer">
+          <img src="${escapeHtml(safeAvatarSrc(p.avatarUrl))}" alt="" referrerpolicy="no-referrer">
           <strong style="color:#ffffff;font-size:0.9rem;">${p.isGuest ? '' : '@'}${escapeHtml(p.displayName)}</strong>
           <span style="color:#34d399;font-weight:900;font-size:0.92rem;">${Number(p.totalScore).toLocaleString()} pts</span>
         </div>
@@ -2859,7 +2890,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <div class="geo-mp-sb-row${isMe ? ' is-me' : ''}">
             <div class="geo-mp-player-left">
               <span class="geo-mp-sb-rank" style="color:${p.rank === 1 ? '#fbbf24' : '#94a3b8'};">#${p.rank}</span>
-              <img src="${escapeHtml(p.avatarUrl || '/assets/brand/favicon-64x64.webp')}" alt="" referrerpolicy="no-referrer">
+              <img src="${escapeHtml(safeAvatarSrc(p.avatarUrl))}" alt="" referrerpolicy="no-referrer">
               <span class="geo-mp-player-name">${p.isGuest ? '' : '@'}${escapeHtml(p.displayName)}</span>
               ${isMe ? '<span class="geo-lb-you-pill">YOU</span>' : ''}
             </div>

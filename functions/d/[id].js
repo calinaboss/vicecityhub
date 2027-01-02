@@ -4,8 +4,11 @@ import {
   isTursoConfigured,
   runTursoSql,
   ensureTursoSchema,
-  getAuthenticatedUser
+  getAuthenticatedUser,
+  sanitizeExternalUrl
 } from '../api/_turso.js';
+
+const ALLOWED_BADGE_CLASSES = new Set(['verified', 'mod', 'admin', 'member']);
 
 function escapeHtml(str) {
   if (!str) return '';
@@ -64,15 +67,18 @@ function safeJsonLd(obj) {
   return JSON.stringify(obj)
     .replace(/</g, '\\u003c')
     .replace(/>/g, '\\u003e')
-    .replace(/&/g, '\\u0026');
+    .replace(/&/g, '\\u0026')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
 }
 
 function normalizeAssetUrl(url, fallback) {
   const raw = (url || '').trim();
-  if (!raw) return fallback;
-  if (/^https:\/\//i.test(raw) || /^\/(?!\/)/.test(raw)) return raw;
-  if (/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(raw)) return raw;
-  return fallback;
+  if (!raw || /[\u0000-\u001F\u007F\s"'<>]/.test(raw)) return fallback;
+  if (/^\/(?!\/)[a-zA-Z0-9/_.?=&%-]+$/.test(raw) && !raw.includes('..')) return raw;
+  if (/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(raw) && raw.length <= 140000) return raw;
+  const safeHttps = sanitizeExternalUrl(raw);
+  return safeHttps || fallback;
 }
 
 export async function onRequest(context) {
@@ -85,12 +91,12 @@ export async function onRequest(context) {
     postId = uuidMatch[1];
   }
 
-  if (!postId) {
-    return new Response('Discussion Not Found', { status: 404, headers: { 'Content-Type': 'text/plain' } });
+  if (!postId || !/^[a-zA-Z0-9_-]{1,64}$/.test(postId)) {
+    return new Response('Discussion Not Found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store' } });
   }
 
   if (!isTursoConfigured(env)) {
-    return new Response('Database Unavailable', { status: 503, headers: { 'Content-Type': 'text/plain' } });
+    return new Response('Database Unavailable', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store' } });
   }
 
   await ensureTursoSchema(env);
@@ -131,7 +137,7 @@ export async function onRequest(context) {
 </html>`;
     return new Response(notFoundHtml, {
       status: 404,
-      headers: { 'Content-Type': 'text/html; charset=utf-8' }
+      headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }
     });
   }
 
@@ -191,14 +197,22 @@ export async function onRequest(context) {
   const postIsoDate = formatIsoTime(post.created_at);
   const displayDate = formatDisplayDate(post.created_at);
 
+  let safeMediaUrl = '';
   let fullMediaUrl = '';
   if (post.mediaUrl) {
-    if (/^https?:\/\//i.test(post.mediaUrl)) {
-      fullMediaUrl = post.mediaUrl;
-    } else if (post.mediaUrl.startsWith('/')) {
-      fullMediaUrl = `https://vicecityhub.eu${post.mediaUrl}`;
+    const rawM = String(post.mediaUrl).trim();
+    if (/^\/api\/media\?id=[0-9a-fA-F-]{20,40}$/.test(rawM)) {
+      safeMediaUrl = rawM;
+      fullMediaUrl = `https://vicecityhub.eu${rawM}`;
+    } else if (/^\/assets\/[a-zA-Z0-9/_. -]+\.(?:webp|png|jpg|jpeg|gif|mp4|webm)$/i.test(rawM) && !rawM.includes('..')) {
+      safeMediaUrl = rawM;
+      fullMediaUrl = `https://vicecityhub.eu${rawM}`;
     } else {
-      fullMediaUrl = `https://vicecityhub.eu/${post.mediaUrl}`;
+      const checked = sanitizeExternalUrl(rawM);
+      if (checked) {
+        safeMediaUrl = checked;
+        fullMediaUrl = checked;
+      }
     }
   }
   const isVideoMedia = Boolean(fullMediaUrl && (post.mediaType === 'video' || /\.(mp4|webm|mov)(\?.*)?$/i.test(fullMediaUrl)));
@@ -278,16 +292,16 @@ export async function onRequest(context) {
   };
 
   let mediaHtml = '';
-  if (post.mediaUrl && (/^https?:\/\//i.test(post.mediaUrl) || /^\/api\/media\?id=[0-9a-fA-F-]{20,40}$/.test(post.mediaUrl))) {
-    if (post.mediaType === 'video' || /\.(mp4|webm|mov)(\?.*)?$/i.test(post.mediaUrl)) {
+  if (safeMediaUrl) {
+    if (post.mediaType === 'video' || /\.(mp4|webm|mov)(\?.*)?$/i.test(safeMediaUrl)) {
       mediaHtml = `<div class="post-media-container" style="margin-top:14px;border-radius:8px;overflow:hidden;background:#000;">
         <video controls playsinline preload="metadata" style="max-height:500px;width:100%;display:block;">
-          <source src="${escapeHtml(post.mediaUrl)}">
+          <source src="${escapeHtml(safeMediaUrl)}">
         </video>
       </div>`;
     } else {
       mediaHtml = `<div class="post-media-container" style="margin-top:14px;border-radius:8px;overflow:hidden;background:#05070a;display:flex;justify-content:center;align-items:center;max-height:500px;">
-        <img src="${escapeHtml(post.mediaUrl)}" alt="${escapeHtml(postTitle)}" style="max-height:500px;max-width:100%;width:auto;object-fit:contain;display:block;margin:0 auto;" loading="lazy">
+        <img src="${escapeHtml(safeMediaUrl)}" alt="${escapeHtml(postTitle)}" style="max-height:500px;max-width:100%;width:auto;object-fit:contain;display:block;margin:0 auto;" loading="lazy">
       </div>`;
     }
   }
@@ -303,7 +317,7 @@ export async function onRequest(context) {
   }).join('');
 
   const relatedHtml = (relatedRows || []).map(r => {
-    return `<a href="/d/${encodeURIComponent(r.id)}" style="display:block;padding:10px 12px;background:#161b22;border:1px solid #30363d;border-radius:6px;text-decoration:none;margin-bottom:8px;transition:border-color 0.2s ease;">
+    return `<a href="/d/${escapeHtml(encodeURIComponent(r.id))}" style="display:block;padding:10px 12px;background:#161b22;border:1px solid #30363d;border-radius:6px;text-decoration:none;margin-bottom:8px;transition:border-color 0.2s ease;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
         <span class="post-category-tag" style="font-size:0.68rem;padding:2px 6px;">${escapeHtml(r.categoryLabel || 'Discussion')}</span>
         <span style="font-size:0.72rem;color:#8b949e;">${escapeHtml(formatDisplayDate(r.created_at))}</span>
@@ -321,19 +335,19 @@ export async function onRequest(context) {
   <meta name="description" content="${escapeHtml(cleanExcerpt)}">
   <meta name="robots" content="noindex, follow">
   <meta name="keywords" content="GTA Vice City, Rockstar Games, GTA VI, Grand Theft Auto VI, GTA Vice Online, GTA VI release date, GTAVI, new Grand Theft Auto, GTA 6, Vice City, Leonida, ${escapeHtml(postTitle)}, Grand Theft Auto, GTA 6 leaks, GTA 6 forum">
-  <link rel="canonical" href="${postUrl}">
+  <link rel="canonical" href="${escapeHtml(postUrl)}">
 
   <meta property="og:type" content="article">
   <meta property="og:title" content="${escapeHtml(postTitle)} &bull; ViceCityHub">
   <meta property="og:description" content="${escapeHtml(cleanExcerpt)}">
-  <meta property="og:url" content="${postUrl}">
+  <meta property="og:url" content="${escapeHtml(postUrl)}">
   <meta property="og:site_name" content="ViceCityHub">
   <meta property="og:image" content="${escapeHtml(ogImage)}">
   <meta property="og:image:secure_url" content="${escapeHtml(ogImage)}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="${escapeHtml(postTitle)}">${videoOgMeta}
-  <meta property="article:published_time" content="${postIsoDate}">
+  <meta property="article:published_time" content="${escapeHtml(postIsoDate)}">
   <meta property="article:section" content="${escapeHtml(post.categoryLabel || 'GTA 6 Discussions')}">
   <meta property="article:tag" content="GTA 6">
   <meta property="article:tag" content="GTA VI">
@@ -400,14 +414,14 @@ export async function onRequest(context) {
 
       <article class="post-card" style="margin-bottom:20px;">
         <div class="post-header">
-          <a href="${authorProfileUrl}" class="post-author-box" style="text-decoration:none;">
+          <a href="${escapeHtml(authorProfileUrl)}" class="post-author-box" style="text-decoration:none;">
             <img class="post-avatar" src="${escapeHtml(normalizeAssetUrl(post.avatar, '/assets/brand/favicon-192x192.png'))}" alt="${escapeHtml(post.author)}">
             <div class="post-author-info">
               <div class="author-name-row">
                 <span class="author-username">${escapeHtml(post.author)}</span>
-                <span class="badge-pill ${escapeHtml(post.badgeClass || 'verified')}">${escapeHtml(post.badge || 'Member')}</span>
+                <span class="badge-pill ${ALLOWED_BADGE_CLASSES.has(post.badgeClass) ? post.badgeClass : 'verified'}">${escapeHtml(post.badge || 'Member')}</span>
               </div>
-              <span class="post-timestamp">${displayDate} &bull; @${escapeHtml(post.username)}</span>
+              <span class="post-timestamp">${escapeHtml(displayDate)} &bull; @${escapeHtml(post.username)}</span>
             </div>
           </a>
           <span class="post-category-tag">${escapeHtml(post.categoryLabel || 'Discussions')}</span>

@@ -5,11 +5,14 @@ import {
   parseCookies,
   isTursoConfigured,
   runTursoSql,
-  ensureTursoSchema
+  ensureTursoSchema,
+  checkRateLimit
 } from '../../_turso.js';
 import {
   getGoogleCredentials,
   getGoogleRedirectUri,
+  getSafeAuthOrigin,
+  sanitizeOauthPictureUrl,
   signOauthPayload,
   verifyOauthPayload,
   constantTimeEqual
@@ -30,6 +33,8 @@ function generateRandomSessionToken() {
 function redirectWithCleanup(location) {
   const headers = new Headers();
   headers.set('Cache-Control', 'no-store, private');
+  headers.set('X-Content-Type-Options', 'nosniff');
+  headers.set('Referrer-Policy', 'no-referrer');
   headers.set('Location', location);
   headers.append('Set-Cookie', 'vch_oauth_state=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0');
   headers.append('Set-Cookie', 'vch_oauth_app=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0');
@@ -38,13 +43,22 @@ function redirectWithCleanup(location) {
 
 export async function onRequest(context) {
   const { request, env } = context;
+  if (request.method !== 'GET') {
+    return new Response('Method Not Allowed', { status: 405, headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
+  }
   const ip = getClientIp(request);
   const ipHash = await sha256Hex(ip);
+  const safeOrigin = getSafeAuthOrigin(request);
   const url = new URL(request.url);
+
+  const cbAllowed = await checkRateLimit(env, `oauth_cb_${ipHash}`, 25, 60000, false);
+  if (!cbAllowed) {
+    return redirectWithCleanup(`${safeOrigin}/login.html?error=rate_limited`);
+  }
 
   const errorParam = url.searchParams.get('error');
   if (errorParam) {
-    return redirectWithCleanup(`${url.origin}/login.html?error=google_cancelled`);
+    return redirectWithCleanup(`${safeOrigin}/login.html?error=google_cancelled`);
   }
 
   const code = url.searchParams.get('code');
@@ -57,12 +71,12 @@ export async function onRequest(context) {
     : null;
 
   if (!code || !state || !verifiedState || typeof verifiedState.nonce !== 'string' || !constantTimeEqual(verifiedState.nonce, state)) {
-    return redirectWithCleanup(`${url.origin}/login.html?error=invalid_state`);
+    return redirectWithCleanup(`${safeOrigin}/login.html?error=invalid_state`);
   }
 
   const isViStoreFlow = verifiedState.app === 'vistore';
   const viStoreNext = verifiedState.next === 'checkout' ? '/plates?checkout=1' : '/plates/orders';
-  const failTarget = isViStoreFlow ? `${url.origin}/plates/account` : `${url.origin}/login.html`;
+  const failTarget = isViStoreFlow ? `${safeOrigin}/plates/account` : `${safeOrigin}/login.html`;
   const redirectUri = getGoogleRedirectUri(request);
 
   let tokenData;
@@ -70,6 +84,7 @@ export async function onRequest(context) {
     const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      signal: AbortSignal.timeout(8000),
       body: new URLSearchParams({
         code,
         client_id: clientId,
@@ -89,7 +104,8 @@ export async function onRequest(context) {
   let userInfo;
   try {
     const userRes = await fetch('https://openidconnect.googleapis.com/v1/userinfo', {
-      headers: { Authorization: `Bearer ${tokenData.access_token}` }
+      headers: { Authorization: `Bearer ${tokenData.access_token}` },
+      signal: AbortSignal.timeout(8000)
     });
     userInfo = await userRes.json();
     if (!userRes.ok || !userInfo || !userInfo.sub || !userInfo.email || userInfo.email_verified !== true) {
@@ -102,7 +118,7 @@ export async function onRequest(context) {
   const googleId = String(userInfo.sub).trim();
   const email = String(userInfo.email).trim().toLowerCase();
   const name = String(userInfo.name || '').trim();
-  const picture = String(userInfo.picture || '').trim();
+  const picture = sanitizeOauthPictureUrl(userInfo.picture);
 
   if (!isTursoConfigured(env)) {
     return redirectWithCleanup(`${failTarget}?error=database_unavailable`);
@@ -126,7 +142,7 @@ export async function onRequest(context) {
       const now = new Date().toISOString();
       if (existing && existing.length > 0) {
         if (existing[0].google_id && String(existing[0].google_id) !== String(googleId)) {
-          return redirectWithCleanup(`${url.origin}/plates/account?error=google_account_mismatch`);
+          return redirectWithCleanup(`${safeOrigin}/plates/account?error=google_account_mismatch`);
         }
         userId = existing[0].id;
         const wasUnlinked = !existing[0].google_id;
@@ -156,13 +172,15 @@ export async function onRequest(context) {
       const rawToken = await createViStoreSession(request, env, userId);
       const headers = new Headers();
       headers.set('Cache-Control', 'no-store, private');
-      headers.set('Location', `${url.origin}${viStoreNext}`);
+      headers.set('X-Content-Type-Options', 'nosniff');
+      headers.set('Referrer-Policy', 'no-referrer');
+      headers.set('Location', `${safeOrigin}${viStoreNext}`);
       headers.append('Set-Cookie', buildSessionCookie(rawToken, request.url));
       headers.append('Set-Cookie', 'vch_oauth_state=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0');
       headers.append('Set-Cookie', 'vch_oauth_app=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0');
       return new Response(null, { status: 302, headers });
     } catch (err) {
-      return redirectWithCleanup(`${url.origin}/plates/account?error=google_auth_failed`);
+      return redirectWithCleanup(`${safeOrigin}/plates/account?error=google_auth_failed`);
     }
   }
 
@@ -178,7 +196,7 @@ export async function onRequest(context) {
     if (byGoogleId && byGoogleId.length > 0) {
       const user = byGoogleId[0];
       if (Number(user.is_banned) === 1) {
-        return redirectWithCleanup(`${url.origin}/login.html?error=account_suspended`);
+        return redirectWithCleanup(`${safeOrigin}/login.html?error=account_suspended`);
       }
       if (cookies.vicecityhub_session && cookies.vicecityhub_session.length >= 32) {
         const prevHash = await sha256Hex(cookies.vicecityhub_session);
@@ -195,7 +213,9 @@ export async function onRequest(context) {
 
       const headers = new Headers();
       headers.set('Cache-Control', 'no-store, private');
-      headers.set('Location', `${url.origin}/thank-you.html?oauth_success=1`);
+      headers.set('X-Content-Type-Options', 'nosniff');
+      headers.set('Referrer-Policy', 'no-referrer');
+      headers.set('Location', `${safeOrigin}/thank-you.html?oauth_success=1`);
       headers.append('Set-Cookie', `vicecityhub_session=${rawToken}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000`);
       headers.append('Set-Cookie', 'vch_auth=1; Path=/; Secure; SameSite=Lax; Max-Age=2592000');
       headers.append('Set-Cookie', 'vch_oauth_state=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0');
@@ -212,10 +232,14 @@ export async function onRequest(context) {
     if (byEmail && byEmail.length > 0) {
       const user = byEmail[0];
       if (Number(user.is_banned) === 1) {
-        return redirectWithCleanup(`${url.origin}/login.html?error=account_suspended`);
+        return redirectWithCleanup(`${safeOrigin}/login.html?error=account_suspended`);
       }
       if (user.google_id && String(user.google_id) !== String(googleId)) {
-        return redirectWithCleanup(`${url.origin}/login.html?error=google_account_mismatch`);
+        return redirectWithCleanup(`${safeOrigin}/login.html?error=google_account_mismatch`);
+      }
+      if (cookies.vicecityhub_session && cookies.vicecityhub_session.length >= 32) {
+        const prevHash = await sha256Hex(cookies.vicecityhub_session);
+        await runTursoSql(env, 'DELETE FROM sessions WHERE token_hash = ?', [prevHash]).catch(() => {});
       }
       if (!user.google_id) {
         const oauthPlaceholder = `oauth:google:${await sha256Hex(googleId + ':' + Date.now())}`;
@@ -243,7 +267,9 @@ export async function onRequest(context) {
 
       const headers = new Headers();
       headers.set('Cache-Control', 'no-store, private');
-      headers.set('Location', `${url.origin}/thank-you.html?oauth_success=1`);
+      headers.set('X-Content-Type-Options', 'nosniff');
+      headers.set('Referrer-Policy', 'no-referrer');
+      headers.set('Location', `${safeOrigin}/thank-you.html?oauth_success=1`);
       headers.append('Set-Cookie', `vicecityhub_session=${rawToken}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000`);
       headers.append('Set-Cookie', 'vch_auth=1; Path=/; Secure; SameSite=Lax; Max-Age=2592000');
       headers.append('Set-Cookie', 'vch_oauth_state=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0');
@@ -260,17 +286,19 @@ export async function onRequest(context) {
     };
     const pendingToken = await signOauthPayload(payload, clientSecret);
 
-    const targetUrl = new URL(`${url.origin}/login.html`);
+    const targetUrl = new URL(`${safeOrigin}/login.html`);
     targetUrl.searchParams.set('oauth_setup', 'google');
 
     const headers = new Headers();
     headers.set('Cache-Control', 'no-store, private');
+    headers.set('X-Content-Type-Options', 'nosniff');
+    headers.set('Referrer-Policy', 'no-referrer');
     headers.set('Location', targetUrl.toString());
     headers.append('Set-Cookie', `vch_oauth_pending=${pendingToken}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=900`);
     headers.append('Set-Cookie', 'vch_oauth_state=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0');
     headers.append('Set-Cookie', 'vch_oauth_app=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0');
     return new Response(null, { status: 302, headers });
   } catch (err) {
-    return redirectWithCleanup(`${url.origin}/login.html?error=auth_internal_error`);
+    return redirectWithCleanup(`${safeOrigin}/login.html?error=auth_internal_error`);
   }
 }

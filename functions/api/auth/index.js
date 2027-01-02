@@ -9,7 +9,8 @@ import {
   ensureTursoSchema,
   checkRateLimit,
   getAuthenticatedUser,
-  verifyTurnstileToken
+  verifyTurnstileToken,
+  isAllowedMutationOrigin
 } from '../_turso.js';
 import {
   getGoogleCredentials,
@@ -52,6 +53,7 @@ async function verifyPassword(password, stored) {
   const saltHex = parts[1];
   const originalHashHex = parts[2];
   if (!saltHex || !originalHashHex) return false;
+  if (!/^[0-9a-f]{64}$/i.test(originalHashHex)) return false;
 
   if (prefix === 'sha256') {
     const derivedHex = await sha256Hex(`${saltHex}:${password}`);
@@ -59,7 +61,10 @@ async function verifyPassword(password, stored) {
   }
 
   try {
-    const iterations = Math.min(parseInt(prefix, 10) || 100000, 100000);
+    if (!/^[0-9a-f]{16,64}$/i.test(saltHex) || saltHex.length % 2 !== 0) return false;
+    const parsedIter = parseInt(prefix, 10);
+    if (!Number.isFinite(parsedIter) || parsedIter < 10000 || parsedIter > 100000) return false;
+    const iterations = parsedIter;
     const salt = new Uint8Array(saltHex.match(/.{1,2}/g).map(byte => parseInt(byte, 16)));
     const pwBuf = new TextEncoder().encode(password);
     const key = await crypto.subtle.importKey('raw', pwBuf, 'PBKDF2', false, ['deriveBits']);
@@ -200,6 +205,14 @@ export async function onRequest(context) {
     }
 
     if (request.method === 'POST' && (action === 'login' || action === 'register')) {
+      if (!isAllowedMutationOrigin(request)) {
+        return jsonResponse({ error: 'Forbidden origin' }, 403);
+      }
+      const ct = (request.headers.get('Content-Type') || '').toLowerCase();
+      if (!ct.includes('application/json')) {
+        return jsonResponse({ error: 'Content-Type must be application/json' }, 415);
+      }
+
       const writeAllowed = await checkRateLimit(env, `auth_write_${ipHash}`, 10, 60000, true, true);
       if (!writeAllowed) {
         return jsonResponse({ error: 'Too many authentication attempts. Please wait 1 minute.' }, 429);
@@ -214,7 +227,11 @@ export async function onRequest(context) {
 
       let body;
       try {
-        body = await request.json();
+        const rawText = await request.text();
+        if (!rawText || rawText.length > 8192) {
+          return jsonResponse({ error: 'Invalid payload size' }, 400);
+        }
+        body = JSON.parse(rawText);
       } catch (e) {
         return jsonResponse({ error: 'Invalid JSON payload' }, 400);
       }
@@ -430,6 +447,9 @@ export async function onRequest(context) {
     }
 
     if (request.method === 'POST' && action === 'logout') {
+      if (!isAllowedMutationOrigin(request)) {
+        return jsonResponse({ error: 'Forbidden origin' }, 403);
+      }
       try {
         const cookies = parseCookies(request.headers.get('Cookie'));
         if (cookies.vicecityhub_session) {
@@ -437,7 +457,11 @@ export async function onRequest(context) {
           await runTursoSql(env, 'DELETE FROM sessions WHERE token_hash = ?', [tokenHash]);
         }
       } catch (e) {}
-      const logoutHeaders = new Headers({ 'Content-Type': 'application/json' });
+      const logoutHeaders = new Headers({
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'no-store, private',
+        'X-Content-Type-Options': 'nosniff'
+      });
       logoutHeaders.append('Set-Cookie', 'vicecityhub_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0');
       logoutHeaders.append('Set-Cookie', 'vch_auth=; Path=/; Secure; SameSite=Lax; Max-Age=0');
       return new Response(JSON.stringify({ ok: true }), { status: 200, headers: logoutHeaders });
@@ -445,17 +469,8 @@ export async function onRequest(context) {
 
     return jsonResponse({ error: 'Method or action not allowed' }, 405);
   } catch (err) {
-    const rawMsg = String(err && err.message ? err.message : '');
-    let code = 'AUTH_INTERNAL';
-    if (rawMsg.includes('TURSO_NOT_CONFIGURED')) code = 'DB_UNCONFIGURED';
-    else if (rawMsg.includes('Turso HTTP error (401)')) code = 'DB_AUTH_401';
-    else if (rawMsg.includes('Turso HTTP error (403)')) code = 'DB_QUOTA_403';
-    else if (rawMsg.includes('Turso HTTP error')) code = 'DB_HTTP_ERR';
-    else if (rawMsg.includes('Turso SQL error')) code = 'DB_SQL_ERR';
-    else if (rawMsg.toLowerCase().includes('abort')) code = 'DB_TIMEOUT';
     return jsonResponse({
-      error: `Unexpected server error during authentication (${code}).`,
-      code
+      error: 'Unexpected server error during authentication.'
     }, 500);
   }
 }

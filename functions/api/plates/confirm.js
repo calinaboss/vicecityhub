@@ -14,7 +14,8 @@ const REGION_REQUIRED_COUNTRIES = new Set(['US', 'CA', 'AU']);
 
 function isSameOrigin(request) {
   const origin = (request.headers.get('Origin') || '').trim();
-  if (!origin) return true;
+  const secFetchSite = (request.headers.get('Sec-Fetch-Site') || '').toLowerCase();
+  if (!origin) return secFetchSite !== 'cross-site';
   try {
     return new URL(origin).origin === new URL(request.url).origin;
   } catch (e) {
@@ -30,7 +31,9 @@ export async function onRequestPost(context) {
   const { request, env } = context;
   const jsonHeaders = {
     'Content-Type': 'application/json; charset=utf-8',
-    'Cache-Control': 'no-store'
+    'Cache-Control': 'no-store, private',
+    'X-Content-Type-Options': 'nosniff',
+    'X-Robots-Tag': 'noindex, nofollow'
   };
 
   if (!isSameOrigin(request)) {
@@ -54,13 +57,20 @@ export async function onRequestPost(context) {
 
   let body;
   try {
-    body = await request.json();
+    const rawText = await request.text();
+    if (!rawText || rawText.length > 8192) {
+      return new Response(JSON.stringify({ ok: false, error: 'Invalid request size' }), { status: 413, headers: jsonHeaders });
+    }
+    body = JSON.parse(rawText);
   } catch (e) {
     return new Response(JSON.stringify({ ok: false, error: 'Invalid JSON body' }), { status: 400, headers: jsonHeaders });
   }
 
   const sessionId = cleanStr(body?.sessionId, 140);
   const action = cleanStr(body?.action || 'confirm', 32);
+  if (action !== 'confirm' && action !== 'update_and_confirm') {
+    return new Response(JSON.stringify({ ok: false, error: 'Unsupported action' }), { status: 400, headers: jsonHeaders });
+  }
 
   if (!/^cs_(test|live)_[a-zA-Z0-9]{10,120}$/.test(sessionId)) {
     return new Response(JSON.stringify({ ok: false, error: 'Invalid session ID' }), { status: 400, headers: jsonHeaders });

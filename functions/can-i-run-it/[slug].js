@@ -58,6 +58,15 @@ function esc(str) {
     .replace(/'/g, '&#39;');
 }
 
+function safeJsonLd(obj) {
+  return JSON.stringify(obj)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+}
+
 function getUpscalerName(gpu) {
   if (!gpu) return 'FSR / XeSS';
   const name = String(gpu.name || '');
@@ -396,11 +405,11 @@ const SLUG_ALIASES = {
 
 export async function onRequest(context) {
   const rawSlug = String((context.params && context.params.slug) || '').toLowerCase().trim();
-  const slug = SLUG_ALIASES[rawSlug] || rawSlug;
+  const slug = Object.prototype.hasOwnProperty.call(SLUG_ALIASES, rawSlug) ? SLUG_ALIASES[rawSlug] : rawSlug;
   const gpus = await loadGpus(context);
   const idx = gpus.findIndex(g => String(g.id || '').toLowerCase() === slug);
   if (idx === -1) {
-    return new Response('GPU benchmark page not found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+    return new Response('GPU benchmark page not found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store' } });
   }
 
   const gpu = gpus[idx];
@@ -544,7 +553,7 @@ export async function onRequest(context) {
   <link rel="stylesheet" href="/fonts/fonts.css">
   <link rel="stylesheet" href="/assets/css/style.min.css?v=8.8">
   <script src="/assets/js/analytics.js?v=5.5" defer></script>
-  <script type="application/ld+json">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script>
+  <script type="application/ld+json">${safeJsonLd(schema)}</script>
 </head>
 <body style="background:#0d1117;color:#f0f6fc;font-family:'Plus Jakarta Sans',system-ui,sans-serif;margin:0;padding:0;">
   <main style="max-width:900px;margin:0 auto;padding:28px 18px 72px;">
@@ -682,7 +691,8 @@ export async function onRequest(context) {
     status: 200,
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
-      'Cache-Control': 'public, max-age=3600, stale-while-revalidate=86400'
+      'Cache-Control': 'public, max-age=3600, stale-while-revalidate=86400',
+      'X-Content-Type-Options': 'nosniff'
     }
   });
 }

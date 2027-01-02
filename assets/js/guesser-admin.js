@@ -73,10 +73,11 @@ document.addEventListener('DOMContentLoaded', () => {
       .replace(/'/g, '&#039;');
   }
 
-  function safeHttpsUrl(url) {
+  function safeMediaUrl(url) {
     const raw = String(url || '').trim();
-    if (!raw) return '';
-    if (raw.startsWith('/') && !raw.startsWith('//') && !raw.startsWith('/\\')) return raw;
+    if (!raw || /[\s"'<>\\\u0000-\u001F]/.test(raw)) return '';
+    if (/^\/api\/media\?id=[0-9a-fA-F-]{20,40}$/.test(raw)) return raw;
+    if (/^\/?assets\/[a-zA-Z0-9/_.?=&%-]+$/.test(raw) && !raw.includes('..') && !raw.includes('//')) return raw;
     try {
       const u = new URL(raw);
       return u.protocol === 'https:' ? u.href : '';
@@ -273,14 +274,20 @@ document.addEventListener('DOMContentLoaded', () => {
     modalSaveBtn.disabled = true;
     modalCoords.textContent = 'Click on the map to place the exact pin';
 
-    const mediaUrl = spot.videoUrl || spot.imageUrl || '';
+    const mediaUrl = safeMediaUrl(spot.videoUrl || spot.imageUrl || '');
     if (modalVideo) {
-      modalVideo.src = mediaUrl;
-      modalVideo.load();
-      modalVideo.play().catch(() => {});
+      if (mediaUrl) {
+        modalVideo.src = mediaUrl;
+        modalVideo.load();
+        modalVideo.play().catch(() => {});
+      } else {
+        modalVideo.pause();
+        modalVideo.removeAttribute('src');
+        modalVideo.load();
+      }
     }
 
-    const safeRefUrl = safeHttpsUrl(spot.mapScreenshotUrl);
+    const safeRefUrl = safeMediaUrl(spot.mapScreenshotUrl);
     if (safeRefUrl && modalRefWrap && modalRefImg && modalRefLink) {
       modalRefWrap.style.display = 'block';
       modalRefImg.src = safeRefUrl;
@@ -377,12 +384,34 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  function renderMediaEl(url) {
-    const safe = escapeHtml(url);
-    if (/\.mp4|\.webm|\/api\/media/i.test(url)) {
-      return `<video src="${safe}" controls muted playsinline preload="metadata"></video>`;
+  function buildMediaEl(url) {
+    const safe = safeMediaUrl(url);
+    if (!safe) {
+      const empty = document.createElement('div');
+      empty.style.cssText = 'padding:18px;text-align:center;color:#94a3b8;font-size:0.78rem;';
+      empty.textContent = 'Invalid media URL';
+      return empty;
     }
-    return `<img src="${safe}" alt="Spot media" loading="lazy">`;
+    if (/\.mp4|\.webm|\/api\/media/i.test(safe)) {
+      const vid = document.createElement('video');
+      vid.src = safe;
+      vid.controls = true;
+      vid.muted = true;
+      vid.playsInline = true;
+      vid.preload = 'metadata';
+      return vid;
+    }
+    const img = document.createElement('img');
+    img.src = safe;
+    img.alt = 'Spot media';
+    img.loading = 'lazy';
+    return img;
+  }
+
+  function makeIcon(cls) {
+    const i = document.createElement('i');
+    i.className = cls;
+    return i;
   }
 
   function renderFeedbackList() {
@@ -410,32 +439,64 @@ document.addEventListener('DOMContentLoaded', () => {
       ? withNotes
       : (activeFbFilter === 'no_notes' ? noNotes : allFeedbackCache);
 
+    feedbackList.textContent = '';
     if (!items.length) {
-      feedbackList.innerHTML = '<div class="ga-card" style="text-align:center;color:#94a3b8;">No feedback in this filter yet.</div>';
+      const emptyCard = document.createElement('div');
+      emptyCard.className = 'ga-card';
+      emptyCard.style.cssText = 'text-align:center;color:#94a3b8;';
+      emptyCard.textContent = 'No feedback in this filter yet.';
+      feedbackList.appendChild(emptyCard);
       return;
     }
 
-    feedbackList.innerHTML = items.map(f => {
-      const stars = '&#9733;'.repeat(Math.max(1, Math.min(5, Number(f.rating) || 1)));
-      const noteText = (f.note || '').trim();
-      return `
-        <div class="ga-row" style="grid-template-columns: 1fr auto;">
-          <div class="ga-row-meta">
-            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-              <span style="color:#fbbf24;font-size:1.1rem;letter-spacing:2px;">${stars}</span>
-              <strong style="color:#ffffff;">${escapeHtml(f.username || 'Guest')}</strong>
-              <span style="font-size:0.76rem;color:#6e7681;">${escapeHtml((f.created_at || '').slice(0, 16))}</span>
-            </div>
-            ${noteText ? `<p style="margin:4px 0 0;color:#d0d7de;font-size:0.86rem;">${escapeHtml(noteText)}</p>` : ''}
-          </div>
-          <div class="ga-row-actions">
-            <button type="button" class="ga-btn-danger" data-ga-del-fb="${escapeHtml(f.id)}">
-              <i class="fa-solid fa-trash-can"></i> Delete
-            </button>
-          </div>
-        </div>
-      `;
-    }).join('');
+    const frag = document.createDocumentFragment();
+    items.forEach(f => {
+      const row = document.createElement('div');
+      row.className = 'ga-row';
+      row.style.gridTemplateColumns = '1fr auto';
+
+      const meta = document.createElement('div');
+      meta.className = 'ga-row-meta';
+
+      const head = document.createElement('div');
+      head.style.cssText = 'display:flex;align-items:center;gap:10px;flex-wrap:wrap;';
+
+      const starsEl = document.createElement('span');
+      starsEl.style.cssText = 'color:#fbbf24;font-size:1.1rem;letter-spacing:2px;';
+      starsEl.textContent = '\u2605'.repeat(Math.max(1, Math.min(5, Number(f.rating) || 1)));
+
+      const userStrong = document.createElement('strong');
+      userStrong.style.color = '#ffffff';
+      userStrong.textContent = String(f.username || 'Guest');
+
+      const dateSpan = document.createElement('span');
+      dateSpan.style.cssText = 'font-size:0.76rem;color:#6e7681;';
+      dateSpan.textContent = String(f.created_at || '').slice(0, 16);
+
+      head.append(starsEl, userStrong, dateSpan);
+      meta.appendChild(head);
+
+      const noteText = String(f.note || '').trim();
+      if (noteText) {
+        const noteP = document.createElement('p');
+        noteP.style.cssText = 'margin:4px 0 0;color:#d0d7de;font-size:0.86rem;';
+        noteP.textContent = noteText;
+        meta.appendChild(noteP);
+      }
+
+      const actions = document.createElement('div');
+      actions.className = 'ga-row-actions';
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'ga-btn-danger';
+      delBtn.setAttribute('data-ga-del-fb', String(f.id || ''));
+      delBtn.append(makeIcon('fa-solid fa-trash-can'), document.createTextNode(' Delete'));
+      actions.appendChild(delBtn);
+
+      row.append(meta, actions);
+      frag.appendChild(row);
+    });
+    feedbackList.appendChild(frag);
   }
 
   document.querySelectorAll('[data-fb-filter]').forEach(btn => {
@@ -477,64 +538,180 @@ document.addEventListener('DOMContentLoaded', () => {
       if (tabApprovedCount) tabApprovedCount.textContent = String(approved.length);
 
       if (pendingList) {
+        pendingList.textContent = '';
         if (!pending.length) {
-          pendingList.innerHTML = '<div class="ga-card" style="text-align:center;color:#94a3b8;">No pending 360&deg; clip requests right now.</div>';
+          const emptyCard = document.createElement('div');
+          emptyCard.className = 'ga-card';
+          emptyCard.style.cssText = 'text-align:center;color:#94a3b8;';
+          emptyCard.textContent = 'No pending 360\u00b0 clip requests right now.';
+          pendingList.appendChild(emptyCard);
         } else {
-          pendingList.innerHTML = pending.map(s => {
+          const frag = document.createDocumentFragment();
+          pending.forEach(s => {
             const hasPin = s.x !== null && s.x !== undefined && s.y !== null && s.y !== undefined;
-            const pinLabel = hasPin
-              ? `Pin: X ${Number(s.x).toFixed(1)}% &bull; Y ${Number(s.y).toFixed(1)}%`
-              : '<span style="color:#fbbf24;font-weight:700;">Position not set yet</span>';
-            const safeRefUrl = safeHttpsUrl(s.mapScreenshotUrl);
-            return `
-              <div class="ga-row">
-                <div class="ga-row-media">
-                  ${renderMediaEl(s.videoUrl || s.imageUrl || '')}
-                  ${safeRefUrl ? `<a href="${escapeHtml(safeRefUrl)}" target="_blank" rel="noopener noreferrer" style="display:block;margin-top:8px;border:1px solid rgba(251,191,36,0.4);border-radius:8px;overflow:hidden;"><img src="${escapeHtml(safeRefUrl)}" alt="Pause map location" loading="lazy" style="width:100%;max-height:110px;object-fit:cover;display:block;"></a>` : ''}
-                </div>
-                <div class="ga-row-meta">
-                  <div><strong style="color:#ffffff;">${escapeHtml(s.title || s.id)}</strong> &bull; by <a href="/profile?u=${encodeURIComponent(s.username || 'member')}" style="color:#ff5ca1;text-decoration:none;">@${escapeHtml(s.username || 'member')}</a></div>
-                  <div style="font-size:0.82rem;color:#94a3b8;">${pinLabel}</div>
-                  ${safeRefUrl ? `<div style="margin-top:4px;"><a href="${escapeHtml(safeRefUrl)}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:5px;color:#fbbf24;font-size:0.78rem;font-weight:700;text-decoration:none;"><i class="fa-solid fa-map-pin"></i> View Pause-Map Screenshot (+50% Priority)</a></div>` : ''}
-                  <div style="font-size:0.76rem;color:#6e7681;">ID: ${escapeHtml(s.id)} &bull; ${escapeHtml((s.created_at || '').slice(0, 16))}</div>
-                </div>
-                <div class="ga-row-actions">
-                  <button type="button" class="ga-btn-pin" data-ga-open-pin="${escapeHtml(s.id)}" data-ga-pin-mode="approve_spot">
-                    <i class="fa-solid fa-location-crosshairs"></i> ${hasPin ? 'Review Pin & Approve' : 'Set Pin & Approve'}
-                  </button>
-                  ${hasPin ? `<button type="button" class="ga-btn-primary" data-ga-act="approve_spot" data-ga-id="${escapeHtml(s.id)}"><i class="fa-solid fa-check"></i> Quick Approve</button>` : ''}
-                  <button type="button" class="ga-btn-danger" data-ga-act="reject_spot" data-ga-id="${escapeHtml(s.id)}">
-                    <i class="fa-solid fa-trash-can"></i> Reject
-                  </button>
-                </div>
-              </div>
-            `;
-          }).join('');
+            const safeRefUrl = safeMediaUrl(s.mapScreenshotUrl);
+            const row = document.createElement('div');
+            row.className = 'ga-row';
+
+            const mediaWrap = document.createElement('div');
+            mediaWrap.className = 'ga-row-media';
+            mediaWrap.appendChild(buildMediaEl(s.videoUrl || s.imageUrl || ''));
+            if (safeRefUrl) {
+              const refLink = document.createElement('a');
+              refLink.href = safeRefUrl;
+              refLink.target = '_blank';
+              refLink.rel = 'noopener noreferrer';
+              refLink.style.cssText = 'display:block;margin-top:8px;border:1px solid rgba(251,191,36,0.4);border-radius:8px;overflow:hidden;';
+              const refImg = document.createElement('img');
+              refImg.src = safeRefUrl;
+              refImg.alt = 'Pause map location';
+              refImg.loading = 'lazy';
+              refImg.style.cssText = 'width:100%;max-height:110px;object-fit:cover;display:block;';
+              refLink.appendChild(refImg);
+              mediaWrap.appendChild(refLink);
+            }
+
+            const meta = document.createElement('div');
+            meta.className = 'ga-row-meta';
+
+            const titleRow = document.createElement('div');
+            const titleStrong = document.createElement('strong');
+            titleStrong.style.color = '#ffffff';
+            titleStrong.textContent = String(s.title || s.id || '');
+            const authorLink = document.createElement('a');
+            const uname = String(s.username || 'member');
+            authorLink.href = `/profile?u=${encodeURIComponent(uname)}`;
+            authorLink.style.cssText = 'color:#ff5ca1;text-decoration:none;';
+            authorLink.textContent = '@' + uname;
+            titleRow.append(titleStrong, document.createTextNode(' \u2022 by '), authorLink);
+            meta.appendChild(titleRow);
+
+            const pinDiv = document.createElement('div');
+            pinDiv.style.cssText = 'font-size:0.82rem;color:#94a3b8;';
+            if (hasPin) {
+              pinDiv.textContent = `Pin: X ${Number(s.x).toFixed(1)}% \u2022 Y ${Number(s.y).toFixed(1)}%`;
+            } else {
+              const unsetSpan = document.createElement('span');
+              unsetSpan.style.cssText = 'color:#fbbf24;font-weight:700;';
+              unsetSpan.textContent = 'Position not set yet';
+              pinDiv.appendChild(unsetSpan);
+            }
+            meta.appendChild(pinDiv);
+
+            if (safeRefUrl) {
+              const refRow = document.createElement('div');
+              refRow.style.marginTop = '4px';
+              const refA = document.createElement('a');
+              refA.href = safeRefUrl;
+              refA.target = '_blank';
+              refA.rel = 'noopener noreferrer';
+              refA.style.cssText = 'display:inline-flex;align-items:center;gap:5px;color:#fbbf24;font-size:0.78rem;font-weight:700;text-decoration:none;';
+              refA.append(makeIcon('fa-solid fa-map-pin'), document.createTextNode(' View Pause-Map Screenshot (+50% Priority)'));
+              refRow.appendChild(refA);
+              meta.appendChild(refRow);
+            }
+
+            const idDiv = document.createElement('div');
+            idDiv.style.cssText = 'font-size:0.76rem;color:#6e7681;';
+            idDiv.textContent = `ID: ${String(s.id || '')} \u2022 ${String(s.created_at || '').slice(0, 16)}`;
+            meta.appendChild(idDiv);
+
+            const actions = document.createElement('div');
+            actions.className = 'ga-row-actions';
+
+            const pinBtn = document.createElement('button');
+            pinBtn.type = 'button';
+            pinBtn.className = 'ga-btn-pin';
+            pinBtn.setAttribute('data-ga-open-pin', String(s.id || ''));
+            pinBtn.setAttribute('data-ga-pin-mode', 'approve_spot');
+            pinBtn.append(makeIcon('fa-solid fa-location-crosshairs'), document.createTextNode(hasPin ? ' Review Pin & Approve' : ' Set Pin & Approve'));
+            actions.appendChild(pinBtn);
+
+            if (hasPin) {
+              const quickBtn = document.createElement('button');
+              quickBtn.type = 'button';
+              quickBtn.className = 'ga-btn-primary';
+              quickBtn.setAttribute('data-ga-act', 'approve_spot');
+              quickBtn.setAttribute('data-ga-id', String(s.id || ''));
+              quickBtn.append(makeIcon('fa-solid fa-check'), document.createTextNode(' Quick Approve'));
+              actions.appendChild(quickBtn);
+            }
+
+            const rejBtn = document.createElement('button');
+            rejBtn.type = 'button';
+            rejBtn.className = 'ga-btn-danger';
+            rejBtn.setAttribute('data-ga-act', 'reject_spot');
+            rejBtn.setAttribute('data-ga-id', String(s.id || ''));
+            rejBtn.append(makeIcon('fa-solid fa-trash-can'), document.createTextNode(' Reject'));
+            actions.appendChild(rejBtn);
+
+            row.append(mediaWrap, meta, actions);
+            frag.appendChild(row);
+          });
+          pendingList.appendChild(frag);
         }
       }
 
       if (approvedList) {
+        approvedList.textContent = '';
         if (!approved.length) {
-          approvedList.innerHTML = '<div class="ga-card" style="text-align:center;color:#94a3b8;">No approved live clips yet. Pin and approve pending clips first.</div>';
+          const emptyCard = document.createElement('div');
+          emptyCard.className = 'ga-card';
+          emptyCard.style.cssText = 'text-align:center;color:#94a3b8;';
+          emptyCard.textContent = 'No approved live clips yet. Pin and approve pending clips first.';
+          approvedList.appendChild(emptyCard);
         } else {
-          approvedList.innerHTML = approved.map(s => `
-            <div class="ga-row">
-              <div class="ga-row-media">${renderMediaEl(s.videoUrl || s.imageUrl || '')}</div>
-              <div class="ga-row-meta">
-                <div><strong style="color:#ffffff;">${escapeHtml(s.title || s.id)}</strong> &bull; @${escapeHtml(s.username || 'vicecityhub')}</div>
-                <div style="font-size:0.82rem;color:#94a3b8;">Pin: X ${Number(s.x).toFixed(1)}% &bull; Y ${Number(s.y).toFixed(1)}%</div>
-                <div style="font-size:0.76rem;color:#6e7681;">ID: ${escapeHtml(s.id)}</div>
-              </div>
-              <div class="ga-row-actions">
-                <button type="button" class="ga-btn-pin" data-ga-open-pin="${escapeHtml(s.id)}" data-ga-pin-mode="update_spot_pin">
-                  <i class="fa-solid fa-location-dot"></i> Edit Pin
-                </button>
-                <button type="button" class="ga-btn-danger" data-ga-act="delete_spot" data-ga-id="${escapeHtml(s.id)}">
-                  <i class="fa-solid fa-trash-can"></i> Delete
-                </button>
-              </div>
-            </div>
-          `).join('');
+          const frag = document.createDocumentFragment();
+          approved.forEach(s => {
+            const row = document.createElement('div');
+            row.className = 'ga-row';
+
+            const mediaWrap = document.createElement('div');
+            mediaWrap.className = 'ga-row-media';
+            mediaWrap.appendChild(buildMediaEl(s.videoUrl || s.imageUrl || ''));
+
+            const meta = document.createElement('div');
+            meta.className = 'ga-row-meta';
+
+            const titleRow = document.createElement('div');
+            const titleStrong = document.createElement('strong');
+            titleStrong.style.color = '#ffffff';
+            titleStrong.textContent = String(s.title || s.id || '');
+            titleRow.append(titleStrong, document.createTextNode(` \u2022 @${String(s.username || 'vicecityhub')}`));
+            meta.appendChild(titleRow);
+
+            const pinDiv = document.createElement('div');
+            pinDiv.style.cssText = 'font-size:0.82rem;color:#94a3b8;';
+            pinDiv.textContent = `Pin: X ${Number(s.x).toFixed(1)}% \u2022 Y ${Number(s.y).toFixed(1)}%`;
+            meta.appendChild(pinDiv);
+
+            const idDiv = document.createElement('div');
+            idDiv.style.cssText = 'font-size:0.76rem;color:#6e7681;';
+            idDiv.textContent = `ID: ${String(s.id || '')}`;
+            meta.appendChild(idDiv);
+
+            const actions = document.createElement('div');
+            actions.className = 'ga-row-actions';
+
+            const editBtn = document.createElement('button');
+            editBtn.type = 'button';
+            editBtn.className = 'ga-btn-pin';
+            editBtn.setAttribute('data-ga-open-pin', String(s.id || ''));
+            editBtn.setAttribute('data-ga-pin-mode', 'update_spot_pin');
+            editBtn.append(makeIcon('fa-solid fa-location-dot'), document.createTextNode(' Edit Pin'));
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'ga-btn-danger';
+            delBtn.setAttribute('data-ga-act', 'delete_spot');
+            delBtn.setAttribute('data-ga-id', String(s.id || ''));
+            delBtn.append(makeIcon('fa-solid fa-trash-can'), document.createTextNode(' Delete'));
+
+            actions.append(editBtn, delBtn);
+            row.append(mediaWrap, meta, actions);
+            frag.appendChild(row);
+          });
+          approvedList.appendChild(frag);
         }
       }
     } catch (e) {
@@ -675,7 +852,10 @@ document.addEventListener('DOMContentLoaded', () => {
         window.location.replace('/403.html');
         return;
       }
-      if (badgeEl) badgeEl.innerHTML = `<i class="fa-solid fa-shield-halved"></i> @${escapeHtml(data.user.username)}`;
+      if (badgeEl) {
+        badgeEl.textContent = '';
+        badgeEl.append(makeIcon('fa-solid fa-shield-halved'), document.createTextNode(' @' + String(data.user.username || 'admin')));
+      }
       if (mainEl) mainEl.style.display = 'block';
       loadAdminDashboard();
     } catch (e) {

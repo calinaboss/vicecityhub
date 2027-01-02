@@ -51,7 +51,8 @@ async function ensureStripeDrop5Coupon(stripeKey) {
 
 function isSameOrigin(request) {
   const origin = (request.headers.get('Origin') || '').trim();
-  if (!origin) return true;
+  const secFetchSite = (request.headers.get('Sec-Fetch-Site') || '').toLowerCase();
+  if (!origin) return secFetchSite !== 'cross-site';
   try {
     return new URL(origin).origin === new URL(request.url).origin;
   } catch (e) {
@@ -100,7 +101,9 @@ export async function onRequestPost(context) {
   const { request, env } = context;
   const jsonHeaders = {
     'Content-Type': 'application/json; charset=utf-8',
-    'Cache-Control': 'no-store'
+    'Cache-Control': 'no-store, private',
+    'X-Content-Type-Options': 'nosniff',
+    'X-Robots-Tag': 'noindex, nofollow'
   };
 
   if (!isSameOrigin(request)) {

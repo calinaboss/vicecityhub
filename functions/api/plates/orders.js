@@ -1,7 +1,8 @@
-import { runTursoSql, getAuthenticatedUser } from '../_turso.js';
+import { runTursoSql, getAuthenticatedUser, sanitizeExternalUrl } from '../_turso.js';
 import { printifyFetch } from './_printify.js';
 import { ensurePlateOrdersTable, buildOrderCode } from './_orders-db.js';
 import { getViStoreUser, checkAuthRateLimit } from './_auth.js';
+import { recordHoneypotHit } from '../_honeypot.js';
 
 const SKIP_REFRESH_STATUSES = new Set([
   'delivered',
@@ -19,13 +20,24 @@ function maskEmail(email) {
   return s[0] + '***' + s.slice(at);
 }
 
+function safeTrackingUrl(raw) {
+  return sanitizeExternalUrl(String(raw || '').trim());
+}
+
 function parseShipments(row) {
   let shipments = [];
   if (row && row.shipments_json) {
     try {
       const parsed = JSON.parse(row.shipments_json);
       if (Array.isArray(parsed)) {
-        shipments = parsed.filter(s => s && (s.number || s.url));
+        shipments = parsed
+          .filter(s => s && (s.number || s.url))
+          .map(s => ({
+            carrier: String(s.carrier || '').trim().slice(0, 60),
+            number: String(s.number || '').trim().slice(0, 80),
+            url: safeTrackingUrl(s.url),
+            deliveredAt: s.deliveredAt || null
+          }));
       }
     } catch (e) {}
   }
@@ -33,7 +45,7 @@ function parseShipments(row) {
     shipments = [{
       carrier: '',
       number: row.tracking_number || '',
-      url: row.tracking_url || '',
+      url: safeTrackingUrl(row.tracking_url),
       deliveredAt: null
     }];
   }
@@ -65,7 +77,7 @@ function formatPublicOrder(row, includeShippingAddress = false) {
     shippingAddress,
     maskedEmail: maskEmail(row.customer_email),
     trackingNumber: row.tracking_number || (shipments[0]?.number || ''),
-    trackingUrl: row.tracking_url || (shipments[0]?.url || ''),
+    trackingUrl: safeTrackingUrl(row.tracking_url) || (shipments[0]?.url || ''),
     shipments,
     items
   };
@@ -132,7 +144,7 @@ async function refreshPrintifyStatus(env, initialRow) {
       .map(s => ({
         carrier: String(s.carrier || '').trim().slice(0, 60),
         number: String(s.number || '').trim().slice(0, 80),
-        url: String(s.url || '').trim().slice(0, 300),
+        url: safeTrackingUrl(s.url),
         deliveredAt: s.delivered_at ? String(s.delivered_at) : null
       }));
     const shipmentsJson = normalizedShipments.length > 0
@@ -167,7 +179,9 @@ export async function onRequestGet(context) {
   const { request, env } = context;
   const jsonHeaders = {
     'Content-Type': 'application/json; charset=utf-8',
-    'Cache-Control': 'no-store'
+    'Cache-Control': 'no-store, private',
+    'X-Content-Type-Options': 'nosniff',
+    'X-Robots-Tag': 'noindex, nofollow'
   };
 
   try {
@@ -237,12 +251,23 @@ export async function onRequestGet(context) {
       const authUser = await getAuthenticatedUser(request, env);
       const isAdminEmail = Boolean(
         authUser &&
+        authUser.google_id &&
         env?.ADMIN_EMAIL &&
         authUser.email &&
         authUser.email.toLowerCase() === env.ADMIN_EMAIL.trim().toLowerCase()
       );
       if (!authUser || (authUser.role !== 'admin' && !isAdminEmail)) {
+        recordHoneypotHit(context, {
+          eventType: 'HONEYPOT_ADMIN_PANEL',
+          action: 'plates_orders_admin',
+          identifier: authUser ? `@${authUser.username}` : 'guest',
+          actorId: authUser ? authUser.id : null
+        });
         return new Response(JSON.stringify({ ok: false, error: 'Unauthorized' }), { status: 403, headers: jsonHeaders });
+      }
+      const admAllowed = await checkAuthRateLimit(request, env, 'orders_admin', 60, authUser.id, 5 * 60 * 1000);
+      if (!admAllowed) {
+        return new Response(JSON.stringify({ ok: false, error: 'Too many requests' }), { status: 429, headers: jsonHeaders });
       }
       const { rows } = await runTursoSql(env, `SELECT * FROM plate_orders ORDER BY created_at DESC LIMIT 50`);
       return new Response(JSON.stringify({ ok: true, orders: rows || [] }), { status: 200, headers: jsonHeaders });

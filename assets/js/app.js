@@ -40,12 +40,32 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function safeHttpsUrl(url) {
+    const raw = String(url || '').trim();
+    if (!raw || /[\s"'<>\\\u0000-\u001F]/.test(raw)) return '';
     try {
-      const u = new URL(String(url || '').trim());
+      const u = new URL(raw);
       return u.protocol === 'https:' ? u.href : '';
     } catch (e) {
       return '';
     }
+  }
+
+  function safeMediaSrc(url) {
+    const raw = String(url || '').trim();
+    if (!raw || /[\s"'<>\\\u0000-\u001F]/.test(raw)) return '';
+    if (/^\/api\/media\?id=[0-9a-fA-F-]{20,40}$/.test(raw)) return raw;
+    if (/^\/?assets\/[a-zA-Z0-9/_.?=&%-]+$/.test(raw) && !raw.includes('..') && !raw.includes('//')) return raw;
+    if (/^data:image\/(webp|jpeg|png|gif);base64,[A-Za-z0-9+/=]+$/.test(raw) && raw.length < 2200000) return raw;
+    return safeHttpsUrl(raw);
+  }
+
+  function safeAvatarSrc(url) {
+    const raw = String(url || '').trim();
+    if (!raw || /favicon-(?:192x192|512x512)\.png$/i.test(raw)) return 'assets/brand/favicon-64x64.webp';
+    if (/^\/api\/avatar\?u=[a-zA-Z0-9_.-]{1,40}$/.test(raw)) return raw;
+    if (/^\/?assets\/[a-zA-Z0-9/_.-]+$/.test(raw) && !raw.includes('..') && !raw.includes('//')) return raw;
+    if (/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(raw) && raw.length < 150000) return raw;
+    return safeHttpsUrl(raw) || 'assets/brand/favicon-64x64.webp';
   }
 
   function showToast(message) {
@@ -193,7 +213,9 @@ document.addEventListener('DOMContentLoaded', () => {
   function renderPostCard(post, postIndex) {
     const isPinnedClass = post.pinned ? 'pinned' : '';
     const pinBadge = post.pinned ? `<span class="badge-pill mod" style="margin-right: 6px;"><i class="fa-solid fa-thumbtack"></i> Pinned</span>` : '';
-    const badgeHtml = post.badge ? `<span class="badge-pill ${escapeHtml(post.badgeClass || '')}">${escapeHtml(post.badge)}</span>` : '';
+    const allowedBadgeClasses = ['verified', 'mod', 'admin', 'member'];
+    const safeBadgeClass = allowedBadgeClasses.includes(post.badgeClass) ? post.badgeClass : '';
+    const badgeHtml = post.badge ? `<span class="badge-pill ${safeBadgeClass}">${escapeHtml(post.badge)}</span>` : '';
 
     const currentUser = getCurrentUser();
     const isOwnPost = Boolean(
@@ -236,6 +258,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const isVideo = mType === 'video' || /\.(mp4|webm)(\?.*)?$/i.test(mUrl);
       const isExternalLink = mType === 'link';
       const safeExternalUrl = isExternalLink ? safeHttpsUrl(mUrl) : '';
+      const safeMedia = isExternalLink ? '' : safeMediaSrc(mUrl);
       if (isExternalLink && safeExternalUrl) {
         mediaHtml = `
           <div style="margin: 10px 0 4px;">
@@ -246,29 +269,25 @@ document.addEventListener('DOMContentLoaded', () => {
             </a>
           </div>
         `;
-      } else if (isVideo) {
+      } else if (isVideo && safeMedia) {
         mediaHtml = `
           <div class="post-media-container post-video-wrap">
-            <video src="${escapeHtml(mUrl)}" class="post-video-player" controls playsinline preload="none"></video>
+            <video src="${escapeHtml(safeMedia)}" class="post-video-player" controls playsinline preload="none"></video>
           </div>
         `;
-      } else if (!isExternalLink) {
+      } else if (!isExternalLink && safeMedia) {
         const imgPriorityAttrs = postIndex === 0
           ? 'fetchpriority="high" decoding="sync"'
           : 'loading="lazy" decoding="async"';
         mediaHtml = `
-          <div class="post-media-container" data-full-img="${escapeHtml(mUrl)}" title="Click to view full screen (drag to pan, scroll to zoom)">
-            <img src="${escapeHtml(mUrl)}" alt="${escapeHtml(post.title || 'Feed image')}" width="646" height="363" ${imgPriorityAttrs}>
+          <div class="post-media-container" data-full-img="${escapeHtml(safeMedia)}" title="Click to view full screen (drag to pan, scroll to zoom)">
+            <img src="${escapeHtml(safeMedia)}" alt="${escapeHtml(post.title || 'Feed image')}" width="646" height="363" ${imgPriorityAttrs}>
           </div>
         `;
       }
     }
 
-    const normalizeAvatar = (av) => {
-      if (!av || /favicon-(?:192x192|512x512)\.png$/i.test(av)) return 'assets/brand/favicon-64x64.webp';
-      return av;
-    };
-    const safeAvatar = normalizeAvatar(post.avatar);
+    const safeAvatar = safeAvatarSrc(post.avatar);
 
     const isLikeOnly = post.category === 'admin_feed' || post.badge === 'Admin Feed' || post.categoryLabel === 'Official Feed';
     if (isLikeOnly) {
@@ -294,7 +313,7 @@ document.addEventListener('DOMContentLoaded', () => {
               <div class="post-actions-group">
                 <button class="action-btn btn-like ${post.isLiked ? 'active-like' : ''}" data-id="${escapeHtml(post.id)}" title="Like this post" aria-label="Like post">
                   <i class="${post.isLiked ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
-                  <span>${post.likes || 0}</span>
+                  <span>${Number(post.likes) || 0}</span>
                 </button>
                 ${isCurrentUserAdmin() ? `
                   <button class="action-btn btn-admin-delete" data-id="${escapeHtml(post.id)}" title="Delete Post" aria-label="Delete post">
@@ -340,7 +359,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="post-actions-group">
               <button class="action-btn btn-like ${post.isLiked ? 'active-like' : ''}" data-id="${escapeHtml(post.id)}" aria-label="Like post">
                 <i class="${post.isLiked ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
-                <span>${post.likes}</span>
+                <span>${Number(post.likes) || 0}</span>
               </button>
               <button class="action-btn btn-comments-toggle" data-id="${escapeHtml(post.id)}" aria-label="Toggle comments">
                 <i class="fa-regular fa-comment"></i>
@@ -783,7 +802,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const shareBtn = e.target.closest('.btn-share');
       if (shareBtn) {
-        const shareUrl = `${window.location.origin}/d/${shareBtn.dataset.id}`;
+        const shareUrl = `${window.location.origin}/d/${encodeURIComponent(shareBtn.dataset.id || '')}`;
         const shareTitle = shareBtn.dataset.title || 'GTA VI Community Post on ViceCityHub';
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(shareUrl).catch(() => {});
@@ -1147,19 +1166,22 @@ document.addEventListener('DOMContentLoaded', () => {
         if (btnClearPostMedia) btnClearPostMedia.style.display = 'inline-flex';
 
         if (postMediaPreviewBox) {
-          postMediaPreviewBox.style.display = 'block';
-          if (uploadedPostMediaType === 'video') {
-            postMediaPreviewBox.innerHTML = `
-              <div class="post-media-container post-video-wrap">
-                <video src="${escapeHtml(uploadedPostMediaUrl)}" class="post-video-player" controls playsinline></video>
-              </div>
-            `;
-          } else {
-            postMediaPreviewBox.innerHTML = `
-              <div class="post-media-container" data-full-img="${escapeHtml(uploadedPostMediaUrl)}" title="Click for Fullscreen Discord-Style Preview">
-                <img src="${escapeHtml(uploadedPostMediaUrl)}" alt="Post preview">
-              </div>
-            `;
+          const safePreviewUrl = safeMediaSrc(uploadedPostMediaUrl);
+          if (safePreviewUrl) {
+            postMediaPreviewBox.style.display = 'block';
+            if (uploadedPostMediaType === 'video') {
+              postMediaPreviewBox.innerHTML = `
+                <div class="post-media-container post-video-wrap">
+                  <video src="${escapeHtml(safePreviewUrl)}" class="post-video-player" controls playsinline></video>
+                </div>
+              `;
+            } else {
+              postMediaPreviewBox.innerHTML = `
+                <div class="post-media-container" data-full-img="${escapeHtml(safePreviewUrl)}" title="Click for Fullscreen Discord-Style Preview">
+                  <img src="${escapeHtml(safePreviewUrl)}" alt="Post preview">
+                </div>
+              `;
+            }
           }
         }
         showToast('Media uploaded and verified!');
@@ -2476,7 +2498,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (navRight) {
       navRight.querySelectorAll('.nav-auth-link').forEach(el => el.remove());
       if (!navRight.querySelector('.nav-user-pill')) {
-        const avatarSrc = user.avatar_url || 'assets/brand/favicon-64x64.webp';
+        const avatarSrc = safeAvatarSrc(user.avatar_url);
         const pill = document.createElement('a');
         pill.href = 'profile.html';
         pill.className = 'nav-user-pill';
@@ -2571,7 +2593,8 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   window.openDiscordMediaViewer = function(imgSrc) {
-    if (!imgSrc) return;
+    const safeSrc = safeMediaSrc(imgSrc);
+    if (!safeSrc) return;
     let viewer = document.getElementById('discord-media-viewer');
     if (!viewer) {
       viewer = document.createElement('div');
@@ -2615,7 +2638,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (btnReset) btnReset.textContent = `${Math.round(scale * 100)}%`;
     }
 
-    img.src = imgSrc;
+    img.src = safeSrc;
     scale = 1;
     posX = 0;
     posY = 0;

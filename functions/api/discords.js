@@ -10,7 +10,8 @@ import {
   getAuthenticatedUser,
   sanitizePlainText,
   validateAndSanitizeAvatarDataUrl,
-  verifyTurnstileToken
+  verifyTurnstileToken,
+  isAllowedMutationOrigin
 } from './_turso.js';
 import { detectFormBot, recordHoneypotHit } from './_honeypot.js';
 
@@ -128,6 +129,14 @@ export async function onRequest(context) {
   }
 
   if (request.method === 'POST') {
+    if (!isAllowedMutationOrigin(request)) {
+      return jsonResponse({ error: 'Forbidden origin.' }, 403);
+    }
+    const ct = (request.headers.get('Content-Type') || '').toLowerCase();
+    if (!ct.includes('application/json')) {
+      return jsonResponse({ error: 'Content-Type must be application/json.' }, 415);
+    }
+
     const allowed = await checkRateLimit(env, `discords_post_${ipHash}`, 5, 60000);
     if (!allowed) {
       return jsonResponse({ error: 'Too many server submissions. Please wait 1 minute.' }, 429);
@@ -135,7 +144,11 @@ export async function onRequest(context) {
 
     let body;
     try {
-      body = await request.json();
+      const rawText = await request.text();
+      if (!rawText || rawText.length > 200000) {
+        return jsonResponse({ error: 'Invalid request size' }, 413);
+      }
+      body = JSON.parse(rawText);
     } catch (e) {
       return jsonResponse({ error: 'Invalid JSON request body' }, 400);
     }
@@ -227,7 +240,9 @@ export async function onRequest(context) {
             serverStatus
           ]
         );
-      } catch (e) {}
+      } catch (e) {
+        return jsonResponse({ error: 'Failed to save Discord server. Please try again later.' }, 500);
+      }
     }
 
     return jsonResponse({

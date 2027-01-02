@@ -30,11 +30,11 @@ export async function onRequest(context) {
   const rawSlug = params && params.slug ? String(params.slug).trim().toLowerCase() : '';
 
   if (!rawSlug || !/^[a-z0-9-]{6,90}$/.test(rawSlug)) {
-    return new Response('Theory Not Found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+    return new Response('Theory Not Found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store' } });
   }
 
   if (!isTursoConfigured(env)) {
-    return new Response('Database Unavailable', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+    return new Response('Database Unavailable', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store' } });
   }
 
   await ensureTheoriesSchema(env);
@@ -69,7 +69,7 @@ export async function onRequest(context) {
 </html>`;
     return new Response(notFoundHtml, {
       status: 404,
-      headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }
+      headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }
     });
   }
 
@@ -225,7 +225,7 @@ export async function onRequest(context) {
       : '';
     return `<article class="th-comment${isReply ? ' th-comment--reply' : ''}" data-comment-id="${escapeHtml(c.id)}">
       <div class="th-comment-head">
-        <a href="/profile?u=${encodeURIComponent(c.username)}" class="th-author-link">
+        <a href="/profile?u=${escapeHtml(encodeURIComponent(c.username))}" class="th-author-link">
           <img src="${escapeHtml(cAvatar)}" alt="${escapeHtml(c.author)}" class="th-avatar" width="26" height="26" loading="lazy">
           <span class="th-author-name">${escapeHtml(c.author)}</span>
         </a>
@@ -352,7 +352,7 @@ export async function onRequest(context) {
           <h1 class="th-detail-title">${escapeHtml(thread.title)}</h1>
 
           <div class="th-author-bar">
-            <a href="/profile?u=${encodeURIComponent(thread.username)}" class="th-author-link">
+            <a href="/profile?u=${escapeHtml(encodeURIComponent(thread.username))}" class="th-author-link">
               <img src="${escapeHtml(avatarUrl)}" alt="${escapeHtml(thread.author)}" class="th-avatar" width="30" height="30">
               <span class="th-author-name">${escapeHtml(thread.author)}</span>
             </a>

@@ -291,14 +291,21 @@ export async function runTursoBatch(env, statements) {
   });
   requests.push({ type: 'close' });
 
-  await fetch(endpoint, {
-    method: 'POST',
-    headers: {
-      'Authorization': `Bearer ${authToken}`,
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({ requests })
-  });
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 7000);
+  try {
+    await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${authToken}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ requests }),
+      signal: controller.signal
+    });
+  } finally {
+    clearTimeout(timeoutId);
+  }
 }
 
 let tursoSchemaReady = false;
@@ -477,8 +484,12 @@ export async function checkRateLimit(env, key, maxRequests = 20, windowMs = 6000
     edgeRateMap.set(key, { count: 1, resetAt: nowMs + windowMs });
   }
 
-  if (!persistToDb || !isTursoConfigured(env)) {
+  if (!persistToDb) {
     return true;
+  }
+
+  if (!isTursoConfigured(env)) {
+    return !failClosed;
   }
 
   try {
@@ -559,7 +570,7 @@ export function validateAndSanitizeAvatarDataUrl(rawVal) {
   const val = rawVal.trim();
   if (!val) return '';
 
-  if (/^assets\/brand\/[a-zA-Z0-9_.-]+\.(png|webp|jpg|jpeg)$/i.test(val)) {
+  if (/^assets\/brand\/[a-zA-Z0-9_.-]+\.(png|webp|jpg|jpeg)$/i.test(val) && !val.includes('..')) {
     return val;
   }
 
@@ -598,7 +609,8 @@ export function validateAndSanitizeAvatarDataUrl(rawVal) {
       throw new Error('File signature mismatch: invalid JPEG magic bytes.');
     }
   } else if (mimeSub === 'png') {
-    if (!(b(0) === 0x89 && b(1) === 0x50 && b(2) === 0x4e && b(3) === 0x47)) {
+    if (!(b(0) === 0x89 && b(1) === 0x50 && b(2) === 0x4e && b(3) === 0x47 &&
+          b(4) === 0x0d && b(5) === 0x0a && b(6) === 0x1a && b(7) === 0x0a)) {
       throw new Error('File signature mismatch: invalid PNG magic bytes.');
     }
   }
@@ -669,19 +681,53 @@ export function sanitizeExternalUrl(rawVal) {
   if (!rawVal || typeof rawVal !== 'string') return '';
   const val = rawVal.trim();
   if (!val || val.length > 350) return '';
+  if (/[\u0000-\u001F\u007F\s"'<>]/.test(val)) return '';
   if (/^(javascript|data|vbscript|file):/i.test(val)) return '';
   try {
     const u = new URL(val);
     if (u.protocol !== 'https:') return '';
+    if (u.username || u.password) return '';
+    if (u.port && u.port !== '443') return '';
     const host = u.hostname.toLowerCase();
     if (!host || !host.includes('.')) return '';
-    if (/^(\d{1,3}\.){3}\d{1,3}$/.test(host) || host === 'localhost' || host.endsWith('.local') || host.endsWith('.internal')) return '';
+    if (host.startsWith('[') || host.includes(':')) return '';
+    if (/^(\d{1,3}\.){3}\d{1,3}$/.test(host) || /^0x[0-9a-f]+$/i.test(host) || /^\d+$/.test(host)) return '';
+    if (host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local') || host.endsWith('.internal')) return '';
     const dangerousExts = /\.(exe|bat|cmd|sh|msi|scr|vbs|apk|zip|rar|tar|gz|iso|dmg|bin|js|php|py)$/i;
     if (dangerousExts.test(u.pathname.toLowerCase())) return '';
     return u.href;
   } catch (e) {
     return '';
   }
+}
+
+const DEFAULT_MUTATION_ORIGINS = new Set([
+  'https://vicecityhub.eu',
+  'https://www.vicecityhub.eu',
+  'https://shop.vicecityhub.eu',
+  'https://map.vicecityhub.eu'
+]);
+
+export function isAllowedMutationOrigin(request, extraOrigins = null) {
+  const origin = (request.headers.get('Origin') || '').trim();
+  const secFetchSite = (request.headers.get('Sec-Fetch-Site') || '').trim().toLowerCase();
+  if (secFetchSite === 'cross-site') {
+    return Boolean(origin && extraOrigins && extraOrigins.has(origin));
+  }
+  if (!origin) {
+    return true;
+  }
+  if (DEFAULT_MUTATION_ORIGINS.has(origin)) return true;
+  if (extraOrigins && extraOrigins.has(origin)) return true;
+  try {
+    const reqUrl = new URL(request.url);
+    const parsedOrigin = new URL(origin);
+    const reqHost = reqUrl.hostname.toLowerCase();
+    if ((reqHost === 'localhost' || reqHost === '127.0.0.1') && parsedOrigin.origin === reqUrl.origin) {
+      return true;
+    }
+  } catch (e) {}
+  return false;
 }
 
 export async function verifyTurnstileToken(env, token, remoteIp, expectedAction = '') {
