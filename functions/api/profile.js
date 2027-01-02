@@ -125,7 +125,7 @@ export async function onRequest(context) {
     await ensureTursoSchema(env);
 
     if (request.method === 'GET') {
-      const getAllowed = await checkRateLimit(env, `profile_get_${ipHash}`, 30, 60000);
+      const getAllowed = await checkRateLimit(env, `profile_get_${ipHash}`, 30, 60000, false);
       if (!getAllowed) {
         return jsonResponse({ error: 'Rate limit exceeded. Please wait a moment.' }, 429);
       }
@@ -136,7 +136,7 @@ export async function onRequest(context) {
         if (!viewer) {
           return jsonResponse({ error: 'Authentication required' }, 401);
         }
-        const ticketsAllowed = await checkRateLimit(env, `profile_tickets_${viewer.id}`, 30, 60000);
+        const ticketsAllowed = await checkRateLimit(env, `profile_tickets_${viewer.id}`, 30, 60000, false);
         if (!ticketsAllowed) {
           return jsonResponse({ error: 'Rate limit exceeded. Please wait a moment.' }, 429);
         }

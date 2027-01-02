@@ -8,6 +8,7 @@ import {
   checkRateLimit,
   getAuthenticatedUser,
   sanitizePlainText,
+  sanitizeExternalUrl,
   isAllowedMutationOrigin
 } from './_turso.js';
 import { detectFormBot, recordHoneypotHit } from './_honeypot.js';
@@ -48,20 +49,23 @@ async function ensureContestTable(env) {
   contestTableReady = true;
 }
 
-function isValidMedalUrl(raw) {
-  if (typeof raw !== 'string') return false;
+function normalizeMedalUrl(raw) {
+  if (typeof raw !== 'string') return '';
   const trimmed = raw.trim();
-  if (trimmed.length < 18 || trimmed.length > 300) return false;
+  if (trimmed.length < 18 || trimmed.length > 300) return '';
+  const safeUrl = sanitizeExternalUrl(trimmed);
+  if (!safeUrl) return '';
   try {
-    const u = new URL(trimmed);
-    if (u.protocol !== 'https:') return false;
-    if (u.username || u.password) return false;
+    const u = new URL(safeUrl);
+    if (u.protocol !== 'https:') return '';
+    if (u.username || u.password) return '';
     const h = u.hostname.toLowerCase();
-    if (h !== 'medal.tv' && h !== 'www.medal.tv') return false;
-    if (!u.pathname || u.pathname.length < 2) return false;
-    return true;
+    if (h !== 'medal.tv' && h !== 'www.medal.tv') return '';
+    if (!u.pathname || u.pathname.length < 2) return '';
+    if (u.href.length > 300) return '';
+    return u.href;
   } catch (e) {
-    return false;
+    return '';
   }
 }
 
@@ -110,6 +114,9 @@ export async function onRequest(context) {
     } catch (e) {
       return jsonResponse({ error: 'Invalid JSON body' }, 400);
     }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return jsonResponse({ error: 'Invalid JSON body' }, 400);
+    }
 
     const botCheck = detectFormBot(body, ['website_url', 'website_url_hp']);
     if (botCheck.isBot) {
@@ -127,7 +134,7 @@ export async function onRequest(context) {
     const contactInfo = sanitizePlainText(body.contactInfo || '', 120);
     const category = ['GTA Clips', 'GTA Edit'].includes(body.category) ? body.category : 'GTA Clips';
     const platform = ['PC', 'PS5', 'Xbox', 'Mobile'].includes(body.platform) ? body.platform : 'PC';
-    const medalUrl = (typeof body.medalUrl === 'string' ? body.medalUrl : '').trim();
+    const medalUrl = normalizeMedalUrl(body.medalUrl);
     const videoUrl = (typeof body.videoUrl === 'string' ? body.videoUrl : '').trim();
 
     if (fullName.length < 2) {
@@ -139,7 +146,7 @@ export async function onRequest(context) {
     if (contactInfo.length < 3) {
       return jsonResponse({ error: 'Please provide a contact method (Email, Discord, or Phone).' }, 400);
     }
-    if (!medalUrl || !isValidMedalUrl(medalUrl)) {
+    if (!medalUrl) {
       return jsonResponse({ error: 'You must import/post your edit or clip on Medal.tv and paste a valid https://medal.tv/... link.' }, 400);
     }
     if (videoUrl) {

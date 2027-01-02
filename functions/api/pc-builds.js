@@ -22,6 +22,246 @@ const ALLOWED_PRESET = new Set(['low', 'medium', 'high', 'ultra', 'ultra-rt']);
 const ALLOWED_UPSCALER = new Set(['native', 'quality', 'balanced', 'performance']);
 const ALLOWED_FG = new Set(['off', 'fsr-fg', 'dlss-fg', 'dlss-mfg-3x', 'dlss-mfg-4x', 'dlss5-nr', 'dlss5-nr-mfg']);
 
+const RES_MULTIPLIERS = {
+  '1080p': 1.0,
+  '1440p': 0.67,
+  '4k': 0.39
+};
+
+const PRESET_MULTIPLIERS = {
+  'low': 1.38,
+  'medium': 1.15,
+  'high': 1.0,
+  'ultra': 0.78,
+  'ultra-rt': 0.56
+};
+
+const PRESET_CPU_MULTIPLIERS = {
+  'low': 1.08,
+  'medium': 1.04,
+  'high': 1.0,
+  'ultra': 0.92,
+  'ultra-rt': 0.80
+};
+
+const UPSCALER_MULTIPLIERS = {
+  'native': 1.0,
+  'quality': 1.28,
+  'balanced': 1.48,
+  'performance': 1.72
+};
+
+const VRAM_DEMANDS = {
+  '1080p': { 'low': 5, 'medium': 6, 'high': 8, 'ultra': 10, 'ultra-rt': 11 },
+  '1440p': { 'low': 6, 'medium': 8, 'high': 10, 'ultra': 12, 'ultra-rt': 14 },
+  '4k': { 'low': 8, 'medium': 10, 'high': 12, 'ultra': 15, 'ultra-rt': 18 }
+};
+
+const UPSCALER_VRAM_SAVE = {
+  'native': 0,
+  'quality': 1,
+  'balanced': 2,
+  'performance': 3
+};
+
+function getEdgeCache() {
+  try {
+    if (typeof caches !== 'undefined' && caches && caches.default) {
+      return caches.default;
+    }
+  } catch (e) {}
+  return null;
+}
+
+function resolveNoGpuScore(cpu) {
+  if (!cpu) {
+    return { score: 0, noIgpu: true, vram: 0, rt: 0.42, hwRt: false, fg: 'none' };
+  }
+  const id = String(cpu.id || '').toLowerCase();
+  const name = String(cpu.name || '').toLowerCase();
+  const raw = id + ' ' + name;
+
+  const isFSeries = /\b\d{4,5}k?f\b/i.test(name) || /-\d{4,5}k?f$/i.test(id);
+  const isXeon = /\bxeon\b/i.test(raw);
+  const isNoIgpuMobile = /\b7435hs\b/i.test(raw);
+  const isAm4NonGDesktop = /\bryzen\s+[3579]\s+[12345]\d{3}(?:x3d|xt|x|t)?(?:\s+af)?\b/i.test(name) && !/\b(?:laptop|handheld)\b/i.test(name);
+
+  if (isFSeries || isXeon || isNoIgpuMobile || isAm4NonGDesktop) {
+    return { score: 0, noIgpu: true, vram: 0, rt: 0.42, hwRt: false, fg: 'none' };
+  }
+  if (/\bai\s*9\s*hx\s*370\b/i.test(name)) {
+    return { score: 48, noIgpu: false, vram: 8, rt: 0.68, hwRt: true, fg: 'fsr3' };
+  }
+  if (/\b258v\b/i.test(name) || /\bultra\s+[79]\s+(?:285h|255h)\b/i.test(name)) {
+    return { score: 44, noIgpu: false, vram: 8, rt: 0.70, hwRt: true, fg: 'fsr3' };
+  }
+  if (/\bai\s*9\s*365\b/i.test(name)) {
+    return { score: 44, noIgpu: false, vram: 8, rt: 0.68, hwRt: true, fg: 'fsr3' };
+  }
+  if (/\b(?:z1\s*extreme|7940hs|7840hs|8945hs|8845hs|8840u|8700g)\b/i.test(name) || /\bryzen\s+(?:9\s+270|7\s+260|7\s+250)\b/i.test(name)) {
+    return { score: 40, noIgpu: false, vram: 8, rt: 0.65, hwRt: true, fg: 'fsr3' };
+  }
+  if (/\bai\s*7\s*350\b/i.test(name)) {
+    return { score: 36, noIgpu: false, vram: 6, rt: 0.64, hwRt: true, fg: 'fsr3' };
+  }
+  if (/\bultra\s+[579]\s+(?:185h|155h|125h|225h)\b/i.test(name)) {
+    return { score: 36, noIgpu: false, vram: 6, rt: 0.62, hwRt: true, fg: 'fsr3' };
+  }
+  if (/\b(?:8600g|8645hs|7640hs)\b/i.test(name) || /\bryzen\s+5\s+240\b/i.test(name)) {
+    return { score: 32, noIgpu: false, vram: 6, rt: 0.62, hwRt: true, fg: 'fsr3' };
+  }
+  if (/\b(?:6900hx|6800h|7735hs)\b/i.test(name) || /\bryzen\s+7\s+170\b/i.test(name)) {
+    return { score: 30, noIgpu: false, vram: 6, rt: 0.60, hwRt: true, fg: 'fsr3' };
+  }
+  if (/\bsteam\s*deck\b/i.test(name)) {
+    return { score: 28, noIgpu: false, vram: 6, rt: 0.55, hwRt: true, fg: 'fsr3' };
+  }
+  if (/\b(?:6600h|7535hs|8500g)\b/i.test(name) || /\bryzen\s+5\s+(?:220|150|130)\b/i.test(name)) {
+    return { score: 24, noIgpu: false, vram: 4, rt: 0.52, hwRt: true, fg: 'fsr3' };
+  }
+  if (/\b(?:5700g|5600g|5600gt|5500gt|4600g|3400g|5900hx|5800h|5600h|4800h|4600h|7730u|5825u|7530u|5625u|5700u|5500u)\b/i.test(name)) {
+    return { score: 18, noIgpu: false, vram: 4, rt: 0.45, hwRt: false, fg: 'none' };
+  }
+  if (/\b(?:1165g7|1135g7|1255u|1235u|1355u|1335u|150u|120u|13900h|13700h|13500h|12900h|12700h|12500h)\b/i.test(name)) {
+    return { score: 18, noIgpu: false, vram: 4, rt: 0.45, hwRt: false, fg: 'none' };
+  }
+  if (/\b(?:9955hx3d|9955hx|8945hx|7945hx3d|7945hx|7845hx|7745hx|7520u)\b/i.test(name) || /\bryzen\s+[579]\s+[79]\d{3}/i.test(name)) {
+    return { score: 14, noIgpu: false, vram: 4, rt: 0.42, hwRt: false, fg: 'none' };
+  }
+  if (/\b(?:290k|285k|270k|265k|250k|245k|285hx|275hx|255hx)\b/i.test(name)) {
+    return { score: 14, noIgpu: false, vram: 4, rt: 0.45, hwRt: false, fg: 'none' };
+  }
+  if (/\b(?:14900ks|14900k|14900hx|14700k|14700hx|14650hx|14600k|14500hx|14450hx|14400|14100|13980hx|13950hx|13900ks|13900k|13900hx|13850hx|13700k|13700hx|13700|13650hx|13620h|13600k|13500hx|13500|13450hx|13420h|13400|12900k|12900hx|12700k|12650h|12600k|12500|12450h|12400|12100)\b/i.test(name)) {
+    return { score: 12, noIgpu: false, vram: 4, rt: 0.42, hwRt: false, fg: 'none' };
+  }
+  return { score: 10, noIgpu: false, vram: 2, rt: 0.40, hwRt: false, fg: 'none' };
+}
+
+function computeServerFps(opts) {
+  const gpu = opts.gpu || {};
+  const cpu = opts.cpu || {};
+  const resolution = RES_MULTIPLIERS[opts.resolution] ? opts.resolution : '1440p';
+  const preset = PRESET_MULTIPLIERS[opts.preset] ? opts.preset : 'high';
+  const upscaler = UPSCALER_MULTIPLIERS[opts.upscaler] ? opts.upscaler : 'quality';
+  const framegen = opts.framegen || 'off';
+  const ramGb = Number(opts.ramGb != null ? opts.ramGb : 32);
+  const storage = opts.storage || 'nvme';
+
+  const cpuScore = Number(cpu.score) || 150;
+  const cpuPresetFactor = PRESET_CPU_MULTIPLIERS[preset] || 1.0;
+  const cpuMaxFps = cpuScore * 0.48 * cpuPresetFactor;
+
+  const baseVramReq = (VRAM_DEMANDS[resolution] && VRAM_DEMANDS[resolution][preset]) || 8;
+  const vramReduction = UPSCALER_VRAM_SAVE[upscaler] || 0;
+
+  let effScore = Number(gpu.score) || 0;
+  let effVram = Number(gpu.vram != null ? gpu.vram : 8);
+  let effRt = Number(gpu.rt) || 0.90;
+  let effHwRt = gpu.hwRt !== false;
+  let effFgCap = gpu.fg || 'none';
+  let noIgpu = false;
+
+  if (gpu.id === 'no-gpu') {
+    const resolved = resolveNoGpuScore(cpu);
+    noIgpu = resolved.noIgpu;
+    effScore = resolved.score;
+    effVram = resolved.vram;
+    effRt = resolved.rt;
+    effHwRt = resolved.hwRt;
+    effFgCap = resolved.fg;
+  }
+
+  if (noIgpu || effScore <= 0) {
+    return { avgFps: 0, baseFps: 0, lowFps: 0 };
+  }
+
+  const hwRtMissing = !effHwRt;
+  const rtgiFactor = hwRtMissing ? 0.62 : (preset === 'ultra-rt' ? effRt : (0.78 + 0.22 * effRt));
+
+  let fgBaseFactor = 1.0;
+  let fgOutputMultiplier = 1.0;
+  let fgVramExtra = 0;
+  let fgActive = false;
+
+  if (framegen === 'fsr-fg' && effFgCap !== 'none') {
+    fgBaseFactor = 0.88;
+    fgOutputMultiplier = 1.88;
+    fgVramExtra = 1;
+    fgActive = true;
+  } else if (framegen === 'dlss-fg' && (effFgCap === 'dlss3' || effFgCap === 'dlss4')) {
+    fgBaseFactor = 0.90;
+    fgOutputMultiplier = 1.91;
+    fgVramExtra = 1;
+    fgActive = true;
+  } else if (framegen === 'dlss-mfg-3x' && effFgCap === 'dlss4') {
+    fgBaseFactor = 0.87;
+    fgOutputMultiplier = 2.70;
+    fgVramExtra = 1;
+    fgActive = true;
+  } else if (framegen === 'dlss-mfg-4x' && effFgCap === 'dlss4') {
+    fgBaseFactor = 0.85;
+    fgOutputMultiplier = 3.47;
+    fgVramExtra = 2;
+    fgActive = true;
+  } else if (framegen === 'dlss5-nr' && effFgCap === 'dlss4') {
+    fgBaseFactor = 0.76;
+    fgOutputMultiplier = 1.0;
+    fgVramExtra = 2;
+  } else if (framegen === 'dlss5-nr-mfg' && effFgCap === 'dlss4') {
+    fgBaseFactor = 0.67;
+    fgOutputMultiplier = 2.70;
+    fgVramExtra = 3;
+    fgActive = true;
+  }
+
+  const resFactor = RES_MULTIPLIERS[resolution];
+  const presetFactor = PRESET_MULTIPLIERS[preset];
+  const upscalerFactor = UPSCALER_MULTIPLIERS[upscaler];
+
+  const gpuDemandFps = effScore * 0.45 * rtgiFactor * resFactor * presetFactor * upscalerFactor;
+  const renderedFps = (gpuDemandFps > 0 && cpuMaxFps > 0)
+    ? 1 / Math.pow(Math.pow(1 / gpuDemandFps, 8) + Math.pow(1 / cpuMaxFps, 8), 1 / 8)
+    : 0;
+
+  let ramPenalty = 1.0;
+  if (ramGb < 12) ramPenalty = 0.78;
+  else if (ramGb < 16) ramPenalty = 0.88;
+  else if (ramGb === 16 && (resolution === '4k' || preset === 'ultra' || preset === 'ultra-rt')) ramPenalty = 0.94;
+
+  let storagePenalty = 1.0;
+  if (storage === 'hdd') storagePenalty = 0.90;
+  else if (storage === 'sata') storagePenalty = 0.98;
+
+  const requiredVram = Math.max(4, baseVramReq - vramReduction) + fgVramExtra;
+  let vramPenalty = 1.0;
+  let vramDeficit = 0;
+  if (effVram < requiredVram) {
+    vramDeficit = requiredVram - effVram;
+    vramPenalty = Math.max(0.50, 1.0 - (vramDeficit * 0.09));
+    if (effVram <= 4) {
+      vramPenalty *= 0.72;
+    }
+  }
+
+  const rawPreFgFps = renderedFps * ramPenalty * storagePenalty * vramPenalty;
+  const effectiveBaseRaw = rawPreFgFps * fgBaseFactor;
+  const baseFps = Math.max(1, Math.min(360, Math.round(effectiveBaseRaw)));
+  const avgFps = fgActive
+    ? Math.min(360, Math.max(baseFps, Math.round(effectiveBaseRaw * fgOutputMultiplier)))
+    : baseFps;
+
+  let lowFactor = 0.78;
+  if (vramDeficit >= 2) lowFactor *= 0.72;
+  else if (vramDeficit >= 1) lowFactor *= 0.88;
+  if (storage === 'hdd') lowFactor *= 0.78;
+  if (ramGb < 12) lowFactor *= 0.80;
+  else if (ramGb < 16) lowFactor *= 0.88;
+  lowFactor = Math.max(0.35, lowFactor);
+  const lowFps = Math.max(1, Math.min(baseFps, Math.round(baseFps * lowFactor)));
+
+  return { avgFps, baseFps, lowFps };
+}
+
 const SEC_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'strict-origin-when-cross-origin'
@@ -100,7 +340,12 @@ async function loadHardwareAllowlist(request, env) {
           gpus.set(g.id, {
             id: g.id,
             name: sanitizePlainText(g.name, 80),
-            vram: Math.max(0, Math.min(96, parseInt(g.vram, 10) || 0))
+            vendor: sanitizePlainText(g.vendor || '', 40),
+            vram: Math.max(0, Math.min(96, parseInt(g.vram, 10) || 0)),
+            score: Math.max(0, Math.min(1000, Number(g.score) || 0)),
+            rt: Number.isFinite(Number(g.rt)) ? Number(g.rt) : 0.90,
+            hwRt: g.hwRt !== false,
+            fg: typeof g.fg === 'string' ? g.fg.trim().toLowerCase() : 'none'
           });
         }
       }
@@ -110,7 +355,9 @@ async function loadHardwareAllowlist(request, env) {
         if (c && typeof c.id === 'string' && typeof c.name === 'string') {
           cpus.set(c.id, {
             id: c.id,
-            name: sanitizePlainText(c.name, 80)
+            name: sanitizePlainText(c.name, 80),
+            vendor: sanitizePlainText(c.vendor || '', 40),
+            score: Math.max(10, Math.min(1000, Number(c.score) || 150))
           });
         }
       }
@@ -256,8 +503,29 @@ function validateBuildPayload(body, hwMap) {
   if (!ALLOWED_FG.has(framegen)) {
     return { error: 'Invalid frame generation mode.' };
   }
-  const estFps = Math.max(5, Math.min(300, Math.round(Number(body.estFps) || 0)));
-  const lowFps = Math.max(3, Math.min(estFps, Math.round(Number(body.lowFps) || Math.round(estFps * 0.78))));
+  const computed = computeServerFps({
+    gpu,
+    cpu,
+    ramGb,
+    storage,
+    resolution,
+    preset,
+    upscaler,
+    framegen
+  });
+  const surveyComputed = computeServerFps({
+    gpu,
+    cpu,
+    ramGb,
+    storage,
+    resolution,
+    preset: 'high',
+    upscaler: 'quality',
+    framegen: 'off'
+  });
+  const estFps = Math.max(0, Math.min(360, Math.round(computed.avgFps)));
+  const lowFps = Math.max(0, Math.min(estFps, Math.round(computed.lowFps)));
+  const surveyFps = Math.max(0, Math.min(360, Math.round(surveyComputed.avgFps)));
   return {
     build: {
       gpuId: gpu.id,
@@ -273,18 +541,20 @@ function validateBuildPayload(body, hwMap) {
       framegen,
       estFps,
       lowFps
-    }
+    },
+    surveyFps
   };
 }
 
-async function incrementSurveyCounts(env, b) {
+async function incrementSurveyCounts(env, b, surveyFps) {
+  const effectiveSurveyFps = Number.isFinite(Number(surveyFps)) ? Math.max(0, Math.min(360, Math.round(Number(surveyFps)))) : b.estFps;
   const isVramLe8 = b.gpuVram <= 8 ? 1 : 0;
   const isVramGe12 = b.gpuVram >= 12 ? 1 : 0;
   const isRamLe16 = b.ramGb <= 16 ? 1 : 0;
   const isRamGe32 = b.ramGb >= 32 ? 1 : 0;
   const isNvme = b.storage === 'nvme' ? 1 : 0;
   const isHdd = b.storage === 'hdd' ? 1 : 0;
-  const isReady60 = b.estFps >= 60 ? 1 : 0;
+  const isReady60 = effectiveSurveyFps >= 60 ? 1 : 0;
 
   await runTursoPipeline(env, [
     {
@@ -308,7 +578,7 @@ async function incrementSurveyCounts(env, b) {
               tests_count = tests_count + 1,
               fps_sum = fps_sum + excluded.fps_sum,
               updated_at = datetime('now')`,
-      args: [b.gpuId, b.gpuName, b.gpuVram, b.estFps]
+      args: [b.gpuId, b.gpuName, b.gpuVram, effectiveSurveyFps]
     },
     {
       sql: `INSERT INTO pc_cpu_counts (cpu_id, cpu_name, tests_count, updated_at)
@@ -348,6 +618,17 @@ export async function onRequest(context) {
       }
 
       if (action === 'summary') {
+        const edgeCache = getEdgeCache();
+        const summaryCacheKey = new Request(`${url.origin}/api/pc-builds?action=summary`, { method: 'GET' });
+        if (edgeCache) {
+          try {
+            const cachedSummary = await edgeCache.match(summaryCacheKey);
+            if (cachedSummary) {
+              return cachedSummary;
+            }
+          } catch (e) {}
+        }
+
         const results = await runTursoPipeline(env, [
           { sql: `SELECT * FROM pc_survey_totals WHERE id = 1 LIMIT 1`, args: [] },
           {
@@ -452,7 +733,7 @@ export async function onRequest(context) {
         const hddCnt = BASELINE_TOTALS.hdd + Number(totals.hdd_count || 0);
         const ready60Cnt = BASELINE_TOTALS.ready60 + Number(totals.ready_60_count || 0);
 
-        return jsonResponse({
+        const summaryResponse = jsonResponse({
           ok: true,
           methodology: 'calibrated_baseline_plus_live_telemetry',
           baselineSamples: BASELINE_TOTALS.total,
@@ -476,6 +757,19 @@ export async function onRequest(context) {
           ...SEC_HEADERS,
           'Cache-Control': 'public, max-age=300, s-maxage=900, stale-while-revalidate=1800'
         });
+
+        if (edgeCache) {
+          try {
+            const putTask = edgeCache.put(summaryCacheKey, summaryResponse.clone()).catch(() => {});
+            if (typeof context.waitUntil === 'function') {
+              context.waitUntil(putTask);
+            } else {
+              await putTask;
+            }
+          } catch (e) {}
+        }
+
+        return summaryResponse;
       }
 
       if (action === 'me') {
@@ -582,6 +876,9 @@ export async function onRequest(context) {
       } catch (e) {
         return jsonResponse({ error: 'Invalid JSON body' }, 400, SEC_HEADERS);
       }
+      if (!body || typeof body !== 'object' || Array.isArray(body)) {
+        return jsonResponse({ error: 'Invalid JSON body' }, 400, SEC_HEADERS);
+      }
 
       if (action === 'delete') {
         const authUser = await getAuthenticatedUser(request, env);
@@ -602,17 +899,18 @@ export async function onRequest(context) {
         return jsonResponse({ error: parsed.error }, 422, SEC_HEADERS);
       }
       const b = parsed.build;
+      const surveyFps = parsed.surveyFps;
 
       if (action === 'record') {
-        const allowed = await checkRateLimit(env, `pc_rec_${ipHash}`, 12, 600000, false);
-        if (!allowed) {
-          return jsonResponse({ ok: true, deduplicated: true }, 200, SEC_HEADERS);
-        }
         const dedupeKey = `${ipHash.slice(0, 20)}:${b.gpuId}:${b.cpuId}:${b.ramGb}`;
         if (!shouldAcceptTelemetry(dedupeKey)) {
           return jsonResponse({ ok: true, deduplicated: true }, 200, SEC_HEADERS);
         }
-        const writeTask = incrementSurveyCounts(env, b).catch(() => {});
+        const allowed = await checkRateLimit(env, `pc_rec_${ipHash}`, 6, 600000, true, false);
+        if (!allowed) {
+          return jsonResponse({ ok: true, deduplicated: true }, 200, SEC_HEADERS);
+        }
+        const writeTask = incrementSurveyCounts(env, b, surveyFps).catch(() => {});
         if (typeof context.waitUntil === 'function') {
           context.waitUntil(writeTask);
         } else {
@@ -673,7 +971,7 @@ export async function onRequest(context) {
 
         const dedupeKey = `save:${authUser.id}:${b.gpuId}:${b.cpuId}:${b.ramGb}`;
         if (shouldAcceptTelemetry(dedupeKey)) {
-          const statTask = incrementSurveyCounts(env, b).catch(() => {});
+          const statTask = incrementSurveyCounts(env, b, surveyFps).catch(() => {});
           if (typeof context.waitUntil === 'function') {
             context.waitUntil(statTask);
           }

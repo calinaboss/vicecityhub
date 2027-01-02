@@ -1182,6 +1182,9 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       lbBody.innerHTML = rows.map((r, idx) => {
         const isMe = myU && String(r.username || '').toLowerCase() === myU;
+        const avgDistNum = Number(r.avgDistanceM);
+        const safeAvgDist = Number.isFinite(avgDistNum) && avgDistNum >= 0 ? avgDistNum : 0;
+        const avgDistLabel = safeAvgDist >= 1000 ? `${(safeAvgDist / 1000).toFixed(2)} km` : `${Math.round(safeAvgDist)} m`;
         return `
         <tr${isMe ? ' class="geo-lb-row-me" id="geo-lb-me-row"' : ''}>
           <td style="font-weight:800;color:${isMe ? '#ff5ca1' : (idx === 0 ? '#fbbf24' : '#8b949e')};">#${idx + 1}</td>
@@ -1192,7 +1195,7 @@ document.addEventListener('DOMContentLoaded', () => {
             </a>
           </td>
           <td style="font-weight:800;color:#34d399;">${Number(r.score).toLocaleString()} pts</td>
-          <td style="color:#c9d1d9;">${r.avgDistanceM >= 1000 ? (r.avgDistanceM / 1000).toFixed(2) + ' km' : r.avgDistanceM + ' m'}</td>
+          <td style="color:#c9d1d9;">${avgDistLabel}</td>
         </tr>`;
       }).join('');
     } else if (activeLbTab === 'endless') {
@@ -1244,13 +1247,19 @@ document.addEventListener('DOMContentLoaded', () => {
     } else {
       lbHead.innerHTML = '<tr><th>#</th><th>Contributor</th><th>Approved Spots</th><th>Profile</th></tr>';
       const rows = leaderboardData.contributors || [];
-      renderMyRankBanner(rows, r => `${r.spotsCount} spots`);
+      renderMyRankBanner(rows, r => {
+        const cnt = Number(r.spotsCount);
+        const safeCnt = Number.isFinite(cnt) && cnt >= 0 ? Math.round(cnt) : 0;
+        return `${safeCnt} spots`;
+      });
       if (!rows.length) {
         lbBody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#8b949e;padding:20px;">No community spots approved yet. Submit a GTA 6 screenshot to be featured!</td></tr>';
         return;
       }
       lbBody.innerHTML = rows.map((r, idx) => {
         const isMe = myU && String(r.username || '').toLowerCase() === myU;
+        const cnt = Number(r.spotsCount);
+        const safeSpotsCount = Number.isFinite(cnt) && cnt >= 0 ? Math.round(cnt) : 0;
         return `
         <tr${isMe ? ' class="geo-lb-row-me" id="geo-lb-me-row"' : ''}>
           <td style="font-weight:800;color:${isMe ? '#ff5ca1' : (idx === 0 ? '#fbbf24' : '#8b949e')};">#${idx + 1}</td>
@@ -1260,7 +1269,7 @@ document.addEventListener('DOMContentLoaded', () => {
               <span>@${escapeHtml(r.username)}</span>${isMe ? '<span class="geo-lb-you-pill">YOU</span>' : ''}
             </a>
           </td>
-          <td style="font-weight:800;color:#38bdf8;">${r.spotsCount} spots</td>
+          <td style="font-weight:800;color:#38bdf8;">${safeSpotsCount} spots</td>
           <td><a href="/profile?u=${encodeURIComponent(r.username)}" style="color:#ff2a85;font-weight:700;text-decoration:none;">View Profile &rarr;</a></td>
         </tr>`;
       }).join('');

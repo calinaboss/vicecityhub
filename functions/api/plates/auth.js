@@ -1,4 +1,4 @@
-import { runTursoSql, generateUuid, parseCookies, sha256Hex, getAuthenticatedUser } from '../_turso.js';
+import { runTursoSql, runTursoPipeline, generateUuid, parseCookies, sha256Hex, getAuthenticatedUser } from '../_turso.js';
 import { ensurePlateOrdersTable } from './_orders-db.js';
 import {
   ensureViStoreAuthTables,
@@ -17,6 +17,41 @@ const NO_CACHE_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
   'X-Robots-Tag': 'noindex, nofollow'
 };
+
+const MAX_AUTH_BODY_CHARS = 8192;
+
+function scrubShippingAddressJson(rawJson, fallbackCountry) {
+  let country = String(fallbackCountry || '').trim().toUpperCase().slice(0, 4);
+  let region = '';
+  if (rawJson && typeof rawJson === 'string') {
+    try {
+      const parsed = JSON.parse(rawJson);
+      if (parsed && typeof parsed === 'object') {
+        if (!country && typeof parsed.country === 'string') {
+          country = parsed.country.trim().toUpperCase().slice(0, 4);
+        }
+        if (typeof parsed.region === 'string') {
+          region = parsed.region.trim().slice(0, 40);
+        } else if (typeof parsed.state === 'string') {
+          region = parsed.state.trim().slice(0, 40);
+        }
+      }
+    } catch (e) {}
+  }
+  return JSON.stringify({
+    first_name: '',
+    last_name: '',
+    email: '',
+    phone: '',
+    address1: '',
+    address2: '',
+    city: '',
+    zip: '',
+    region,
+    country,
+    scrubbed: true
+  });
+}
 
 function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) && email.length <= 120;
@@ -90,10 +125,22 @@ export async function onRequestPost(context) {
     return new Response(JSON.stringify({ ok: false, error: 'Invalid request' }), { status: 400, headers: NO_CACHE_HEADERS });
   }
 
+  const contentLength = parseInt(request.headers.get('Content-Length') || '0', 10);
+  if (Number.isFinite(contentLength) && contentLength > MAX_AUTH_BODY_CHARS) {
+    return new Response(JSON.stringify({ ok: false, error: 'Invalid request size' }), { status: 413, headers: NO_CACHE_HEADERS });
+  }
+
   let body;
   try {
-    body = await request.json();
+    const rawText = await request.text();
+    if (!rawText || rawText.length > MAX_AUTH_BODY_CHARS) {
+      return new Response(JSON.stringify({ ok: false, error: 'Invalid request size' }), { status: 413, headers: NO_CACHE_HEADERS });
+    }
+    body = JSON.parse(rawText);
   } catch (e) {
+    return new Response(JSON.stringify({ ok: false, error: 'Invalid JSON' }), { status: 400, headers: NO_CACHE_HEADERS });
+  }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
     return new Response(JSON.stringify({ ok: false, error: 'Invalid JSON' }), { status: 400, headers: NO_CACHE_HEADERS });
   }
 
@@ -249,11 +296,48 @@ export async function onRequestPost(context) {
       await ensurePlateOrdersTable(env);
       const delHash = (await sha256Hex(`${user.id}:del`)).slice(0, 16);
       const anonEmail = `deleted-${delHash}@deleted.local`;
-      await runTursoSql(
+      const nowIso = new Date().toISOString();
+      const { rows: userOrders } = await runTursoSql(
         env,
-        `UPDATE plate_orders SET user_id = NULL, customer_email = ? WHERE user_id = ? OR LOWER(customer_email) = LOWER(?)`,
-        [anonEmail, user.id, user.email]
+        `SELECT order_code, shipping_country, shipping_address_json
+         FROM plate_orders
+         WHERE user_id = ? OR LOWER(customer_email) = LOWER(?)`,
+        [user.id, user.email]
       );
+      const scrubStatements = (userOrders || []).map(ord => ({
+        sql: `UPDATE plate_orders
+              SET user_id = NULL,
+                  customer_email = ?,
+                  customer_name = 'Deleted User',
+                  shipping_city = '',
+                  shipping_address_json = ?,
+                  updated_at = ?
+              WHERE order_code = ?`,
+        args: [
+          anonEmail,
+          scrubShippingAddressJson(ord.shipping_address_json, ord.shipping_country),
+          nowIso,
+          ord.order_code
+        ]
+      }));
+      scrubStatements.push({
+        sql: `UPDATE plate_orders
+              SET user_id = NULL,
+                  customer_email = ?,
+                  customer_name = 'Deleted User',
+                  shipping_city = '',
+                  shipping_address_json = ?,
+                  updated_at = ?
+              WHERE user_id = ? OR LOWER(customer_email) = LOWER(?)`,
+        args: [
+          anonEmail,
+          scrubShippingAddressJson('', ''),
+          nowIso,
+          user.id,
+          user.email
+        ]
+      });
+      await runTursoPipeline(env, scrubStatements);
       await runTursoSql(env, `DELETE FROM vistore_sessions WHERE user_id = ?`, [user.id]);
       await runTursoSql(env, `DELETE FROM vistore_users WHERE id = ?`, [user.id]);
       const headers = new Headers(NO_CACHE_HEADERS);

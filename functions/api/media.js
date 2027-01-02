@@ -25,6 +25,54 @@ const ALLOWED_ORIGINS = new Set([
 
 const MAX_MEDIA_BYTES = 15 * 1024 * 1024;
 const MAX_TOTAL_B64_CHARS = Math.ceil(MAX_MEDIA_BYTES * 1.37);
+const MAX_POST_BODY_CHARS = 1200000;
+const MAX_USER_MEDIA_UPLOADS = 15;
+const MAX_USER_MEDIA_BYTES = 50 * 1024 * 1024;
+
+function getEdgeCache() {
+  try {
+    if (typeof caches !== 'undefined' && caches && caches.default) {
+      return caches.default;
+    }
+  } catch (e) {}
+  return null;
+}
+
+function isMediaAdmin(user, env) {
+  if (!user) return false;
+  if (user.role === 'admin') return true;
+  const adminEmail = (env?.ADMIN_EMAIL || '').trim().toLowerCase();
+  return Boolean(
+    user.google_id &&
+    adminEmail &&
+    user.email &&
+    String(user.email).trim().toLowerCase() === adminEmail
+  );
+}
+
+function buildRangeResponse(combined, baseHeaders, rangeHeader) {
+  const totalLen = combined.byteLength;
+  const parts = rangeHeader.trim().slice(6).split('-');
+  let start = parts[0] ? parseInt(parts[0], 10) : 0;
+  let end = parts[1] ? parseInt(parts[1], 10) : totalLen - 1;
+  if (!Number.isFinite(start) || start < 0) start = 0;
+  if (!Number.isFinite(end) || end >= totalLen) end = totalLen - 1;
+  if (start >= totalLen || start > end) {
+    return new Response(null, {
+      status: 416,
+      headers: { 'Content-Range': `bytes */${totalLen}` }
+    });
+  }
+  const slice = combined.subarray(start, end + 1);
+  return new Response(slice, {
+    status: 206,
+    headers: {
+      ...baseHeaders,
+      'Content-Length': String(slice.byteLength),
+      'Content-Range': `bytes ${start}-${end}/${totalLen}`
+    }
+  });
+}
 
 function verifyMagicBytes(mime, b64Chunk) {
   let binStr;
@@ -74,7 +122,7 @@ export async function onRequest(context) {
     if (request.method === 'GET') {
       const ip = getClientIp(request);
       const ipHash = await sha256Hex(ip);
-      const getAllowed = await checkRateLimit(env, `media_get_${ipHash}`, 60, 60000);
+      const getAllowed = await checkRateLimit(env, `media_get_${ipHash}`, 60, 60000, false);
       if (!getAllowed) {
         return jsonResponse({ error: 'Rate limit exceeded. Please wait a minute.' }, 429);
       }
@@ -84,13 +132,45 @@ export async function onRequest(context) {
         return new Response('Not Found', { status: 404 });
       }
 
+      const rangeHeader = request.headers.get('Range');
+      const hasValidRange = Boolean(rangeHeader && /^bytes=\d*-\d*$/i.test(rangeHeader.trim()));
+      const edgeCache = getEdgeCache();
+      const cacheKey = new Request(`${url.origin}/api/media?id=${encodeURIComponent(mediaId)}`, { method: 'GET' });
+
+      if (edgeCache) {
+        try {
+          const cached = await edgeCache.match(cacheKey);
+          if (cached) {
+            if (!hasValidRange) {
+              return cached;
+            }
+            const cachedBytes = new Uint8Array(await cached.arrayBuffer());
+            const cachedHeaders = {
+              'Content-Type': cached.headers.get('Content-Type') || 'application/octet-stream',
+              'X-Content-Type-Options': 'nosniff',
+              'Content-Disposition': 'inline',
+              'Content-Security-Policy': "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'; frame-ancestors 'self'; object-src 'none'",
+              'Cache-Control': 'public, max-age=31536000, immutable',
+              'Accept-Ranges': 'bytes'
+            };
+            return buildRangeResponse(cachedBytes, cachedHeaders, rangeHeader);
+          }
+        } catch (e) {}
+      }
+
       const { rows: metaRows } = await runTursoSql(
         env,
-        'SELECT mime_type FROM media_uploads WHERE id = ? LIMIT 1',
+        'SELECT m.mime_type, COALESCE(u.is_banned, 0) AS is_banned FROM media_uploads m LEFT JOIN users u ON m.user_id = u.id WHERE m.id = ? LIMIT 1',
         [mediaId]
       );
       if (metaRows.length === 0) {
         return new Response('Media Not Found', { status: 404 });
+      }
+      if (Number(metaRows[0].is_banned || 0) === 1) {
+        return new Response('Media Unavailable', {
+          status: 403,
+          headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }
+        });
       }
 
       const mimeType = metaRows[0].mime_type;
@@ -134,7 +214,6 @@ export async function onRequest(context) {
         offset += arr.byteLength;
       }
 
-      const rangeHeader = request.headers.get('Range');
       const baseHeaders = {
         'Content-Type': mimeType,
         'X-Content-Type-Options': 'nosniff',
@@ -144,36 +223,30 @@ export async function onRequest(context) {
         'Accept-Ranges': 'bytes'
       };
 
-      if (rangeHeader && /^bytes=\d*-\d*$/i.test(rangeHeader.trim())) {
-        const parts = rangeHeader.trim().slice(6).split('-');
-        let start = parts[0] ? parseInt(parts[0], 10) : 0;
-        let end = parts[1] ? parseInt(parts[1], 10) : totalLen - 1;
-        if (!Number.isFinite(start) || start < 0) start = 0;
-        if (!Number.isFinite(end) || end >= totalLen) end = totalLen - 1;
-        if (start >= totalLen || start > end) {
-          return new Response(null, {
-            status: 416,
-            headers: { 'Content-Range': `bytes */${totalLen}` }
-          });
-        }
-        const slice = combined.subarray(start, end + 1);
-        return new Response(slice, {
-          status: 206,
-          headers: {
-            ...baseHeaders,
-            'Content-Length': String(slice.byteLength),
-            'Content-Range': `bytes ${start}-${end}/${totalLen}`
-          }
-        });
-      }
-
-      return new Response(combined.buffer, {
+      const fullResponse = new Response(combined, {
         status: 200,
         headers: {
           ...baseHeaders,
           'Content-Length': String(totalLen)
         }
       });
+
+      if (edgeCache) {
+        try {
+          const putTask = edgeCache.put(cacheKey, fullResponse.clone()).catch(() => {});
+          if (typeof context.waitUntil === 'function') {
+            context.waitUntil(putTask);
+          } else {
+            await putTask;
+          }
+        } catch (e) {}
+      }
+
+      if (hasValidRange) {
+        return buildRangeResponse(combined, baseHeaders, rangeHeader);
+      }
+
+      return fullResponse;
     }
 
     if (request.method === 'POST') {
@@ -202,10 +275,22 @@ export async function onRequest(context) {
         return jsonResponse({ error: 'Account suspended.' }, 403);
       }
 
+      const contentLength = parseInt(request.headers.get('Content-Length') || '0', 10);
+      if (Number.isFinite(contentLength) && contentLength > MAX_POST_BODY_CHARS) {
+        return jsonResponse({ error: 'Payload too large.' }, 413);
+      }
+
       let body;
       try {
-        body = await request.json();
+        const rawText = await request.text();
+        if (!rawText || rawText.length > MAX_POST_BODY_CHARS) {
+          return jsonResponse({ error: 'Payload too large.' }, 413);
+        }
+        body = JSON.parse(rawText);
       } catch (e) {
+        return jsonResponse({ error: 'Invalid JSON payload' }, 400);
+      }
+      if (!body || typeof body !== 'object' || Array.isArray(body)) {
         return jsonResponse({ error: 'Invalid JSON payload' }, 400);
       }
 
@@ -237,6 +322,19 @@ export async function onRequest(context) {
 
         if (!verifyMagicBytes(mimeType, firstChunkB64)) {
           return jsonResponse({ error: 'Security violation: File binary signature does not match declared media type.' }, 400);
+        }
+
+        if (!isMediaAdmin(user, env)) {
+          const { rows: quotaRows } = await runTursoSql(
+            env,
+            'SELECT COUNT(*) AS upload_count, COALESCE(SUM(total_bytes), 0) AS used_bytes FROM media_uploads WHERE user_id = ?',
+            [user.id]
+          );
+          const uploadCount = Number(quotaRows && quotaRows[0] ? quotaRows[0].upload_count : 0);
+          const usedBytes = Number(quotaRows && quotaRows[0] ? quotaRows[0].used_bytes : 0);
+          if (uploadCount >= MAX_USER_MEDIA_UPLOADS || usedBytes + totalBytes > MAX_USER_MEDIA_BYTES) {
+            return jsonResponse({ error: 'Account media storage quota reached (max 15 uploads or 50 MB total).' }, 429);
+          }
         }
 
         const mediaId = generateUuid();
@@ -308,6 +406,8 @@ export async function onRequest(context) {
 
         return jsonResponse({ ok: true, chunk_index: chunkIndex });
       }
+
+      return jsonResponse({ error: 'Unsupported action.' }, 400);
     }
 
     return jsonResponse({ error: 'Method not allowed' }, 405);

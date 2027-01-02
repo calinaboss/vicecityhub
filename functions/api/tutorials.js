@@ -291,17 +291,28 @@ export async function onRequest(context) {
       } catch (e) {
         return jsonResponse({ error: 'Invalid JSON request body' }, 400);
       }
+      if (!body || typeof body !== 'object' || Array.isArray(body)) {
+        return jsonResponse({ error: 'Invalid JSON request body' }, 400);
+      }
 
       const action = sanitizePlainText(body.action || 'create', 32);
 
       if (action === 'track_view') {
-        const tutorialId = sanitizePlainText(body.id, 64);
-        if (!tutorialId) {
-          return jsonResponse({ error: 'Missing tutorial id' }, 400);
+        const ipAllowed = await checkRateLimit(env, `tut_view_ip_${ipHash}`, 15, 60000, false);
+        if (!ipAllowed) {
+          return jsonResponse({ error: 'Too many requests' }, 429);
         }
-        const allowed = await checkRateLimit(env, `tut_view_${ipHash}_${tutorialId}`, 6, 60000);
-        if (allowed) {
-          await runTursoSql(env, 'UPDATE tutorials SET views_count = views_count + 1 WHERE id = ?', [tutorialId]).catch(() => {});
+        const tutorialId = typeof body.id === 'string' ? body.id.trim() : '';
+        if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(tutorialId)) {
+          return jsonResponse({ error: 'Invalid tutorial id' }, 400);
+        }
+        const dedupeAllowed = await checkRateLimit(env, `tut_view_${ipHash}_${tutorialId.toLowerCase()}`, 1, 300000, false);
+        if (dedupeAllowed) {
+          await runTursoSql(
+            env,
+            "UPDATE tutorials SET views_count = views_count + 1 WHERE id = ? AND status = 'approved'",
+            [tutorialId]
+          ).catch(() => {});
         }
         return jsonResponse({ ok: true });
       }

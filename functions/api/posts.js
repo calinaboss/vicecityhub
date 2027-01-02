@@ -26,6 +26,39 @@ const ROCKSTAR_NEWSWIRE_RSS_URL = 'https://news.google.com/rss/search?q=site%3Ar
 const ALLOWED_ROCKSTAR_SOURCES = ['https://www.rockstargames.com', 'https://rockstargames.com'];
 const MAX_RSS_BYTES = 524288;
 const MAX_NEWSWIRE_SYNC_ITEMS = 12;
+const MAX_POST_BODY_CHARS = 262144;
+const MAX_INLINE_IMAGE_CHARS = 140000;
+
+const TRUSTED_POST_MEDIA_HOSTS = new Set([
+  'vicecityhub.eu',
+  'www.vicecityhub.eu',
+  'images.unsplash.com',
+  'i.imgur.com',
+  'imgur.com',
+  'cdn.discordapp.com',
+  'media.discordapp.net',
+  'pbs.twimg.com',
+  'img.youtube.com',
+  'i.ytimg.com',
+  'media.rockstargames.com',
+  'www.rockstargames.com',
+  'medal.tv',
+  'cdn.medal.tv'
+]);
+
+function sanitizeTrustedExternalMediaUrl(rawVal) {
+  const safeUrl = sanitizeExternalUrl(rawVal);
+  if (!safeUrl) return '';
+  try {
+    const parsed = new URL(safeUrl);
+    if (parsed.protocol !== 'https:') return '';
+    const host = parsed.hostname.toLowerCase();
+    if (!TRUSTED_POST_MEDIA_HOSTS.has(host)) return '';
+    return parsed.href;
+  } catch (e) {
+    return '';
+  }
+}
 
 const CATEGORY_LABELS = {
   discussions: 'Discussions',
@@ -323,11 +356,14 @@ export async function onRequest(context) {
     let body;
     try {
       const rawText = await request.text();
-      if (!rawText || rawText.length > 2097152) {
+      if (!rawText || rawText.length > MAX_POST_BODY_CHARS) {
         return jsonResponse({ error: 'Invalid request size' }, 413);
       }
       body = JSON.parse(rawText);
     } catch (e) {
+      return jsonResponse({ error: 'Invalid JSON request body' }, 400);
+    }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
       return jsonResponse({ error: 'Invalid JSON request body' }, 400);
     }
 
@@ -372,30 +408,47 @@ export async function onRequest(context) {
       const username = authUser.username.toLowerCase();
 
       let mediaUrl = '';
+      let mediaType = body.mediaType === 'video' ? 'video' : 'image';
       const rawMedia = typeof body.mediaUrl === 'string' ? body.mediaUrl.trim() : '';
       const localMediaMatch = rawMedia.match(/^\/api\/media\?id=([0-9a-fA-F-]{20,40})$/);
+      const localAssetMatch = rawMedia.match(/^\/assets\/[a-zA-Z0-9/_.-]+\.(?:webp|png|jpg|jpeg|gif|mp4|webm)$/i);
       const inlineImgMatch = rawMedia.match(/^data:image\/(jpeg|png|webp|gif);base64,([A-Za-z0-9+/=]+)$/);
       if (localMediaMatch) {
-        if (isTursoConfigured(env) && authUser.role !== 'admin') {
+        if (isTursoConfigured(env)) {
           const { rows: mRows } = await runTursoSql(
             env,
-            'SELECT user_id FROM media_uploads WHERE id = ? LIMIT 1',
+            'SELECT user_id, mime_type FROM media_uploads WHERE id = ? LIMIT 1',
             [localMediaMatch[1]]
           );
-          if (!mRows || mRows.length === 0 || String(mRows[0].user_id) !== String(authUser.id)) {
-            return jsonResponse({ error: 'Unauthorized media attachment.' }, 403);
+          if (authUser.role !== 'admin') {
+            if (!mRows || mRows.length === 0 || String(mRows[0].user_id) !== String(authUser.id)) {
+              return jsonResponse({ error: 'Unauthorized media attachment.' }, 403);
+            }
+          }
+          if (mRows && mRows[0] && typeof mRows[0].mime_type === 'string') {
+            mediaType = mRows[0].mime_type.toLowerCase().startsWith('video/') ? 'video' : 'image';
           }
         }
         mediaUrl = rawMedia;
-      } else if (inlineImgMatch && rawMedia.length < 1500000) {
+      } else if (localAssetMatch && !rawMedia.includes('..')) {
+        mediaUrl = rawMedia;
+        mediaType = /\.(?:mp4|webm)$/i.test(rawMedia) ? 'video' : 'image';
+      } else if (rawMedia.toLowerCase().startsWith('data:')) {
+        if (!inlineImgMatch || rawMedia.length > MAX_INLINE_IMAGE_CHARS) {
+          return jsonResponse({ error: 'Inline images are limited to 100 KB. Please use the media uploader.' }, 400);
+        }
         if (!hasValidInlineImageMagic(inlineImgMatch[1].toLowerCase(), inlineImgMatch[2])) {
           return jsonResponse({ error: 'Invalid image binary signature.' }, 400);
         }
         mediaUrl = rawMedia;
+        mediaType = 'image';
       } else if (rawMedia) {
-        mediaUrl = sanitizeExternalUrl(rawMedia);
+        const trustedUrl = sanitizeTrustedExternalMediaUrl(rawMedia);
+        if (!trustedUrl) {
+          return jsonResponse({ error: 'Unsupported external media host. Please upload media directly using the media uploader.' }, 400);
+        }
+        mediaUrl = trustedUrl;
       }
-      const mediaType = body.mediaType === 'video' ? 'video' : 'image';
       const authorAvatar = normalizePostAvatar(authUser.avatar_url);
 
       if (title.length < 6) {
