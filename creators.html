@@ -44,10 +44,6 @@
     .cr-kicker { display: inline-flex; align-items: center; gap: 8px; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #ff5ca1; background: rgba(255,42,133,0.12); border: 1px solid rgba(255,42,133,0.3); padding: 5px 11px; border-radius: 999px; margin-bottom: 12px; }
     .cr-title { margin: 0 0 10px; font-size: clamp(1.7rem, 3.8vw, 2.4rem); font-weight: 900; line-height: 1.15; color: #ffffff; letter-spacing: -0.02em; }
     .cr-lead { margin: 0 0 18px; color: #cbd5e1; font-size: 0.96rem; line-height: 1.65; max-width: 78ch; }
-    .cr-stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 0 0 24px; }
-    .cr-stat { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.09); border-radius: 12px; padding: 14px 16px; }
-    .cr-stat strong { display: block; font-size: 1.35rem; font-weight: 900; color: #ffffff; }
-    .cr-stat span { font-size: 0.78rem; color: #94a3b8; }
     .cr-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin: 0 0 24px; }
     .cr-box { background: rgba(255,255,255,0.028); border: 1px solid rgba(255,255,255,0.09); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; }
     .cr-box h3 { margin: 0 0 8px; font-size: 1.02rem; color: #ffffff; display: flex; align-items: center; gap: 8px; }
@@ -62,16 +58,11 @@
     .cr-step-num { display: inline-flex; width: 28px; height: 28px; align-items: center; justify-content: center; border-radius: 8px; background: rgba(255,42,133,0.18); color: #ff5ca1; font-weight: 900; font-size: 0.86rem; margin-bottom: 10px; }
     .cr-step h3 { margin: 0 0 6px; font-size: 0.95rem; color: #ffffff; }
     .cr-step p { margin: 0; font-size: 0.85rem; color: #cbd5e1; line-height: 1.55; }
-    .cr-table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid rgba(255,255,255,0.08); margin-top: 12px; }
-    .cr-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; text-align: left; }
-    .cr-table th { background: rgba(255,255,255,0.05); color: #94a3b8; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; padding: 11px 12px; border-bottom: 1px solid rgba(255,255,255,0.09); }
-    .cr-table td { padding: 11px 12px; border-bottom: 1px solid rgba(255,255,255,0.06); color: #e2e8f0; }
-    .cr-table tr:last-child td { border-bottom: none; }
     .cr-cta-panel { padding: 24px; border-radius: 14px; background: linear-gradient(135deg, rgba(255,42,133,0.13), rgba(56,189,248,0.08)); border: 1px solid rgba(255,42,133,0.35); margin-bottom: 22px; }
     .cr-cta-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
-    .cr-btn-primary { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 10px; background: linear-gradient(135deg, #ff2a85, #d81b60); color: #ffffff; font-size: 0.88rem; font-weight: 800; text-decoration: none; border: 1px solid rgba(255,92,161,0.45); transition: transform 0.15s ease, filter 0.15s ease; }
+    .cr-btn-primary { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 10px; background: linear-gradient(135deg, #ff2a85, #d81b60); color: #ffffff; font-size: 0.88rem; font-weight: 800; text-decoration: none; border: 1px solid rgba(255,92,161,0.45); cursor: pointer; font-family: inherit; transition: transform 0.15s ease, filter 0.15s ease; }
     .cr-btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); color: #ffffff; }
-    .cr-btn-secondary { display: inline-flex; align-items: center; gap: 8px; padding: 11px 16px; border-radius: 10px; background: rgba(255,255,255,0.05); color: #f1f5f9; font-size: 0.86rem; font-weight: 700; text-decoration: none; border: 1px solid rgba(255,255,255,0.16); transition: background 0.15s ease, border-color 0.15s ease; }
+    .cr-btn-secondary { display: inline-flex; align-items: center; gap: 8px; padding: 11px 16px; border-radius: 10px; background: rgba(255,255,255,0.05); color: #f1f5f9; font-size: 0.86rem; font-weight: 700; text-decoration: none; border: 1px solid rgba(255,255,255,0.16); cursor: pointer; font-family: inherit; transition: background 0.15s ease, border-color 0.15s ease; }
     .cr-btn-secondary:hover { background: rgba(56,189,248,0.12); border-color: rgba(56,189,248,0.45); color: #ffffff; }
     .cr-legal-box { padding: 16px 18px; border-radius: 12px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.07); font-size: 0.79rem; color: #94a3b8; line-height: 1.6; }
     @media (max-width: 640px) { .cr-hero { padding: 20px 16px; } .cr-section { padding: 16px; } }
@@ -146,21 +137,17 @@
         Built for YouTube Shorts, TikTok, Instagram Reels, Twitch, Kick, and tech journalists. Use ViceCityHub's free interactive GTA 6 tools, 12-player viewer lobbies, and live PC hardware datasets to produce high-retention content with zero DMCA risk.
       </p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        <a href="mailto:info@vicecityhub.eu?subject=Creator%20Partnership%20-%20ViceCityHub.eu" class="cr-btn-primary">
-          <i class="fa-solid fa-envelope"></i> Submit Your Channel / Video
+        <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=info@vicecityhub.eu&amp;su=Creator%20Partnership%20-%20ViceCityHub.eu" target="_blank" rel="noopener noreferrer" class="cr-btn-primary">
+          <i class="fa-solid fa-envelope"></i> Submit Channel via Gmail
         </a>
+        <button type="button" class="cr-btn-secondary" data-copy-email="info@vicecityhub.eu">
+          <i class="fa-regular fa-copy"></i> Copy info@vicecityhub.eu
+        </button>
         <a href="/advertise" class="cr-btn-secondary">
           <i class="fa-solid fa-bullhorn"></i> Commercial Media Kit &amp; Sponsors
         </a>
       </div>
     </header>
-
-    <section class="cr-stats-row" aria-label="Platform Reach">
-      <div class="cr-stat"><strong>440K+</strong><span>Monthly Unique Visitors</span></div>
-      <div class="cr-stat"><strong>599+</strong><span>Verified AI Search Citations</span></div>
-      <div class="cr-stat"><strong>12 Players</strong><span>Free Private Guesser Lobbies</span></div>
-      <div class="cr-stat"><strong>0% DMCA</strong><span>Official Console Photo Mode Clips</span></div>
-    </section>
 
     <section class="cr-grid" aria-label="Creator-Ready Interactive Tools">
       <div class="cr-box">
@@ -193,43 +180,6 @@
       </div>
     </section>
 
-    <section class="cr-section" aria-label="Proven Video Formats">
-      <h2>Proven High-Retention Formats by Platform</h2>
-      <div class="cr-table-wrap">
-        <table class="cr-table">
-          <thead>
-            <tr>
-              <th>Platform</th>
-              <th>Best Tool</th>
-              <th>Hook / Video Angle</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>YouTube Shorts / TikTok / Reels</strong></td>
-              <td><a href="/guesser" style="color:#38bdf8;text-decoration:none;">GTA 6 Guesser</a></td>
-              <td>"99% of GTA 6 players miss this Leonida spot - 5 seconds to guess!"</td>
-            </tr>
-            <tr>
-              <td><strong>PC Hardware Videos &amp; Shorts</strong></td>
-              <td><a href="/gta-6-pc-hardware-survey" style="color:#38bdf8;text-decoration:none;">Hardware Survey + FPS Test</a></td>
-              <td>"54.6% of GTA 6 PC gamers are stuck on 8GB VRAM - can RTX 4060 survive?"</td>
-            </tr>
-            <tr>
-              <td><strong>Twitch / Kick / YouTube Live</strong></td>
-              <td><a href="/guesser" style="color:#38bdf8;text-decoration:none;">12-Player Party Lobby</a></td>
-              <td>Live subscriber tournament with private room codes and leaderboard bragging rights</td>
-            </tr>
-            <tr>
-              <td><strong>Lore &amp; News Breakdowns</strong></td>
-              <td><a href="/theories" style="color:#38bdf8;text-decoration:none;">Theories Forum</a></td>
-              <td>"Reviewing the wildest GTA 6 &amp; GTA 7 community theories this week"</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
     <section class="cr-section" aria-label="Partnership Process">
       <h2>How Creator Collaborations Work</h2>
       <p>
@@ -244,7 +194,7 @@
         <div class="cr-step">
           <div class="cr-step-num">2</div>
           <h3>Send Your Live Link</h3>
-          <p>Email the published video URL and your channel handle to <a href="mailto:info@vicecityhub.eu" style="color:#ff5ca1;">info@vicecityhub.eu</a>.</p>
+          <p>Email the published video URL and your channel handle to <strong>info@vicecityhub.eu</strong> via <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=info@vicecityhub.eu&amp;su=Creator%20Partnership%20-%20ViceCityHub.eu" target="_blank" rel="noopener noreferrer" style="color:#ff5ca1;font-weight:700;">Gmail Web</a> or <button type="button" data-copy-email="info@vicecityhub.eu" style="background:none;border:none;padding:0;color:#38bdf8;font-weight:700;cursor:pointer;font-family:inherit;font-size:inherit;text-decoration:underline;">copy address</button>.</p>
         </div>
         <div class="cr-step">
           <div class="cr-step-num">3</div>
@@ -260,8 +210,14 @@
         Creators: send your live collab link or pitch to <strong>info@vicecityhub.eu</strong>. Commercial brands, hardware partners, VPNs, hosting providers, and GTA 6 RP Discord servers looking for pinned Featured slots can view our Media Kit below.
       </p>
       <div class="cr-cta-actions">
-        <a href="mailto:info@vicecityhub.eu?subject=Creator%20Partnership%20-%20ViceCityHub.eu" class="cr-btn-primary">
-          <i class="fa-solid fa-envelope"></i> Contact info@vicecityhub.eu
+        <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=info@vicecityhub.eu&amp;su=Creator%20Partnership%20-%20ViceCityHub.eu" target="_blank" rel="noopener noreferrer" class="cr-btn-primary">
+          <i class="fa-solid fa-envelope"></i> Email via Gmail
+        </a>
+        <button type="button" class="cr-btn-secondary" data-copy-email="info@vicecityhub.eu">
+          <i class="fa-regular fa-copy"></i> Copy info@vicecityhub.eu
+        </button>
+        <a href="mailto:info@vicecityhub.eu?subject=Creator%20Partnership%20-%20ViceCityHub.eu" class="cr-btn-secondary">
+          <i class="fa-solid fa-paper-plane"></i> Mail App
         </a>
         <a href="/advertise" class="cr-btn-secondary">
           <i class="fa-solid fa-bullhorn"></i> Advertise &amp; Featured Slots
@@ -323,5 +279,6 @@
   </div>
 
   <script src="/assets/js/app.min.js?v=8.6" defer></script>
+  <script src="/assets/js/copy-email.js?v=1.0" defer></script>
 </body>
 </html>
