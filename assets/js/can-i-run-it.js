@@ -439,8 +439,26 @@ document.addEventListener('DOMContentLoaded', () => {
         upgradeCtaDesc.textContent = 'Explore recommended GPU, CPU & NVMe SSD upgrades for smoother gameplay.';
       } else {
         upgradeCtaTitle.textContent = 'Planning a Next-Gen GTA 6 PC Upgrade?';
-        upgradeCtaDesc.textContent = 'Check featured GPU, CPU & PC gaming hardware upgrades.';
+        upgradeCtaDesc.textContent = 'Check compatible GPU, CPU & PC gaming hardware upgrades.';
       }
+    }
+
+    if (window.VCHSmartUpgrades) {
+      const smartPlan = window.VCHSmartUpgrades.getSmartUpgrades({
+        gpu: gpu,
+        cpu: cpu,
+        ramGb: ramGb,
+        storage: storage,
+        resolution: resolution,
+        avgFps: avgFps,
+        vramDeficit: res.vramDeficit,
+        hwRtMissing: res.hwRtMissing,
+        bottleneckType: res.bottleneckType
+      });
+      const stripEl = document.getElementById('smart-upgrade-strip');
+      const modalListEl = document.getElementById('smart-upgrade-modal-list');
+      window.VCHSmartUpgrades.renderCompactStrip(stripEl, smartPlan);
+      window.VCHSmartUpgrades.renderUpgradeModal(modalListEl, smartPlan);
     }
 
     if (resultContainer) {

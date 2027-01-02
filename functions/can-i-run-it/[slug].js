@@ -484,6 +484,31 @@ export async function onRequest(context) {
     ]
   };
 
+  const amz = q => `https://www.amazon.it/s?k=${encodeURIComponent(q)}&tag=vicecityhub0e-21`;
+  const isLaptopGpu = /laptop|mobile|max-q|iris xe|uhd|radeon 780m|radeon 890m|apple m/i.test(`${gpu.name} ${gpu.id}`);
+  const gpuScoreVal = Number(gpu.score || 100);
+  const hardwarePicks = isLaptopGpu
+    ? [
+        { tag: 'Laptop RAM', title: 'Crucial 32GB (2x16GB) DDR5 SO-DIMM', note: 'Stops Leonida streaming stutters on upgradeable gaming laptops.', url: amz('Crucial 32GB DDR5 SODIMM laptop') },
+        { tag: 'Laptop NVMe SSD', title: 'Samsung 990 EVO Plus 2TB M.2 NVMe', note: 'Single-sided M.2 2280 storage for the 220-250 GB GTA 6 PC install.', url: amz('Samsung 990 EVO Plus 2TB NVMe M.2') },
+        { tag: 'Cooling Boost', title: 'High-Pressure Laptop Cooling Pad', note: 'Reduces thermal throttling and keeps boost clocks steady in Vice City.', url: amz('base raffreddamento laptop gaming') },
+        { tag: est.fps1080Up < 50 ? 'Upgrade Laptop / Console' : 'Controller', title: est.fps1080Up < 50 ? 'RTX 4060 / 5060 Gaming Laptop (or PS5 Slim)' : 'Sony DualSense Wireless Controller', note: est.fps1080Up < 50 ? 'Laptop GPUs cannot be swapped; step up for smooth hardware RTGI.' : 'Great driving & shooting control on laptop or console.', url: amz(est.fps1080Up < 50 ? 'notebook gaming RTX 4060 16GB' : 'Sony DualSense Controller PS5') }
+      ]
+    : [
+        gpu.hwRt === false || gpu.vram <= 8 || est.fps1080Up < 55
+          ? { tag: 'Recommended GPU Upgrade', title: 'AMD RX 9060 XT 16GB / RTX 5060 Ti 16GB', note: `Clears the ${gpu.vram}GB VRAM / RTGI bottleneck without requiring an extreme CPU.`, url: amz('RX 9060 XT 16GB scheda video') }
+          : { tag: 'Zero-Bottleneck CPU', title: gpuScoreVal >= 220 ? 'AMD Ryzen 7 7800X3D / 9800X3D (AM5)' : 'AMD Ryzen 7 5700X3D (AM4) / Ryzen 5 7600X', note: `Matches ${shortGpu} so Vice City traffic AI never caps your 1% lows.`, url: amz(gpuScoreVal >= 220 ? 'AMD Ryzen 7 7800X3D AM5' : 'AMD Ryzen 7 5700X3D AM4') },
+        { tag: '32GB RAM Kit', title: gpuScoreVal >= 200 ? '32GB (2x16GB) DDR5 6000MHz CL30' : '32GB (2x16GB) DDR4 3600MHz / DDR5', note: 'Eliminates background streaming stutter at 1080p and 1440p.', url: amz(gpuScoreVal >= 200 ? '32GB DDR5 6000MHz CL30 RAM' : '32GB 2x16GB DDR4 3600MHz RAM') },
+        { tag: '250GB+ NVMe SSD', title: 'WD_BLACK SN850X / Samsung 990 PRO 2TB NVMe', note: 'Fast PCIe 4.0 DirectStorage drive sized for GTA 6 plus OS headroom.', url: amz('WD_BLACK SN850X 2TB NVMe SSD') },
+        { tag: gpuScoreVal >= 200 ? 'PSU Safety (ATX 3.1)' : 'Gaming Monitor', title: gpuScoreVal >= 200 ? '850W 80+ Gold Modular ATX 3.1 PSU' : '27" 1080p/1440p 180Hz IPS Monitor', note: gpuScoreVal >= 200 ? 'Clean native power headroom for high-wattage RTGI gaming.' : 'Crisp high-refresh VRR display to smooth out variable frame rates.', url: amz(gpuScoreVal >= 200 ? 'alimentatore 850W 80 Plus Gold ATX 3.1' : 'monitor gaming 27 pollici 1440p 180Hz') }
+      ];
+  const hardwarePicksHtml = hardwarePicks.map(p => `<a href="${esc(p.url)}" target="_blank" rel="sponsored noopener noreferrer" style="display:block;padding:13px 15px;border-radius:10px;background:#0d1117;border:1px solid rgba(255,255,255,0.09);text-decoration:none;color:#f0f6fc;">
+      <div style="font-size:0.7rem;font-weight:800;text-transform:uppercase;letter-spacing:0.04em;color:#ff5ca1;margin-bottom:4px;">${esc(p.tag)}</div>
+      <div style="font-weight:800;font-size:0.9rem;color:#ffffff;margin-bottom:4px;">${esc(p.title)}</div>
+      <div style="font-size:0.78rem;color:#94a3b8;line-height:1.45;">${esc(p.note)}</div>
+      <div style="font-size:0.76rem;font-weight:700;color:#fbbf24;margin-top:6px;">Check on Amazon &rarr;</div>
+    </a>`).join('');
+
   const neighborHtml = neighbors.map(n => {
     const ne = estimateFps(n);
     return `<a href="/can-i-run-it/${esc(n.id)}" style="display:block;padding:14px 16px;border-radius:10px;background:#161b22;border:1px solid rgba(255,255,255,0.08);text-decoration:none;color:#f0f6fc;">
@@ -603,6 +628,17 @@ export async function onRequest(context) {
         <a href="/guides/gta-6-dlss-4-vs-dlss-5-frame-gen" style="color:#4ade80;text-decoration:none;font-weight:700;">DLSS 4 &amp; Frame Gen Guide &rarr;</a> &bull;
         <a href="/guides/gta-6-cpu-bottleneck-and-ssd-guide" style="color:#cbd5e1;text-decoration:none;font-weight:700;">CPU Bottleneck &amp; 32GB RAM Guide &rarr;</a>
       </div>
+    </section>
+
+    <section style="background:#161b22;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:20px;margin-bottom:24px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+        <h2 style="font-size:1.12rem;font-weight:800;margin:0;color:#ffffff;">Recommended ${isLaptopGpu ? 'Laptop' : 'Anti-Bottleneck'} Hardware Pairings for ${esc(shortGpu)}</h2>
+        <span style="font-size:0.72rem;color:#64748b;">Verified Compatibility Picks</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:10px;margin-bottom:10px;">
+        ${hardwarePicksHtml}
+      </div>
+      <p style="font-size:0.72rem;color:#64748b;margin:0;">Disclosure: As an Amazon Associate I earn from qualifying purchases.</p>
     </section>
 
     <section style="background:#161b22;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:20px;margin-bottom:24px;">
