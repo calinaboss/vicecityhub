@@ -115,6 +115,18 @@
   Cache-Control: no-store
   X-Robots-Tag: noindex, nofollow
 
+/plates/admin-sw.js
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/plates/admin-manifest.webmanifest
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/admin-assets/*
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
 /admin
   Cache-Control: no-store
   X-Robots-Tag: noindex, nofollow

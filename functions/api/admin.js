@@ -5,6 +5,7 @@ import {
   jsonResponse,
   isTursoConfigured,
   runTursoSql,
+  runTursoPipeline,
   ensureTursoSchema,
   checkRateLimit,
   getAuthenticatedUser,
@@ -209,16 +210,21 @@ export async function onRequest(context) {
       ).catch(() => ({ rows: [] }));
 
       const ticketMessagesMap = {};
-      for (const t of (tickets || [])) {
+      const ticketIds = (tickets || []).map(t => t.id).filter(Boolean);
+      if (ticketIds.length > 0) {
+        const placeholders = ticketIds.map(() => '?').join(', ');
         const { rows: mRows } = await runTursoSql(
           env,
           `SELECT id, ticket_id, sender_role, sender_name, message, created_at
            FROM ticket_messages
-           WHERE ticket_id = ?
+           WHERE ticket_id IN (${placeholders})
            ORDER BY created_at ASC`,
-          [t.id]
+          ticketIds
         ).catch(() => ({ rows: [] }));
-        ticketMessagesMap[t.id] = mRows || [];
+        for (const m of (mRows || [])) {
+          if (!ticketMessagesMap[m.ticket_id]) ticketMessagesMap[m.ticket_id] = [];
+          ticketMessagesMap[m.ticket_id].push(m);
+        }
       }
 
       const { rows: reports } = await runTursoSql(
@@ -421,10 +427,125 @@ export async function onRequest(context) {
         if (uRows[0].role === 'admin') {
           return jsonResponse({ error: 'Cannot delete an administrator profile' }, 403, ADMIN_HEADERS);
         }
-        await runTursoSql(env, 'DELETE FROM sessions WHERE user_id = ?', [targetId]).catch(() => {});
-        await runTursoSql(env, 'DELETE FROM user_follows WHERE follower_id = ? OR following_id = ?', [targetId, targetId]).catch(() => {});
-        await runTursoSql(env, 'DELETE FROM community_comments WHERE user_id = ?', [targetId]).catch(() => {});
-        await runTursoSql(env, 'DELETE FROM community_posts WHERE user_id = ?', [targetId]).catch(() => {});
+        const { rows: tableRows } = await runTursoSql(
+          env,
+          "SELECT name FROM sqlite_master WHERE type = 'table'"
+        ).catch(() => ({ rows: [] }));
+        const existingTables = new Set((tableRows || []).map(r => String(r.name || '')));
+        const hasTable = (name) => existingTables.size === 0 || existingTables.has(name);
+        const cleanupStatements = [];
+        if (hasTable('sessions')) {
+          cleanupStatements.push({ sql: 'DELETE FROM sessions WHERE user_id = ?', args: [targetId] });
+        }
+        if (hasTable('user_follows')) {
+          cleanupStatements.push({ sql: 'DELETE FROM user_follows WHERE follower_id = ? OR following_id = ?', args: [targetId, targetId] });
+        }
+        if (hasTable('post_likes')) {
+          if (hasTable('community_posts')) {
+            cleanupStatements.push({
+              sql: 'DELETE FROM post_likes WHERE user_id = ? OR post_id IN (SELECT id FROM community_posts WHERE user_id = ?)',
+              args: [targetId, targetId]
+            });
+          } else {
+            cleanupStatements.push({ sql: 'DELETE FROM post_likes WHERE user_id = ?', args: [targetId] });
+          }
+        }
+        if (hasTable('post_bookmarks')) {
+          if (hasTable('community_posts')) {
+            cleanupStatements.push({
+              sql: 'DELETE FROM post_bookmarks WHERE user_id = ? OR post_id IN (SELECT id FROM community_posts WHERE user_id = ?)',
+              args: [targetId, targetId]
+            });
+          } else {
+            cleanupStatements.push({ sql: 'DELETE FROM post_bookmarks WHERE user_id = ?', args: [targetId] });
+          }
+        }
+        if (hasTable('security_reports') && hasTable('community_posts')) {
+          cleanupStatements.push({
+            sql: 'DELETE FROM security_reports WHERE target_id IN (SELECT id FROM community_posts WHERE user_id = ?)',
+            args: [targetId]
+          });
+        }
+        if (hasTable('community_comments')) {
+          if (hasTable('community_posts')) {
+            cleanupStatements.push({
+              sql: 'DELETE FROM community_comments WHERE user_id = ? OR post_id IN (SELECT id FROM community_posts WHERE user_id = ?)',
+              args: [targetId, targetId]
+            });
+          } else {
+            cleanupStatements.push({ sql: 'DELETE FROM community_comments WHERE user_id = ?', args: [targetId] });
+          }
+        }
+        if (hasTable('community_posts')) {
+          cleanupStatements.push({ sql: 'DELETE FROM community_posts WHERE user_id = ?', args: [targetId] });
+        }
+        if (hasTable('ticket_messages') && hasTable('support_tickets')) {
+          cleanupStatements.push({
+            sql: 'DELETE FROM ticket_messages WHERE ticket_id IN (SELECT id FROM support_tickets WHERE user_id = ?)',
+            args: [targetId]
+          });
+        }
+        if (hasTable('support_tickets')) {
+          cleanupStatements.push({ sql: 'DELETE FROM support_tickets WHERE user_id = ?', args: [targetId] });
+        }
+        if (hasTable('contest_entries')) {
+          cleanupStatements.push({ sql: 'DELETE FROM contest_entries WHERE user_id = ?', args: [targetId] });
+        }
+        if (hasTable('theory_likes')) {
+          cleanupStatements.push({ sql: 'DELETE FROM theory_likes WHERE user_id = ?', args: [targetId] });
+          if (hasTable('theory_threads')) {
+            cleanupStatements.push({
+              sql: "DELETE FROM theory_likes WHERE target_type = 'thread' AND target_id IN (SELECT id FROM theory_threads WHERE user_id = ?)",
+              args: [targetId]
+            });
+          }
+          if (hasTable('theory_comments')) {
+            cleanupStatements.push({
+              sql: "DELETE FROM theory_likes WHERE target_type = 'comment' AND target_id IN (SELECT id FROM theory_comments WHERE user_id = ?)",
+              args: [targetId]
+            });
+          }
+        }
+        if (hasTable('theory_reports')) {
+          cleanupStatements.push({ sql: 'DELETE FROM theory_reports WHERE reporter_user_id = ?', args: [targetId] });
+        }
+        if (hasTable('theory_comments')) {
+          if (hasTable('theory_threads')) {
+            cleanupStatements.push({
+              sql: 'DELETE FROM theory_comments WHERE user_id = ? OR thread_id IN (SELECT id FROM theory_threads WHERE user_id = ?)',
+              args: [targetId, targetId]
+            });
+          } else {
+            cleanupStatements.push({ sql: 'DELETE FROM theory_comments WHERE user_id = ?', args: [targetId] });
+          }
+        }
+        if (hasTable('theory_threads')) {
+          cleanupStatements.push({ sql: 'DELETE FROM theory_threads WHERE user_id = ?', args: [targetId] });
+        }
+        if (hasTable('guesser_scores')) {
+          cleanupStatements.push({ sql: 'DELETE FROM guesser_scores WHERE user_id = ?', args: [targetId] });
+        }
+        if (hasTable('guesser_feedback')) {
+          cleanupStatements.push({ sql: 'DELETE FROM guesser_feedback WHERE user_id = ?', args: [targetId] });
+        }
+        if (hasTable('guesser_room_players')) {
+          cleanupStatements.push({ sql: 'DELETE FROM guesser_room_players WHERE user_id = ?', args: [targetId] });
+        }
+        if (hasTable('user_pc_builds')) {
+          cleanupStatements.push({ sql: 'DELETE FROM user_pc_builds WHERE user_id = ?', args: [targetId] });
+        }
+        if (hasTable('media_chunks') && hasTable('media_uploads')) {
+          cleanupStatements.push({
+            sql: 'DELETE FROM media_chunks WHERE media_id IN (SELECT id FROM media_uploads WHERE user_id = ?)',
+            args: [targetId]
+          });
+        }
+        if (hasTable('media_uploads')) {
+          cleanupStatements.push({ sql: 'DELETE FROM media_uploads WHERE user_id = ?', args: [targetId] });
+        }
+        if (cleanupStatements.length > 0) {
+          await runTursoPipeline(env, cleanupStatements).catch(() => {});
+        }
         await runTursoSql(env, 'DELETE FROM users WHERE id = ?', [targetId]);
       } else if (action === 'ban_user') {
         if (targetId === authUser.id) {

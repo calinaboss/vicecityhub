@@ -61,9 +61,9 @@ const BLOCKED_EXACT_PATHS = new Set([
 ]);
 
 const ADMIN_STATIC_ASSET_PATHS = new Set([
-  '/assets/js/admin.js',
-  '/assets/js/guesser-admin.js',
-  '/assets/css/guesser-admin.css'
+  '/admin-assets/admin.js',
+  '/admin-assets/guesser-admin.js',
+  '/admin-assets/guesser-admin.css'
 ]);
 
 function timingSafeEqualStr(a, b) {
@@ -202,6 +202,66 @@ function buildSecureRedirectResponse(location, status = 302) {
   });
 }
 
+function buildLegacyHostPrefixRedirect(rawPathname) {
+  let decoded;
+  try {
+    decoded = decodeURIComponent(rawPathname);
+  } catch (e) {
+    return 'https://vicecityhub.eu/';
+  }
+  const strippedLeading = decoded.replace(/^(?:[/\\]|\.(?=[/\\]))+/, '');
+  if (!/^vicecityhub\.eu(?:$|[/\\])/i.test(strippedLeading)) {
+    return 'https://vicecityhub.eu/';
+  }
+  let remainder = strippedLeading.slice('vicecityhub.eu'.length);
+  remainder = remainder.replace(/^[/\\]+/, '');
+  if (!remainder) {
+    return 'https://vicecityhub.eu/';
+  }
+  const trimmed = remainder.trim();
+  if (
+    !trimmed ||
+    trimmed !== remainder ||
+    /^[a-z][a-z0-9+.-]*:/i.test(trimmed) ||
+    trimmed.includes('\\') ||
+    trimmed.includes('://') ||
+    trimmed.includes('?') ||
+    trimmed.includes('#') ||
+    trimmed.includes('..') ||
+    trimmed.startsWith('@') ||
+    /^[/\\]/.test(trimmed)
+  ) {
+    return 'https://vicecityhub.eu/';
+  }
+  const cleaned = trimmed.replace(/\/{2,}/g, '/').replace(/\/+$/, '');
+  if (!cleaned) {
+    return 'https://vicecityhub.eu/';
+  }
+  try {
+    const relativeCheck = new URL(cleaned, 'https://vicecityhub.eu/');
+    if (
+      relativeCheck.protocol !== 'https:' ||
+      relativeCheck.hostname.toLowerCase() !== 'vicecityhub.eu' ||
+      relativeCheck.username ||
+      relativeCheck.password
+    ) {
+      return 'https://vicecityhub.eu/';
+    }
+    const candidate = new URL(`https://vicecityhub.eu/${cleaned}`);
+    if (
+      candidate.protocol !== 'https:' ||
+      candidate.hostname.toLowerCase() !== 'vicecityhub.eu' ||
+      candidate.username ||
+      candidate.password
+    ) {
+      return 'https://vicecityhub.eu/';
+    }
+    return candidate.href;
+  } catch (e) {
+    return 'https://vicecityhub.eu/';
+  }
+}
+
 function checkAllowedOrigin(origin) {
   if (!origin) return true;
   if (ALLOWED_ORIGINS.includes(origin)) return true;
@@ -302,8 +362,13 @@ export async function onRequest(context) {
   const isPlatesAdminHtml =
     normPath === '/plates/admin' ||
     normPath === '/plates/admin.html' ||
-    normPath.startsWith('/plates/admin/');
-  const isAdminStaticAsset = ADMIN_STATIC_ASSET_PATHS.has(normPath);
+    normPath.startsWith('/plates/admin/') ||
+    normPath === '/plates/admin-sw.js' ||
+    normPath === '/plates/admin-manifest.webmanifest';
+  const isAdminStaticAsset =
+    ADMIN_STATIC_ASSET_PATHS.has(normPath) ||
+    normPath === '/admin-assets' ||
+    normPath.startsWith('/admin-assets/');
 
   if (request.method === 'OPTIONS' && !isMainAdminHtml && !isPlatesAdminHtml && !isAdminStaticAsset) {
     return new Response(null, {
@@ -429,6 +494,11 @@ export async function onRequest(context) {
     return buildSecureBlockResponse(false);
   }
 
+  if (normPath === '/vicecityhub.eu' || normPath.startsWith('/vicecityhub.eu/')) {
+    const safeRedirectTarget = buildLegacyHostPrefixRedirect(reqUrl.pathname);
+    return buildSecureRedirectResponse(safeRedirectTarget, 301);
+  }
+
   if (isSecretPreviewEntry && !isAdmin) {
     return buildSecureRedirectResponse('https://shop.vicecityhub.eu/', 302);
   }
@@ -522,12 +592,11 @@ export async function onRequest(context) {
   }
   const newHeaders = new Headers(response.headers);
 
-  const isEmbeddableWidget = (normPath === '/can-i-run-it' || normPath === '/can-i-run-it.html') && reqUrl.searchParams.get('embed') === '1';
   const isAdminResource = isMainAdminHtml || isPlatesAdminHtml || isAdminStaticAsset;
 
   newHeaders.set('X-Content-Type-Options', 'nosniff');
   newHeaders.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
-  if (!isEmbeddableWidget && !isDiscordActivity) {
+  if (!isDiscordActivity) {
     newHeaders.set('X-Frame-Options', 'SAMEORIGIN');
   } else {
     newHeaders.delete('X-Frame-Options');
@@ -540,9 +609,7 @@ export async function onRequest(context) {
   newHeaders.set('Permissions-Policy', STRICT_PERMISSIONS);
   if (normPath !== '/api/media' && !normPath.startsWith('/api/media/')) {
     let cspValue = STRICT_CSP;
-    if (isEmbeddableWidget) {
-      cspValue = STRICT_CSP.replace("frame-ancestors 'self';", "frame-ancestors https:;");
-    } else if (isDiscordActivity) {
+    if (isDiscordActivity) {
       cspValue = STRICT_CSP.replace(
         "frame-ancestors 'self';",
         "frame-ancestors 'self' https://discord.com https://*.discord.com https://*.discordsays.com;"
