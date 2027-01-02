@@ -13,19 +13,96 @@ import {
 } from './_turso.js';
 import { recordHoneypotHit } from './_honeypot.js';
 
-function formatTutorialRow(r) {
-  let tUrl = (r.thumbnail_url || '').trim();
-  if (r.platform === 'instagram') {
-    tUrl = '/assets/brand/instagram-fallback.webp';
-  } else if (!tUrl || tUrl === '/assets/brand/vicecityhub-og.jpg' || tUrl === '/assets/brand/video-fallback-16x9.webp') {
-    if (r.platform === 'youtube' && r.video_url) {
-      const ym = r.video_url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([a-zA-Z0-9_-]{11})/);
-      if (ym && ym[1]) {
-        tUrl = `https://img.youtube.com/vi/${ym[1]}/hqdefault.jpg`;
-      }
+const ADMIN_HEADERS = {
+  'Cache-Control': 'no-store, private',
+  'Pragma': 'no-cache',
+  'X-Robots-Tag': 'noindex, nofollow',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'no-referrer'
+};
+
+const ALLOWED_ACTIONS = new Set([
+  'create_feed_post',
+  'clear_honeypot_logs',
+  'approve_post',
+  'delete_post',
+  'reject_post',
+  'hide_post',
+  'dismiss_report',
+  'pin_post',
+  'approve_discord',
+  'delete_discord',
+  'reject_discord',
+  'hide_discord',
+  'approve_tutorial',
+  'delete_tutorial',
+  'reject_tutorial',
+  'delete_user',
+  'ban_user',
+  'unban_user',
+  'reply_ticket',
+  'close_ticket',
+  'delete_contest_entry',
+  'shortlist_contest_entry',
+  'winner_contest_entry',
+  'reset_contest_entry'
+]);
+
+const MAX_ADMIN_POST_BYTES = 2621440;
+let contestColsEnsured = false;
+
+function isValidSameOriginPost(request) {
+  const reqOrigin = new URL(request.url).origin;
+  const secFetchSite = (request.headers.get('Sec-Fetch-Site') || '').toLowerCase().trim();
+  if (secFetchSite && secFetchSite !== 'same-origin' && secFetchSite !== 'none') {
+    return false;
+  }
+  const origin = (request.headers.get('Origin') || '').trim();
+  if (origin) {
+    try {
+      return new URL(origin).origin === reqOrigin;
+    } catch (e) {
+      return false;
     }
   }
-  return { ...r, thumbnail_url: tUrl || '/assets/brand/video-fallback-16x9.webp' };
+  const referer = (request.headers.get('Referer') || '').trim();
+  if (referer) {
+    try {
+      return new URL(referer).origin === reqOrigin;
+    } catch (e) {
+      return false;
+    }
+  }
+  return secFetchSite === 'same-origin';
+}
+
+function validateFeedDataImageUrl(rawMedia) {
+  const m = rawMedia.match(/^data:image\/(jpeg|png|webp|gif);base64,([A-Za-z0-9+/=]+)$/);
+  if (!m || rawMedia.length >= 2500000) return '';
+  const mimeSub = m[1].toLowerCase();
+  const b64 = m[2];
+  let binStr;
+  try {
+    binStr = atob(b64.slice(0, 32));
+  } catch (e) {
+    return '';
+  }
+  if (binStr.length < 12) return '';
+  const b = (i) => binStr.charCodeAt(i) & 0xff;
+  if (mimeSub === 'jpeg') {
+    if (!(b(0) === 0xff && b(1) === 0xd8 && b(2) === 0xff)) return '';
+  } else if (mimeSub === 'png') {
+    if (!(b(0) === 0x89 && b(1) === 0x50 && b(2) === 0x4e && b(3) === 0x47)) return '';
+  } else if (mimeSub === 'webp') {
+    const isRiff = b(0) === 0x52 && b(1) === 0x49 && b(2) === 0x46 && b(3) === 0x46;
+    const isWebp = b(8) === 0x57 && b(9) === 0x45 && b(10) === 0x42 && b(11) === 0x50;
+    if (!isRiff || !isWebp) return '';
+  } else if (mimeSub === 'gif') {
+    const isGif = b(0) === 0x47 && b(1) === 0x49 && b(2) === 0x46 && b(3) === 0x38;
+    const isVer = (b(4) === 0x37 || b(4) === 0x39) && b(5) === 0x61;
+    if (!isGif || !isVer) return '';
+  }
+  return rawMedia;
 }
 
 export async function onRequest(context) {
@@ -35,31 +112,32 @@ export async function onRequest(context) {
     const ipHash = await sha256Hex(ip);
 
     if (!isTursoConfigured(env)) {
-      return jsonResponse({ error: 'Database not configured' }, 500);
+      return jsonResponse({ error: 'Service unavailable' }, 503, ADMIN_HEADERS);
     }
 
     await ensureTursoSchema(env);
 
-    const allowed = await checkRateLimit(env, `admin_route_${ipHash}`, 30, 60000);
+    const allowed = await checkRateLimit(env, `admin_route_${ipHash}`, 30, 60000, true, true);
     if (!allowed) {
-      return jsonResponse({ error: 'Rate limit exceeded' }, 429);
+      return jsonResponse({ error: 'Rate limit exceeded' }, 429, ADMIN_HEADERS);
     }
 
     const authUser = await getAuthenticatedUser(request, env);
+    const adminEmail = (env?.ADMIN_EMAIL || '').trim().toLowerCase();
     const isAdminEmail = Boolean(
       authUser &&
       authUser.google_id &&
-      env.ADMIN_EMAIL &&
+      adminEmail &&
       authUser.email &&
-      authUser.email.toLowerCase() === env.ADMIN_EMAIL.trim().toLowerCase()
+      authUser.email.toLowerCase() === adminEmail
     );
 
-    if (authUser && isAdminEmail && authUser.role !== 'admin') {
+    if (authUser && !authUser.is_banned && isAdminEmail && authUser.role !== 'admin') {
       await runTursoSql(env, "UPDATE users SET role = 'admin' WHERE id = ?", [authUser.id]);
       authUser.role = 'admin';
     }
 
-    if (!authUser || authUser.role !== 'admin') {
+    if (!authUser || authUser.is_banned || authUser.role !== 'admin') {
       const who = authUser ? `@${sanitizePlainText(authUser.username || authUser.email || 'user', 60)}` : 'guest';
       recordHoneypotHit(context, {
         eventType: 'HONEYPOT_ADMIN_PANEL',
@@ -67,7 +145,7 @@ export async function onRequest(context) {
         identifier: who,
         actorId: authUser ? authUser.id : null
       });
-      return jsonResponse({ honeypot: true, redirect: '/hp', error: 'Forbidden: Administrator privileges required' }, 403);
+      return jsonResponse({ honeypot: true, redirect: '/hp', error: 'Forbidden' }, 403, ADMIN_HEADERS);
     }
 
     if (request.method === 'GET') {
@@ -172,17 +250,20 @@ export async function onRequest(context) {
          LIMIT 100`
       ).catch(() => ({ rows: [] }));
 
-      const contestAlterCols = [
-        `ALTER TABLE contest_entries ADD COLUMN user_id TEXT`,
-        `ALTER TABLE contest_entries ADD COLUMN full_name TEXT DEFAULT ''`,
-        `ALTER TABLE contest_entries ADD COLUMN medal_username TEXT DEFAULT ''`,
-        `ALTER TABLE contest_entries ADD COLUMN contact_info TEXT DEFAULT ''`,
-        `ALTER TABLE contest_entries ADD COLUMN category TEXT DEFAULT 'GTA Clips'`,
-        `ALTER TABLE contest_entries ADD COLUMN video_url TEXT DEFAULT ''`,
-        `ALTER TABLE contest_entries ADD COLUMN status TEXT NOT NULL DEFAULT 'pending'`
-      ];
-      for (const sql of contestAlterCols) {
-        await runTursoSql(env, sql).catch(() => {});
+      if (!contestColsEnsured) {
+        const contestAlterCols = [
+          `ALTER TABLE contest_entries ADD COLUMN user_id TEXT`,
+          `ALTER TABLE contest_entries ADD COLUMN full_name TEXT DEFAULT ''`,
+          `ALTER TABLE contest_entries ADD COLUMN medal_username TEXT DEFAULT ''`,
+          `ALTER TABLE contest_entries ADD COLUMN contact_info TEXT DEFAULT ''`,
+          `ALTER TABLE contest_entries ADD COLUMN category TEXT DEFAULT 'GTA Clips'`,
+          `ALTER TABLE contest_entries ADD COLUMN video_url TEXT DEFAULT ''`,
+          `ALTER TABLE contest_entries ADD COLUMN status TEXT NOT NULL DEFAULT 'pending'`
+        ];
+        for (const sql of contestAlterCols) {
+          await runTursoSql(env, sql).catch(() => {});
+        }
+        contestColsEnsured = true;
       }
 
       const { rows: contestEntries } = await runTursoSql(
@@ -213,30 +294,48 @@ export async function onRequest(context) {
         reports: reports || [],
         honeypotLogs: honeypotLogs || [],
         contestEntries: contestEntries || []
-      });
+      }, 200, ADMIN_HEADERS);
     }
 
     if (request.method === 'POST') {
-      const origin = (request.headers.get('Origin') || '').trim();
-      if (origin) {
-        try {
-          if (new URL(origin).origin !== new URL(request.url).origin) {
-            return jsonResponse({ error: 'Forbidden origin' }, 403);
-          }
-        } catch (e) {
-          return jsonResponse({ error: 'Forbidden origin' }, 403);
-        }
+      if (!isValidSameOriginPost(request)) {
+        return jsonResponse({ error: 'Forbidden origin' }, 403, ADMIN_HEADERS);
       }
+
+      const contentType = (request.headers.get('Content-Type') || '').toLowerCase();
+      if (!contentType.includes('application/json')) {
+        return jsonResponse({ error: 'Unsupported media type' }, 415, ADMIN_HEADERS);
+      }
+
+      const contentLength = parseInt(request.headers.get('Content-Length') || '0', 10);
+      if (contentLength > MAX_ADMIN_POST_BYTES) {
+        return jsonResponse({ error: 'Payload too large' }, 413, ADMIN_HEADERS);
+      }
+
+      let rawBody;
+      try {
+        rawBody = await request.text();
+      } catch (e) {
+        return jsonResponse({ error: 'Invalid request body' }, 400, ADMIN_HEADERS);
+      }
+      if (!rawBody || rawBody.length > MAX_ADMIN_POST_BYTES) {
+        return jsonResponse({ error: rawBody ? 'Payload too large' : 'Invalid JSON request body' }, rawBody ? 413 : 400, ADMIN_HEADERS);
+      }
+
       let body;
       try {
-        body = await request.json();
+        body = JSON.parse(rawBody);
       } catch (e) {
-        return jsonResponse({ error: 'Invalid JSON request body' }, 400);
+        return jsonResponse({ error: 'Invalid JSON request body' }, 400, ADMIN_HEADERS);
+      }
+
+      if (!body || typeof body !== 'object' || Array.isArray(body)) {
+        return jsonResponse({ error: 'Invalid JSON request body' }, 400, ADMIN_HEADERS);
       }
 
       const action = sanitizePlainText(body.action, 32);
-      if (!action) {
-        return jsonResponse({ error: 'Action is required' }, 400);
+      if (!action || !ALLOWED_ACTIONS.has(action)) {
+        return jsonResponse({ error: 'Unsupported moderation action' }, 400, ADMIN_HEADERS);
       }
 
       if (action === 'create_feed_post') {
@@ -244,15 +343,15 @@ export async function onRequest(context) {
         const rawMedia = typeof body.media_url === 'string' ? body.media_url.trim() : '';
         if (/^\/api\/media\?id=[0-9a-fA-F-]{20,40}$/.test(rawMedia)) {
           mediaUrl = rawMedia;
-        } else if (/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(rawMedia) && rawMedia.length < 2500000) {
-          mediaUrl = rawMedia;
+        } else if (rawMedia.startsWith('data:image/')) {
+          mediaUrl = validateFeedDataImageUrl(rawMedia);
         } else if (rawMedia) {
           mediaUrl = sanitizeExternalUrl(rawMedia);
         }
         const content = sanitizePlainText(body.content || '', 2500);
-        const title = sanitizePlainText(body.title || 'Official Feed', 120);
+        const title = sanitizePlainText(body.title || 'Official Feed', 120) || 'Official Feed';
         if (!mediaUrl || !content) {
-          return jsonResponse({ error: 'Image and text content are required' }, 400);
+          return jsonResponse({ error: 'Valid image and text content are required' }, 400, ADMIN_HEADERS);
         }
         const newId = generateUuid();
         await runTursoSql(
@@ -262,19 +361,29 @@ export async function onRequest(context) {
             badge, badge_class, title, content, media_url, media_type, author_avatar,
             likes_count, bookmarks_count, comments_count, status, created_at
           ) VALUES (?, ?, 'admin_feed', 'Official Feed', 1, 'ViceCityHub', 'vicecityhub', 'Admin Feed', 'mod', ?, ?, ?, 'image', '/assets/brand/favicon-512x512.png', 0, 0, 0, 'approved', datetime('now'))`,
-          [newId, authUser ? authUser.id : 'admin', title, content, mediaUrl]
+          [newId, authUser.id, title, content, mediaUrl]
         );
-        return jsonResponse({ ok: true, id: newId });
+        await runTursoSql(
+          env,
+          'INSERT INTO audit_logs (id, event_type, actor_id, ip_hash, details) VALUES (?, ?, ?, ?, ?)',
+          [generateUuid(), 'ADMIN_CREATE_FEED_POST', authUser.id, ipHash, `Target: ${newId}`]
+        ).catch(() => {});
+        return jsonResponse({ ok: true, id: newId }, 200, ADMIN_HEADERS);
       }
 
       if (action === 'clear_honeypot_logs') {
         await runTursoSql(env, "DELETE FROM audit_logs WHERE event_type LIKE 'HONEYPOT_%'");
-        return jsonResponse({ ok: true, action });
+        await runTursoSql(
+          env,
+          'INSERT INTO audit_logs (id, event_type, actor_id, ip_hash, details) VALUES (?, ?, ?, ?, ?)',
+          [generateUuid(), 'ADMIN_CLEAR_HONEYPOT_LOGS', authUser.id, ipHash, 'Cleared honeypot logs']
+        ).catch(() => {});
+        return jsonResponse({ ok: true, action }, 200, ADMIN_HEADERS);
       }
 
       const targetId = sanitizePlainText(body.targetId, 64);
-      if (!targetId) {
-        return jsonResponse({ error: 'TargetId is required' }, 400);
+      if (!targetId || !/^[a-zA-Z0-9_-]{1,64}$/.test(targetId)) {
+        return jsonResponse({ error: 'Valid targetId is required' }, 400, ADMIN_HEADERS);
       }
 
       if (action === 'approve_post') {
@@ -303,14 +412,14 @@ export async function onRequest(context) {
         await runTursoSql(env, 'DELETE FROM tutorials WHERE id = ?', [targetId]);
       } else if (action === 'delete_user') {
         if (targetId === authUser.id) {
-          return jsonResponse({ error: 'Cannot delete your own administrator account' }, 400);
+          return jsonResponse({ error: 'Cannot delete your own administrator account' }, 400, ADMIN_HEADERS);
         }
         const { rows: uRows } = await runTursoSql(env, 'SELECT id, username, role FROM users WHERE id = ? LIMIT 1', [targetId]);
         if (uRows.length === 0) {
-          return jsonResponse({ error: 'User not found' }, 404);
+          return jsonResponse({ error: 'User not found' }, 404, ADMIN_HEADERS);
         }
         if (uRows[0].role === 'admin') {
-          return jsonResponse({ error: 'Cannot delete an administrator profile' }, 403);
+          return jsonResponse({ error: 'Cannot delete an administrator profile' }, 403, ADMIN_HEADERS);
         }
         await runTursoSql(env, 'DELETE FROM sessions WHERE user_id = ?', [targetId]).catch(() => {});
         await runTursoSql(env, 'DELETE FROM user_follows WHERE follower_id = ? OR following_id = ?', [targetId, targetId]).catch(() => {});
@@ -318,6 +427,9 @@ export async function onRequest(context) {
         await runTursoSql(env, 'DELETE FROM community_posts WHERE user_id = ?', [targetId]).catch(() => {});
         await runTursoSql(env, 'DELETE FROM users WHERE id = ?', [targetId]);
       } else if (action === 'ban_user') {
+        if (targetId === authUser.id) {
+          return jsonResponse({ error: 'Cannot suspend your own administrator account' }, 400, ADMIN_HEADERS);
+        }
         const banRes = await runTursoSql(env, "UPDATE users SET is_banned = 1 WHERE id = ? AND role != 'admin'", [targetId]);
         if (banRes && Number(banRes.affectedRowCount || 0) > 0) {
           await runTursoSql(env, 'DELETE FROM sessions WHERE user_id = ?', [targetId]);
@@ -327,7 +439,11 @@ export async function onRequest(context) {
       } else if (action === 'reply_ticket') {
         const replyText = sanitizePlainText(body.message || '', 1500);
         if (!replyText) {
-          return jsonResponse({ error: 'Reply message cannot be empty' }, 400);
+          return jsonResponse({ error: 'Reply message cannot be empty' }, 400, ADMIN_HEADERS);
+        }
+        const { rows: tRows } = await runTursoSql(env, 'SELECT id FROM support_tickets WHERE id = ? LIMIT 1', [targetId]);
+        if (!tRows || tRows.length === 0) {
+          return jsonResponse({ error: 'Ticket not found' }, 404, ADMIN_HEADERS);
         }
         await runTursoSql(
           env,
@@ -346,8 +462,6 @@ export async function onRequest(context) {
         await runTursoSql(env, "UPDATE contest_entries SET status = 'winner' WHERE id = ?", [targetId]);
       } else if (action === 'reset_contest_entry') {
         await runTursoSql(env, "UPDATE contest_entries SET status = 'pending' WHERE id = ?", [targetId]);
-      } else {
-        return jsonResponse({ error: 'Unsupported moderation action' }, 400);
       }
 
       await runTursoSql(
@@ -356,20 +470,11 @@ export async function onRequest(context) {
         [generateUuid(), `ADMIN_${action.toUpperCase()}`, authUser.id, ipHash, `Target: ${targetId}`]
       ).catch(() => {});
 
-      return jsonResponse({ ok: true, action, targetId });
+      return jsonResponse({ ok: true, action, targetId }, 200, ADMIN_HEADERS);
     }
 
-    return jsonResponse({ error: 'Method not allowed' }, 405);
+    return jsonResponse({ error: 'Method not allowed' }, 405, { ...ADMIN_HEADERS, Allow: 'GET, POST' });
   } catch (err) {
-    const rawMsg = String(err && err.message ? err.message : '');
-    let code = 'ADMIN_INTERNAL';
-    if (rawMsg.includes('Turso HTTP error (401)')) code = 'DB_AUTH_401';
-    else if (rawMsg.includes('Turso HTTP error (403)')) code = 'DB_QUOTA_403';
-    else if (rawMsg.includes('Turso HTTP error')) code = 'DB_HTTP_ERR';
-    else if (rawMsg.includes('Turso SQL error')) code = 'DB_SQL_ERR';
-    return jsonResponse({
-      error: `Server error in admin endpoint (${code}).`,
-      code
-    }, 500);
+    return jsonResponse({ error: 'Internal server error' }, 500, ADMIN_HEADERS);
   }
 }
