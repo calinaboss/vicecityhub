@@ -26,6 +26,79 @@
   <style id="admin-guard-style">
     body { display: none !important; }
   </style>
+  <style>
+    .hp-badge-scanner {
+      background: rgba(239, 68, 68, 0.18);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+    }
+    .hp-badge-vps {
+      background: rgba(249, 115, 22, 0.18);
+      color: #fb923c;
+      border: 1px solid rgba(249, 115, 22, 0.45);
+    }
+    .hp-badge-headless {
+      background: rgba(168, 85, 247, 0.18);
+      color: #c084fc;
+      border: 1px solid rgba(168, 85, 247, 0.45);
+    }
+    .hp-badge-browser {
+      background: rgba(52, 211, 153, 0.16);
+      color: #34d399;
+      border: 1px solid rgba(52, 211, 153, 0.4);
+    }
+    .hp-log-card {
+      align-items: flex-start;
+    }
+    .hp-meta-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      margin-top: 6px;
+      font-size: 0.77rem;
+      color: var(--text-muted);
+    }
+    .hp-meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      word-break: break-word;
+    }
+    .hp-meta-label {
+      color: var(--text-dim);
+      font-weight: 600;
+    }
+    .hp-mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.76rem;
+      color: var(--text-main);
+      word-break: break-all;
+    }
+    .hp-req-line {
+      margin-top: 6px;
+      padding: 5px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.77rem;
+      color: var(--accent-cyan);
+      word-break: break-all;
+    }
+    .hp-ua-line {
+      margin-top: 5px;
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      word-break: break-word;
+    }
+    .hp-summary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+  </style>
 </head>
 <body>
 
@@ -220,14 +293,28 @@
     </section>
 
     <section id="admin-tab-honeypot" class="admin-tab-panel" style="display: none;">
-      <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
+      <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
         <h2 class="settings-section-title" style="margin-bottom: 0;">
-          <i class="fa-solid fa-shield-halved" style="color: var(--accent-pink);"></i> Honeypot Security Logs (Hashed IP &amp; Attempted Traps)
+          <i class="fa-solid fa-shield-halved" style="color: var(--accent-pink);"></i> Honeypot Forensics &amp; Security Logs (Auto-Purged in 14 Days)
         </h2>
-        <button type="button" class="btn-secondary" id="btn-clear-honeypot-logs" style="height: 36px; padding: 0 14px; font-size: 0.8rem; color: #fca5a5;">
-          <i class="fa-solid fa-trash-can"></i> Clear Logs
-        </button>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+          <select id="admin-honeypot-filter" class="form-input" style="height: 36px; width: auto; min-width: 145px; font-size: 0.8rem;" aria-label="Filter by threat classification">
+            <option value="all">All Threats</option>
+            <option value="scanner_cli">Scanner / CLI</option>
+            <option value="vps_datacenter">VPS / Datacenter</option>
+            <option value="headless_bot">Headless Bot</option>
+            <option value="real_browser">Real Browser</option>
+          </select>
+          <div class="search-box" style="max-width: 240px; width: 100%;">
+            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+            <input type="text" id="admin-honeypot-search" class="search-input" placeholder="Filter IP, ASN, org, path...">
+          </div>
+          <button type="button" class="btn-secondary" id="btn-clear-honeypot-logs" style="height: 36px; padding: 0 14px; font-size: 0.8rem; color: #fca5a5;">
+            <i class="fa-solid fa-trash-can"></i> Clear Logs
+          </button>
+        </div>
       </div>
+      <div id="admin-honeypot-summary" class="hp-summary-bar"></div>
       <div id="admin-honeypot-list" class="admin-flat-list"></div>
     </section>
 
@@ -291,7 +378,7 @@
     <span id="toast-text">Action completed!</span>
   </div>
 
-  <script src="/assets/js/admin.js?v=5.7"></script>
+  <script src="/assets/js/admin.js?v=5.8"></script>
   <div class="mobile-drawer" id="mobile-drawer">
     <div class="drawer-panel">
       <div class="drawer-header">
