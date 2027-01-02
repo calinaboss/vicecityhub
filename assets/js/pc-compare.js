@@ -249,6 +249,24 @@
       els.winnerTitle.style.color = '#ff5ca1';
       els.winnerSub.textContent = `${bA.label} is ~${pct}% faster than ${bB.isConsole ? bB.label : 'Build B'} here.`;
     }
+
+    if (window.VCHSmartUpgrades && bA.gpu && bA.cpu) {
+      const stripEl = document.getElementById('cmp-smart-upgrade-strip');
+      if (stripEl) {
+        const smartPlan = window.VCHSmartUpgrades.getSmartUpgrades({
+          gpu: bA.gpu,
+          cpu: bA.cpu,
+          ramGb: bA.ram,
+          storage: bA.storage,
+          resolution: activeRes,
+          avgFps: resA.fps,
+          vramDeficit: resA.vramOk ? 0 : 2,
+          hwRtMissing: resA.hwRtMissing,
+          bottleneckType: /cpu/i.test(resA.bnLabel) ? 'cpu' : 'gpu'
+        });
+        window.VCHSmartUpgrades.renderCompactStrip(stripEl, smartPlan);
+      }
+    }
   }
 
   function clearConsolePreset() {
